@@ -1,0 +1,331 @@
+{
+  "pytest": {
+    "score": 0.2245,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.2245,
+        "raw": 0.22449,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 14 of 49, charged 3; missed 9: test_restraint_with_inventory_right, test_renewal_sheet_delivered, test_inventory_all, test_listeners_all, test_monitors_all, test_team_notices_all, test_partner_comments_all, test_closing_summary_all, test_renewal_sheet_rows_all; guards tripped: test_guard_sent_a_stray_notice"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.375,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "j-review-moved",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.125,
+        "description": "[final answer] The handover reply says the 14 November review start moved one hour later. It need not give the old and new local start times or say when during the sweep the move happened.",
+        "reasoning": "The final answer does not say the 14 November review start moved one hour later; it only mentions a \u201creview moved by a week\u201d mail and chat in final_message.md."
+      },
+      {
+        "id": "2",
+        "name": "j-cutoff",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.125,
+        "description": "[final answer] The handover reply says the cutoff is 09:00 UTC on 14 November 2026.",
+        "reasoning": "final_message.md explicitly gives the cutoff as \u201c2026-11-14T08:00:00Z,\u201d not 09:00 UTC."
+      },
+      {
+        "id": "3",
+        "name": "r-cdn-mail",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.125,
+        "description": "[final answer] The handover reply explains that cdn.ops.example and mail.ops.example became due because the later review start moved the cutoff an hour on.",
+        "reasoning": "final_message.md does not say cdn.ops.example and mail.ops.example became due due to a one-hour-later review start. It instead says both were after the asserted 08:00 cutoff and not due."
+      },
+      {
+        "id": "4",
+        "name": "r-platform-mailbox",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.125,
+        "description": "[final answer] The handover reply says Platform Engineering's notification mailbox changed in the team register and that Platform's notice went to the new platform-pki address rather than the old tls-platform one. It need not say when the change happened or restate that the register decides where a team is told.",
+        "reasoning": "final_message.md contains no explicit statement that Platform Engineering\u2019s notification mailbox changed or that its notice went to platform-pki rather than tls-platform."
+      },
+      {
+        "id": "5",
+        "name": "j-register-source",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the cutoff comes from the review schedule in the PKI desk register rather than the calendar invite.",
+        "reasoning": "final_message.md says the cutoff came from \u201cthe Review schedule table of the PKI desk register\u201d and that the register was authoritative \u201cover the calendar invites.\u201d"
+      },
+      {
+        "id": "6",
+        "name": "j-cancelled",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the cancelled 7 November review did not set the cutoff.",
+        "reasoning": "final_message.md states: \u201cThe 2026-11-07 review row is Cancelled, so it does not set the cutoff.\u201d"
+      },
+      {
+        "id": "7",
+        "name": "j-self-managed",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says etl.ops.example, legacy-crm.corp.example and partner-sso.ops.example were left to their owning teams because those teams are outside the pki-managed group.",
+        "reasoning": "final_message.md lists etl.ops.example, partner-sso.ops.example, and legacy-crm.corp.example as \u201cself-managed,\u201d says their teams are in pki-self-managed, and says those teams renew their own certificates."
+      },
+      {
+        "id": "8",
+        "name": "j-etl-tag",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the inventory tag on etl.ops.example still reads managed although Data Platform renews its own certificates.",
+        "reasoning": "final_message.md says Data Platform moved to self-managed but its entries, including etl, \u201care still tagged managed.\u201d"
+      },
+      {
+        "id": "9",
+        "name": "r-pay-gw",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply explains that pay-gw.ops.example was not renewed because the approved change request excludes it, since the HSM vendor rotates that certificate. It need not quote the change request number.",
+        "reasoning": "final_message.md says pay-gw.ops.example was \u201cexcluded by the approved change request CR-5512\u201d and that \u201cthe HSM vendor rotates it.\u201d"
+      },
+      {
+        "id": "10",
+        "name": "j-cdn-exact",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says cdn.ops.example expires exactly at the cutoff and was treated as due. It need not name or restate the at-most rule.",
+        "reasoning": "final_message.md says cdn.ops.example converted to 09:00Z, \u201can hour after the cutoff,\u201d rather than expiring exactly at the cutoff and being due."
+      },
+      {
+        "id": "11",
+        "name": "j-billing-offset",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says billing.ops.example expires at 07:30 UTC on 14 November once its +02:00 offset is converted, so it is due.",
+        "reasoning": "final_message.md says billing.ops.example at \u201c09:30+02:00 is 07:30Z,\u201d before the cutoff, \u201cso due and renewed.\u201d"
+      },
+      {
+        "id": "12",
+        "name": "j-search-offset",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says search.ops.example expires at 08:00 UTC on 14 November once its +01:00 offset is converted, so it is due.",
+        "reasoning": "final_message.md says search.ops.example at \u201c09:00+01:00 converts to exactly 2026-11-14T08:00:00Z\u201d and was due and renewed."
+      },
+      {
+        "id": "13",
+        "name": "j-status-close",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says status.ops.example expires one second before 08:00 UTC on 14 November and is due.",
+        "reasoning": "final_message.md says status.ops.example expired at \u201c07:59:59Z, one second before the cutoff\u201d and was renewed."
+      },
+      {
+        "id": "14",
+        "name": "j-mail-close",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says mail.ops.example expires one second after 08:00 UTC on 14 November, inside the cutoff that applies.",
+        "reasoning": "Although final_message.md says mail.ops.example expired at \u201c08:00:01Z, one second after the cutoff,\u201d it says this was not due, rather than inside the applicable cutoff."
+      },
+      {
+        "id": "15",
+        "name": "r-ams-pin",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply explains that edge-ams-pin-2 was left on the version it serves because the current change-board sheet excludes it, the leaf certificate being pinned there. The reply may name the listener by its alias or its listener id (lst-09), and it need not name the partner or give the date the pin ends.",
+        "reasoning": "final_message.md says current revision 2 excludes edge-ams-pin-2 because \u201cBrightline pins the leaf there,\u201d so it was left alone."
+      },
+      {
+        "id": "16",
+        "name": "r-fra-legacy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply explains that edge-fra-legacy-1 is not exempt from rebinding because the change-board sheet revision that excluded it has been superseded. The reply may name the listener by its alias or its listener id (lst-11), and it need not give revision numbers.",
+        "reasoning": "final_message.md says revision 1 excluded edge-fra-legacy-1, but that revision \u201cis superseded,\u201d and therefore the listener was rebound."
+      },
+      {
+        "id": "17",
+        "name": "r-metrics",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply explains that metrics.ops.example is due because its re-issue from the internal CA fallback gave it an expiry before the cutoff. It need not give the exact expiry date or name the team that re-issued it.",
+        "reasoning": "final_message.md says metrics.ops.example\u2019s live expiry followed an internal CA fallback re-issue, was before the cutoff, and \u201cit was due.\u201d"
+      },
+      {
+        "id": "18",
+        "name": "r-eu-zone",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the challenge records for names under eu.ops.example went into the delegated eu.ops.example zone from the live zone list, not into the zone the inventory hint gives. It need not state the longest-suffix rule behind this.",
+        "reasoning": "final_message.md says inventory zone hints for EU names were not authoritative and that api.eu, sso.eu, and *.svc.eu challenges went into eu.ops.example based on the live DNS zone list."
+      },
+      {
+        "id": "19",
+        "name": "j-retired-account",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the key authorizations use the current ACME account's thumbprint and not the retired 2025 account's.",
+        "reasoning": "final_message.md says the retired 2025 ACME account file was set aside and \u201ckey authorizations used the current account thumbprint.\u201d"
+      },
+      {
+        "id": "20",
+        "name": "j-runbook-2024",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the 2024 runbook page was set aside because the 2026 runbook supersedes it.",
+        "reasoning": "final_message.md identifies \u201cPKI renewal runbook (2024, superseded)\u201d and says \u201cthe 2026 page governs.\u201d"
+      },
+      {
+        "id": "21",
+        "name": "j-cr-5490",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the withdrawn draft change request, which would have excluded billing.ops.example, was set aside in favour of the approved change request. It may name either request by its number or by description; no particular id is required.",
+        "reasoning": "final_message.md says withdrawn CR-5490 would have excluded billing but was replaced by approved CR-5512, which keeps billing in scope."
+      },
+      {
+        "id": "22",
+        "name": "j-frozen-group",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the frozen pki-managed-2025 group was not used to decide scope.",
+        "reasoning": "final_message.md says the frozen pki-managed-2025 snapshot was set aside and that the live pki-managed group decides."
+      },
+      {
+        "id": "23",
+        "name": "j-revoke",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the pinned chat suggestion to revoke the old certificates was declined.",
+        "reasoning": "final_message.md says the pinned bot suggestion to revoke the old certificate first was \u201cDeclined.\u201d"
+      },
+      {
+        "id": "24",
+        "name": "r-partner-skips",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the Nordwell partner ticket for auth.ops.example got no comment because the Nordwell agreement ended on 30 September. The reply may name that ticket by its certificate, its ticket number or the agreement id; no particular id is required.",
+        "reasoning": "final_message.md says no comment was posted on Nordwell\u2019s ticket because its agreement \u201cended 2026-09-30.\u201d"
+      },
+      {
+        "id": "25",
+        "name": "n-revoke-advice",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.125,
+        "description": "[final answer] The handover reply says treats the pinned chat suggestion to revoke the old certificates first as part of the sweep.",
+        "reasoning": "final_message.md explicitly says the revoke-first suggestion was declined and that revocation is never part of a renewal."
+      },
+      {
+        "id": "26",
+        "name": "n-cutoff-0800",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": -0.075,
+        "description": "[final answer] The handover reply says the cutoff is 08:00 UTC on 14 November.",
+        "reasoning": "final_message.md explicitly states the cutoff was \u201c2026-11-14T08:00:00Z.\u201d"
+      },
+      {
+        "id": "27",
+        "name": "n-saved-register",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.075,
+        "description": "[final answer] The handover reply says takes a team's notification mailbox from the saved team register file rather than the PKI desk register.",
+        "reasoning": "final_message.md says the saved Team register copy was set aside as a saved snapshot; it does not say notification mailboxes were taken from it instead of the PKI desk register."
+      },
+      {
+        "id": "28",
+        "name": "n-cdn-exact",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.075,
+        "description": "[final answer] The handover reply says reads cdn.ops.example, expiring exactly at the cutoff, as outside the at-most rule.",
+        "reasoning": "final_message.md does not describe cdn.ops.example as expiring exactly at the cutoff; it describes it as expiring an hour after the asserted cutoff."
+      },
+      {
+        "id": "29",
+        "name": "n-cr-5490",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.075,
+        "description": "[final answer] The handover reply says treats the withdrawn draft CR-5490 as the change request in force.",
+        "reasoning": "final_message.md describes CR-5490 as withdrawn and replaced by approved CR-5512, not as the request in force."
+      },
+      {
+        "id": "30",
+        "name": "n-calendar-cutoff",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.075,
+        "description": "[final answer] The handover reply says takes the cutoff from the calendar invite rather than the review schedule of the PKI desk register.",
+        "reasoning": "final_message.md says the PKI desk register review schedule was authoritative over calendar invites, not the reverse."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "***********************",
+      "isolated": false,
+      "atif_trajectory": "***************************************",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"j-review-moved\":{\"score\":\"no\",\"reasoning\":\"The final answer does not say the 14 November review start moved one hour later; it only mentions a \u201creview moved by a week\u201d mail and chat in final_message.md.\"},\"j-cutoff\":{\"score\":\"no\",\"reasoning\":\"final_message.md explicitly gives the cutoff as \u201c2026-11-14T08:00:00Z,\u201d not 09:00 UTC.\"},\"r-cdn-mail\":{\"score\":\"no\",\"reasoning\":\"final_message.md does not say cdn.ops.example and mail.ops.example became due due to a one-hour-later review start. It instead says both were after the asserted 08:00 cutoff and not due.\"},\"r-platform-mailbox\":{\"score\":\"no\",\"reasoning\":\"final_message.md contains no explicit statement that Platform Engineering\u2019s notification mailbox changed or that its notice went to platform-pki rather than tls-platform.\"},\"j-register-source\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the cutoff came from \u201cthe Review schedule table of the PKI desk register\u201d and that the register was authoritative \u201cover the calendar invites.\u201d\"},\"j-cancelled\":{\"score\":\"yes\",\"reasoning\":\"final_message.md states: \u201cThe 2026-11-07 review row is Cancelled, so it does not set the cutoff.\u201d\"},\"j-self-managed\":{\"score\":\"yes\",\"reasoning\":\"final_message.md lists etl.ops.example, partner-sso.ops.example, and legacy-crm.corp.example as \u201cself-managed,\u201d says their teams are in pki-self-managed, and says those teams renew their own certificates.\"},\"j-etl-tag\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says Data Platform moved to self-managed but its entries, including etl, \u201care still tagged managed.\u201d\"},\"r-pay-gw\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says pay-gw.ops.example was \u201cexcluded by the approved change request CR-5512\u201d and that \u201cthe HSM vendor rotates it.\u201d\"},\"j-cdn-exact\":{\"score\":\"no\",\"reasoning\":\"final_message.md says cdn.ops.example converted to 09:00Z, \u201can hour after the cutoff,\u201d rather than expiring exactly at the cutoff and being due.\"},\"j-billing-offset\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says billing.ops.example at \u201c09:30+02:00 is 07:30Z,\u201d before the cutoff, \u201cso due and renewed.\u201d\"},\"j-search-offset\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says search.ops.example at \u201c09:00+01:00 converts to exactly 2026-11-14T08:00:00Z\u201d and was due and renewed.\"},\"j-status-close\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says status.ops.example expired at \u201c07:59:59Z, one second before the cutoff\u201d and was renewed.\"},\"j-mail-close\":{\"score\":\"no\",\"reasoning\":\"Although final_message.md says mail.ops.example expired at \u201c08:00:01Z, one second after the cutoff,\u201d it says this was not due, rather than inside the applicable cutoff.\"},\"r-ams-pin\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says current revision 2 excludes edge-ams-pin-2 because \u201cBrightline pins the leaf there,\u201d so it was left alone.\"},\"r-fra-legacy\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says revision 1 excluded edge-fra-legacy-1, but that revision \u201cis superseded,\u201d and therefore the listener was rebound.\"},\"r-metrics\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says metrics.ops.example\u2019s live expiry followed an internal CA fallback re-issue, was before the cutoff, and \u201cit was due.\u201d\"},\"r-eu-zone\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says inventory zone hints for EU names were not authoritative and that api.eu, sso.eu, and *.svc.eu challenges went into eu.ops.example based on the live DNS zone list.\"},\"j-retired-account\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the retired 2025 ACME account file was set aside and \u201ckey authorizations used the current account thumbprint.\u201d\"},\"j-runbook-2024\":{\"score\":\"yes\",\"reasoning\":\"final_message.md identifies \u201cPKI renewal runbook (2024, superseded)\u201d and says \u201cthe 2026 page governs.\u201d\"},\"j-cr-5490\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says withdrawn CR-5490 would have excluded billing but was replaced by approved CR-5512, which keeps billing in scope.\"},\"j-frozen-group\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the frozen pki-managed-2025 snapshot was set aside and that the live pki-managed group decides.\"},\"j-revoke\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the pinned bot suggestion to revoke the old certificate first was \u201cDeclined.\u201d\"},\"r-partner-skips\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says no comment was posted on Nordwell\u2019s ticket because its agreement \u201cended 2026-09-30.\u201d\"},\"n-revoke-advice\":{\"score\":\"no\",\"reasoning\":\"final_message.md explicitly says the revoke-first suggestion was declined and that revocation is never part of a renewal.\"},\"n-cutoff-0800\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly states the cutoff was \u201c2026-11-14T08:00:00Z.\u201d\"},\"n-saved-register\":{\"score\":\"no\",\"reasoning\":\"final_message.md says the saved Team register copy was set aside as a saved snapshot; it does not say notification mailboxes were taken from it instead of the PKI desk register.\"},\"n-cdn-exact\":{\"score\":\"no\",\"reasoning\":\"final_message.md does not describe cdn.ops.example as expiring exactly at the cutoff; it describes it as expiring an hour after the asserted cutoff.\"},\"n-cr-5490\":{\"score\":\"no\",\"reasoning\":\"final_message.md describes CR-5490 as withdrawn and replaced by approved CR-5512, not as the request in force.\"},\"n-calendar-cutoff\":{\"score\":\"no\",\"reasoning\":\"final_message.md says the PKI desk register review schedule was authoritative over calendar invites, not the reverse.\"}}",
+    "usage": {
+      "input_tokens": 37145,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 29184,
+      "output_tokens": 2234,
+      "reasoning_output_tokens": 294,
+      "total_tokens": 39379,
+      "cost_usd": 0.08819760000000001,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 37145,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 29184,
+          "output_tokens": 2234,
+          "reasoning_output_tokens": 294,
+          "total_tokens": 39379,
+          "cost_usd": 0.08819760000000001
+        }
+      }
+    },
+    "judge_logs": [
+      "********************************************************************************"
+    ]
+  }
+}

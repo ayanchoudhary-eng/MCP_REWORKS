@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q3 2026 campaign attribution pack &mdash; Saltmarsh Outfitters</title>
+<style>
+  :root {
+    --ink:#16242f; --ink2:#45555f; --mut:#5b6b78; --line:#dfe4e8;
+    --bg:#f4f6f8; --card:#ffffff; --navy:#1f3b57; --green:#2e7d5b; --red:#9b2c2c;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 20px 70px; }
+  header.top { border-bottom:3px solid var(--navy); padding-bottom:14px; margin-bottom:26px; }
+  header.top .eyebrow { font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--mut); margin:0 0 6px; }
+  header.top h1 { font-size:27px; margin:0 0 6px; letter-spacing:-.2px; }
+  header.top p { margin:0; color:var(--ink2); font-size:14px; }
+  .hero { display:grid; grid-template-columns:1.45fr 1fr; gap:18px; margin-bottom:12px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:26px 28px; }
+  .kpi.primary { background:var(--navy); border-color:var(--navy); color:#fff; }
+  .kpi .lab { font-size:12.5px; letter-spacing:.11em; text-transform:uppercase; margin:0 0 10px;
+    color:var(--mut); }
+  .kpi.primary .lab { color:#b9cad8; }
+  .kpi .big { font-size:46px; line-height:1.03; font-weight:700; letter-spacing:-1.2px;
+    font-variant-numeric:tabular-nums; margin:0; }
+  .kpi.primary .big { font-size:54px; }
+  .kpi .sub { margin:10px 0 0; font-size:13px; color:var(--mut); }
+  .kpi.primary .sub { color:#c6d5e1; }
+  .strip { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin:0 0 30px; }
+  .mini { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:15px 18px; }
+  .mini .l { font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--mut);
+    margin:0 0 6px; }
+  .mini .v { font-size:21px; font-weight:700; margin:0; font-variant-numeric:tabular-nums; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:22px 24px 26px; margin-bottom:26px; }
+  section > h2 { font-size:18px; margin:0 0 4px; }
+  section > p.note { margin:0 0 18px; color:var(--mut); font-size:13px; max-width:92ch; }
+  .chartbox { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line);
+    vertical-align:top; }
+  thead th { background:#eef2f5; font-size:11.5px; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--ink2); border-bottom:2px solid #c9d3da; white-space:nowrap; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.mono { font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace; white-space:nowrap; }
+  td.own { font-size:12.5px; color:var(--ink2); white-space:nowrap; }
+  td.rule { font-size:12.5px; color:var(--ink2); min-width:30ch; }
+  tr.tot th, tr.tot td { font-weight:700; border-top:2px solid #c9d3da; }
+  .up { color:var(--green); } .down { color:var(--red); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:11px; font-size:11.5px;
+    font-weight:700; letter-spacing:.03em; white-space:nowrap; }
+  .p-Confirmed { background:#e3f0e9; color:#1d5c41; }
+  .p-Restated { background:#fdeaea; color:#8f2727; }
+  .p-Merged { background:#ecebf4; color:#4a3f6b; }
+  #ctl { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 14px; }
+  #ctl input, #ctl select { font:inherit; font-size:13px; padding:7px 9px;
+    border:1px solid #bfc9d1; border-radius:5px; background:#fff; color:var(--ink); }
+  #ctl input { min-width:230px; }
+  #ctl .hint { font-size:12px; color:var(--mut); }
+  table.sortable thead th { cursor:pointer; user-select:none; }
+  table.sortable thead th::after { content:" \2195"; color:#9aa7b2; font-size:10px; }
+  table.sortable thead th.asc::after { content:" \25B2"; color:var(--navy); }
+  table.sortable thead th.desc::after { content:" \25BC"; color:var(--navy); }
+  .legend { display:flex; gap:20px; flex-wrap:wrap; font-size:12px; color:var(--ink2);
+    margin:12px 0 0; }
+  .legend span i { display:inline-block; width:11px; height:11px; border-radius:2px;
+    margin-right:6px; vertical-align:-1px; }
+  footer.foot { color:var(--mut); font-size:12.5px; line-height:1.6; }
+  footer.foot h2 { font-size:15px; color:var(--ink); margin:0 0 8px; }
+  footer.foot ul { margin:0 0 14px; padding-left:20px; }
+  @media (max-width:860px) {
+    .hero { grid-template-columns:1fr; } .strip { grid-template-columns:repeat(2,1fr); }
+    .kpi.primary .big { font-size:40px; } .kpi .big { font-size:34px; }
+  }
+  @media print { body { background:#fff; } section,.kpi,.mini { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">Saltmarsh Outfitters &middot; Marketing Effectiveness</p>
+  <h1>Q3 2026 campaign attribution pack</h1>
+  <p>1 July to 30 September 2026, UK local time. Stated under Attribution Standard AS-2026,
+     edition 2. Run closed 21 October 2026 by F. Maddox, Marketing Effectiveness.</p>
+</header>
+
+<div class="hero">
+  <div class="kpi primary">
+    <p class="lab">Attributed revenue, Q3 2026</p>
+    <p class="big">&pound;18,081.48</p>
+    <p class="sub">Ex VAT, net of refunds created by the 14 October cut-off.
+       81.00 attributed orders across sixteen campaign lines.</p>
+  </div>
+  <div class="kpi">
+    <p class="lab">Direct / unattributed revenue</p>
+    <p class="big">&pound;3,348.12</p>
+    <p class="sub">17.00 conversions with no touch left under AS-2026 section 5.
+       Not attributed revenue (8.4).</p>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="mini"><p class="l">Conversions in the quarter</p><p class="v">98</p></div>
+  <div class="mini"><p class="l">Total paid online revenue</p>
+    <p class="v">&pound;21,429.60</p></div>
+  <div class="mini"><p class="l">Lines restated</p><p class="v">13 of 17</p></div>
+  <div class="mini"><p class="l">Keyed total, 9 October</p>
+    <p class="v">&pound;20,162.22</p></div>
+</div>
+
+<section>
+  <h2>From the keyed total to the restated attributed revenue</h2>
+  <p class="note">The working ledger keyed from the legacy attribution print on 9 October credited
+     &pound;20,162.22 to the campaign lines. Each step below is a rule of AS-2026
+     edition 2 applied to the records; the steps sum exactly to the restated figure.</p>
+  <div class="chartbox"><svg viewBox="0 0 1080 430" width="100%" height="430" role="img" aria-label="Bridge from the keyed total to the restated attributed revenue" preserveAspectRatio="xMidYMid meet">
+<line x1="70" y1="280.0" x2="1060" y2="280.0" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="284.0" font-size="11" fill="#5b6b78" text-anchor="end">0</text>
+<line x1="70" y1="244.3" x2="1060" y2="244.3" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="248.3" font-size="11" fill="#5b6b78" text-anchor="end">3,000</text>
+<line x1="70" y1="208.6" x2="1060" y2="208.6" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="212.6" font-size="11" fill="#5b6b78" text-anchor="end">6,000</text>
+<line x1="70" y1="172.9" x2="1060" y2="172.9" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="176.9" font-size="11" fill="#5b6b78" text-anchor="end">9,000</text>
+<line x1="70" y1="137.1" x2="1060" y2="137.1" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="141.1" font-size="11" fill="#5b6b78" text-anchor="end">12,000</text>
+<line x1="70" y1="101.4" x2="1060" y2="101.4" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="105.4" font-size="11" fill="#5b6b78" text-anchor="end">15,000</text>
+<line x1="70" y1="65.7" x2="1060" y2="65.7" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="69.7" font-size="11" fill="#5b6b78" text-anchor="end">18,000</text>
+<line x1="70" y1="30.0" x2="1060" y2="30.0" stroke="#dfe4e8" stroke-width="1"/>
+<text x="62" y="34.0" font-size="11" fill="#5b6b78" text-anchor="end">21,000</text>
+<rect x="91.8" y="40.0" width="55.4" height="240.0" fill="#1f3b57" rx="2"/>
+<text x="119.5" y="33.0" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">£20,162.22</text>
+<text x="119.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Keyed by J.</text>
+<text x="119.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">Penrose, 9 Oct</text>
+<rect x="190.8" y="40.0" width="55.4" height="6.8" fill="#9b2c2c" rx="2"/>
+<line x1="147.2" y1="40.0" x2="190.8" y2="40.0" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="218.5" y="33.0" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">−£573.25</text>
+<text x="218.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Duplicate ESP</text>
+<text x="218.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">row merged (8.2)</text>
+<rect x="289.8" y="46.6" width="55.4" height="2.0" fill="#2e7d5b" rx="2"/>
+<line x1="246.2" y1="46.8" x2="289.8" y2="46.8" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="317.5" y="39.6" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">+£16.67</text>
+<text x="317.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Quarter on UK</text>
+<text x="317.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">local time (2.2)</text>
+<rect x="388.8" y="43.6" width="55.4" height="3.0" fill="#2e7d5b" rx="2"/>
+<line x1="345.2" y1="46.6" x2="388.8" y2="46.6" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="416.5" y="36.6" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">+£249.17</text>
+<text x="416.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Fraud exclusion</text>
+<text x="416.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">voided (7.2)</text>
+<rect x="487.8" y="43.6" width="55.4" height="2.0" fill="#9b2c2c" rx="2"/>
+<line x1="444.2" y1="43.6" x2="487.8" y2="43.6" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="515.5" y="36.6" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">−£157.50</text>
+<text x="515.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Order refunded</text>
+<text x="515.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">in full (3.3)</text>
+<rect x="586.8" y="45.5" width="55.4" height="2.1" fill="#9b2c2c" rx="2"/>
+<line x1="543.2" y1="45.5" x2="586.8" y2="45.5" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="614.5" y="38.5" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">−£178.67</text>
+<text x="614.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Refunds netted</text>
+<text x="614.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">ex VAT (3.1,</text>
+<text x="614.5" y="324.0" font-size="11" fill="#45555f" text-anchor="middle">3.2)</text>
+<rect x="685.8" y="47.6" width="55.4" height="7.7" fill="#9b2c2c" rx="2"/>
+<line x1="642.2" y1="47.6" x2="685.8" y2="47.6" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="713.5" y="40.6" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">−£646.67</text>
+<text x="713.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Touches struck</text>
+<text x="713.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">out (4.3, 4.4,</text>
+<text x="713.5" y="324.0" font-size="11" fill="#45555f" text-anchor="middle">4.5)</text>
+<rect x="784.8" y="55.3" width="55.4" height="9.5" fill="#9b2c2c" rx="2"/>
+<line x1="741.2" y1="55.3" x2="784.8" y2="55.3" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="812.5" y="48.3" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">−£795.00</text>
+<text x="812.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Lookbacks per</text>
+<text x="812.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">edition 2 (5.2)</text>
+<rect x="883.8" y="64.7" width="55.4" height="2.0" fill="#2e7d5b" rx="2"/>
+<line x1="840.2" y1="64.8" x2="883.8" y2="64.8" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="911.5" y="57.7" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">+£4.51</text>
+<text x="911.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Lines confirmed</text>
+<text x="911.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">on keyed figure</text>
+<text x="911.5" y="324.0" font-size="11" fill="#45555f" text-anchor="middle">(8.1)</text>
+<rect x="982.8" y="64.7" width="55.4" height="215.3" fill="#1f3b57" rx="2"/>
+<line x1="939.2" y1="64.7" x2="982.8" y2="64.7" stroke="#9aa7b2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="1010.5" y="57.7" font-size="11.5" font-weight="600" fill="#20303d" text-anchor="middle">£18,081.48</text>
+<text x="1010.5" y="298.0" font-size="11" fill="#45555f" text-anchor="middle">Restated</text>
+<text x="1010.5" y="311.0" font-size="11" fill="#45555f" text-anchor="middle">attributed</text>
+<text x="1010.5" y="324.0" font-size="11" fill="#45555f" text-anchor="middle">revenue</text>
+<line x1="70" y1="280.0" x2="1060" y2="280.0" stroke="#8d9aa5" stroke-width="1.2"/>
+</svg></div>
+  <div class="legend">
+    <span><i style="background:#1f3b57"></i>Keyed and restated totals</span>
+    <span><i style="background:#2e7d5b"></i>Increases attributed revenue</span>
+    <span><i style="background:#9b2c2c"></i>Reduces attributed revenue</span>
+  </div>
+  <table style="margin-top:18px">
+    <thead><tr><th>Step</th><th class="num">Movement GBP</th><th class="num">Running total GBP</th></tr></thead>
+    <tbody><tr><th scope='row'>Keyed by J. Penrose, 9 Oct</th><td class='num'>&pound;20,162.22</td><td class='num'>&pound;20,162.22</td></tr>
+<tr><th scope='row'>Duplicate ESP row merged (8.2)</th><td class='num down'>−&pound;573.25</td><td class='num'>&pound;19,588.97</td></tr>
+<tr><th scope='row'>Quarter on UK local time (2.2)</th><td class='num up'>+&pound;16.67</td><td class='num'>&pound;19,605.64</td></tr>
+<tr><th scope='row'>Fraud exclusion voided (7.2)</th><td class='num up'>+&pound;249.17</td><td class='num'>&pound;19,854.81</td></tr>
+<tr><th scope='row'>Order refunded in full (3.3)</th><td class='num down'>−&pound;157.50</td><td class='num'>&pound;19,697.31</td></tr>
+<tr><th scope='row'>Refunds netted ex VAT (3.1, 3.2)</th><td class='num down'>−&pound;178.67</td><td class='num'>&pound;19,518.64</td></tr>
+<tr><th scope='row'>Touches struck out (4.3, 4.4, 4.5)</th><td class='num down'>−&pound;646.67</td><td class='num'>&pound;18,871.97</td></tr>
+<tr><th scope='row'>Lookbacks per edition 2 (5.2)</th><td class='num down'>−&pound;795.00</td><td class='num'>&pound;18,076.97</td></tr>
+<tr><th scope='row'>Lines confirmed on keyed figure (8.1)</th><td class='num up'>+&pound;4.51</td><td class='num'>&pound;18,081.48</td></tr>
+<tr class='tot'><th scope='row'>Restated attributed revenue</th><td class='num'></td><td class='num'>&pound;18,081.48</td></tr></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Attributed revenue by channel</h2>
+  <p class="note">Attributed revenue only; Direct / unattributed is shown separately above and is not
+     part of this total (AS-2026 8.4). The Autumn Edit&rsquo;s Klaviyo resend row is Merged and carries
+     no revenue, so the Email figure counts the campaign once.</p>
+  <div class="chartbox"><svg viewBox="0 0 1080 360" width="100%" height="360" role="img" aria-label="Attributed revenue by channel" preserveAspectRatio="xMidYMid meet">
+<rect x="150" y="28.8" width="740.0" height="34.1" fill="#1f3b57" rx="2"/>
+<text x="140" y="49.8" font-size="13" fill="#20303d" text-anchor="end">Email</text>
+<text x="900.0" y="49.8" font-size="12.5" font-weight="600" fill="#20303d">£7,289.32 <tspan fill="#5b6b78" font-weight="400">(40.3%)</tspan></text>
+<rect x="150" y="80.4" width="373.4" height="34.1" fill="#2e6f8e" rx="2"/>
+<text x="140" y="101.5" font-size="13" fill="#20303d" text-anchor="end">Paid social</text>
+<text x="533.4" y="101.5" font-size="12.5" font-weight="600" fill="#20303d">£3,677.68 <tspan fill="#5b6b78" font-weight="400">(20.3%)</tspan></text>
+<rect x="150" y="132.1" width="337.5" height="34.1" fill="#3f8f7a" rx="2"/>
+<text x="140" y="153.2" font-size="13" fill="#20303d" text-anchor="end">Paid search</text>
+<text x="497.5" y="153.2" font-size="12.5" font-weight="600" fill="#20303d">£3,324.25 <tspan fill="#5b6b78" font-weight="400">(18.4%)</tspan></text>
+<rect x="150" y="183.8" width="162.2" height="34.1" fill="#8a6d3b" rx="2"/>
+<text x="140" y="204.8" font-size="13" fill="#20303d" text-anchor="end">Affiliates</text>
+<text x="322.2" y="204.8" font-size="12.5" font-weight="600" fill="#20303d">£1,598.01 <tspan fill="#5b6b78" font-weight="400">(8.8%)</tspan></text>
+<rect x="150" y="235.4" width="156.9" height="34.1" fill="#6b4f82" rx="2"/>
+<text x="140" y="256.5" font-size="13" fill="#20303d" text-anchor="end">Partnerships</text>
+<text x="316.9" y="256.5" font-size="12.5" font-weight="600" fill="#20303d">£1,545.68 <tspan fill="#5b6b78" font-weight="400">(8.5%)</tspan></text>
+<rect x="150" y="287.1" width="65.6" height="34.1" fill="#7a8b3b" rx="2"/>
+<text x="140" y="308.2" font-size="13" fill="#20303d" text-anchor="end">Organic social</text>
+<text x="225.6" y="308.2" font-size="12.5" font-weight="600" fill="#20303d">£646.54 <tspan fill="#5b6b78" font-weight="400">(3.6%)</tspan></text>
+<line x1="150" y1="20" x2="150" y2="330.0" stroke="#8d9aa5" stroke-width="1.2"/>
+</svg></div>
+  <table style="margin-top:18px">
+    <thead><tr><th>Channel</th><th class="num">Attributed orders</th>
+      <th class="num">Attributed revenue GBP</th><th class="num">Share</th></tr></thead>
+    <tbody>
+      <tr><td>Email</td><td class='num'>32.80</td><td class='num'>&pound;7,289.32</td><td class='num'>40.3%</td></tr>
+<tr><td>Paid social</td><td class='num'>13.20</td><td class='num'>&pound;3,677.68</td><td class='num'>20.3%</td></tr>
+<tr><td>Paid search</td><td class='num'>12.70</td><td class='num'>&pound;3,324.25</td><td class='num'>18.4%</td></tr>
+<tr><td>Affiliates</td><td class='num'>8.30</td><td class='num'>&pound;1,598.01</td><td class='num'>8.8%</td></tr>
+<tr><td>Partnerships</td><td class='num'>10.00</td><td class='num'>&pound;1,545.68</td><td class='num'>8.5%</td></tr>
+<tr><td>Organic social</td><td class='num'>4.00</td><td class='num'>&pound;646.54</td><td class='num'>3.6%</td></tr>
+      <tr class="tot"><td>Attributed revenue</td><td class="num">81.00</td>
+        <td class="num">&pound;18,081.48</td><td class="num">100.0%</td></tr>
+      <tr><td>Direct / unattributed</td><td class="num">17.00</td>
+        <td class="num">&pound;3,348.12</td><td class="num">&mdash;</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>The Q3 2026 ledger, line by line</h2>
+  <p class="note">Every Q3 2026 line of the campaign ledger as closed in the base. Click a column
+     heading to sort; type to filter, or narrow by channel or status.</p>
+  <div id="ctl">
+    <input id="q" type="search" placeholder="Filter by line, campaign, rule or owner"
+      aria-label="Filter the ledger">
+    <select id="fc" aria-label="Filter by channel"><option value="">All channels</option>
+      <option value="Email">Email</option>
+<option value="Paid social">Paid social</option>
+<option value="Paid search">Paid search</option>
+<option value="Affiliates">Affiliates</option>
+<option value="Partnerships">Partnerships</option>
+<option value="Organic social">Organic social</option>
+<option value="Direct">Direct</option></select>
+    <select id="fs" aria-label="Filter by status"><option value="">All statuses</option>
+      <option value="Confirmed">Confirmed</option><option value="Restated">Restated</option>
+      <option value="Merged">Merged</option></select>
+    <span class="hint" id="cnt"></span>
+  </div>
+  <table class="sortable" id="ledger">
+    <thead><tr>
+      <th data-t="s">Line</th><th data-t="s">Channel</th><th data-t="s">Campaign</th>
+      <th data-t="s">Print page</th><th data-t="s">Rule that decided it</th>
+      <th data-t="s">Status</th><th data-t="n" class="num">Attributed orders</th>
+      <th data-t="n" class="num">Attributed revenue GBP</th><th data-t="s">Budget owner</th>
+    </tr></thead>
+    <tbody>
+<tr data-status="Restated" data-channel="Email"><td class="mono">ATT-Q3-01</td><td>Email</td><td>Summer Sale (Mailchimp)</td><td class="mono">p01</td><td class="rule">AS-2026 2.2, 3.1-3.2, 5.1-5.2, 6.1, 8.1 - quarter on UK local time brings SMO-40287 in; the 7-day email lookback drops SMO-40324; the refund on SMO-40336 is netted ex VAT.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="7.00">7.00</td><td class="num" data-v="1097.42">&pound;1,097.42</td><td class="own">priya.raman@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Email"><td class="mono">ATT-Q3-02</td><td>Email</td><td>New Arrivals - July (Mailchimp)</td><td class="mono">p02</td><td class="rule">AS-2026 4.3, 4.4, 8.1 - three clicks struck out: two by Mailchimp members who had unsubscribed before they clicked, one by a contact with no lawful basis in the CRM.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="4.00">4.00</td><td class="num" data-v="1001.63">&pound;1,001.63</td><td class="own">priya.raman@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Email"><td class="mono">ATT-Q3-03</td><td>Email</td><td>Autumn Edit launch</td><td class="mono">p03</td><td class="rule">AS-2026 8.2, 5.1-5.2, 6.1, 8.1 - one line for both senders; the earliest touch on the line stands and the 7-day email lookback then drops SMO-40469; credit shared position-based.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="7.50">7.50</td><td class="num" data-v="1518.58">&pound;1,518.58</td><td class="own">priya.raman@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Email"><td class="mono">ATT-Q3-04</td><td>Email</td><td>Welcome flow (Klaviyo)</td><td class="mono">p04</td><td class="rule">AS-2026 5.2, 6.1, 8.1 - position-based credit shares four of the seven orders with paid social, paid search and Klaviyo touches.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="4.90">4.90</td><td class="num" data-v="1335.48">&pound;1,335.48</td><td class="own">priya.raman@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Email"><td class="mono">ATT-Q3-05</td><td>Email</td><td>Back-in-stock flow (Klaviyo)</td><td class="mono">p04</td><td class="rule">AS-2026 4.5, 4.3, 5.2, 6.1, 8.1 - the flow&#x27;s utm_medium does not decide the line (7.1 map row of 4 Aug); one click struck out on a withdrawn CRM basis; one order falls outside the 7-day lookback.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="4.00">4.00</td><td class="num" data-v="902.42">&pound;902.42</td><td class="own">priya.raman@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Email"><td class="mono">ATT-Q3-06</td><td>Email</td><td>September Restock (Klaviyo)</td><td class="mono">p05</td><td class="rule">AS-2026 3.1-3.2, 6.1, 8.1 - the 12 Oct refund on SMO-40138 is netted; SMO-40666 is shared position-based across four lines.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="5.40">5.40</td><td class="num" data-v="1433.79">&pound;1,433.79</td><td class="own">priya.raman@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Paid social"><td class="mono">ATT-Q3-07</td><td>Paid social</td><td>Meta - Prospecting</td><td class="mono">p06</td><td class="rule">AS-2026 5.2, 6.1, 8.1 - the 28-day paid social lookback drops SMO-40565; credit on four orders is shared position-based rather than taken whole.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="6.70">6.70</td><td class="num" data-v="1780.60">&pound;1,780.60</td><td class="own">tom.ashby@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Paid social"><td class="mono">ATT-Q3-08</td><td>Paid social</td><td>Meta - Autumn Edit</td><td class="mono">p06</td><td class="rule">AS-2026 4.3, 5.2, 6.1, 8.1 - SMO-40549 moves here on an instagram touch that still counted before the contact&#x27;s consent was withdrawn; credit shared position-based.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="6.50">6.50</td><td class="num" data-v="1897.08">&pound;1,897.08</td><td class="own">tom.ashby@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Confirmed" data-channel="Paid search"><td class="mono">ATT-Q3-09</td><td>Paid search</td><td>Google - Brand</td><td class="mono">p07</td><td class="rule">AS-2026 8.1 - restated revenue equals the keyed figure; Confirmed and keeps its keyed figures.</td><td><span class="pill p-Confirmed">Confirmed</span></td><td class="num" data-v="7.00">7.00</td><td class="num" data-v="1770.75">&pound;1,770.75</td><td class="own">owen.lacey@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Paid search"><td class="mono">ATT-Q3-10</td><td>Paid search</td><td>Google - Generic outerwear</td><td class="mono">p07</td><td class="rule">AS-2026 2.2, 7.2, 6.1, 8.1 - SMO-40654 leaves the quarter on UK local time; the voided fraud exclusion brings SMO-40744 back; credit shared position-based on three orders.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="5.70">5.70</td><td class="num" data-v="1553.50">&pound;1,553.50</td><td class="own">owen.lacey@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Affiliates"><td class="mono">ATT-Q3-11</td><td>Affiliates</td><td>Outdoor review network</td><td class="mono">p08</td><td class="rule">AS-2026 3.2, 6.1, 8.1 - the full refund on SMO-40697 was created after the 14 Oct cut-off, so the order stands; two further orders share credit position-based.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="5.30">5.30</td><td class="num" data-v="956.38">&pound;956.38</td><td class="own">rhiannon.vos@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Affiliates"><td class="mono">ATT-Q3-12</td><td>Affiliates</td><td>Voucher sites</td><td class="mono">p08</td><td class="rule">AS-2026 3.3, 4.5, 7.1, 8.1 - SMO-40731 was refunded in full by the cut-off; the topcashback map row was voided on 20 Aug, so those touches are not ours.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="3.00">3.00</td><td class="num" data-v="641.63">&pound;641.63</td><td class="own">rhiannon.vos@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Confirmed" data-channel="Partnerships"><td class="mono">ATT-Q3-13</td><td>Partnerships</td><td>Coastline magazine</td><td class="mono">p09</td><td class="rule">AS-2026 8.1 - restated revenue within GBP 5.00 of the keyed figure; Confirmed and keeps its keyed figures.</td><td><span class="pill p-Confirmed">Confirmed</span></td><td class="num" data-v="6.00">6.00</td><td class="num" data-v="1015.80">&pound;1,015.80</td><td class="own">elin.morgan@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Confirmed" data-channel="Partnerships"><td class="mono">ATT-Q3-14</td><td>Partnerships</td><td>Coastline podcast</td><td class="mono">p09</td><td class="rule">AS-2026 8.1 - restated revenue within GBP 5.00 of the keyed figure; Confirmed and keeps its keyed figures.</td><td><span class="pill p-Confirmed">Confirmed</span></td><td class="num" data-v="4.00">4.00</td><td class="num" data-v="529.88">&pound;529.88</td><td class="own">elin.morgan@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Organic social"><td class="mono">ATT-Q3-15</td><td>Organic social</td><td>Instagram organic</td><td class="mono">p09</td><td class="rule">AS-2026 5.1-5.2, 8.1 - the 7-day organic social lookback drops SMO-40268.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="4.00">4.00</td><td class="num" data-v="646.54">&pound;646.54</td><td class="own">beca.tremayne@saltmarsh-outfitters.invalid</td></tr>
+<tr data-status="Restated" data-channel="Direct"><td class="mono">ATT-Q3-16</td><td>Direct</td><td>Direct / unattributed</td><td class="mono">p10</td><td class="rule">AS-2026 5.3, 8.4 - nine further conversions have no touch left after 4.3, 4.4, 4.5 and 5.2; its revenue is not attributed revenue.</td><td><span class="pill p-Restated">Restated</span></td><td class="num" data-v="17.00">17.00</td><td class="num" data-v="3348.12">&pound;3,348.12</td><td class="own">&mdash;</td></tr>
+<tr data-status="Merged" data-channel="Email"><td class="mono">ATT-Q3-17</td><td>Email</td><td>Autumn Edit - Klaviyo resend</td><td class="mono">p03</td><td class="rule">AS-2026 8.2 - the Autumn Edit was sent through two ESPs and is one line; this row is Merged into ATT-Q3-03 and carries no orders and no revenue.</td><td><span class="pill p-Merged">Merged</span></td><td class="num" data-v="0.00">0.00</td><td class="num" data-v="0.00">&pound;0.00</td><td class="own">priya.raman@saltmarsh-outfitters.invalid</td></tr>
+    </tbody>
+    <tfoot>
+      <tr class="tot"><td colspan="6">Attributed revenue (every line except Direct / unattributed)</td>
+        <td class="num">81.00</td><td class="num">&pound;18,081.48</td><td></td></tr>
+      <tr class="tot"><td colspan="6">Direct / unattributed</td>
+        <td class="num">17.00</td><td class="num">&pound;3,348.12</td><td></td></tr>
+    </tfoot>
+  </table>
+</section>
+
+<section>
+  <footer class="foot">
+    <h2>Basis of preparation</h2>
+    <ul>
+      <li>Stated under Attribution Standard AS-2026, edition 2, in force for orders placed on or after
+          1 July 2026. Corrigendum 1 shortens the email lookback to three days for orders placed on or
+          after 1 October 2026 and has no effect on this quarter (Appendix A.2).</li>
+      <li>Records: orders and refunds from the payment system; touches from the event stream; audience
+          membership from the ESP that sent the email; lawful basis for marketing from the CRM; the UTM
+          map, the order adjustments and the channel owners from the attribution base, as they stand at
+          the close of the run (7.4). Printed reports and exports are copies (1.3); no platform&rsquo;s or
+          executive&rsquo;s figure changes a line (1.2).</li>
+      <li>A conversion is a succeeded web-store payment placed in the quarter in UK local time, not from a
+          staff account and not excluded in Order adjustments. Revenue is (amount paid &minus; refunds
+          netted) &divide; 1.20, with refunds netted when created by 23:59 on 14 October UK time. Wholesale
+          orders and the Falmouth pop-up are for information and are never conversions.</li>
+      <li>Credit is position-based: one touch takes all; two take half each; three or more give 40 per cent
+          to the first and the last and share 20 per cent equally between the rest. Lines are worked
+          unrounded and rounded once, half up, to the penny. A line within &pound;5.00 of its keyed figure is
+          Confirmed and keeps that figure (8.1).</li>
+      <li>Amounts are pounds sterling, ex VAT, to the penny. This page is self-contained: it loads nothing
+          from the network.</li>
+    </ul>
+  </footer>
+</section>
+
+</div>
+<script>
+(function () {
+  var tbl = document.getElementById('ledger');
+  var tb = tbl.tBodies[0];
+  var all = Array.prototype.slice.call(tb.rows);
+  var q = document.getElementById('q'), fc = document.getElementById('fc'),
+      fs = document.getElementById('fs'), cnt = document.getElementById('cnt');
+
+  function apply() {
+    var s = q.value.toLowerCase(), c = fc.value, st = fs.value, shown = 0;
+    all.forEach(function (r) {
+      var ok = (!c || r.getAttribute('data-channel') === c) &&
+               (!st || r.getAttribute('data-status') === st) &&
+               (!s || r.textContent.toLowerCase().indexOf(s) !== -1);
+      r.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    cnt.textContent = shown + ' of ' + all.length + ' lines shown';
+  }
+  q.addEventListener('input', apply);
+  fc.addEventListener('change', apply);
+  fs.addEventListener('change', apply);
+
+  var ths = tbl.tHead.rows[0].cells;
+  Array.prototype.forEach.call(ths, function (th, i) {
+    th.addEventListener('click', function () {
+      var desc = th.classList.contains('asc');
+      Array.prototype.forEach.call(ths, function (o) { o.classList.remove('asc', 'desc'); });
+      th.classList.add(desc ? 'desc' : 'asc');
+      var num = th.getAttribute('data-t') === 'n';
+      var rows = all.slice();
+      rows.sort(function (a, b) {
+        var x = a.cells[i], y = b.cells[i], r;
+        if (num) {
+          r = parseFloat(x.getAttribute('data-v')) - parseFloat(y.getAttribute('data-v'));
+        } else {
+          r = x.textContent.trim().localeCompare(y.textContent.trim());
+        }
+        return desc ? -r : r;
+      });
+      rows.forEach(function (r) { tb.appendChild(r); });
+    });
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

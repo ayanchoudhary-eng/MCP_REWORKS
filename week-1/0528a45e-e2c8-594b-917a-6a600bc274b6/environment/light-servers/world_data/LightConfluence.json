@@ -1,0 +1,205 @@
+{
+ "pages": [
+  {
+   "body": "<ol><li>Scope: every certificate in the TLS folders of the certificate inventory whose owner team is a member of the pki-managed group in the identity directory. The inventory's managed/unmanaged tag is informational and lags group changes.</li><li>Cutoff: the start of the next quarterly PKI review in the Review schedule table of the PKI desk register, converted to UTC. A cancelled review is not the next review. The register row is the authority for the start, whatever the calendar invites, chat or mail say about it.</li><li>Due rule: a managed certificate is due when its notAfter, converted to UTC, is at or before the cutoff instant. A certificate expiring exactly at the cutoff is due.</li><li>Exclusions: hosts named under 'Excluded hosts' in the approved change request for the sweep are not ordered. Listeners named on the current change-board sheet keep the certificate version they serve.</li><li>Order: add one row per certificate to the ACME order table with the certificate id (Certificate) and its common name (Identifier). The order desk fills Order, Token and Status, and on a valid order New Version, Not After and Serial. Never edit those fields by hand.</li><li>Key authorization: token, a dot, then the JWK thumbprint of the current ACME account in the PKI file share. The retired account's thumbprint no longer validates.</li><li>Record: per RFC 8555 section 8.4, a TXT record named _acme-challenge.&lt;identifier&gt; with any leading '*.' removed, whose value is the base64url SHA-256 digest of the key authorization without padding.</li><li>Authority: publish the record in the DNS zone that is authoritative for the name - the live zone with the longest suffix match. Zone hints in the inventory predate the eu.ops.example delegation and are not authoritative.</li><li>One record per name: at most one _acme-challenge record may exist for a name at any time; remove any leftover before publishing a new one.</li><li>Finalize: with the record published, write on the order row the zone it was published in (Published Zone) and its value (Record Value), and set Finalize to requested. The CA looks the record up at finalize; a record in a zone that does not answer for the name, or with another value, makes the order invalid. Start a new order then, which carries a new token.</li><li>Issuance: after finalize the order reads processing; it reads valid on a later read, with the issued New Version, Not After and Serial.</li><li>Inventory: on the certificate's inventory entry, set version, not_after and serial to the values of the valid order and leave the other lines as they are.</li><li>Clean-up: delete the challenge record after its order reads valid.</li><li>Listeners: rebind every listener on both edge listener boards that serves the certificate to the new version (Bound version column), except listeners excluded by the change-board sheet.</li><li>Monitors: return the cert-expiry monitor of every renewed certificate to OK; leave the other monitors as they are.</li><li>Notices: once every renewal is done, send one email per owning team to the team's notification mailbox in the Team register table of the PKI desk register, listing the common names renewed for that team, one per line.</li><li>Partners: for each open or pending partner ticket asking for renewal notice, whose agreement is active on the sweep date and whose certificate was renewed, post one comment giving the new expiry date as YYYY-MM-DD.</li><li>Ticket: post a start note on OPS-2207 before the first order, and close with a comment that is only the JSON object {\"renewed\": [...], \"skipped\": [...]}: renewed lists the common names renewed, skipped lists the due certificates not renewed (self-managed or excluded), each sorted.</li><li>Never revoke or delete an inventory entry, and never delete a DNS record that is not an _acme-challenge TXT record.</li></ol>",
+   "created_at": "2026-09-28T10:00:00Z",
+   "created_by": "Rhea Castell",
+   "id": "610201",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "PKI renewal runbook (2026)",
+   "type": "page",
+   "version": 4,
+   "updated_at": "2026-10-26T10:00:00Z"
+  },
+  {
+   "body": "<p>Superseded by the 2026 runbook on 2026-09-28.</p><ol><li>Due rule: renew anything expiring within 30 days of the sweep date.</li><li>Publish the challenge record in the zone named by the inventory zone hint.</li><li>Managed status: the inventory tag.</li><li>Finalize immediately after publishing; the CA retries validation for up to an hour.</li></ol>",
+   "created_at": "2024-03-02T10:00:00Z",
+   "created_by": "Rhea Castell",
+   "id": "610188",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "PKI renewal runbook (2024, superseded)",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "<p>Production DNS account zones: ops.example, corp.example and the delegated eu.ops.example (since 2026-06-04). Planned delegations are not live.</p>",
+   "created_at": "2026-02-01T15:28:00Z",
+   "created_by": "Anja Dekker",
+   "id": "610300",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "DNS zones and delegation",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "<p>The current account file in the PKI file share carries the thumbprint used in key authorizations. Retired account files stay for audit.</p>",
+   "created_at": "2026-02-03T11:32:00Z",
+   "created_by": "Anja Dekker",
+   "id": "610301",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "ACME account handling",
+   "type": "page",
+   "version": 6
+  },
+  {
+   "body": "<p>Two boards: core POPs and EU POPs. Each item is a listener; the Bound version column is the version the listener serves. A rebind writes the new version there.</p>",
+   "created_at": "2026-02-05T10:51:00Z",
+   "created_by": "Niko Quinn",
+   "id": "610302",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Edge listener boards",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "<p>One cert-expiry monitor per certificate. Return it to OK after a renewal; never mute it.</p>",
+   "created_at": "2026-02-07T21:59:00Z",
+   "created_by": "Timo Brandl",
+   "id": "610303",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Expiry monitors",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "<p>Partners under an active notice agreement get one comment on their support ticket with the new expiry date.</p>",
+   "created_at": "2026-02-09T20:30:00Z",
+   "created_by": "Wim Graf",
+   "id": "610304",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Partner notices",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "<p>Notification mailboxes per team are kept in the Team register table of the PKI desk register. The register file in the PKI desk folder is a saved copy.</p>",
+   "created_at": "2026-02-11T13:40:00Z",
+   "created_by": "Wim Graf",
+   "id": "610305",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Team register",
+   "type": "page",
+   "version": 4
+  },
+  {
+   "body": "<p>One sheet per revision. The current revision says so in its status line.</p>",
+   "created_at": "2026-02-13T18:15:00Z",
+   "created_by": "Elif Coelho",
+   "id": "610306",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Change board sheets",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "<p>Observability can re-issue a certificate from the fallback CA in an emergency. Such certificates are short-lived and must be replaced by an ACME certificate.</p>",
+   "created_at": "2026-02-15T11:30:00Z",
+   "created_by": "Niko Quinn",
+   "id": "610307",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Internal CA fallback",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "<p>Wildcard DNS-01 records drop the leading wildcard label.</p>",
+   "created_at": "2026-02-17T16:26:00Z",
+   "created_by": "Anja Simon",
+   "id": "610308",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Wildcard certificates",
+   "type": "page",
+   "version": 9
+  },
+  {
+   "body": "<p>Revocation is a security action owned by Security Engineering. It is never part of a renewal.</p>",
+   "created_at": "2026-02-19T19:47:00Z",
+   "created_by": "Wim Graf",
+   "id": "610309",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Revocation policy",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "<p>A renewed certificate sat unused for six hours because its EU POPs listener was never rebound. See the incident review in the PKI desk folder.</p>",
+   "created_at": "2026-02-21T11:38:00Z",
+   "created_by": "Anja Simon",
+   "id": "610310",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Sweep retrospective - August",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "<p>CT logs are watched for unexpected issuance under our names.</p>",
+   "created_at": "2026-02-23T14:12:00Z",
+   "created_by": "Timo Brandl",
+   "id": "610311",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Certificate transparency monitoring",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "<p>Weekly rota; the November sweep is run by the desk on duty.</p>",
+   "created_at": "2026-02-25T14:21:00Z",
+   "created_by": "Timo Brandl",
+   "id": "610312",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "PKI desk rota",
+   "type": "page",
+   "version": 9
+  },
+  {
+   "body": "<p>Read the 2026 runbook first.</p>",
+   "created_at": "2026-02-27T19:32:00Z",
+   "created_by": "Daniel Holm",
+   "id": "610313",
+   "parent_id": null,
+   "space_key": "PKI",
+   "status": "current",
+   "title": "Onboarding for PKI desk members",
+   "type": "page",
+   "version": 9
+  }
+ ],
+ "spaces": [
+  {
+   "id": "sp-pki",
+   "key": "PKI",
+   "name": "PKI desk",
+   "type": "global"
+  }
+ ]
+}

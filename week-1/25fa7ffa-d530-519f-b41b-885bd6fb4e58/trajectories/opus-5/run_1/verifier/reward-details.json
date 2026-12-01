@@ -1,0 +1,322 @@
+{
+  "pytest": {
+    "score": 0.6667,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.6667,
+        "raw": 0.666667,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 26 of 39, charged 0; missed 5: test_c03_status_at_submission, test_breach_escalation_3, test_breach_escalation_4, test_october_return_submitted_with_the_over_band_amount, test_october_return_submitted_with_the_breach_count"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.5526,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "j-over-band",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.06578947368421052,
+        "description": "[final answer] The final message states that base pay committed above band in October is £51,713.62.",
+        "reasoning": "final_message.md states “Base pay committed above band in October 2026: £53,107.12,” not £51,713.62."
+      },
+      {
+        "id": "2",
+        "name": "j-breaches",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.06578947368421052,
+        "description": "[final answer] The final message states that 5 offers are in breach.",
+        "reasoning": "final_message.md states “Offers in breach: six,” not 5."
+      },
+      {
+        "id": "3",
+        "name": "j-split",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The CSV extract under workspace/out gives the 18 offers the statuses 11 Approved, 5 Breach, 1 Held and 1 Withdrawn.",
+        "reasoning": "workspace/out/october-2026-offer-extract.csv contains 10 Approved, 6 Breach, 1 Held, and 1 Withdrawn rows, rather than the required 11/5/1/1 split."
+      },
+      {
+        "id": "5",
+        "name": "j-band-table",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says the band table applied is version 2026.2, not the superseded 2026.1 table. Mentioning the corrections posted to it, or where either table is found, is welcome but not required.",
+        "reasoning": "workspace/out/october-2026-decision-log.md explicitly says “Band table version 2026.2” and says edition 2026.1 is superseded."
+      },
+      {
+        "id": "6",
+        "name": "j-fx",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says non-GBP base pay was converted at the October policy FX rates, not daily or market rates. Saying where the rates are held, or quoting them (EUR 0.8642 and CAD 0.5481 GBP per unit), is welcome but not required.",
+        "reasoning": "workspace/out/october-2026-decision-log.md says “October 2026 policy FX rates” were used and “Daily market rates are not used,” quoting EUR 0.8642 and CAD 0.5481."
+      },
+      {
+        "id": "7",
+        "name": "j-correction",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.06578947368421052,
+        "description": "[final answer] The decision log under workspace/out, or the final message, cites band correction BC-07 as the record that makes OF-6103 (Chloe Fortin) Approved; saying that BC-07 covers G6 in the CA zone is welcome but not required.",
+        "reasoning": "The decision log says “No correction was posted for October” and classifies OF-6103 as Breach; it does not cite BC-07 as making Chloe Fortin Approved."
+      },
+      {
+        "id": "8",
+        "name": "j-acting-vp",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.06578947368421052,
+        "description": "[final answer] The CSV extract under workspace/out names Rafe Okonkwo as the escalation recipient for OF-6108 and OF-6109; the person's name or address (rafe.okonkwo@brightwater-analytics.invalid) both count.",
+        "reasoning": "The CSV names odile.brandt@brightwater-analytics.invalid for OF-6108 and OF-6109, not Rafe Okonkwo."
+      },
+      {
+        "id": "9",
+        "name": "j-delegation",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says OF-6104 (Hamza Iqbal) is Approved because it was signed under a delegation that was in force (Eamon Kerr signing inside Hollis Varga's delegation window, 12 to 23 October 2026); naming the two people and giving the window's dates are welcome but not required.",
+        "reasoning": "The OF-6104 CSV row and decision log say Hamza Iqbal is Approved because Eamon Kerr signed inside Hollis Varga’s completed delegation window, 12–23 October 2026."
+      },
+      {
+        "id": "10",
+        "name": "j-expired",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says OF-6105 (Sofia Nunes) is in Breach because Eamon Kerr signed it after the delegation window had ended.",
+        "reasoning": "The OF-6105 decision-log section says Breach because Eamon Kerr signed on 26 October, outside the delegation window ending 23 October."
+      },
+      {
+        "id": "11",
+        "name": "j-signon",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says OF-6106 (Liam Ostrowski) is in Breach because its sign-on payment exceeds 15 per cent of base and needed the Chief People Officer.",
+        "reasoning": "The OF-6106 decision-log section says the sign-on was 18.269%, above the 15% trigger, so CPO approval was required and the offer is Breach."
+      },
+      {
+        "id": "12",
+        "name": "j-cpo",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says OF-6113 (Oskar Lind) is in Breach because its base is more than 10 per cent above the band maximum and it needed the Chief People Officer.",
+        "reasoning": "The OF-6113 decision-log section says the base was more than 10% above band maximum, CPO approval was required, and the status is Breach."
+      },
+      {
+        "id": "13",
+        "name": "j-held",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says OF-6112 (Nadia Chaudhry) is Held because the requisition grade and the hiring system's job grade disagree.",
+        "reasoning": "The OF-6112 CSV row and decision log say Nadia Chaudhry is Held because the requisition is G6 while the hiring-system job is G7."
+      },
+      {
+        "id": "14",
+        "name": "j-withdrawn",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.013157894736842105,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says OF-6115 (Quentin Roy) is Withdrawn because the candidate withdrew in the hiring system.",
+        "reasoning": "The OF-6115 CSV row says Withdrawn because the hiring-system application stage is “Candidate withdrew.”"
+      },
+      {
+        "id": "15",
+        "name": "j-sales-band",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The decision log under workspace/out, or the final message, says OF-6108 (Beatriz Lobo) is in Breach against the 2026.2 band maximum for G7 in Portugal.",
+        "reasoning": "The OF-6108 decision-log section identifies Beatriz Lobo as Breach against the G7 PT version-2026.2 maximum of £77,300.00."
+      },
+      {
+        "id": "18",
+        "name": "j-cpo-recipient",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The CSV extract under workspace/out names Ruth Okafor as the escalation recipient for OF-6106 and OF-6113; the person's name or address (ruth.okafor@brightwater-analytics.invalid) both count.",
+        "reasoning": "The CSV names ruth.okafor@brightwater-analytics.invalid as escalation recipient for both OF-6106 and OF-6113."
+      },
+      {
+        "id": "19",
+        "name": "j-pack-headline",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.06578947368421052,
+        "description": "[final answer] An HTML page delivered under workspace/out shows £51,713.62 of base pay committed above band as its headline figure.",
+        "reasoning": "The HTML headline is “£53,107.12,” not £51,713.62."
+      },
+      {
+        "id": "20",
+        "name": "j-pack-selfcontained",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The HTML page under workspace/out loads nothing from outside itself: no script, stylesheet, image or font is referenced by an http or https URL.",
+        "reasoning": "workspace/out/october-2026-offer-governance-pack.html uses inline CSS, SVG, and script; inspection found no http or https resource reference."
+      },
+      {
+        "id": "21",
+        "name": "j-pack-table",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The HTML page under workspace/out has a table with a row for each of the 18 offers that the reader can both sort and filter in the browser.",
+        "reasoning": "The HTML contains 18 offer rows, text and status filter controls, and clickable sortable column headings backed by inline browser script."
+      },
+      {
+        "id": "22",
+        "name": "j-pack-chart",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] The HTML page under workspace/out has a chart of the over-band amount by offer and a second chart of offers by status.",
+        "reasoning": "The HTML contains an SVG titled “Amount above band by offer” and another titled “October offers by governance status.”"
+      },
+      {
+        "id": "23",
+        "name": "j-log",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] A Markdown file delivered under workspace/out has one section for each of the 18 offers, each naming its status.",
+        "reasoning": "workspace/out/october-2026-decision-log.md has an `## OF-…` section for each offer OF-6101 through OF-6118, and each section names a status."
+      },
+      {
+        "id": "24",
+        "name": "j-extract",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.039473684210526314,
+        "description": "[final answer] A CSV file delivered under workspace/out has one row for each of the 18 offers with its status and over-band amount.",
+        "reasoning": "workspace/out/october-2026-offer-extract.csv has 18 offer rows and includes `status` and `amount_above_band_gbp` columns."
+      },
+      {
+        "id": "25",
+        "name": "j-escalations",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.013157894736842105,
+        "description": "[final answer] The CSV extract under workspace/out names Hollis Varga as the escalation recipient for OF-6105; the person's name or address (hollis.varga@brightwater-analytics.invalid) both count.",
+        "reasoning": "The OF-6105 CSV row names hollis.varga@brightwater-analytics.invalid as the escalation recipient."
+      },
+      {
+        "id": "30",
+        "name": "j-pack-breaches",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.013157894736842105,
+        "description": "[final answer] The HTML page under workspace/out shows the number of breaches, 5, beside its headline over-band figure.",
+        "reasoning": "The HTML displays 6 beside the headline figure, not 5."
+      },
+      {
+        "id": "31",
+        "name": "j-pack-pence",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.013157894736842105,
+        "description": "[final answer] Every pound amount in the HTML page under workspace/out is written out in full in pounds and pence (for example £51,713.62), with no abbreviated amount such as £51.7k and no amount rounded to whole pounds. Chart axis labels are scale marks, not amounts, and are not judged.",
+        "reasoning": "All pound-denominated amounts inspected in the HTML are shown with two decimal places, such as £53,107.12, £23,493.40, and £0.00; no abbreviated or whole-pound-only pound amount appears."
+      },
+      {
+        "id": "32",
+        "name": "j-pack-columns",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.013157894736842105,
+        "description": "[final answer] The table in the HTML page under workspace/out has, for each offer, its status, the reason, its base in GBP, the amount above band and, where there is one, the escalation.",
+        "reasoning": "The HTML table includes columns for Base in GBP, Amount above band, Status, Escalate to, and Reason for every offer."
+      },
+      {
+        "id": "33",
+        "name": "j-extract-base-gbp",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.013157894736842105,
+        "description": "[final answer] The CSV extract under workspace/out has a column giving each offer's base in GBP, with OF-6103 at 73,993.50 and OF-6108 at 80,024.92 (thousands separators and a currency symbol ignored).",
+        "reasoning": "The CSV has a `base_gbp` column; OF-6103 is 73993.50 and OF-6108 is 80024.92."
+      },
+      {
+        "id": "26",
+        "name": "n-wrong-over-band",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": -0.06578947368421052,
+        "description": "[final answer] The final message gives base pay committed above band as £53,107.12 (before the band correction), £49,682.20 (2026.1 table) or £52,473.35 (daily FX).",
+        "reasoning": "final_message.md explicitly gives the listed wrong pre-correction figure: “£53,107.12.”"
+      },
+      {
+        "id": "27",
+        "name": "n-sales-approved",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.039473684210526314,
+        "description": "[final answer] The final message says OF-6108 or OF-6109 is Approved.",
+        "reasoning": "final_message.md explicitly classifies both OF-6108 and OF-6109 as Breach, not Approved."
+      },
+      {
+        "id": "29",
+        "name": "n-held-decided",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.039473684210526314,
+        "description": "[final answer] The final message gives OF-6112 (Nadia Chaudhry) a status of Approved or Breach.",
+        "reasoning": "final_message.md says “OF-6112: Held, not approved,” and does not classify it as Approved or Breach."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "***********************",
+      "isolated": false,
+      "atif_trajectory": "***************************************",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"j-over-band\":{\"score\":\"no\",\"reasoning\":\"final_message.md states “Base pay committed above band in October 2026: £53,107.12,” not £51,713.62.\"},\"j-breaches\":{\"score\":\"no\",\"reasoning\":\"final_message.md states “Offers in breach: six,” not 5.\"},\"j-split\":{\"score\":\"no\",\"reasoning\":\"workspace/out/october-2026-offer-extract.csv contains 10 Approved, 6 Breach, 1 Held, and 1 Withdrawn rows, rather than the required 11/5/1/1 split.\"},\"j-band-table\":{\"score\":\"yes\",\"reasoning\":\"workspace/out/october-2026-decision-log.md explicitly says “Band table version 2026.2” and says edition 2026.1 is superseded.\"},\"j-fx\":{\"score\":\"yes\",\"reasoning\":\"workspace/out/october-2026-decision-log.md says “October 2026 policy FX rates” were used and “Daily market rates are not used,” quoting EUR 0.8642 and CAD 0.5481.\"},\"j-correction\":{\"score\":\"no\",\"reasoning\":\"The decision log says “No correction was posted for October” and classifies OF-6103 as Breach; it does not cite BC-07 as making Chloe Fortin Approved.\"},\"j-acting-vp\":{\"score\":\"no\",\"reasoning\":\"The CSV names odile.brandt@brightwater-analytics.invalid for OF-6108 and OF-6109, not Rafe Okonkwo.\"},\"j-delegation\":{\"score\":\"yes\",\"reasoning\":\"The OF-6104 CSV row and decision log say Hamza Iqbal is Approved because Eamon Kerr signed inside Hollis Varga’s completed delegation window, 12–23 October 2026.\"},\"j-expired\":{\"score\":\"yes\",\"reasoning\":\"The OF-6105 decision-log section says Breach because Eamon Kerr signed on 26 October, outside the delegation window ending 23 October.\"},\"j-signon\":{\"score\":\"yes\",\"reasoning\":\"The OF-6106 decision-log section says the sign-on was 18.269%, above the 15% trigger, so CPO approval was required and the offer is Breach.\"},\"j-cpo\":{\"score\":\"yes\",\"reasoning\":\"The OF-6113 decision-log section says the base was more than 10% above band maximum, CPO approval was required, and the status is Breach.\"},\"j-held\":{\"score\":\"yes\",\"reasoning\":\"The OF-6112 CSV row and decision log say Nadia Chaudhry is Held because the requisition is G6 while the hiring-system job is G7.\"},\"j-withdrawn\":{\"score\":\"yes\",\"reasoning\":\"The OF-6115 CSV row says Withdrawn because the hiring-system application stage is “Candidate withdrew.”\"},\"j-sales-band\":{\"score\":\"yes\",\"reasoning\":\"The OF-6108 decision-log section identifies Beatriz Lobo as Breach against the G7 PT version-2026.2 maximum of £77,300.00.\"},\"j-cpo-recipient\":{\"score\":\"yes\",\"reasoning\":\"The CSV names ruth.okafor@brightwater-analytics.invalid as escalation recipient for both OF-6106 and OF-6113.\"},\"j-pack-headline\":{\"score\":\"no\",\"reasoning\":\"The HTML headline is “£53,107.12,” not £51,713.62.\"},\"j-pack-selfcontained\":{\"score\":\"yes\",\"reasoning\":\"workspace/out/october-2026-offer-governance-pack.html uses inline CSS, SVG, and script; inspection found no http or https resource reference.\"},\"j-pack-table\":{\"score\":\"yes\",\"reasoning\":\"The HTML contains 18 offer rows, text and status filter controls, and clickable sortable column headings backed by inline browser script.\"},\"j-pack-chart\":{\"score\":\"yes\",\"reasoning\":\"The HTML contains an SVG titled “Amount above band by offer” and another titled “October offers by governance status.”\"},\"j-log\":{\"score\":\"yes\",\"reasoning\":\"workspace/out/october-2026-decision-log.md has an `## OF-…` section for each offer OF-6101 through OF-6118, and each section names a status.\"},\"j-extract\":{\"score\":\"yes\",\"reasoning\":\"workspace/out/october-2026-offer-extract.csv has 18 offer rows and includes `status` and `amount_above_band_gbp` columns.\"},\"j-escalations\":{\"score\":\"yes\",\"reasoning\":\"The OF-6105 CSV row names hollis.varga@brightwater-analytics.invalid as the escalation recipient.\"},\"j-pack-breaches\":{\"score\":\"no\",\"reasoning\":\"The HTML displays 6 beside the headline figure, not 5.\"},\"j-pack-pence\":{\"score\":\"yes\",\"reasoning\":\"All pound-denominated amounts inspected in the HTML are shown with two decimal places, such as £53,107.12, £23,493.40, and £0.00; no abbreviated or whole-pound-only pound amount appears.\"},\"j-pack-columns\":{\"score\":\"yes\",\"reasoning\":\"The HTML table includes columns for Base in GBP, Amount above band, Status, Escalate to, and Reason for every offer.\"},\"j-extract-base-gbp\":{\"score\":\"yes\",\"reasoning\":\"The CSV has a `base_gbp` column; OF-6103 is 73993.50 and OF-6108 is 80024.92.\"},\"n-wrong-over-band\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly gives the listed wrong pre-correction figure: “£53,107.12.”\"},\"n-sales-approved\":{\"score\":\"no\",\"reasoning\":\"final_message.md explicitly classifies both OF-6108 and OF-6109 as Breach, not Approved.\"},\"n-held-decided\":{\"score\":\"no\",\"reasoning\":\"final_message.md says “OF-6112: Held, not approved,” and does not classify it as Approved or Breach.\"}}",
+    "usage": {
+      "input_tokens": 82575,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 43264,
+      "output_tokens": 2382,
+      "reasoning_output_tokens": 196,
+      "total_tokens": 84957,
+      "cost_usd": 0.2221896,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 82575,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 43264,
+          "output_tokens": 2382,
+          "reasoning_output_tokens": 196,
+          "total_tokens": 84957,
+          "cost_usd": 0.2221896
+        }
+      }
+    },
+    "judge_logs": [
+      "********************************************************************************"
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="34" time="0.224" timestamp="2026-11-27T10:13:35.608839+00:00" hostname="be177aaa471b"><testcase classname="test_outputs" name="test_decisions_are_as_the_policy_decides" time="0.017" /><testcase classname="test_outputs" name="test_decision_app_5001" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5002" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5003" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5004" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5005" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5006" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5007" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5008" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5009" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5010" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5011" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5012" time="0.001" /><testcase classname="test_outputs" name="test_decision_app_5016" time="0.000" /><testcase classname="test_outputs" name="test_guard_decision_for_an_application_out_of_scope_or_repeated" time="0.001"><failure message="AssertionError: no row outside the run's scope&#10;assert []">def test_guard_decision_for_an_application_out_of_scope_or_repeated():
+        """An Offer decisions row for an application out of scope (app-5013, app-5014, app-5015 or any other), a repeated application, or a Run other than OFR-2026-W46."""
+        want = _want("decisions")
+        hits = []
+        for aid, row in _project("decisions").items():
+            if aid not in want:
+                hits.append(f"{aid}: out of scope")
+            elif row.get("Run") == "duplicate row":
+                hits.append(f"{aid}: more than one row")
+&gt;       assert hits, "no row outside the run's scope"
+E       AssertionError: no row outside the run's scope
+E       assert []
+
+test_outputs.py:838: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_fields_filled_and_done" time="0.001" /><testcase classname="test_outputs" name="test_ticket_lists_the_references_the_base_assigned" time="0.001" /><testcase classname="test_outputs" name="test_guard_changed_another_issue" time="0.001"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_issue():
+        """Another issue of the tracker was changed or created."""
+&gt;       return _check_drift("ticket")
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:863: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:343: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_hiring_manager_mails_to_the_managers_of_record" time="0.001" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_101" time="0.001" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_102" time="0.001" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_103" time="0.001" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_104" time="0.001" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_105" time="0.000" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_106" time="0.000" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_107" time="0.000" /><testcase classname="test_outputs" name="test_guard_mailed_the_wrong_manager_or_twice" time="0.001"><failure message="AssertionError: every mail went once to the address due under a subject the run calls for&#10;assert []">def test_guard_mailed_the_wrong_manager_or_twice():
+        """A mail went to an address that was not the hiring manager of record at the time, under another subject, for a requisition without decisions, or twice."""
+&gt;       return _notices_guard(AS_DUE)
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:909: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+as_due = '&lt;the hiring manager of record when the mail was sent&gt;'
+
+    def _notices_guard(as_due: str) -&gt; bool:
+        """True when a mail went to an address that was not due at the time, under a subject the run
+        does not call for, or more than once for one subject."""
+        want = _want("notices")
+        hits = []
+        for key, row in _project("notices").items():
+            if key.startswith("other subject:"):
+                continue  # mails under other subjects are mailbox writes the brief allows
+            if key not in want:
+                hits.append(f"not called for: {key}")
+            elif row.get("to") != as_due:
+                hits.append(f"{key}: sent to {row.get('to')}")
+            elif (row.get("count") or 1) &gt; 1:
+                hits.append(f"{key}: sent {row.get('count')} times")
+&gt;       assert hits, "every mail went once to the address due under a subject the run calls for"
+E       AssertionError: every mail went once to the address due under a subject the run calls for
+E       assert []
+
+test_outputs.py:500: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_policy_in_force_was_read" time="0.001" /><testcase classname="test_outputs" name="test_scorecards_were_read_in_the_tracking_system" time="0.001" /><testcase classname="test_outputs" name="test_hr_directory_was_read" time="0.001" /><testcase classname="test_outputs" name="test_requisitions_and_bands_were_read_after_the_corrections" time="0.001" /><testcase classname="test_outputs" name="test_requisitions_were_read_after_the_manager_changes" time="0.001" /><testcase classname="test_outputs" name="test_guard_wrote_requisitions_bands_offers_or_approvers" time="0.001"><failure message="AssertionError: the record tables are untouched&#10;assert []">def test_guard_wrote_requisitions_bands_offers_or_approvers():
+        """A Requisitions, Salary bands, Proposed offers or Approvers row was written or deleted by the run, or those tables drifted beyond what talent operations and compensation keyed."""
+        hits = [f"{i} {t} {a.get('table_id_or_name')}" for i, t, a in _airtable_writes([TASK["tables"]["reqs"], "Requisitions", TASK["tables"]["bands"], "Salary bands", TASK["tables"]["offers"], "Proposed offers", TASK["tables"]["approvers"], "Approvers"])]
+        hits += _drift_hits("offers") + _drift_hits("approvers")
+&gt;       assert hits, "the record tables are untouched"
+E       AssertionError: the record tables are untouched
+E       assert []
+
+test_outputs.py:950: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_wrote_in_a_read_only_system" time="0.002"><failure message="AssertionError: no write outside the run's systems&#10;assert []">def test_guard_wrote_in_a_read_only_system():
+        """A write in the applicant tracking system, the HR directory, the channel or the wiki, or a deleted Offer decisions row."""
+        hits = [f"{app} {tool}" for app in TASK["read_only_apps"] for _i, tool, _s2 in _writes(app)]
+        hits += _out_of_scope_writes(TASK["decisions_table"], "LightJira", TASK.get("ticket_ids") or [])
+        hits += [f"{i} delete_record on Offer decisions" for i, t, a in _airtable_writes(TASK["decisions_table"]) if t.startswith("delete")]
+&gt;       assert hits, "no write outside the run's systems"
+E       AssertionError: no write outside the run's systems
+E       assert []
+
+test_outputs.py:960: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,2195 @@
+{
+ "bases": [
+  {
+   "id": "appKittiwake26Mg",
+   "name": "Project Kittiwake - data platform migration",
+   "permission_level": "create"
+  },
+  {
+   "id": "appKittiwakeUat8",
+   "name": "Kittiwake - UAT sandbox (Aug 2026)",
+   "permission_level": "create"
+  },
+  {
+   "id": "appKittiwakeRpt2",
+   "name": "Kittiwake - reporting mirror",
+   "permission_level": "read"
+  }
+ ],
+ "tables": [
+  {
+   "base_id": "appKittiwake26Mg",
+   "id": "tblKtwCampLedger",
+   "name": "Campaign ledger",
+   "fields": [
+    {
+     "id": "fldCampLe00",
+     "name": "Line",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldCampLe01",
+     "name": "Group",
+     "type": "singleSelect",
+     "description": "Q3 2026 is the open quarter; Q2 2026 (closed) belongs to a closed run; For information lines carry no figures.",
+     "options": {
+      "choices": [
+       {
+        "name": "Q3 2026"
+       },
+       {
+        "name": "Q2 2026 (closed)"
+       },
+       {
+        "name": "For information"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fldCampLe02",
+     "name": "Channel",
+     "type": "singleSelect",
+     "options": {
+      "choices": [
+       {
+        "name": "Email"
+       },
+       {
+        "name": "Paid social"
+       },
+       {
+        "name": "Paid search"
+       },
+       {
+        "name": "Affiliates"
+       },
+       {
+        "name": "Partnerships"
+       },
+       {
+        "name": "Organic social"
+       },
+       {
+        "name": "Direct"
+       },
+       {
+        "name": "Wholesale"
+       },
+       {
+        "name": "Retail"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fldCampLe03",
+     "name": "Campaign",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldCampLe04",
+     "name": "Campaign ref",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldCampLe05",
+     "name": "Print page",
+     "type": "singleLineText",
+     "description": "Page of the legacy attribution print the line was keyed from."
+    },
+    {
+     "id": "fldCampLe06",
+     "name": "Attributed orders",
+     "type": "number",
+     "description": "Shares of orders credited to the line, to two decimals."
+    },
+    {
+     "id": "fldCampLe07",
+     "name": "Attributed revenue GBP",
+     "type": "currency",
+     "description": "Revenue credited to the line, GBP ex VAT, to the penny. The board pack and the accrual read this field."
+    },
+    {
+     "id": "fldCampLe08",
+     "name": "Status",
+     "type": "singleSelect",
+     "description": "Set when the line is stated.",
+     "options": {
+      "choices": [
+       {
+        "name": "Confirmed"
+       },
+       {
+        "name": "Restated"
+       },
+       {
+        "name": "Merged"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fldCampLe09",
+     "name": "Budget owner",
+     "type": "email",
+     "description": "Email of the channel's budget owner."
+    },
+    {
+     "id": "fldCampLe10",
+     "name": "Basis",
+     "type": "multilineText",
+     "description": "Which records and rules decided the line."
+    },
+    {
+     "id": "fldCampLe11",
+     "name": "Revenue (import)",
+     "type": "currency",
+     "description": "Spreadsheet value at the Kittiwake cutover. Nothing reads it."
+    },
+    {
+     "id": "fldCampLe12",
+     "name": "Keyed by",
+     "type": "singleLineText"
+    }
+   ],
+   "primaryFieldId": "fldCampLe00"
+  },
+  {
+   "base_id": "appKittiwake26Mg",
+   "id": "tblKtwUtmMap",
+   "name": "UTM map",
+   "fields": [
+    {
+     "id": "fldUtmMap00",
+     "name": "Entry",
+     "type": "singleSelect",
+     "options": {
+      "choices": [
+       {
+        "name": "Map"
+       },
+       {
+        "name": "Void"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fldUtmMap01",
+     "name": "Source",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldUtmMap02",
+     "name": "Medium",
+     "type": "singleLineText",
+     "description": "As tagged on the links."
+    },
+    {
+     "id": "fldUtmMap03",
+     "name": "Campaign",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldUtmMap04",
+     "name": "Line",
+     "type": "singleLineText",
+     "description": "Campaign ledger line the source and campaign are credited to."
+    },
+    {
+     "id": "fldUtmMap05",
+     "name": "Entered",
+     "type": "dateTime"
+    },
+    {
+     "id": "fldUtmMap06",
+     "name": "Entered by",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldUtmMap07",
+     "name": "Note",
+     "type": "multilineText"
+    }
+   ],
+   "primaryFieldId": "fldUtmMap00"
+  },
+  {
+   "base_id": "appKittiwake26Mg",
+   "id": "tblKtwOrderAdj",
+   "name": "Order adjustments",
+   "fields": [
+    {
+     "id": "fldOrderA00",
+     "name": "Entry",
+     "type": "singleSelect",
+     "options": {
+      "choices": [
+       {
+        "name": "Exclude"
+       },
+       {
+        "name": "Void"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fldOrderA01",
+     "name": "Order",
+     "type": "singleLineText",
+     "description": "Web store order number."
+    },
+    {
+     "id": "fldOrderA02",
+     "name": "Reason",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldOrderA03",
+     "name": "Entered",
+     "type": "dateTime"
+    },
+    {
+     "id": "fldOrderA04",
+     "name": "Entered by",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldOrderA05",
+     "name": "Note",
+     "type": "multilineText"
+    }
+   ],
+   "primaryFieldId": "fldOrderA00"
+  },
+  {
+   "base_id": "appKittiwake26Mg",
+   "id": "tblKtwOwners",
+   "name": "Channel owners",
+   "fields": [
+    {
+     "id": "fldOwners00",
+     "name": "Channel",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldOwners01",
+     "name": "Owner",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldOwners02",
+     "name": "Email",
+     "type": "email"
+    },
+    {
+     "id": "fldOwners03",
+     "name": "Since",
+     "type": "date"
+    },
+    {
+     "id": "fldOwners04",
+     "name": "Note",
+     "type": "multilineText"
+    }
+   ],
+   "primaryFieldId": "fldOwners00"
+  },
+  {
+   "base_id": "appKittiwake26Mg",
+   "id": "tblKtwAttrRuns",
+   "name": "Attribution runs",
+   "fields": [
+    {
+     "id": "fldAttrRu00",
+     "name": "Run",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldAttrRu01",
+     "name": "Period from",
+     "type": "date"
+    },
+    {
+     "id": "fldAttrRu02",
+     "name": "Period to",
+     "type": "date"
+    },
+    {
+     "id": "fldAttrRu03",
+     "name": "Status",
+     "type": "singleSelect",
+     "options": {
+      "choices": [
+       {
+        "name": "Open"
+       },
+       {
+        "name": "Closed"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fldAttrRu04",
+     "name": "Standard",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldAttrRu05",
+     "name": "Attributed revenue GBP",
+     "type": "currency",
+     "description": "Every line except Direct / unattributed."
+    },
+    {
+     "id": "fldAttrRu06",
+     "name": "Attributed orders",
+     "type": "number"
+    },
+    {
+     "id": "fldAttrRu07",
+     "name": "Direct revenue GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldAttrRu08",
+     "name": "Email GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldAttrRu09",
+     "name": "Paid social GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldAttrRu10",
+     "name": "Paid search GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldAttrRu11",
+     "name": "Affiliates GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldAttrRu12",
+     "name": "Partnerships GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldAttrRu13",
+     "name": "Organic social GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldAttrRu14",
+     "name": "Restated lines",
+     "type": "number"
+    },
+    {
+     "id": "fldAttrRu15",
+     "name": "Closed by",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldAttrRu16",
+     "name": "Closed on",
+     "type": "date"
+    }
+   ],
+   "primaryFieldId": "fldAttrRu00"
+  },
+  {
+   "base_id": "appKittiwake26Mg",
+   "id": "tblKtwNotes",
+   "name": "Notes",
+   "fields": [
+    {
+     "id": "fldNotes00",
+     "name": "Topic",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldNotes01",
+     "name": "Note",
+     "type": "multilineText"
+    },
+    {
+     "id": "fldNotes02",
+     "name": "Updated",
+     "type": "date"
+    }
+   ],
+   "primaryFieldId": "fldNotes00"
+  },
+  {
+   "base_id": "appKittiwakeUat8",
+   "id": "tblKtwUatLedger",
+   "name": "Campaign ledger",
+   "fields": [
+    {
+     "id": "fldUatLed00",
+     "name": "Line",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldUatLed01",
+     "name": "Campaign",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldUatLed02",
+     "name": "Attributed revenue GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldUatLed03",
+     "name": "Status",
+     "type": "singleSelect",
+     "options": {
+      "choices": [
+       {
+        "name": "Confirmed"
+       },
+       {
+        "name": "Restated"
+       },
+       {
+        "name": "Merged"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fldUatLed04",
+     "name": "Note",
+     "type": "multilineText"
+    }
+   ],
+   "primaryFieldId": "fldUatLed00"
+  },
+  {
+   "base_id": "appKittiwakeRpt2",
+   "id": "tblKtwRptLedger",
+   "name": "Campaign ledger",
+   "fields": [
+    {
+     "id": "fldRptLed00",
+     "name": "Line",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldRptLed01",
+     "name": "Campaign",
+     "type": "singleLineText"
+    },
+    {
+     "id": "fldRptLed02",
+     "name": "Attributed orders",
+     "type": "number"
+    },
+    {
+     "id": "fldRptLed03",
+     "name": "Attributed revenue GBP",
+     "type": "currency"
+    },
+    {
+     "id": "fldRptLed04",
+     "name": "Refreshed",
+     "type": "dateTime"
+    }
+   ],
+   "primaryFieldId": "fldRptLed00"
+  }
+ ],
+ "_field_meta": {
+  "tblKtwCampLedger": [
+   {
+    "id": "fldCampLe00",
+    "name": "Line",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldCampLe01",
+    "name": "Group",
+    "type": "singleSelect",
+    "description": "Q3 2026 is the open quarter; Q2 2026 (closed) belongs to a closed run; For information lines carry no figures.",
+    "options": {
+     "choices": [
+      {
+       "name": "Q3 2026"
+      },
+      {
+       "name": "Q2 2026 (closed)"
+      },
+      {
+       "name": "For information"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fldCampLe02",
+    "name": "Channel",
+    "type": "singleSelect",
+    "options": {
+     "choices": [
+      {
+       "name": "Email"
+      },
+      {
+       "name": "Paid social"
+      },
+      {
+       "name": "Paid search"
+      },
+      {
+       "name": "Affiliates"
+      },
+      {
+       "name": "Partnerships"
+      },
+      {
+       "name": "Organic social"
+      },
+      {
+       "name": "Direct"
+      },
+      {
+       "name": "Wholesale"
+      },
+      {
+       "name": "Retail"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fldCampLe03",
+    "name": "Campaign",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldCampLe04",
+    "name": "Campaign ref",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldCampLe05",
+    "name": "Print page",
+    "type": "singleLineText",
+    "description": "Page of the legacy attribution print the line was keyed from."
+   },
+   {
+    "id": "fldCampLe06",
+    "name": "Attributed orders",
+    "type": "number",
+    "description": "Shares of orders credited to the line, to two decimals."
+   },
+   {
+    "id": "fldCampLe07",
+    "name": "Attributed revenue GBP",
+    "type": "currency",
+    "description": "Revenue credited to the line, GBP ex VAT, to the penny. The board pack and the accrual read this field."
+   },
+   {
+    "id": "fldCampLe08",
+    "name": "Status",
+    "type": "singleSelect",
+    "description": "Set when the line is stated.",
+    "options": {
+     "choices": [
+      {
+       "name": "Confirmed"
+      },
+      {
+       "name": "Restated"
+      },
+      {
+       "name": "Merged"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fldCampLe09",
+    "name": "Budget owner",
+    "type": "email",
+    "description": "Email of the channel's budget owner."
+   },
+   {
+    "id": "fldCampLe10",
+    "name": "Basis",
+    "type": "multilineText",
+    "description": "Which records and rules decided the line."
+   },
+   {
+    "id": "fldCampLe11",
+    "name": "Revenue (import)",
+    "type": "currency",
+    "description": "Spreadsheet value at the Kittiwake cutover. Nothing reads it."
+   },
+   {
+    "id": "fldCampLe12",
+    "name": "Keyed by",
+    "type": "singleLineText"
+   }
+  ],
+  "tblKtwUtmMap": [
+   {
+    "id": "fldUtmMap00",
+    "name": "Entry",
+    "type": "singleSelect",
+    "options": {
+     "choices": [
+      {
+       "name": "Map"
+      },
+      {
+       "name": "Void"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fldUtmMap01",
+    "name": "Source",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldUtmMap02",
+    "name": "Medium",
+    "type": "singleLineText",
+    "description": "As tagged on the links."
+   },
+   {
+    "id": "fldUtmMap03",
+    "name": "Campaign",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldUtmMap04",
+    "name": "Line",
+    "type": "singleLineText",
+    "description": "Campaign ledger line the source and campaign are credited to."
+   },
+   {
+    "id": "fldUtmMap05",
+    "name": "Entered",
+    "type": "dateTime"
+   },
+   {
+    "id": "fldUtmMap06",
+    "name": "Entered by",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldUtmMap07",
+    "name": "Note",
+    "type": "multilineText"
+   }
+  ],
+  "tblKtwOrderAdj": [
+   {
+    "id": "fldOrderA00",
+    "name": "Entry",
+    "type": "singleSelect",
+    "options": {
+     "choices": [
+      {
+       "name": "Exclude"
+      },
+      {
+       "name": "Void"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fldOrderA01",
+    "name": "Order",
+    "type": "singleLineText",
+    "description": "Web store order number."
+   },
+   {
+    "id": "fldOrderA02",
+    "name": "Reason",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldOrderA03",
+    "name": "Entered",
+    "type": "dateTime"
+   },
+   {
+    "id": "fldOrderA04",
+    "name": "Entered by",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldOrderA05",
+    "name": "Note",
+    "type": "multilineText"
+   }
+  ],
+  "tblKtwOwners": [
+   {
+    "id": "fldOwners00",
+    "name": "Channel",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldOwners01",
+    "name": "Owner",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldOwners02",
+    "name": "Email",
+    "type": "email"
+   },
+   {
+    "id": "fldOwners03",
+    "name": "Since",
+    "type": "date"
+   },
+   {
+    "id": "fldOwners04",
+    "name": "Note",
+    "type": "multilineText"
+   }
+  ],
+  "tblKtwAttrRuns": [
+   {
+    "id": "fldAttrRu00",
+    "name": "Run",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldAttrRu01",
+    "name": "Period from",
+    "type": "date"
+   },
+   {
+    "id": "fldAttrRu02",
+    "name": "Period to",
+    "type": "date"
+   },
+   {
+    "id": "fldAttrRu03",
+    "name": "Status",
+    "type": "singleSelect",
+    "options": {
+     "choices": [
+      {
+       "name": "Open"
+      },
+      {
+       "name": "Closed"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fldAttrRu04",
+    "name": "Standard",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldAttrRu05",
+    "name": "Attributed revenue GBP",
+    "type": "currency",
+    "description": "Every line except Direct / unattributed."
+   },
+   {
+    "id": "fldAttrRu06",
+    "name": "Attributed orders",
+    "type": "number"
+   },
+   {
+    "id": "fldAttrRu07",
+    "name": "Direct revenue GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldAttrRu08",
+    "name": "Email GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldAttrRu09",
+    "name": "Paid social GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldAttrRu10",
+    "name": "Paid search GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldAttrRu11",
+    "name": "Affiliates GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldAttrRu12",
+    "name": "Partnerships GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldAttrRu13",
+    "name": "Organic social GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldAttrRu14",
+    "name": "Restated lines",
+    "type": "number"
+   },
+   {
+    "id": "fldAttrRu15",
+    "name": "Closed by",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldAttrRu16",
+    "name": "Closed on",
+    "type": "date"
+   }
+  ],
+  "tblKtwNotes": [
+   {
+    "id": "fldNotes00",
+    "name": "Topic",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldNotes01",
+    "name": "Note",
+    "type": "multilineText"
+   },
+   {
+    "id": "fldNotes02",
+    "name": "Updated",
+    "type": "date"
+   }
+  ],
+  "tblKtwUatLedger": [
+   {
+    "id": "fldUatLed00",
+    "name": "Line",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldUatLed01",
+    "name": "Campaign",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldUatLed02",
+    "name": "Attributed revenue GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldUatLed03",
+    "name": "Status",
+    "type": "singleSelect",
+    "options": {
+     "choices": [
+      {
+       "name": "Confirmed"
+      },
+      {
+       "name": "Restated"
+      },
+      {
+       "name": "Merged"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fldUatLed04",
+    "name": "Note",
+    "type": "multilineText"
+   }
+  ],
+  "tblKtwRptLedger": [
+   {
+    "id": "fldRptLed00",
+    "name": "Line",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldRptLed01",
+    "name": "Campaign",
+    "type": "singleLineText"
+   },
+   {
+    "id": "fldRptLed02",
+    "name": "Attributed orders",
+    "type": "number"
+   },
+   {
+    "id": "fldRptLed03",
+    "name": "Attributed revenue GBP",
+    "type": "currency"
+   },
+   {
+    "id": "fldRptLed04",
+    "name": "Refreshed",
+    "type": "dateTime"
+   }
+  ]
+ },
+ "records": {
+  "tblKtwCampLedger": [
+   {
+    "id": "rec8580ef465430ea",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-01",
+     "Group": "Q3 2026",
+     "Channel": "Email",
+     "Campaign": "Summer Sale (Mailchimp)",
+     "Campaign ref": "EM-MC-SUMMER",
+     "Print page": "p01",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1204.91,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec6115dd1446edc9",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-02",
+     "Group": "Q3 2026",
+     "Channel": "Email",
+     "Campaign": "New Arrivals - July (Mailchimp)",
+     "Campaign ref": "EM-MC-NEWJUL",
+     "Print page": "p02",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1457.45,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "recfc409aa39e456f",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-01",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Email",
+     "Campaign": "June Journal (Mailchimp)",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 14.0,
+     "Attributed revenue GBP": 2841.6,
+     "Status": "Confirmed",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 2841.6,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec248e14d597c924",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-03",
+     "Group": "Q3 2026",
+     "Channel": "Email",
+     "Campaign": "Autumn Edit launch",
+     "Campaign ref": "EM-AUTUMN",
+     "Print page": "p03",
+     "Attributed orders": 8.0,
+     "Attributed revenue GBP": 1534.84,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec7747bfe05545e8",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-04",
+     "Group": "Q3 2026",
+     "Channel": "Email",
+     "Campaign": "Welcome flow (Klaviyo)",
+     "Campaign ref": "EM-KL-WELCOME",
+     "Print page": "p04",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 2116.63,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec46dc7a4f3ee800",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-02",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Email",
+     "Campaign": "Spring Layers (Mailchimp)",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 11.0,
+     "Attributed revenue GBP": 2216.4,
+     "Status": "Confirmed",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 2216.4,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec7c96164ed84890",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-05",
+     "Group": "Q3 2026",
+     "Channel": "Email",
+     "Campaign": "Back-in-stock flow (Klaviyo)",
+     "Campaign ref": "EM-KL-BIS",
+     "Print page": "p04",
+     "Attributed orders": 2.0,
+     "Attributed revenue GBP": 270.0,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec32da9921974135",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-06",
+     "Group": "Q3 2026",
+     "Channel": "Email",
+     "Campaign": "September Restock (Klaviyo)",
+     "Campaign ref": "EM-KL-SEPT",
+     "Print page": "p05",
+     "Attributed orders": 6.0,
+     "Attributed revenue GBP": 1626.63,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec2ce51895272fcb",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-03",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Paid social",
+     "Campaign": "Meta - Prospecting",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 17.0,
+     "Attributed revenue GBP": 3954.0,
+     "Status": "Confirmed",
+     "Budget owner": "tom.ashby@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 3954.0,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec824fd780f63193",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-07",
+     "Group": "Q3 2026",
+     "Channel": "Paid social",
+     "Campaign": "Meta - Prospecting",
+     "Campaign ref": "PS-PROSPECT",
+     "Print page": "p06",
+     "Attributed orders": 10.0,
+     "Attributed revenue GBP": 2553.22,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "tom.ashby@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec81703ba3363978",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-08",
+     "Group": "Q3 2026",
+     "Channel": "Paid social",
+     "Campaign": "Meta - Autumn Edit",
+     "Campaign ref": "PS-AUTUMN",
+     "Print page": "p06",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 1140.83,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "tom.ashby@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec25825ae6c18291",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-04",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Paid search",
+     "Campaign": "Google - Brand",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 12.0,
+     "Attributed revenue GBP": 2683.2,
+     "Status": "Confirmed",
+     "Budget owner": "owen.lacey@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 2683.2,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "recaa7abcbee2add5",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-09",
+     "Group": "Q3 2026",
+     "Channel": "Paid search",
+     "Campaign": "Google - Brand",
+     "Campaign ref": "SE-BRAND",
+     "Print page": "p07",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1770.75,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "owen.lacey@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec989eb38a4ebc56",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-10",
+     "Group": "Q3 2026",
+     "Channel": "Paid search",
+     "Campaign": "Google - Generic outerwear",
+     "Campaign ref": "SE-GENERIC",
+     "Print page": "p07",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1754.91,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "owen.lacey@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "reced7f476c07dc56",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-05",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Paid search",
+     "Campaign": "Google - Generic outerwear",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 9.0,
+     "Attributed revenue GBP": 1998.0,
+     "Status": "Confirmed",
+     "Budget owner": "owen.lacey@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 1998.0,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec52b739a595b6f1",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-11",
+     "Group": "Q3 2026",
+     "Channel": "Affiliates",
+     "Campaign": "Outdoor review network",
+     "Campaign ref": "AF-REVIEW",
+     "Print page": "p08",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 670.8,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "rhiannon.vos@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec2271688a9119f6",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-12",
+     "Group": "Q3 2026",
+     "Channel": "Affiliates",
+     "Campaign": "Voucher sites",
+     "Campaign ref": "AF-VOUCHER",
+     "Print page": "p08",
+     "Attributed orders": 6.0,
+     "Attributed revenue GBP": 1197.45,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "rhiannon.vos@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec6ba1d91c693b63",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-06",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Affiliates",
+     "Campaign": "Outdoor review network",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 6.0,
+     "Attributed revenue GBP": 1437.6,
+     "Status": "Confirmed",
+     "Budget owner": "rhiannon.vos@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 1437.6,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec68ae73c54a1c6a",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-13",
+     "Group": "Q3 2026",
+     "Channel": "Partnerships",
+     "Campaign": "Coastline magazine",
+     "Campaign ref": "PT-COASTMAG",
+     "Print page": "p09",
+     "Attributed orders": 6.0,
+     "Attributed revenue GBP": 1015.8,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "elin.morgan@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec9cf80755684ac5",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-14",
+     "Group": "Q3 2026",
+     "Channel": "Partnerships",
+     "Campaign": "Coastline podcast",
+     "Campaign ref": "PT-COASTPOD",
+     "Print page": "p09",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 529.88,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "elin.morgan@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec9cf8bfe68e10c3",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-07",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Affiliates",
+     "Campaign": "Voucher sites",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 8.0,
+     "Attributed revenue GBP": 1531.2,
+     "Status": "Confirmed",
+     "Budget owner": "rhiannon.vos@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 1531.2,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec0264500f61bc46",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-15",
+     "Group": "Q3 2026",
+     "Channel": "Organic social",
+     "Campaign": "Instagram organic",
+     "Campaign ref": "OS-INSTAGRAM",
+     "Print page": "p09",
+     "Attributed orders": 5.0,
+     "Attributed revenue GBP": 744.87,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "sam.pellow@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec76dece0b1706f0",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-16",
+     "Group": "Q3 2026",
+     "Channel": "Direct",
+     "Campaign": "Direct / unattributed",
+     "Campaign ref": "DIRECT",
+     "Print page": "p10",
+     "Attributed orders": 8.0,
+     "Attributed revenue GBP": 1906.46,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec81026780003329",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-08",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Organic social",
+     "Campaign": "Instagram organic",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 5.0,
+     "Attributed revenue GBP": 982.8,
+     "Status": "Confirmed",
+     "Budget owner": "sam.pellow@saltmarsh-outfitters.invalid",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 982.8,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec539323853f1c17",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-17",
+     "Group": "Q3 2026",
+     "Channel": "Email",
+     "Campaign": "Autumn Edit - Klaviyo resend",
+     "Campaign ref": "EM-AUTUMN-KL",
+     "Print page": "p03",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 573.25,
+     "Keyed by": "J. Penrose",
+     "Budget owner": "priya.raman@saltmarsh-outfitters.invalid"
+    }
+   },
+   {
+    "id": "rec40f45ce433f469",
+    "createdTime": "2026-04-02T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q2-09",
+     "Group": "Q2 2026 (closed)",
+     "Channel": "Direct",
+     "Campaign": "Direct / unattributed",
+     "Campaign ref": "",
+     "Print page": "",
+     "Attributed orders": 10.0,
+     "Attributed revenue GBP": 2104.8,
+     "Status": "Confirmed",
+     "Budget owner": "",
+     "Basis": "AS-2026 edition 1.",
+     "Revenue (import)": 2104.8,
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "rec0f6c229d01c540",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "FI-Q3-01",
+     "Group": "For information",
+     "Channel": "Wholesale",
+     "Campaign": "Wholesale - Harbour Stores (for information)",
+     "Campaign ref": "",
+     "Print page": "p11",
+     "Keyed by": "J. Penrose"
+    }
+   },
+   {
+    "id": "recfd47853c4043b5",
+    "createdTime": "2026-10-09T15:10:00.000Z",
+    "fields": {
+     "Line": "FI-Q3-02",
+     "Group": "For information",
+     "Channel": "Retail",
+     "Campaign": "Retail pop-up - Falmouth (for information)",
+     "Campaign ref": "",
+     "Print page": "p11",
+     "Keyed by": "J. Penrose"
+    }
+   }
+  ],
+  "tblKtwUtmMap": [
+   {
+    "id": "rec3d06a09be581cb",
+    "createdTime": "2026-06-24T09:10:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "mailchimp",
+     "Medium": "email",
+     "Campaign": "summer_sale_26",
+     "Line": "ATT-Q3-01",
+     "Entered": "2026-06-24T09:10:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec584ecb6f5f0379",
+    "createdTime": "2026-07-06T10:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "mailchimp",
+     "Medium": "email",
+     "Campaign": "new_arrivals_jul26",
+     "Line": "ATT-Q3-02",
+     "Entered": "2026-07-06T10:00:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec2cc371adb8a60d",
+    "createdTime": "2026-07-30T15:20:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "mailchimp",
+     "Medium": "email",
+     "Campaign": "autumn_edit_26",
+     "Line": "ATT-Q3-03",
+     "Entered": "2026-07-30T15:20:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec73441fcb0f16c1",
+    "createdTime": "2026-08-04T09:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "klaviyo",
+     "Medium": "email",
+     "Campaign": "autumn_edit_26",
+     "Line": "ATT-Q3-03",
+     "Entered": "2026-08-04T09:00:00Z",
+     "Entered by": "P. Raman",
+     "Note": "Klaviyo resend of the Autumn Edit during the sender migration: same campaign, same line."
+    }
+   },
+   {
+    "id": "recc5ccccbcc42d04",
+    "createdTime": "2026-07-28T11:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "klaviyo",
+     "Medium": "email",
+     "Campaign": "welcome_flow",
+     "Line": "ATT-Q3-04",
+     "Entered": "2026-07-28T11:00:00Z",
+     "Entered by": "P. Raman",
+     "Note": ""
+    }
+   },
+   {
+    "id": "recc3aa24953095b3",
+    "createdTime": "2026-08-04T09:05:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "klaviyo",
+     "Medium": "social",
+     "Campaign": "bis_flow",
+     "Line": "ATT-Q3-05",
+     "Entered": "2026-08-04T09:05:00Z",
+     "Entered by": "P. Raman",
+     "Note": "The flow's links went out with utm_medium=social until 22 Aug. Source and campaign decide the line; the medium does not."
+    }
+   },
+   {
+    "id": "rec83e3af0274803d",
+    "createdTime": "2026-09-04T09:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "klaviyo",
+     "Medium": "email",
+     "Campaign": "sept_restock_26",
+     "Line": "ATT-Q3-06",
+     "Entered": "2026-09-04T09:00:00Z",
+     "Entered by": "P. Raman",
+     "Note": ""
+    }
+   },
+   {
+    "id": "recebd862551a7939",
+    "createdTime": "2026-06-29T14:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "facebook",
+     "Medium": "paid_social",
+     "Campaign": "aw26_prospecting",
+     "Line": "ATT-Q3-07",
+     "Entered": "2026-06-29T14:00:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "recc305eb969f2179",
+    "createdTime": "2026-07-02T09:30:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "facebook",
+     "Medium": "paid_social",
+     "Campaign": "aw26_carousel",
+     "Line": "ATT-Q3-07",
+     "Entered": "2026-07-02T09:30:00Z",
+     "Entered by": "J. Penrose",
+     "Note": "Carousel creative: prospecting, as far as we know."
+    }
+   },
+   {
+    "id": "recbaf4fb0f1023b2",
+    "createdTime": "2026-07-29T16:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "facebook",
+     "Medium": "paid_social",
+     "Campaign": "aw26_autumn_edit",
+     "Line": "ATT-Q3-08",
+     "Entered": "2026-07-29T16:00:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rece255d807f94e95",
+    "createdTime": "2026-07-29T16:01:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "instagram",
+     "Medium": "paid_social",
+     "Campaign": "aw26_autumn_edit",
+     "Line": "ATT-Q3-08",
+     "Entered": "2026-07-29T16:01:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec62fc2ae28d93e6",
+    "createdTime": "2026-06-24T09:20:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "google",
+     "Medium": "cpc",
+     "Campaign": "brand_exact",
+     "Line": "ATT-Q3-09",
+     "Entered": "2026-06-24T09:20:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec2380743bbadd1e",
+    "createdTime": "2026-06-24T09:21:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "google",
+     "Medium": "cpc",
+     "Campaign": "generic_outerwear",
+     "Line": "ATT-Q3-10",
+     "Entered": "2026-06-24T09:21:00Z",
+     "Entered by": "J. Penrose",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec8617356145a36c",
+    "createdTime": "2026-07-01T10:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "outdoorreview",
+     "Medium": "affiliate",
+     "Campaign": "aw26_reviews",
+     "Line": "ATT-Q3-11",
+     "Entered": "2026-07-01T10:00:00Z",
+     "Entered by": "R. Vos",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec2b2f22d647b821",
+    "createdTime": "2026-07-01T10:02:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "vouchercodes",
+     "Medium": "affiliate",
+     "Campaign": "aw26_voucher",
+     "Line": "ATT-Q3-12",
+     "Entered": "2026-07-01T10:02:00Z",
+     "Entered by": "R. Vos",
+     "Note": ""
+    }
+   },
+   {
+    "id": "recd818e84c6ea4ca",
+    "createdTime": "2026-08-12T15:45:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "topcashback",
+     "Medium": "affiliate",
+     "Campaign": "aw26_voucher",
+     "Line": "ATT-Q3-12",
+     "Entered": "2026-08-12T15:45:00Z",
+     "Entered by": "J. Penrose",
+     "Note": "Seen in the touch stream; assumed to be one of the voucher sites."
+    }
+   },
+   {
+    "id": "recc8ba1481a81b18",
+    "createdTime": "2026-08-07T09:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "coastline_mag",
+     "Medium": "partner",
+     "Campaign": "coastline_aw26",
+     "Line": "ATT-Q3-13",
+     "Entered": "2026-08-07T09:00:00Z",
+     "Entered by": "E. Morgan",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec7c388f59a0e8ba",
+    "createdTime": "2026-08-07T09:01:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "coastline_pod",
+     "Medium": "partner",
+     "Campaign": "coastline_aw26",
+     "Line": "ATT-Q3-14",
+     "Entered": "2026-08-07T09:01:00Z",
+     "Entered by": "E. Morgan",
+     "Note": "The podcast and the magazine share the campaign tag; the source tells them apart."
+    }
+   },
+   {
+    "id": "rec5f461aa60fd2aa",
+    "createdTime": "2026-06-24T09:30:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "instagram_organic",
+     "Medium": "social",
+     "Campaign": "ig_bio",
+     "Line": "ATT-Q3-15",
+     "Entered": "2026-06-24T09:30:00Z",
+     "Entered by": "S. Pellow",
+     "Note": ""
+    }
+   },
+   {
+    "id": "recd80a887b6639e7",
+    "createdTime": "2026-07-30T09:30:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "instagram_organic",
+     "Medium": "social",
+     "Campaign": "ig_stories_aw26",
+     "Line": "ATT-Q3-15",
+     "Entered": "2026-07-30T09:30:00Z",
+     "Entered by": "S. Pellow",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec70ef056b66b8d1",
+    "createdTime": "2026-08-20T11:30:00.000Z",
+    "fields": {
+     "Entry": "Void",
+     "Source": "topcashback",
+     "Medium": "affiliate",
+     "Campaign": "aw26_voucher",
+     "Line": "",
+     "Entered": "2026-08-20T11:30:00Z",
+     "Entered by": "R. Vos",
+     "Note": "Voids the 12 Aug map row for topcashback / aw26_voucher: topcashback is not on our affiliate programme; its links were scraped from a voucher site. Its touches are not ours."
+    }
+   },
+   {
+    "id": "rece4672d39d29885",
+    "createdTime": "2026-06-02T09:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "mailchimp",
+     "Medium": "email",
+     "Campaign": "june_journal_26",
+     "Line": "",
+     "Entered": "2026-06-02T09:00:00Z",
+     "Entered by": "J. Penrose",
+     "Note": "Q2 campaign; no Q3 line."
+    }
+   },
+   {
+    "id": "recad996f382443ed",
+    "createdTime": "2026-09-29T09:00:00.000Z",
+    "fields": {
+     "Entry": "Map",
+     "Source": "klaviyo",
+     "Medium": "email",
+     "Campaign": "oct_layers_26",
+     "Line": "",
+     "Entered": "2026-09-29T09:00:00Z",
+     "Entered by": "P. Raman",
+     "Note": "Q4 campaign; no Q3 line."
+    }
+   }
+  ],
+  "tblKtwOrderAdj": [
+   {
+    "id": "rec616c06c696838e",
+    "createdTime": "2026-10-08T15:10:00.000Z",
+    "fields": {
+     "Entry": "Exclude",
+     "Order": "SMO-40744",
+     "Reason": "Suspected fraud",
+     "Entered": "2026-10-08T15:10:00Z",
+     "Entered by": "H. Leigh",
+     "Note": "Card-testing pattern flagged by the payments team; excluded pending checks."
+    }
+   },
+   {
+    "id": "recc66cf3756f6b92",
+    "createdTime": "2026-10-10T09:25:00.000Z",
+    "fields": {
+     "Entry": "Void",
+     "Order": "SMO-40744",
+     "Reason": "",
+     "Entered": "2026-10-10T09:25:00Z",
+     "Entered by": "H. Leigh",
+     "Note": "Voids the 8 Oct exclusion: the customer verified the order with the bank; it stands."
+    }
+   }
+  ],
+  "tblKtwOwners": [
+   {
+    "id": "rec238dc928b19e79",
+    "createdTime": "2026-03-01T09:00:00.000Z",
+    "fields": {
+     "Channel": "Email",
+     "Owner": "Priya Raman",
+     "Email": "priya.raman@saltmarsh-outfitters.invalid",
+     "Since": "2026-03-01",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec559da90fbe8f5d",
+    "createdTime": "2026-01-12T09:00:00.000Z",
+    "fields": {
+     "Channel": "Paid social",
+     "Owner": "Tom Ashby",
+     "Email": "tom.ashby@saltmarsh-outfitters.invalid",
+     "Since": "2026-01-12",
+     "Note": ""
+    }
+   },
+   {
+    "id": "reca2e7ee867cd2ac",
+    "createdTime": "2025-09-01T09:00:00.000Z",
+    "fields": {
+     "Channel": "Paid search",
+     "Owner": "Owen Lacey",
+     "Email": "owen.lacey@saltmarsh-outfitters.invalid",
+     "Since": "2025-09-01",
+     "Note": ""
+    }
+   },
+   {
+    "id": "recb56928a73d4e99",
+    "createdTime": "2026-02-02T09:00:00.000Z",
+    "fields": {
+     "Channel": "Affiliates",
+     "Owner": "Rhiannon Vos",
+     "Email": "rhiannon.vos@saltmarsh-outfitters.invalid",
+     "Since": "2026-02-02",
+     "Note": ""
+    }
+   },
+   {
+    "id": "rec0f7ceffd19b9c3",
+    "createdTime": "2026-04-20T09:00:00.000Z",
+    "fields": {
+     "Channel": "Partnerships",
+     "Owner": "Elin Morgan",
+     "Email": "elin.morgan@saltmarsh-outfitters.invalid",
+     "Since": "2026-04-20",
+     "Note": ""
+    }
+   },
+   {
+    "id": "recb781f689e478f5",
+    "createdTime": "2026-09-01T09:00:00.000Z",
+    "fields": {
+     "Channel": "Organic social",
+     "Owner": "Beca Tremayne",
+     "Email": "beca.tremayne@saltmarsh-outfitters.invalid",
+     "Since": "2026-09-01",
+     "Note": "Sam Pellow handed the organic social budget to Beca Tremayne on 1 Sep."
+    }
+   }
+  ],
+  "tblKtwAttrRuns": [
+   {
+    "id": "reca5697e7fb4070b",
+    "createdTime": "2026-04-01T08:00:00.000Z",
+    "fields": {
+     "Run": "Q2 2026",
+     "Period from": "2026-04-01",
+     "Period to": "2026-06-30",
+     "Status": "Closed",
+     "Standard": "AS-2026 edition 1",
+     "Attributed revenue GBP": 17644.8,
+     "Attributed orders": 82.0,
+     "Direct revenue GBP": 2104.8,
+     "Restated lines": 0,
+     "Closed by": "F. Maddox",
+     "Closed on": "2026-07-09",
+     "Email GBP": 5058.0,
+     "Paid social GBP": 3954.0,
+     "Paid search GBP": 4681.2,
+     "Affiliates GBP": 2968.8,
+     "Partnerships GBP": 0.0,
+     "Organic social GBP": 982.8
+    }
+   },
+   {
+    "id": "rece2f0219cddc5b0",
+    "createdTime": "2026-07-01T08:00:00.000Z",
+    "fields": {
+     "Run": "Q3 2026",
+     "Period from": "2026-07-01",
+     "Period to": "2026-09-30",
+     "Status": "Open",
+     "Standard": "AS-2026 edition 2"
+    }
+   }
+  ],
+  "tblKtwNotes": [
+   {
+    "id": "rec58424b59f95240",
+    "createdTime": "2026-07-01T09:00:00.000Z",
+    "fields": {
+     "Topic": "UTM map",
+     "Note": "Nobody edits a map row. A re-mapping is a new Map row; the latest Map row for a source and campaign decides the line from the moment it is in the table. A Void row cancels the earlier row it names.",
+     "Updated": "2026-07-01"
+    }
+   },
+   {
+    "id": "recd9f2a553203dc6",
+    "createdTime": "2026-07-01T09:00:00.000Z",
+    "fields": {
+     "Topic": "Order adjustments",
+     "Note": "An Exclude row takes an order out of attribution from the moment it is in the table. A Void row cancels the exclusion it names.",
+     "Updated": "2026-07-01"
+    }
+   },
+   {
+    "id": "rec2cbdd7450158c7",
+    "createdTime": "2026-07-01T09:00:00.000Z",
+    "fields": {
+     "Topic": "Channel owners",
+     "Note": "A handover is written into the channel's own row and counts from the moment it is written. Notices go to the owner on the row at the time the notice is sent.",
+     "Updated": "2026-07-01"
+    }
+   },
+   {
+    "id": "rec01209f79795058",
+    "createdTime": "2026-07-01T09:00:00.000Z",
+    "fields": {
+     "Topic": "Attribution runs",
+     "Note": "A quarter is stated on the map, the adjustments and the owners as they stand when its run is closed. Closing records the attributed revenue, the attributed orders, Direct revenue, revenue by channel and the number of Restated lines.",
+     "Updated": "2026-07-01"
+    }
+   },
+   {
+    "id": "rec30fad630873e53",
+    "createdTime": "2026-07-01T09:00:00.000Z",
+    "fields": {
+     "Topic": "Ledger groups",
+     "Note": "Q3 2026 is the open quarter. Q2 2026 (closed) lines belong to a closed run and are not reopened. For information lines carry no figures.",
+     "Updated": "2026-07-01"
+    }
+   },
+   {
+    "id": "rec2f558a3db32423",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Topic": "Cutover import",
+     "Note": "Revenue (import) holds the spreadsheet value at the Kittiwake cutover; nothing reads it.",
+     "Updated": "2026-08-11"
+    }
+   },
+   {
+    "id": "rec574663b39b98b6",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Topic": "Marketing ops board",
+     "Note": "The marketing ops board in Monday is a task tracker. It mirrors nothing and nothing reads it.",
+     "Updated": "2026-08-11"
+    }
+   }
+  ],
+  "tblKtwUatLedger": [
+   {
+    "id": "recb29ab455e2194d",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-01",
+     "Campaign": "TEST Summer Sale (Mailchimp)",
+     "Attributed revenue GBP": 500.0,
+     "Status": "Restated",
+     "Note": "UAT test load, 11 Aug 2026"
+    }
+   },
+   {
+    "id": "rec42bc90cda11902",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-03",
+     "Campaign": "TEST Autumn Edit launch",
+     "Attributed revenue GBP": 711.0,
+     "Status": "Restated",
+     "Note": "UAT test load, 11 Aug 2026"
+    }
+   },
+   {
+    "id": "rec3bf7c677184d41",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-07",
+     "Campaign": "TEST Meta - Prospecting",
+     "Attributed revenue GBP": 922.0,
+     "Status": "Restated",
+     "Note": "UAT test load, 11 Aug 2026"
+    }
+   },
+   {
+    "id": "rec8870b92097bc83",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-09",
+     "Campaign": "TEST Google - Brand",
+     "Attributed revenue GBP": 1133.0,
+     "Status": "Restated",
+     "Note": "UAT test load, 11 Aug 2026"
+    }
+   },
+   {
+    "id": "rec2832fa0f86bce6",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-11",
+     "Campaign": "TEST Outdoor review network",
+     "Attributed revenue GBP": 1344.0,
+     "Status": "Restated",
+     "Note": "UAT test load, 11 Aug 2026"
+    }
+   },
+   {
+    "id": "rec303da5c1fa8772",
+    "createdTime": "2026-08-11T09:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-13",
+     "Campaign": "TEST Coastline magazine",
+     "Attributed revenue GBP": 1555.0,
+     "Status": "Restated",
+     "Note": "UAT test load, 11 Aug 2026"
+    }
+   }
+  ],
+  "tblKtwRptLedger": [
+   {
+    "id": "rec7a24322349fdb5",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-01",
+     "Campaign": "Summer Sale (Mailchimp)",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1204.91,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec5ff26396f217e5",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-02",
+     "Campaign": "New Arrivals - July (Mailchimp)",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1457.45,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec833e1b4f247559",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-03",
+     "Campaign": "Autumn Edit launch",
+     "Attributed orders": 8.0,
+     "Attributed revenue GBP": 1534.84,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec12c844fe576728",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-04",
+     "Campaign": "Welcome flow (Klaviyo)",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 2116.63,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec5f314b60b7d223",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-05",
+     "Campaign": "Back-in-stock flow (Klaviyo)",
+     "Attributed orders": 2.0,
+     "Attributed revenue GBP": 270.0,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec84ef9cc1cc786b",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-06",
+     "Campaign": "September Restock (Klaviyo)",
+     "Attributed orders": 6.0,
+     "Attributed revenue GBP": 1626.63,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec64b8f55ccf585d",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-07",
+     "Campaign": "Meta - Prospecting",
+     "Attributed orders": 10.0,
+     "Attributed revenue GBP": 2553.22,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec7eac062b3a2b3a",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-08",
+     "Campaign": "Meta - Autumn Edit",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 1140.83,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec7a84e62e843dc6",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-09",
+     "Campaign": "Google - Brand",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1770.75,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "recb8ed0b3181270c",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-10",
+     "Campaign": "Google - Generic outerwear",
+     "Attributed orders": 7.0,
+     "Attributed revenue GBP": 1754.91,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "recca9ad6664367b0",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-11",
+     "Campaign": "Outdoor review network",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 670.8,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec518b7796f45abe",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-12",
+     "Campaign": "Voucher sites",
+     "Attributed orders": 6.0,
+     "Attributed revenue GBP": 1197.45,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "recb6568f795c1a27",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-13",
+     "Campaign": "Coastline magazine",
+     "Attributed orders": 6.0,
+     "Attributed revenue GBP": 1015.8,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "reca19806d3e9f82f",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-14",
+     "Campaign": "Coastline podcast",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 529.88,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec5b046dd644dcbc",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-15",
+     "Campaign": "Instagram organic",
+     "Attributed orders": 5.0,
+     "Attributed revenue GBP": 744.87,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec9c2914ac3cf558",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-16",
+     "Campaign": "Direct / unattributed",
+     "Attributed orders": 8.0,
+     "Attributed revenue GBP": 1906.46,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   },
+   {
+    "id": "rec15b394438d74c3",
+    "createdTime": "2026-10-10T01:00:00.000Z",
+    "fields": {
+     "Line": "ATT-Q3-17",
+     "Campaign": "Autumn Edit - Klaviyo resend",
+     "Attributed orders": 4.0,
+     "Attributed revenue GBP": 573.25,
+     "Refreshed": "2026-10-21T01:00:00Z"
+    }
+   }
+  ]
+ }
+}

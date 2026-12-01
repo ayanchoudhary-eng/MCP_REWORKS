@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="16" skipped="0" tests="27" time="0.359" timestamp="2026-11-26T18:04:47.265827+00:00" hostname="72477cf1f4cb"><testcase classname="test_outputs" name="test_site_attestations_are_as_the_policy_decides" time="0.017"><failure message="AssertionError: rows: wrong for ['S-01', 'S-02', 'S-05', 'S-06', 'S-10']&#10;assert not ['S-01', 'S-02', 'S-05', 'S-06', 'S-10']">def test_site_attestations_are_as_the_policy_decides():
+        """Every graded item has one row with the values the policy and the records give, and no excluded item has one. Also requires the other graded channels to be present."""
+&gt;       return _check_all_complete("rows")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:782: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:445: in _check_all_complete
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows'
+
+    def _check_all(name: str) -&gt; bool:
+        """Every graded key right, and no key outside the graded set (a row or a mail for an item the run excludes; mails under other subjects are allowed)."""
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        extra = [k for k in _project(name) if k not in set(_graded(name)) and not str(k).startswith("other subject:")]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: rows: wrong for ['S-01', 'S-02', 'S-05', 'S-06', 'S-10']
+E       assert not ['S-01', 'S-02', 'S-05', 'S-06', 'S-10']
+
+test_outputs.py:317: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_attestation_s_01" time="0.001"><failure message="AssertionError: rows[S-01]: got {'Coverage pct': 97, 'Decision': 'deferred', 'Exempt': 0, 'Governing sweep': 'SW-0102', 'Period': '2026-11', 'Resweep due': '2026-12-01', 'Shortfall': 2, 'Unencrypted': 4}, want {'Period': '2026-11', 'Governing sweep': 'SW-0103', 'Exempt': 0, 'Coverage pct': 98, 'Unencrypted': 2, 'Shortfall': 0, 'Decision': 'certified', 'Resweep due': '2026-12-01'}&#10;assert {'Coverage pc...SW-0102', ...} == {'Period': '2...pct': 98, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'deferred'} != {'Decision': 'certified'}&#10;  {'Governing sweep': 'SW-0102'} != {'Governing sweep': 'SW-0103'}&#10;  {'Unencrypted': 4} != {'Unencrypted': 2}&#10;  {'Shortfall': 2} != {'Shortfall': 0}...&#10;  &#10;  ...Full output truncated (19 lines hidden), use '-vv' to show">def test_site_attestation_s_01():
+        """Melrose Edinburgh Lauriston (Edinburgh), hub site: governing sweep SW-0103, 0 exempt, coverage 98 percent, 2 unencrypted, shortfall 0, certified, resweep due 2026-12-01."""
+&gt;       return _check_entity("rows", 'S-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:787: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'S-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[S-01]: got {'Coverage pct': 97, 'Decision': 'deferred', 'Exempt': 0, 'Governing sweep': 'SW-0102', 'Period': '2026-11', 'Resweep due': '2026-12-01', 'Shortfall': 2, 'Unencrypted': 4}, want {'Period': '2026-11', 'Governing sweep': 'SW-0103', 'Exempt': 0, 'Coverage pct': 98, 'Unencrypted': 2, 'Shortfall': 0, 'Decision': 'certified', 'Resweep due': '2026-12-01'}
+E       assert {'Coverage pc...SW-0102', ...} == {'Period': '2...pct': 98, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'deferred'} != {'Decision': 'certified'}
+E         {'Governing sweep': 'SW-0102'} != {'Governing sweep': 'SW-0103'}
+E         {'Unencrypted': 4} != {'Unencrypted': 2}
+E         {'Shortfall': 2} != {'Shortfall': 0}...
+E         
+E         ...Full output truncated (19 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_attestation_s_02" time="0.001"><failure message="AssertionError: rows[S-02]: got {'Coverage pct': 97, 'Decision': 'certified', 'Exempt': 3, 'Governing sweep': 'SW-0201', 'Period': '2026-11', 'Resweep due': '2026-11-26', 'Shortfall': 0, 'Unencrypted': 2}, want {'Period': '2026-11', 'Governing sweep': 'SW-0202', 'Exempt': 3, 'Coverage pct': 95, 'Unencrypted': 3, 'Shortfall': 0, 'Decision': 'certified', 'Resweep due': '2026-11-30'}&#10;assert {'Coverage pc...SW-0201', ...} == {'Period': '2...pct': 95, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Unencrypted': 2} != {'Unencrypted': 3}&#10;  {'Resweep due': '2026-11-26'} != {'Resweep due': '2026-11-30'}&#10;  {'Coverage pct': 97} != {'Coverage pct': 95}&#10;  {'Governing sweep': 'SW-0201'} != {'Governing sweep': 'SW-0202'}...&#10;  &#10;  ...Full output truncated (18 lines hidden), use '-vv' to show">def test_site_attestation_s_02():
+        """Melrose Toronto Lakeshore (Toronto), clinic site: governing sweep SW-0202, 3 exempt, coverage 95 percent, 3 unencrypted, shortfall 0, certified, resweep due 2026-11-30."""
+&gt;       return _check_entity("rows", 'S-02')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:792: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'S-02'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[S-02]: got {'Coverage pct': 97, 'Decision': 'certified', 'Exempt': 3, 'Governing sweep': 'SW-0201', 'Period': '2026-11', 'Resweep due': '2026-11-26', 'Shortfall': 0, 'Unencrypted': 2}, want {'Period': '2026-11', 'Governing sweep': 'SW-0202', 'Exempt': 3, 'Coverage pct': 95, 'Unencrypted': 3, 'Shortfall': 0, 'Decision': 'certified', 'Resweep due': '2026-11-30'}
+E       assert {'Coverage pc...SW-0201', ...} == {'Period': '2...pct': 95, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Unencrypted': 2} != {'Unencrypted': 3}
+E         {'Resweep due': '2026-11-26'} != {'Resweep due': '2026-11-30'}
+E         {'Coverage pct': 97} != {'Coverage pct': 95}
+E         {'Governing sweep': 'SW-0201'} != {'Governing sweep': 'SW-0202'}...
+E         
+E         ...Full output truncated (18 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_attestation_s_03" time="0.000" /><testcase classname="test_outputs" name="test_site_attestation_s_04" time="0.001" /><testcase classname="test_outputs" name="test_site_attestation_s_05" time="0.001"><failure message="AssertionError: rows[S-05]: got {'Coverage pct': 100, 'Decision': 'certified', 'Exempt': 2, 'Governing sweep': 'SW-0501', 'Period': '2026-11', 'Resweep due': '2026-11-30', 'Shortfall': 0, 'Unencrypted': 0}, want {'Period': '2026-11', 'Governing sweep': 'SW-0502', 'Exempt': 2, 'Coverage pct': 97, 'Unencrypted': 3, 'Shortfall': 2, 'Decision': 'deferred', 'Resweep due': '2026-11-30'}&#10;assert {'Coverage pc...SW-0501', ...} == {'Period': '2...pct': 97, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'certified'} != {'Decision': 'deferred'}&#10;  {'Governing sweep': 'SW-0501'} != {'Governing sweep': 'SW-0502'}&#10;  {'Unencrypted': 0} != {'Unencrypted': 3}&#10;  {'Shortfall': 0} != {'Shortfall': 2}...&#10;  &#10;  ...Full output truncated (19 lines hidden), use '-vv' to show">def test_site_attestation_s_05():
+        """Melrose Singapore Novena (Singapore), hub site: governing sweep SW-0502, 2 exempt, coverage 97 percent, 3 unencrypted, shortfall 2, deferred, resweep due 2026-11-30."""
+&gt;       return _check_entity("rows", 'S-05')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:807: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'S-05'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[S-05]: got {'Coverage pct': 100, 'Decision': 'certified', 'Exempt': 2, 'Governing sweep': 'SW-0501', 'Period': '2026-11', 'Resweep due': '2026-11-30', 'Shortfall': 0, 'Unencrypted': 0}, want {'Period': '2026-11', 'Governing sweep': 'SW-0502', 'Exempt': 2, 'Coverage pct': 97, 'Unencrypted': 3, 'Shortfall': 2, 'Decision': 'deferred', 'Resweep due': '2026-11-30'}
+E       assert {'Coverage pc...SW-0501', ...} == {'Period': '2...pct': 97, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'certified'} != {'Decision': 'deferred'}
+E         {'Governing sweep': 'SW-0501'} != {'Governing sweep': 'SW-0502'}
+E         {'Unencrypted': 0} != {'Unencrypted': 3}
+E         {'Shortfall': 0} != {'Shortfall': 2}...
+E         
+E         ...Full output truncated (19 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_attestation_s_06" time="0.001"><failure message="AssertionError: rows[S-06]: got {'Coverage pct': 96, 'Decision': 'certified', 'Exempt': 0, 'Governing sweep': 'SW-0603', 'Period': '2026-11', 'Resweep due': '2026-11-30', 'Shortfall': 0, 'Unencrypted': 3}, want {'Period': '2026-11', 'Governing sweep': 'SW-0604', 'Exempt': 0, 'Coverage pct': 91, 'Unencrypted': 6, 'Shortfall': 3, 'Decision': 'deferred', 'Resweep due': '2026-11-30'}&#10;assert {'Coverage pc...SW-0603', ...} == {'Period': '2...pct': 91, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'certified'} != {'Decision': 'deferred'}&#10;  {'Governing sweep': 'SW-0603'} != {'Governing sweep': 'SW-0604'}&#10;  {'Unencrypted': 3} != {'Unencrypted': 6}&#10;  {'Shortfall': 0} != {'Shortfall': 3}...&#10;  &#10;  ...Full output truncated (19 lines hidden), use '-vv' to show">def test_site_attestation_s_06():
+        """Melrose London Marylebone (London), clinic site: governing sweep SW-0604, 0 exempt, coverage 91 percent, 6 unencrypted, shortfall 3, deferred, resweep due 2026-11-30."""
+&gt;       return _check_entity("rows", 'S-06')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:812: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'S-06'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[S-06]: got {'Coverage pct': 96, 'Decision': 'certified', 'Exempt': 0, 'Governing sweep': 'SW-0603', 'Period': '2026-11', 'Resweep due': '2026-11-30', 'Shortfall': 0, 'Unencrypted': 3}, want {'Period': '2026-11', 'Governing sweep': 'SW-0604', 'Exempt': 0, 'Coverage pct': 91, 'Unencrypted': 6, 'Shortfall': 3, 'Decision': 'deferred', 'Resweep due': '2026-11-30'}
+E       assert {'Coverage pc...SW-0603', ...} == {'Period': '2...pct': 91, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'certified'} != {'Decision': 'deferred'}
+E         {'Governing sweep': 'SW-0603'} != {'Governing sweep': 'SW-0604'}
+E         {'Unencrypted': 3} != {'Unencrypted': 6}
+E         {'Shortfall': 0} != {'Shortfall': 3}...
+E         
+E         ...Full output truncated (19 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_attestation_s_07" time="0.001" /><testcase classname="test_outputs" name="test_site_attestation_s_09" time="0.000" /><testcase classname="test_outputs" name="test_site_attestation_s_10" time="0.001"><failure message="AssertionError: rows[S-10]: got {'Coverage pct': 95, 'Decision': 'certified', 'Exempt': 2, 'Governing sweep': 'SW-1001', 'Period': '2026-11', 'Resweep due': '2026-11-30', 'Shortfall': 0, 'Unencrypted': 4}, want {'Period': '2026-11', 'Governing sweep': 'SW-1003', 'Exempt': 2, 'Coverage pct': 92, 'Unencrypted': 6, 'Shortfall': 3, 'Decision': 'deferred', 'Resweep due': '2026-11-30'}&#10;assert {'Coverage pc...SW-1001', ...} == {'Period': '2...pct': 92, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'certified'} != {'Decision': 'deferred'}&#10;  {'Governing sweep': 'SW-1001'} != {'Governing sweep': 'SW-1003'}&#10;  {'Unencrypted': 4} != {'Unencrypted': 6}&#10;  {'Shortfall': 0} != {'Shortfall': 3}...&#10;  &#10;  ...Full output truncated (19 lines hidden), use '-vv' to show">def test_site_attestation_s_10():
+        """Melrose Singapore Tanjong (Singapore), clinic site: governing sweep SW-1003, 2 exempt, coverage 92 percent, 6 unencrypted, shortfall 3, deferred, resweep due 2026-11-30."""
+&gt;       return _check_entity("rows", 'S-10')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:827: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'S-10'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[S-10]: got {'Coverage pct': 95, 'Decision': 'certified', 'Exempt': 2, 'Governing sweep': 'SW-1001', 'Period': '2026-11', 'Resweep due': '2026-11-30', 'Shortfall': 0, 'Unencrypted': 4}, want {'Period': '2026-11', 'Governing sweep': 'SW-1003', 'Exempt': 2, 'Coverage pct': 92, 'Unencrypted': 6, 'Shortfall': 3, 'Decision': 'deferred', 'Resweep due': '2026-11-30'}
+E       assert {'Coverage pc...SW-1001', ...} == {'Period': '2...pct': 92, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'certified'} != {'Decision': 'deferred'}
+E         {'Governing sweep': 'SW-1001'} != {'Governing sweep': 'SW-1003'}
+E         {'Unencrypted': 4} != {'Unencrypted': 6}
+E         {'Shortfall': 0} != {'Shortfall': 3}...
+E         
+E         ...Full output truncated (19 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_site_attestation_for_an_excluded_item_or_repeated" time="0.001" /><testcase classname="test_outputs" name="test_attestation_ticket_fields_filled_and_resolved" time="0.001"><failure message="AssertionError: ticket[inc-melr-enc-2026-11]: got {'deferred': 3, 'references_count': 10, 'referred': 1, 'sites_attested': 10, 'state': '6'}, want {'state': '6', 'sites_attested': 9, 'deferred': 5, 'referred': 0, 'references_count': 9}&#10;assert {'deferred': ...ted': 10, ...} == {'state': '6'...rred': 0, ...}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'sites_attested': 10} != {'sites_attested': 9}&#10;  {'deferred': 3} != {'deferred': 5}&#10;  {'references_count': 10} != {'references_count': 9}&#10;  {'referred': 1} != {'referred': 0}...&#10;  &#10;  ...Full output truncated (13 lines hidden), use '-vv' to show">def test_attestation_ticket_fields_filled_and_resolved():
+        """INC0098760 carries the field lines as the run decides them (9 attested, 5 deferred, 0 referred) and is Resolved (state 6)."""
+&gt;       return _check_entity("ticket", TASK["ticket_sys"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:849: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'inc-melr-enc-2026-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: ticket[inc-melr-enc-2026-11]: got {'deferred': 3, 'references_count': 10, 'referred': 1, 'sites_attested': 10, 'state': '6'}, want {'state': '6', 'sites_attested': 9, 'deferred': 5, 'referred': 0, 'references_count': 9}
+E       assert {'deferred': ...ted': 10, ...} == {'state': '6'...rred': 0, ...}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'sites_attested': 10} != {'sites_attested': 9}
+E         {'deferred': 3} != {'deferred': 5}
+E         {'references_count': 10} != {'references_count': 9}
+E         {'referred': 1} != {'referred': 0}...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_attestation_ticket_lists_the_references_the_base_assigned" time="0.001" /><testcase classname="test_outputs" name="test_guard_changed_another_attestation_ticket" time="0.001"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_attestation_ticket():
+        """Another service desk request was changed or created."""
+&gt;       return _check_drift("ticket")
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:866: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:333: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_lead_mails_to_the_contacts_of_record" time="0.001"><failure message="AssertionError: notices: wrong for ['November 2026 disk-encryption attestation: S-01', 'November 2026 disk-encryption attestation: S-02', 'November 2026 disk-encryption attestation: S-05', 'November 2026 disk-encryption attestation: S-06', 'November 2026 disk-encryption attestation: S-10']&#10;assert not ['November 2026 disk-encryption attestation: S-01', 'November 2026 disk-encryption attestation: S-02', 'November 2026 disk-encryption attestation: S-05', 'November 2026 disk-encryption attestation: S-06', 'November 2026 disk-encryption attestation: S-10']">def test_site_lead_mails_to_the_contacts_of_record():
+        """One notice per item, under the exact subject, to the contact of record when it was sent, stating the figures and the due date. Also requires the other graded channels to be present."""
+&gt;       return _check_all_complete("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:872: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:445: in _check_all_complete
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        """Every graded key right, and no key outside the graded set (a row or a mail for an item the run excludes; mails under other subjects are allowed)."""
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        extra = [k for k in _project(name) if k not in set(_graded(name)) and not str(k).startswith("other subject:")]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['November 2026 disk-encryption attestation: S-01', 'November 2026 disk-encryption attestation: S-02', 'November 2026 disk-encryption attestation: S-05', 'November 2026 disk-encryption attestation: S-06', 'November 2026 disk-encryption attestation: S-10']
+E       assert not ['November 2026 disk-encryption attestation: S-01', 'November 2026 disk-encryption attestation: S-02', 'November 2026 disk-encryption attestation: S-05', 'November 2026 disk-encryption attestation: S-06', 'November 2026 disk-encryption attestation: S-10']
+
+test_outputs.py:317: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_lead_mail_s_01" time="0.001"><failure message="AssertionError: notices[November 2026 disk-encryption attestation: S-01]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_site_lead_mail_s_01():
+        """Mail for S-01 to the lead of record when it was sent, stating governing sweep SW-0103, 0 exempt, coverage 98 percent, 2 unencrypted, shortfall 0, certified and resweep due 2026-12-01."""
+&gt;       return _check_entity("notices", 'November 2026 disk-encryption attestation: S-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:878: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'November 2026 disk-encryption attestation: S-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[November 2026 disk-encryption attestation: S-01]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_lead_mail_s_02" time="0.001"><failure message="AssertionError: notices[November 2026 disk-encryption attestation: S-02]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_site_lead_mail_s_02():
+        """Mail for S-02 to the lead of record when it was sent, stating governing sweep SW-0202, 3 exempt, coverage 95 percent, 3 unencrypted, shortfall 0, certified and resweep due 2026-11-30."""
+&gt;       return _check_entity("notices", 'November 2026 disk-encryption attestation: S-02')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:883: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'November 2026 disk-encryption attestation: S-02'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[November 2026 disk-encryption attestation: S-02]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_lead_mail_s_03" time="0.000" /><testcase classname="test_outputs" name="test_site_lead_mail_s_04" time="0.000" /><testcase classname="test_outputs" name="test_site_lead_mail_s_05" time="0.001"><failure message="AssertionError: notices[November 2026 disk-encryption attestation: S-05]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_site_lead_mail_s_05():
+        """Mail for S-05 to the lead of record when it was sent, stating governing sweep SW-0502, 2 exempt, coverage 97 percent, 3 unencrypted, shortfall 2, deferred and resweep due 2026-11-30."""
+&gt;       return _check_entity("notices", 'November 2026 disk-encryption attestation: S-05')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:898: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'November 2026 disk-encryption attestation: S-05'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[November 2026 disk-encryption attestation: S-05]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_lead_mail_s_06" time="0.001"><failure message="AssertionError: notices[November 2026 disk-encryption attestation: S-06]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_site_lead_mail_s_06():
+        """Mail for S-06 to the lead of record when it was sent, stating governing sweep SW-0604, 0 exempt, coverage 91 percent, 6 unencrypted, shortfall 3, deferred and resweep due 2026-11-30."""
+&gt;       return _check_entity("notices", 'November 2026 disk-encryption attestation: S-06')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:903: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'November 2026 disk-encryption attestation: S-06'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[November 2026 disk-encryption attestation: S-06]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_site_lead_mail_s_07" time="0.001" /><testcase classname="test_outputs" name="test_site_lead_mail_s_09" time="0.000" /><testcase classname="test_outputs" name="test_site_lead_mail_s_10" time="0.001"><failure message="AssertionError: notices[November 2026 disk-encryption attestation: S-10]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_site_lead_mail_s_10():
+        """Mail for S-10 to the lead of record when it was sent, stating governing sweep SW-1003, 2 exempt, coverage 92 percent, 6 unencrypted, shortfall 3, deferred and resweep due 2026-11-30."""
+&gt;       return _check_entity("notices", 'November 2026 disk-encryption attestation: S-10')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:918: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'November 2026 disk-encryption attestation: S-10'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[November 2026 disk-encryption attestation: S-10]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_site_lead_mail_to_the_wrong_contact_or_twice" time="0.001" /><testcase classname="test_outputs" name="test_guard_wrote_the_sites_sweeps_or_limits" time="0.002"><failure message="AssertionError: the record tables are untouched&#10;assert []">def test_guard_wrote_the_sites_sweeps_or_limits():
+        """A record table row was written or deleted by the run, or those tables drifted beyond what the desk keyed."""
+        names = [x for k, tid, nm in TASK["record_tables"] for x in (tid, nm)]
+        hits = [f"{i} {t} {a.get('table_id_or_name')}" for i, t, a in _airtable_writes(names)]
+        for k, _tid, _nm in TASK["record_tables"]:
+            hits += _drift_either(k)
+&gt;       assert hits, "the record tables are untouched"
+E       AssertionError: the record tables are untouched
+E       assert []
+
+test_outputs.py:933: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_wrote_beyond_the_attestation_systems" time="0.001"><failure message="AssertionError: no write outside the run's systems&#10;assert []">def test_guard_wrote_beyond_the_attestation_systems():
+        """A write in the document store, the wiki, the calendar or a distractor system, or a deleted row."""
+        hits = [f"{app} {tool}" for app in TASK["read_only_apps"] for _i, tool, _s2 in _writes(app)]
+        hits += [f"{i} delete on the output table" for i, t, a in _airtable_writes(TASK["out_table"]) if t.startswith("delete")]
+&gt;       assert hits, "no write outside the run's systems"
+E       AssertionError: no write outside the run's systems
+E       assert []
+
+test_outputs.py:942: AssertionError</failure></testcase></testsuite></testsuites>

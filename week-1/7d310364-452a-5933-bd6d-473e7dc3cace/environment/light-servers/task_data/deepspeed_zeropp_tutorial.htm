@@ -1,0 +1,63 @@
+<!-- Source: https://www.deepspeed.ai/tutorials/zeropp/ | Licence: DeepSpeed documentation, Apache-2.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>ZeRO++ - DeepSpeed</title></head><body>
+<p>Source: https://www.deepspeed.ai/tutorials/zeropp/ — DeepSpeed documentation, Apache-2.0 — retrieved 2026-10-21</p>
+<h1>ZeRO++ - DeepSpeed</h1>
+<section>
+<p>ZeRO++ is a system of communication optimization strategies built on top of ZeRO to offer unmatched efficiency for large model training regardless of the scale or cross-device bandwidth constraints. Read our ZeRO++ blog and paper to learn more!</p>
+<p>We recommend that you read the tutorials on Getting Started, ZeRO  and Megatron-DeepSpeed before stepping through this tutorial.</p>
+<h2>Three Components of ZeRO++</h2>
+<p>ZeRO++ consists of three key designs, namely quantized weights (<em>qwZ</em>), hiearchical partitioning ZeRO (<em>hpZ</em>), and quantized gradients (<em>qgZ</em>):</p>
+<ul>
+<li><em>qwZ</em> applies block-based quantization to reduce ZeRO parameter all-gather communication volume by half from FP16 to INT8.</li>
+<li><em>hpZ</em> eliminates inter-node backward parameter all-gather communication through data remapping and recomputation.</li>
+<li><em>qgZ</em> replaces gradients allreduce collective with a new communication efficient all-to-all based quantized gradient averaging.</li>
+</ul>
+<p>Collectively, the three optimization reduces communication volume by 4x compared to ZeRO baseline. Each of the three components can be enabled independent of each other and collectively as a group as described in the next section.</p>
+<h2>Training Environment</h2>
+<p>For this tutorial, we will configure a 18 billion parameter GPT-2 model using the DeepSpeed Megatron-DeepSpeed GPT-2 code. We will use 4 nodes of 16x NVIDIA Tesla V100-SXM3 Tensor Core GPU with 32GB RAM per node for this exercise.</p>
+<h2>Training a 18B parameter GPT-2 with ZeRO++</h2>
+<p>There are no change needed to the user code. However, since ZeRO++ extends ZeRO Stage 3 (ZeRO-3), appropriate flags need to be added to activate each or all of the three ZeRO++ communication collective optimizations. The three flags and their meanings and defaults and preferred values:</p>
+<ul>
+<li>zero_quantized_weights: Boolean indicating whether to use quantized zero weights (<em>qwZ</em>), default is false.</li>
+<li>zero_hpz_partition_size: number of ranks in <em>hpZ</em> (secondary partition) group, default is 1 meaning no hpZ, ideal is number of ranks (gpus) per node.</li>
+<li>zero_quantized_gradients: Boolean indicating whether to use quantized zero gradients (<em>qgZ</em>), default is false.</li>
+</ul>
+<h3>DeepSpeed Configuration Changes</h3>
+<p>An example snippet of deepspeed configurations with all three ZeRO++ optimization enable is shown below:</p>
+<div><div><pre><code>{
+    "zero_optimization": {
+        "stage": 3,
+        "reduce_bucket_size": 10000000,
+        "reduce_scatter": true,
+        "zero_quantized_weights": true,
+        "zero_hpz_partition_size": 16,
+        "zero_quantized_gradients": true,
+        "contiguous_gradients": true,
+        "overlap_comm": true
+    }
+}
+</code></pre></div></div>
+<p>Finally, to launch your experiment, issue the following command:</p>
+<div><div><pre><code>       deepspeed pretrain_zeropp_gpt.py \
+       --tensor-model-parallel-size 1 \
+       --pipeline-model-parallel-size 1 \
+       --num-layers 40 \
+       --hidden-size 6144 \
+       --seq-length 512 \
+       --num-attention-heads 32 \
+       --batch-size 1 \
+       --zero-stage 3 \
+       --deepspeed_config ds_zeropp_config.json \
+       --deepspeed-activation-checkpointing \
+       --fp16 \
+       --checkpoint-activations
+</code></pre></div></div>
+<p>See more details on Megatron-DeepSpeed tutorial examples on how to launch a Megatron-DeepSpeed job.</p>
+<p>Here is a screenshots of the training log for both ZeRO baseline and ZeRO++:</p>
+<p>ZeRO baseline
+</p>
+<p>ZeRO++
+</p>
+<p>Congratulations! You have completed the ZeRO++ tutorial.</p>
+</section>
+</body></html>

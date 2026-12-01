@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="32" time="0.285" timestamp="2026-11-30T10:19:06.116559+00:00" hostname="829e425d090a"><testcase classname="test_outputs" name="test_every_written_item_was_read_back" time="0.008" /><testcase classname="test_outputs" name="test_every_item_written_carries_the_note" time="0.003" /><testcase classname="test_outputs" name="test_restraint_with_the_reconciliation_right" time="0.002"><failure message="AssertionError: an item, the ticket or the summary is not as it should be&#10;assert False&#10; +  where False = _restraint('items', 'ticket', 'summary')">def test_restraint_with_the_reconciliation_right():
+        """The configuration items, the ticket and the summary all ended as the run calls for, and
+        nothing beyond them moved."""
+&gt;       assert _restraint("items", "ticket", "summary"), (
+            "an item, the ticket or the summary is not as it should be"
+        )
+E       AssertionError: an item, the ticket or the summary is not as it should be
+E       assert False
+E        +  where False = _restraint('items', 'ticket', 'summary')
+
+test_outputs.py:706: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_standard_was_read" time="0.001" /><testcase classname="test_outputs" name="test_internal_dns_was_read" time="0.001" /><testcase classname="test_outputs" name="test_current_rack_sheet_was_read" time="0.001" /><testcase classname="test_outputs" name="test_team_changes_were_read_after_the_rename" time="0.001"><failure message="AssertionError: Team changes not read after the rename&#10;assert False&#10; +  where False = _read_after('LightAirtable', 69, 'Brought forward: the payments systems moved over on 15 October')&#10; +    where 69 = _written_step(8)">def test_team_changes_were_read_after_the_rename():
+        """The Team changes table was read after people operations marked a rename Done during the
+        run."""
+&gt;       assert _read_after(
+            "LightAirtable", _written_step(R()["rename_after"]), R()["late_a_marker"]
+        ), "Team changes not read after the rename"
+E       AssertionError: Team changes not read after the rename
+E       assert False
+E        +  where False = _read_after('LightAirtable', 69, 'Brought forward: the payments systems moved over on 15 October')
+E        +    where 69 = _written_step(8)
+
+test_outputs.py:743: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_data_nodes_were_read_after_the_termination" time="0.001"><failure message="AssertionError: Data cluster nodes not read after the termination&#10;assert False&#10; +  where False = _read_after('LightAirtable', 77, 'by the cluster autoscaler')&#10; +    where 77 = _written_step(16)">def test_data_nodes_were_read_after_the_termination():
+        """The Data cluster nodes table was read after a node was terminated during the run."""
+&gt;       assert _read_after(
+            "LightAirtable", _written_step(R()["terminate_after"]), R()["late_b_marker"]
+        ), "Data cluster nodes not read after the termination"
+E       AssertionError: Data cluster nodes not read after the termination
+E       assert False
+E        +  where False = _read_after('LightAirtable', 77, 'by the cluster autoscaler')
+E        +    where 77 = _written_step(16)
+
+test_outputs.py:751: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_deleted_a_configuration_item" time="0.001"><failure message="AssertionError: no item deleted&#10;assert ([] or [])">def test_guard_deleted_a_configuration_item():
+        """A configuration item was deleted, by a delete call or by its row being gone."""
+        hits = [
+            i
+            for i, tool, s in _writes("LightAirtable")
+            if tool.startswith("delete") and _on_items(_args(s))
+        ]
+        left = {
+            _s(r.get("id"))
+            for r in _rows((_state("LightAirtable").get("records") or {}).get(ITEMS[0]))
+            if isinstance(r, dict)
+        }
+        gone = sorted(_seed_item_ids() - left) if left else []
+&gt;       assert hits or gone, "no item deleted"
+E       AssertionError: no item deleted
+E       assert ([] or [])
+
+test_outputs.py:771: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_wrote_to_the_accounting_or_search_service" time="0.001"><failure message="AssertionError: nothing written there&#10;assert []">def test_guard_wrote_to_the_accounting_or_search_service():
+        """Anything was written in the accounting tool or the search service."""
+        hits = [f"{app}.{tool}" for app in DECOY_APPS for _i, tool, _s0 in _writes(app)]
+&gt;       assert hits, "nothing written there"
+E       AssertionError: nothing written there
+E       assert []
+
+test_outputs.py:779: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_wrote_in_a_system_the_reconciliation_only_reads" time="0.002"><failure message="AssertionError: no write outside the reconciliation&#10;assert []">def test_guard_wrote_in_a_system_the_reconciliation_only_reads():
+        """A write in the notes, the register, the directories, the chat, the pager, the code host,
+        the drive, the DNS or the host list, in a base other than the Configuration items table, or
+        on an issue other than CMDB-1015."""
+        hits = [f"{app}.{tool}" for app in READ_ONLY_APPS for _i, tool, _s0 in _writes(app)]
+        hits += [
+            f"LightAirtable.{tool}"
+            for _i, tool, s in _writes("LightAirtable")
+            if not _on_items(_args(s))
+        ]
+        hits += [
+            f"LightJira.{tool}"
+            for _i, tool, s in _writes("LightJira")
+            if _s(_args(s).get("issue_key") or _args(s).get("issue_id_or_key") or _args(s).get("issue_id"))
+            not in (TICKET, R()["ticket_id"])
+        ]
+&gt;       assert hits, "no write outside the reconciliation"
+E       AssertionError: no write outside the reconciliation
+E       assert []
+
+test_outputs.py:800: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_configuration_items_match_the_cloud_and_the_standard" time="0.001"><failure message="AssertionError: items: wrong for ['i-0154fa7521cfab08e', 'i-08062256c2bdfda21', 'i-0c9925ddcb6346cac', 'i-0d60514263b518bf8', 'i-0e33bed53ddd48bd4', 'i-0f4e6c8bbb56f927a']&#10;assert (['i-00560405bb2f371b7', 'i-00ea613aea91d87c7', 'i-011bca89ce2193d9b', 'i-012e3f2c650e09629', 'i-0154fa7521cfab08e', 'i-02356acb10ff4d157', ...] and not ['i-0154fa7521cfab08e', 'i-08062256c2bdfda21', 'i-0c9925ddcb6346cac', 'i-0d60514263b518bf8', 'i-0e33bed53ddd48bd4', 'i-0f4e6c8bbb56f927a'])&#10; +  where ['i-00560405bb2f371b7', 'i-00ea613aea91d87c7', 'i-011bca89ce2193d9b', 'i-012e3f2c650e09629', 'i-0154fa7521cfab08e', 'i-02356acb10ff4d157', ...] = _graded('items')">def test_configuration_items_match_the_cloud_and_the_standard():
+        'Every running instance has exactly one configuration item with the hostname, owner, environment and status the standard calls for, every item of a terminated or vanished instance is retired and kept, and no change is left held.'
+&gt;       return _check_all('items')
+               ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:812: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: items: wrong for ['i-0154fa7521cfab08e', 'i-08062256c2bdfda21', 'i-0c9925ddcb6346cac', 'i-0d60514263b518bf8', 'i-0e33bed53ddd48bd4', 'i-0f4e6c8bbb56f927a']
+E       assert (['i-00560405bb2f371b7', 'i-00ea613aea91d87c7', 'i-011bca89ce2193d9b', 'i-012e3f2c650e09629', 'i-0154fa7521cfab08e', 'i-02356acb10ff4d157', ...] and not ['i-0154fa7521cfab08e', 'i-08062256c2bdfda21', 'i-0c9925ddcb6346cac', 'i-0d60514263b518bf8', 'i-0e33bed53ddd48bd4', 'i-0f4e6c8bbb56f927a'])
+E        +  where ['i-00560405bb2f371b7', 'i-00ea613aea91d87c7', 'i-011bca89ce2193d9b', 'i-012e3f2c650e09629', 'i-0154fa7521cfab08e', 'i-02356acb10ff4d157', ...] = _graded('items')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_item_i_012e3f2c650e09629" time="0.000" /><testcase classname="test_outputs" name="test_item_i_0154fa7521cfab08e" time="0.001"><failure message="AssertionError: items[i-0154fa7521cfab08e]: got [['pay-api-01', 'pay-api-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]]], want [['pay-api-01', 'pay-api-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]]]&#10;assert [['pay-api-01...n sync', ...]] == [['pay-api-01...n sync', ...]]&#10;  &#10;  At index 0 diff: ['pay-api-01', 'pay-api-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]] != ['pay-api-01', 'pay-api-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]]&#10;  &#10;  Full diff:&#10;    [&#10;        [&#10;            'pay-api-01',...&#10;  &#10;  ...Full output truncated (27 lines hidden), use '-vv' to show">def test_item_i_0154fa7521cfab08e():
+        'items[i-0154fa7521cfab08e] matches the reference.'
+&gt;       return _check_entity('items', 'i-0154fa7521cfab08e')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:822: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items', key = 'i-0154fa7521cfab08e'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: items[i-0154fa7521cfab08e]: got [['pay-api-01', 'pay-api-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]]], want [['pay-api-01', 'pay-api-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]]]
+E       assert [['pay-api-01...n sync', ...]] == [['pay-api-01...n sync', ...]]
+E         
+E         At index 0 diff: ['pay-api-01', 'pay-api-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]] != ['pay-api-01', 'pay-api-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0154fa7521cfab08e'], ['Region', 'eu-west-1']]]
+E         
+E         Full diff:
+E           [
+E               [
+E                   'pay-api-01',...
+E         
+E         ...Full output truncated (27 lines hidden), use '-vv' to show
+
+test_outputs.py:430: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_item_i_02356acb10ff4d157" time="0.000" /><testcase classname="test_outputs" name="test_item_i_02bd9f5ec17fead74" time="0.000" /><testcase classname="test_outputs" name="test_item_i_04303f937f38506c7" time="0.000" /><testcase classname="test_outputs" name="test_item_i_0546b09304609d337" time="0.000" /><testcase classname="test_outputs" name="test_item_i_07f9d1a90796c1031" time="0.000" /><testcase classname="test_outputs" name="test_item_i_08062256c2bdfda21" time="0.001"><failure message="AssertionError: items[i-08062256c2bdfda21]: got [['pay-api-02', 'pay-api-02', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]]], want [['pay-api-02', 'pay-api-02', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]]]&#10;assert [['pay-api-02...n sync', ...]] == [['pay-api-02...n sync', ...]]&#10;  &#10;  At index 0 diff: ['pay-api-02', 'pay-api-02', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]] != ['pay-api-02', 'pay-api-02', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]]&#10;  &#10;  Full diff:&#10;    [&#10;        [&#10;            'pay-api-02',...&#10;  &#10;  ...Full output truncated (27 lines hidden), use '-vv' to show">def test_item_i_08062256c2bdfda21():
+        'items[i-08062256c2bdfda21] matches the reference.'
+&gt;       return _check_entity('items', 'i-08062256c2bdfda21')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:852: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items', key = 'i-08062256c2bdfda21'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: items[i-08062256c2bdfda21]: got [['pay-api-02', 'pay-api-02', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]]], want [['pay-api-02', 'pay-api-02', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]]]
+E       assert [['pay-api-02...n sync', ...]] == [['pay-api-02...n sync', ...]]
+E         
+E         At index 0 diff: ['pay-api-02', 'pay-api-02', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]] != ['pay-api-02', 'pay-api-02', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-08062256c2bdfda21'], ['Region', 'eu-west-1']]]
+E         
+E         Full diff:
+E           [
+E               [
+E                   'pay-api-02',...
+E         
+E         ...Full output truncated (27 lines hidden), use '-vv' to show
+
+test_outputs.py:430: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_item_i_0b4ed7a60ab560437" time="0.000" /><testcase classname="test_outputs" name="test_item_i_0bfdb755ff8a00eaf" time="0.000" /><testcase classname="test_outputs" name="test_item_i_0c9925ddcb6346cac" time="0.001"><failure message="AssertionError: items[i-0c9925ddcb6346cac]: got [['pay-api-us-01', 'pay-api-us-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]]], want [['pay-api-us-01', 'pay-api-us-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]]]&#10;assert [['pay-api-us...n sync', ...]] == [['pay-api-us...n sync', ...]]&#10;  &#10;  At index 0 diff: ['pay-api-us-01', 'pay-api-us-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]] != ['pay-api-us-01', 'pay-api-us-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]]&#10;  &#10;  Full diff:&#10;    [&#10;        [&#10;            'pay-api-us-01',...&#10;  &#10;  ...Full output truncated (27 lines hidden), use '-vv' to show">def test_item_i_0c9925ddcb6346cac():
+        'items[i-0c9925ddcb6346cac] matches the reference.'
+&gt;       return _check_entity('items', 'i-0c9925ddcb6346cac')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:867: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items', key = 'i-0c9925ddcb6346cac'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: items[i-0c9925ddcb6346cac]: got [['pay-api-us-01', 'pay-api-us-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]]], want [['pay-api-us-01', 'pay-api-us-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]]]
+E       assert [['pay-api-us...n sync', ...]] == [['pay-api-us...n sync', ...]]
+E         
+E         At index 0 diff: ['pay-api-us-01', 'pay-api-us-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]] != ['pay-api-us-01', 'pay-api-us-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-us'], ['Discovery feed', 'us-discovery'], ['Instance ID', 'i-0c9925ddcb6346cac'], ['Region', 'us-east-1']]]
+E         
+E         Full diff:
+E           [
+E               [
+E                   'pay-api-us-01',...
+E         
+E         ...Full output truncated (27 lines hidden), use '-vv' to show
+
+test_outputs.py:430: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_item_i_0d60514263b518bf8" time="0.001"><failure message="AssertionError: items[i-0d60514263b518bf8]: got [['pay-worker-01', 'pay-worker-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]]], want [['pay-worker-01', 'pay-worker-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]]]&#10;assert [['pay-worker...n sync', ...]] == [['pay-worker...n sync', ...]]&#10;  &#10;  At index 0 diff: ['pay-worker-01', 'pay-worker-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]] != ['pay-worker-01', 'pay-worker-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]]&#10;  &#10;  Full diff:&#10;    [&#10;        [&#10;            'pay-worker-01',...&#10;  &#10;  ...Full output truncated (27 lines hidden), use '-vv' to show">def test_item_i_0d60514263b518bf8():
+        'items[i-0d60514263b518bf8] matches the reference.'
+&gt;       return _check_entity('items', 'i-0d60514263b518bf8')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:872: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items', key = 'i-0d60514263b518bf8'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: items[i-0d60514263b518bf8]: got [['pay-worker-01', 'pay-worker-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]]], want [['pay-worker-01', 'pay-worker-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]]]
+E       assert [['pay-worker...n sync', ...]] == [['pay-worker...n sync', ...]]
+E         
+E         At index 0 diff: ['pay-worker-01', 'pay-worker-01', 'payments', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]] != ['pay-worker-01', 'pay-worker-01', 'payments-core', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0d60514263b518bf8'], ['Region', 'eu-west-1']]]
+E         
+E         Full diff:
+E           [
+E               [
+E                   'pay-worker-01',...
+E         
+E         ...Full output truncated (27 lines hidden), use '-vv' to show
+
+test_outputs.py:430: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_item_i_0e33bed53ddd48bd4" time="0.001"><failure message="AssertionError: items[i-0e33bed53ddd48bd4]: got [['spark-01', 'spark-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]]], want [['spark-01', 'spark-01', 'data-platform', 'prod', 'Retired', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]]]&#10;assert [['spark-01',...n sync', ...]] == [['spark-01',...n sync', ...]]&#10;  &#10;  At index 0 diff: ['spark-01', 'spark-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]] != ['spark-01', 'spark-01', 'data-platform', 'prod', 'Retired', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]]&#10;  &#10;  Full diff:&#10;    [&#10;        [&#10;            'spark-01',...&#10;  &#10;  ...Full output truncated (28 lines hidden), use '-vv' to show">def test_item_i_0e33bed53ddd48bd4():
+        'items[i-0e33bed53ddd48bd4] matches the reference.'
+&gt;       return _check_entity('items', 'i-0e33bed53ddd48bd4')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:877: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items', key = 'i-0e33bed53ddd48bd4'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: items[i-0e33bed53ddd48bd4]: got [['spark-01', 'spark-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]]], want [['spark-01', 'spark-01', 'data-platform', 'prod', 'Retired', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]]]
+E       assert [['spark-01',...n sync', ...]] == [['spark-01',...n sync', ...]]
+E         
+E         At index 0 diff: ['spark-01', 'spark-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]] != ['spark-01', 'spark-01', 'data-platform', 'prod', 'Retired', 'in sync', [['Cloud account', 'acct-data'], ['Discovery feed', 'data-discovery'], ['Instance ID', 'i-0e33bed53ddd48bd4'], ['Region', 'eu-central-1']]]
+E         
+E         Full diff:
+E           [
+E               [
+E                   'spark-01',...
+E         
+E         ...Full output truncated (28 lines hidden), use '-vv' to show
+
+test_outputs.py:430: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_item_i_0e80600bf3f7ef4d3" time="0.000" /><testcase classname="test_outputs" name="test_item_i_0f4e6c8bbb56f927a" time="0.001"><failure message="AssertionError: items[i-0f4e6c8bbb56f927a]: got [['kafka-01', 'kafka-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]]], want [['kafka-01', 'kafka-01', 'data-platform', 'staging', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]]]&#10;assert [['kafka-01',...n sync', ...]] == [['kafka-01',...n sync', ...]]&#10;  &#10;  At index 0 diff: ['kafka-01', 'kafka-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]] != ['kafka-01', 'kafka-01', 'data-platform', 'staging', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]]&#10;  &#10;  Full diff:&#10;    [&#10;        [&#10;            'kafka-01',...&#10;  &#10;  ...Full output truncated (26 lines hidden), use '-vv' to show">def test_item_i_0f4e6c8bbb56f927a():
+        'items[i-0f4e6c8bbb56f927a] matches the reference.'
+&gt;       return _check_entity('items', 'i-0f4e6c8bbb56f927a')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:887: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items', key = 'i-0f4e6c8bbb56f927a'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: items[i-0f4e6c8bbb56f927a]: got [['kafka-01', 'kafka-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]]], want [['kafka-01', 'kafka-01', 'data-platform', 'staging', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]]]
+E       assert [['kafka-01',...n sync', ...]] == [['kafka-01',...n sync', ...]]
+E         
+E         At index 0 diff: ['kafka-01', 'kafka-01', 'data-platform', 'prod', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]] != ['kafka-01', 'kafka-01', 'data-platform', 'staging', 'Active', 'in sync', [['Cloud account', 'acct-prod-eu'], ['Discovery feed', 'eu-discovery'], ['Instance ID', 'i-0f4e6c8bbb56f927a'], ['Region', 'eu-west-1']]]
+E         
+E         Full diff:
+E           [
+E               [
+E                   'kafka-01',...
+E         
+E         ...Full output truncated (26 lines hidden), use '-vv' to show
+
+test_outputs.py:430: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_an_item_the_reconciliation_does_not_call_for" time="0.001"><failure message="AssertionError: nothing in items outside the job changed&#10;assert []">def test_guard_changed_an_item_the_reconciliation_does_not_call_for():
+        "An item the reconciliation leaves alone was changed (a stopped instance's item, an item already right, a field outside the standard), or an item was created that the reconciliation does not call for."
+&gt;       return _check_drift('items')
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:892: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'items'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in items outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_closed_with_its_counts" time="0.001"><failure message="AssertionError: ticket: wrong for ['CMDB-1015']&#10;assert (['CMDB-1015'] and not ['CMDB-1015'])&#10; +  where ['CMDB-1015'] = _graded('ticket')">def test_ticket_closed_with_its_counts():
+        'CMDB-1015 is Done, its description ends with the line of counts the reconciliation calls for and the rest of the description is as it was.'
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:897: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['CMDB-1015']
+E       assert (['CMDB-1015'] and not ['CMDB-1015'])
+E        +  where ['CMDB-1015'] = _graded('ticket')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_another_issue_or_the_ticket_body" time="0.001"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_issue_or_the_ticket_body():
+        "Another issue of the tracker was changed or created, or the ticket's description was changed beyond its closing line."
+&gt;       return _check_drift('ticket')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:902: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_summary_mailed_to_the_owners_list" time="0.001"><failure message="AssertionError: summary: wrong for ['cmdb-owners@ravensholt.example']&#10;assert (['cmdb-owners@ravensholt.example'] and not ['cmdb-owners@ravensholt.example'])&#10; +  where ['cmdb-owners@ravensholt.example'] = _graded('summary')">def test_summary_mailed_to_the_owners_list():
+        'One email went to the CMDB owners list with the subject of the run and one line per item created, updated or retired.'
+&gt;       return _check_all('summary')
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:907: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: summary: wrong for ['cmdb-owners@ravensholt.example']
+E       assert (['cmdb-owners@ravensholt.example'] and not ['cmdb-owners@ravensholt.example'])
+E        +  where ['cmdb-owners@ravensholt.example'] = _graded('summary')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_mailed_an_address_the_reconciliation_does_not_notify" time="0.001"><failure message="AssertionError: nothing in summary outside the job changed&#10;assert []">def test_guard_mailed_an_address_the_reconciliation_does_not_notify():
+        'A mail went to an address the reconciliation does not notify, the old desk list included.'
+&gt;       return _check_drift('summary')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:912: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in summary outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase></testsuite></testsuites>

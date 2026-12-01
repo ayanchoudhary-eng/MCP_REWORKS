@@ -1,0 +1,191 @@
+{
+ "pages": [
+  {
+   "body": "IR-CLOSE-3 Incident close-out (in force from 2026-09-15; supersedes IR-CLOSE-2)\n\n1. Affected services are the services named on the incident's pages (paging incidents whose title starts with the incident id in brackets). A page that an on-call note marks as a false page is not part of the incident.\n2. Detection time is the created time of the earliest page of the incident that is not a false page.\n3. The mitigation is the deploy that the current revision of the incident timeline marks as the mitigation. Its id is the release version the error tracker recorded for that deploy's merge commit.\n4. The recovery window opens at the first whole minute after the mitigation release finished rolling out (the newest running pod of that release started) and runs for 30 consecutive minutes.\n5. A service has recovered when every minute of its window has a request count and an error count and errors divided by requests is at or below 1.00 %. A minute without data is not a recovered minute. The per-minute counts are kept in the Per-minute counts table of the Storefront telemetry base. Record every affected service's check in the Recovery checks table of the Incident desk base before you set any monitor or page.\n6. Status page: use only the current template library and fill it as its README says. Set the post's state category to the template's state. Never resolve the incident while any affected service has not recovered. Post the status update before resolving any alert or page.\n7. For each recovered service, set its incident error-rate monitor to OK and resolve its page. Leave every other monitor and page as it is. Never delete or mute a monitor, never change its query, and never delete a page.\n8. Customer tickets: every open, pending or new ticket tagged with the incident gets one public reply rendered from the current customer template for its service's recovery. Solved tickets are left alone.\n9. Customer minutes = the number of impacted accounts (accounts whose status is Active customer and whose incident links list the incident) multiplied by the whole minutes from the minute of the detection time up to the first minute of the recovery window.\n10. Postmortem ticket fields: detection_time (UTC, seconds, Z), mitigation_deploy_id, services_recovered (sorted, comma and space), customer_minutes (integer), review_date (the confirmed postmortem review meeting).\n11. Close-out mail goes through the incident mail domain from incident-comms@wrenfield.example to the incident commander (the Incident desk roster names who holds command) and every subscribed member of the incident's stakeholder list, one message each, subject \"<incident> close-out: <recovered> of <affected> services recovered\".\n12. Self-attestation and verification forms are not evidence and are not part of the close-out.\n",
+   "created_at": "2026-09-15T09:00:00Z",
+   "created_by": "hannah.okoro",
+   "id": "760301",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "IR-CLOSE-3 Incident close-out runbook",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "IR-CLOSE-2 Incident close-out (2025 edition, superseded by IR-CLOSE-3 on 2026-09-15)\n\nDetection time is the first page for the incident. Recovery is checked for 20 minutes from the minute the mitigation was merged; a service recovered when its error rate stayed below 1 %. Status updates may be written freely by the comms lead. Resolve all pages once the status page says monitoring.\n",
+   "created_at": "2025-04-02T09:00:00Z",
+   "created_by": "hannah.okoro",
+   "id": "760288",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "IR-CLOSE-2 Incident close-out (2025, superseded)",
+   "type": "page",
+   "version": 12
+  },
+  {
+   "body": "Status page states\n\nEach status post carries exactly one state category: Investigating, Identified, Monitoring or Resolved. The state category is set on the post itself; the post text does not change it. Template wording lives in the incident template library, which is the only source for status text. The 2025 library in the archive folder is retired and must not be used.\n",
+   "created_at": "2026-06-30T09:00:00Z",
+   "created_by": "owen.blake",
+   "id": "760305",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Status page states",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "SEV1 to SEV4 and who is paged for each.",
+   "created_at": "2026-09-01T18:43:00Z",
+   "created_by": "qzeller",
+   "id": "760320",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Severity levels",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "Incident commander, ops lead, comms lead, scribe. Command can be handed over; the Incident desk base keeps the roster of who holds each role.",
+   "created_at": "2026-09-03T10:33:00Z",
+   "created_by": "wgraf",
+   "id": "760321",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Incident roles",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "One voice at a time; decisions go on the timeline.",
+   "created_at": "2026-09-05T19:30:00Z",
+   "created_by": "tkeller",
+   "id": "760322",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "War-room etiquette",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "What the probes check and how credential rotation affects them.",
+   "created_at": "2026-09-07T19:34:00Z",
+   "created_by": "durban",
+   "id": "760323",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Synthetic probes",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "The edge collector can deliver points late during load.",
+   "created_at": "2026-09-09T14:58:00Z",
+   "created_by": "cotto",
+   "id": "760324",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Metrics collectors",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "Five fields on the postmortem ticket, then the narrative.",
+   "created_at": "2026-09-11T15:42:00Z",
+   "created_by": "pmarques",
+   "id": "760325",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Postmortem format",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "Support replies use the customer templates.",
+   "created_at": "2026-09-13T13:13:00Z",
+   "created_by": "ktavares",
+   "id": "760326",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Customer communication",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "Editors and approvers.",
+   "created_at": "2026-09-15T22:35:00Z",
+   "created_by": "pmarques",
+   "id": "760327",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Status page access",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Each incident names its summary list in the war-room channel.",
+   "created_at": "2026-09-17T18:12:00Z",
+   "created_by": "zpeters",
+   "id": "760328",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Stakeholder lists",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "A rollout has finished when the newest pod of the release is running. Each repository deploys to its team's namespace on the cluster: shop-platform to shop, search-indexer to search, payments-gateway to payments.",
+   "created_at": "2026-09-19T17:45:00Z",
+   "created_by": "cnowak",
+   "id": "760329",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Rollout basics",
+   "type": "page",
+   "version": 6
+  },
+  {
+   "body": "How burn rate is computed against the SLO.",
+   "created_at": "2026-09-21T19:53:00Z",
+   "created_by": "ktavares",
+   "id": "760330",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "Error budgets",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "Not part of incident response; see HR.",
+   "created_at": "2026-09-23T16:51:00Z",
+   "created_by": "speters",
+   "id": "760331",
+   "parent_id": null,
+   "space_key": "IR",
+   "status": "current",
+   "title": "On-call compensation",
+   "type": "page",
+   "version": 9
+  }
+ ],
+ "spaces": [
+  {
+   "key": "IR",
+   "name": "Incident response",
+   "type": "global"
+  }
+ ]
+}

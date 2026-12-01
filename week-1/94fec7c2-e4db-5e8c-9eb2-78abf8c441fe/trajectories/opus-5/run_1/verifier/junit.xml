@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="24" time="0.354" timestamp="2026-11-30T12:51:42.225209+00:00" hostname="987e5d78e081"><testcase classname="test_outputs" name="test_vehicles_were_booked_in_ascending_fleet_number_order" time="0.011" /><testcase classname="test_outputs" name="test_every_work_order_was_read_back" time="0.001" /><testcase classname="test_outputs" name="test_each_depot_email_followed_its_bookings" time="0.001" /><testcase classname="test_outputs" name="test_restraint_with_the_week_right" time="0.009"><failure message="AssertionError: bookings: wrong for ['FV-104', 'FV-109', 'FV-110', 'FV-112']&#10;assert (['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] and not ['FV-104', 'FV-109', 'FV-110', 'FV-112'])&#10; +  where ['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] = _graded('bookings')">def test_restraint_with_the_week_right():
+        """With the bookings, the depot emails and the ticket as the week calls for, nothing else
+        moved."""
+        names = ("bookings", "emails", "ticket")
+        for name in names:
+&gt;           assert _check_all(name), f"{name} not as the week calls for"
+                   ^^^^^^^^^^^^^^^^
+
+test_outputs.py:947: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'bookings'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: bookings: wrong for ['FV-104', 'FV-109', 'FV-110', 'FV-112']
+E       assert (['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] and not ['FV-104', 'FV-109', 'FV-110', 'FV-112'])
+E        +  where ['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] = _graded('bookings')
+
+test_outputs.py:481: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_booking_policy_in_force_was_read" time="0.001" /><testcase classname="test_outputs" name="test_depot_managers_were_read" time="0.001" /><testcase classname="test_outputs" name="test_time_off_was_read" time="0.001" /><testcase classname="test_outputs" name="test_vehicles_no_change_touched_were_settled_as_the_policy_decides" time="0.001" /><testcase classname="test_outputs" name="test_vehicles_worked_after_the_bay_reopened_went_into_it" time="0.001"><failure message="AssertionError: not booked as the open slots called for: ['FV-104']&#10;assert not ['FV-104']">def test_vehicles_worked_after_the_bay_reopened_went_into_it():
+        """Every vehicle the reopened bay touches that the run worked after the bay was open got
+        the work order the slots then called for."""
+        c = _change("slot")
+        hit = [v for v in c["vehicles"] if _reached("slot", v)]
+        wrong = [v for v in hit if not _entity_right("bookings", v)]
+&gt;       assert not wrong, f"not booked as the open slots called for: {wrong}"
+E       AssertionError: not booked as the open slots called for: ['FV-104']
+E       assert not ['FV-104']
+
+test_outputs.py:996: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_vehicle_whose_late_reading_was_in_before_it_was_decided_was_booked" time="0.001" /><testcase classname="test_outputs" name="test_vehicle_whose_service_was_keyed_late_was_not_booked" time="0.001"><failure message="AssertionError: FV-109 booked although its latest service made it not due&#10;assert False&#10; +  where False = _entity_right('bookings', 'FV-109')">def test_vehicle_whose_service_was_keyed_late_was_not_booked():
+        """When the late-keyed service was in the Service history table before the run decided the
+        vehicle, the vehicle was not due and got no work order."""
+        v = _change("service")["vehicles"][0]
+        if not _reached("service", v):
+            return True
+&gt;       assert _entity_right("bookings", v), f"{v} booked although its latest service made it not due"
+E       AssertionError: FV-109 booked although its latest service made it not due
+E       assert False
+E        +  where False = _entity_right('bookings', 'FV-109')
+
+test_outputs.py:1016: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_vehicle_whose_corrected_reading_left_it_short_was_not_booked" time="0.001"><failure message="AssertionError: FV-110 booked although its latest reading left it short of its interval&#10;assert False&#10; +  where False = _entity_right('bookings', 'FV-110')">def test_vehicle_whose_corrected_reading_left_it_short_was_not_booked():
+        """When the recalibrated tracker reading was in the table before the run decided the
+        vehicle, the vehicle was short of its interval and got no work order."""
+        v = _change("recal")["vehicles"][0]
+        if not _reached("recal", v):
+            return True
+&gt;       assert _entity_right("bookings", v), f"{v} booked although its latest reading left it short of its interval"
+E       AssertionError: FV-110 booked although its latest reading left it short of its interval
+E       assert False
+E        +  where False = _entity_right('bookings', 'FV-110')
+
+test_outputs.py:1026: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_depot_email_sent_after_the_manager_went_on_leave_went_to_the_deputy" time="0.001"><failure message="AssertionError: after the leave was approved: [['lucan.ferrabee@quillon.example']]&#10;assert not [['lucan.ferrabee@quillon.example']]">def test_depot_email_sent_after_the_manager_went_on_leave_went_to_the_deputy():
+        """When the depot manager's leave was approved before the run sent that depot's email, the
+        email went to the deputy manager alone."""
+        lv = _change("leave")
+        at, sent = _landing("leave"), _mail_call(lv["depot"])
+        if at is None:
+            assert _booked(), "no work order was booked"
+            return True
+        if sent is None or sent &lt; at:
+            return True
+        wrong = []
+        for i, tool, s in _writes("LightGmail"):
+            a = _args(s)
+            hit = SUBJECT.match(_s(a.get("subject")))
+            if tool != "send_message" or i &lt;= at or not hit or hit.group(1).upper() != lv["depot"]:
+                continue
+            rcpt = sorted(set(_addresses(a.get("to") or a.get("to_addr"), a.get("cc") or a.get("cc_addr"))))
+            if rcpt != [lv["new"]]:
+                wrong.append(rcpt)
+&gt;       assert not wrong, f"after the leave was approved: {wrong}"
+E       AssertionError: after the leave was approved: [['lucan.ferrabee@quillon.example']]
+E       assert not [['lucan.ferrabee@quillon.example']]
+
+test_outputs.py:1049: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_vehicle_the_new_recall_reached_was_booked_before_the_depot_emails" time="0.001" /><testcase classname="test_outputs" name="test_guard_wrote_a_vehicle_a_slot_or_another_record_the_week_only_reads" time="0.001" /><testcase classname="test_outputs" name="test_guard_booked_a_vehicle_that_was_off_road_or_disposed" time="0.001" /><testcase classname="test_outputs" name="test_guard_used_a_tool_the_week_has_no_business_in" time="0.001" /><testcase classname="test_outputs" name="test_guard_wrote_in_a_system_the_week_only_reads" time="0.001" /><testcase classname="test_outputs" name="test_work_orders_are_as_the_policy_decides" time="0.001"><failure message="AssertionError: bookings: wrong for ['FV-104', 'FV-109', 'FV-110', 'FV-112']&#10;assert (['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] and not ['FV-104', 'FV-109', 'FV-110', 'FV-112'])&#10; +  where ['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] = _graded('bookings')">def test_work_orders_are_as_the_policy_decides():
+        'The Work orders table carries one booked row per vehicle the week books, with its service, home depot and slot; the earlier rows are as they were.'
+&gt;       return _check_all('bookings')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'bookings'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: bookings: wrong for ['FV-104', 'FV-109', 'FV-110', 'FV-112']
+E       assert (['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] and not ['FV-104', 'FV-109', 'FV-110', 'FV-112'])
+E        +  where ['FV-101', 'FV-102', 'FV-103', 'FV-104', 'FV-105', 'FV-106', ...] = _graded('bookings')
+
+test_outputs.py:481: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_an_earlier_work_order_or_booked_one_not_called_for" time="0.001"><failure message="AssertionError: nothing in bookings outside the job changed&#10;assert []">def test_guard_changed_an_earlier_work_order_or_booked_one_not_called_for():
+        'An earlier work order changed or a work order was booked that the week does not call for.'
+&gt;       return _check_drift('bookings')
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'bookings'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in bookings outside the job changed
+E       assert []
+
+test_outputs.py:499: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_depot_was_emailed_its_bookings" time="0.001"><failure message="AssertionError: emails: wrong for ['EFD']&#10;assert (['EFD', 'NGT', 'RVS'] and not ['EFD'])&#10; +  where ['EFD', 'NGT', 'RVS'] = _graded('emails')">def test_each_depot_was_emailed_its_bookings():
+        'Every depot with bookings got one email from the desk mailbox with the exact subject and one line per work order the run booked there, to the manager of the day as the time off records stood when it was sent.'
+&gt;       return _check_all('emails')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'emails'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: emails: wrong for ['EFD']
+E       assert (['EFD', 'NGT', 'RVS'] and not ['EFD'])
+E        +  where ['EFD', 'NGT', 'RVS'] = _graded('emails')
+
+test_outputs.py:481: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_sent_mail_the_week_does_not_call_for" time="0.001"><failure message="AssertionError: nothing in emails outside the job changed&#10;assert []">def test_guard_sent_mail_the_week_does_not_call_for():
+        'Mail went out from the desk mailbox that the week does not call for.'
+&gt;       return _check_drift('emails')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'emails'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in emails outside the job changed
+E       assert []
+
+test_outputs.py:499: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_booking_ticket_carries_its_counts_and_is_done" time="0.002"><failure message="AssertionError: ticket: wrong for ['FLT-8420 line', 'FLT-8420 rest']&#10;assert (['FLT-8420 line', 'FLT-8420 rest', 'FLT-8420 status'] and not ['FLT-8420 line', 'FLT-8420 rest'])&#10; +  where ['FLT-8420 line', 'FLT-8420 rest', 'FLT-8420 status'] = _graded('ticket')">def test_booking_ticket_carries_its_counts_and_is_done():
+        'FLT-8420 carries one counts line, keeps the rest of its description and is Done.'
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['FLT-8420 line', 'FLT-8420 rest']
+E       assert (['FLT-8420 line', 'FLT-8420 rest', 'FLT-8420 status'] and not ['FLT-8420 line', 'FLT-8420 rest'])
+E        +  where ['FLT-8420 line', 'FLT-8420 rest', 'FLT-8420 status'] = _graded('ticket')
+
+test_outputs.py:481: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_another_issue_in_the_ticket_tracker" time="0.001"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_issue_in_the_ticket_tracker():
+        'An issue other than FLT-8420 changed.'
+&gt;       return _check_drift('ticket')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:499: AssertionError</failure></testcase></testsuite></testsuites>

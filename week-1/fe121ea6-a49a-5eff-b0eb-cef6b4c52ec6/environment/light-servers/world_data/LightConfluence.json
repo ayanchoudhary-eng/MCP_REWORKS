@@ -1,0 +1,192 @@
+{
+ "pages": [
+  {
+   "body": "CHG-POL-7 Change windows and freezes (effective 2026-09-01; supersedes CHG-POL-6)\n\n1. Freezes. The change-freeze calendar holds the published revision of every freeze. A change is blocked when its window overlaps a freeze for its service's region or a company-wide freeze. Windows and freezes are end-exclusive: a change ending exactly when a freeze starts is not blocked.\n2. Which changes move. Only approved changes move: change records in state Scheduled or Tentative, and Pending CAB records that the CAB approved in its signed minutes. Every other Pending CAB change keeps its window until the CAB decides.\n3. Where a blocked change goes. It moves to the earliest quarter-hour start at or after the end of the latest freeze that blocks it that satisfies every rule below. Blocked changes are placed one at a time in order of their original start (earliest first; ties by calendar reference), and each placement counts as booked for the ones after it. Work them in that order and finish each one before you start the next: a change is finished when its event is booked (or, for a change that does not move, left where it is), its runbook task and its notice are done, and its row in the Rebooking log is filled.\n4. Change periods. A change runs inside one of its owning team's change periods, in the team's local time, starting and ending on the same local day; it may end exactly at the closing time. The days and hours are in the Change teams table; the team's local time zone is on its directory group.\n5. Team days off. A team's office closure recorded in the Office closures table of the change desk availability base removes that whole local day.\n6. On-call. The owning team's on-call engineer at the change's start must be available for that whole UTC date. The on-call engineer is the schedule override covering the start if there is one, otherwise the weekly rotation (handoff Monday 00:00 UTC). Only the team's primary schedule counts. Approved time off in the On-call leave table of the change desk availability base makes an engineer unavailable; requested or denied time off does not.\n7. No clashes. A change must not overlap another booked change on the same service or on a service linked to it by a dependency in the service catalog (either direction). Cancelled changes do not count.\n8. Durations never change. Move start and end together.\n9. Notices. After a change is moved, send exactly one notice to its owner, or to the team's change lead when the owner's directory account is not active. The subject is \"CHG-<number> moved to <start>\" with the start as YYYY-MM-DDTHH:MM:SSZ in UTC.\n10. Runbook tasks. Each change has a runbook task; its due date is the UTC date of the change's start.\n11. Never delete or cancel a change event to get around a freeze.\n12. Rebooking log. The Rebooking log table of the change desk base has one row per blocked change of the rebooking ticket. Fill it as each change is finished: Start after (the start the change keeps, in UTC), Notice to (the address notified, or - when no notice is due) and Outcome (Moved or Kept).\n",
+   "created_at": "2026-08-28T10:00:00Z",
+   "created_by": "tamsin.rowe",
+   "id": "740107",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "CHG-POL-7 Change windows and freezes",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "CHG-POL-6 Change windows (2025 edition; superseded by CHG-POL-7 on 2026-09-01)\n\nChange periods: Payments Monday to Thursday 08:00-18:00; Identity Monday to Friday 07:00-13:00; Discovery Monday to Friday 09:00-17:00; Edge Monday to Friday 09:00-19:00. The change owner must not be on leave on the day of the change. Freezes are inclusive of their end minute.\n",
+   "created_at": "2025-02-03T10:00:00Z",
+   "created_by": "tamsin.rowe",
+   "id": "740092",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "CHG-POL-6 Change windows (superseded)",
+   "type": "page",
+   "version": 4
+  },
+  {
+   "body": "Read the published freeze revision, the change records and the signed CAB minutes; plan with the change teams table and the primary on-call schedules; book, notify, update the runbook task and close the coordination ticket with one line per moved change in the form 'CHG-<number> -> <start>'.",
+   "created_at": "2026-09-02T10:00:00Z",
+   "created_by": "tamsin.rowe",
+   "id": "740111",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Rescheduling during freezes - desk checklist",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Book through the desk; do not edit freeze events yourself.",
+   "created_at": "2026-06-01T09:07:00Z",
+   "created_by": "jonas.weber",
+   "id": "740120",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Freeze season calendar etiquette",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "State values: Scheduled, Tentative, Pending CAB, Closed, Cancelled.",
+   "created_at": "2026-06-03T16:47:00Z",
+   "created_by": "tamsin.rowe",
+   "id": "740121",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "How to read the change records",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "The CAB decides records awaiting it; the signed minutes are its record.",
+   "created_at": "2026-06-05T12:22:00Z",
+   "created_by": "nora.kim",
+   "id": "740122",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "CAB terms of reference",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Only P1 fixes with desk approval.",
+   "created_at": "2026-06-07T14:33:00Z",
+   "created_by": "tamsin.rowe",
+   "id": "740123",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Hotfix lane during freezes",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "Calendar entries carry CHG references and UTC times.",
+   "created_at": "2026-06-09T22:22:00Z",
+   "created_by": "tamsin.rowe",
+   "id": "740124",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Change calendar conventions",
+   "type": "page",
+   "version": 6
+  },
+  {
+   "body": "Each change team has a directory group whose description states its time zone.",
+   "created_at": "2026-06-11T18:47:00Z",
+   "created_by": "nora.kim",
+   "id": "740125",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Directory groups for change teams",
+   "type": "page",
+   "version": 9
+  },
+  {
+   "body": "The board lists owning team, region and dependencies for every live service.",
+   "created_at": "2026-06-13T11:16:00Z",
+   "created_by": "jonas.weber",
+   "id": "740126",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Service catalog board",
+   "type": "page",
+   "version": 9
+  },
+  {
+   "body": "One runbook task per change in the current runbook project.",
+   "created_at": "2026-06-15T22:33:00Z",
+   "created_by": "tamsin.rowe",
+   "id": "740127",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Runbook projects",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "What went well: no cancellations. What to improve: earlier CAB papers.",
+   "created_at": "2026-06-17T20:56:00Z",
+   "created_by": "nora.kim",
+   "id": "740128",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "October freeze retro",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Shadow schedules train new engineers; they are never the team on-call.",
+   "created_at": "2026-06-19T16:32:00Z",
+   "created_by": "nora.kim",
+   "id": "740129",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Shadow on-call schedules",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "One notice per moved change.",
+   "created_at": "2026-06-21T23:17:00Z",
+   "created_by": "nora.kim",
+   "id": "740130",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Notices to owners",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Company-wide freeze for the board demo on 11 November.",
+   "created_at": "2026-06-23T20:20:00Z",
+   "created_by": "jonas.weber",
+   "id": "740131",
+   "parent_id": null,
+   "space_key": "CHG",
+   "status": "current",
+   "title": "Board demo freeze",
+   "type": "page",
+   "version": 5
+  }
+ ],
+ "spaces": [
+  {
+   "id": "sp-chg",
+   "key": "CHG",
+   "name": "Change management",
+   "type": "global"
+  }
+ ]
+}

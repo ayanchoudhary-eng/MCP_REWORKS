@@ -1,0 +1,294 @@
+<!-- Source: https://www.deepspeed.ai/tutorials/pipeline/ | Licence: DeepSpeed documentation, Apache-2.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pipeline Parallelism - DeepSpeed</title></head><body>
+<p>Source: https://www.deepspeed.ai/tutorials/pipeline/ — DeepSpeed documentation, Apache-2.0 — retrieved 2026-10-21</p>
+<h1>Pipeline Parallelism - DeepSpeed</h1>
+<section>
+<p>DeepSpeed v0.3 includes new support for pipeline parallelism! Pipeline
+parallelism improves both the memory and compute efficiency of deep learning
+training by partitioning the layers of a model into stages that can be
+processed in parallel.
+DeepSpeed’s training engine provides hybrid data and pipeline parallelism and
+can be further combined with model parallelism such as
+Megatron-LM.
+An illustration of
+3D parallelism is shown below. Our latest results
+demonstrate that this 3D parallelism enables training models with over a
+<strong>trillion</strong> parameters.</p>
+<p></p>
+<p>DeepSpeed uses <em>gradient accumulation</em> to extract pipeline parallelism (shown
+below). Each batch of training data is divided into micro-batches that can be
+processed in parallel by the pipeline stages. Once a stage completes the
+forward pass for a micro-batch, the activation memory is communicated to the
+next stage in the pipeline. Similarly, as the next stage completes its
+backward pass on a micro-batch, the gradient with respect to the activation
+is communicated backwards through the pipeline. Each backward pass
+accumulates gradients locally. Next, all data parallel groups perform
+reductions of the gradients in parallel. Lastly, the optimizer updates the
+model weights.</p>
+<p>Below is an illustration of how DeepSpeed will train a batch with eight
+micro-batches using hybrid two-way data parallelism and two-stage pipeline
+parallelism. GPUs 0 and 2 are arranged in a pipeline and will alternate
+forward (F) and backward (B) passes. They will then all-reduce (AR) gradients
+with their data parallel counterparts, GPUs 1 and 3, respectively. Finally,
+the two pipeline stages update their model weights.</p>
+<p></p>
+<h2>Getting Starting with Pipeline Parallelism</h2>
+<p>DeepSpeed strives to accelerate <em>and</em> simplify the process of pipeline
+parallel training. This section provides first steps with hybrid data and
+pipeline parallel training by preparing <code>torchvision</code>’s
+AlexNet
+model.</p>
+<h3>Expressing Pipeline Models</h3>
+<p>Pipeline parallelism requires models to be expressed as a sequence of layers.
+In the forward pass, each layer consumes the output of the previous
+layer. In fact, there is no need to specify a <code>forward()</code> for a pipeline
+parallel model! The forward pass of a pipeline parallel model implicitly
+takes the form:</p>
+<div><div><pre><code>def forward(self, inputs):
+    x = inputs
+    for layer in self.layers:
+        x = layer(x)
+    return x
+</code></pre></div></div>
+<p>PyTorch’s
+<code>torch.nn.Sequential</code>
+is a convenient container for expressing pipeline parallel models and can be
+parallelized by DeepSpeed with no modification:</p>
+<div><div><pre><code>net = nn.Sequential(
+    nn.Linear(in_features, hidden_dim),
+    nn.ReLU(inplace=True),
+    nn.Linear(hidden_dim, out_features)
+)
+from deepspeed.pipe import PipelineModule
+net = PipelineModule(layers=net, num_stages=2)
+</code></pre></div></div>
+<p><code>PipelineModule</code> uses its <code>layers</code> argument as the sequence of layers that
+comprise the model. After initialization, <code>net</code> is divided into two pipeline
+stages and its layers moved to the corresponding GPUs. If more than two GPUs
+are present, DeepSpeed will also use hybrid data parallelism.</p>
+<p><strong>Note:</strong> The total number of GPUs must be divisible by the number of pipeline
+stages.</p>
+<p><strong>Note:</strong> For large model training, see memory-efficient model construction.</p>
+<h3>AlexNet</h3>
+<p>Let’s look at an abbreviated implementation of <code>torchvision</code>’s
+AlexNet:</p>
+<div><div><pre><code>class AlexNet(nn.Module):
+    def __init__(self, num_classes=1000):
+        super(AlexNet, self).__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 64, kernel_size=11, stride=4, padding=2),
+            ...
+            nn.MaxPool2d(kernel_size=3, stride=2),
+        )
+        self.avgpool = nn.AdaptiveAvgPool2d((6, 6))
+        self.classifier = nn.Sequential(
+            nn.Dropout(),
+            ...
+            nn.Linear(4096, num_classes),
+        )
+    def forward(self, x):
+        x = self.features(x)
+        x = self.avgpool(x)
+        x = torch.flatten(x, 1)
+        x = self.classifier(x)
+        return x
+</code></pre></div></div>
+<p><code>AlexNet</code> is mostly a composition of several <code>Sequential</code> submodules. We can
+turn this into a <code>PipelineModule</code> by flattening its submodules into a single
+sequence of layers:</p>
+<div><div><pre><code>class AlexNetPipe(AlexNet):
+    def to_layers(self):
+        layers = [
+            *self.features,
+            self.avgpool,
+            lambda x: torch.flatten(x, 1),
+            *self.classifier
+        ]
+        return layers
+from deepspeed.pipe import PipelineModule
+net = AlexNetPipe()
+net = PipelineModule(layers=net.to_layers(), num_stages=2)
+</code></pre></div></div>
+<p><strong>Note:</strong>
+the <code>lambda</code> in the middle of <code>layers</code> above is not a <code>torch.nn.Module</code>
+type. Any object that implements <code>__call__()</code> can be a layer in a
+<code>PipelineModule</code>: this allows for convenient data transformations in the
+pipeline.</p>
+<h3>Inputs and Outputs</h3>
+<p>Following <code>torch.nn.Sequential</code>, the inputs and outputs of each layer must be
+either a single <code>torch.Tensor</code> or a <code>tuple</code> of tensors. In practice, some
+models may need to modify their forward pass to pack and unpack arguments to
+<code>forward()</code>. Consider an abbreviated implementation of a stack of Transformer
+blocks:</p>
+<div><div><pre><code>class TransformerBlock(nn.Module)
+    ...
+    def forward(self, hidden, mask):
+        output = self.compute(hidden, mask)
+        return output
+    ...
+stack = [ TransformerBlock() for _ in range(num_layers) ]
+</code></pre></div></div>
+<p>Two modifications to <code>TransformerBlock</code> are required:</p>
+<ol>
+<li>The arguments must be collected into a <code>tuple</code>.</li>
+<li><code>mask</code> must also be returned from <code>forward()</code> to pass to the next layer.</li>
+</ol>
+<p>These modifications can be accomplished with a short subclass:</p>
+<div><div><pre><code>class TransformerBlockPipe(TransformerBlock)
+    def forward(self, inputs):
+        hidden, mask = inputs
+        output = super().forward(hidden, mask)
+        return (output, mask)
+stack = [ TransformerBlockPipe() for _ in range(num_layers) ]
+</code></pre></div></div>
+<h3>Training Loops</h3>
+<p>Pipeline parallelism interleaves forward and backward passes, and thus the
+training loop cannot be divided into separate stages of <code>forward()</code>,
+<code>backward()</code> and <code>step()</code>.
+Instead, DeepSpeed’s pipeline engine provides a <code>train_batch()</code> method that
+advances the pipeline engine until the next batch of training data is
+consumed and the model weights updated.</p>
+<div><div><pre><code>train_iter = iter(train_loader)
+loss = engine.train_batch(data_iter=train_iter)
+</code></pre></div></div>
+<p>The above <code>train_batch()</code> example is equivalent to the following with
+traditional data parallel DeepSpeed:</p>
+<div><div><pre><code>train_iter = iter(train_loader)
+for micro_batch in engine.gradient_accumulation_steps():
+    batch = next(data_iter)
+    loss = engine(batch)
+    engine.backward(loss)
+    engine.step()
+</code></pre></div></div>
+<h3>Dealing with Data</h3>
+<p>Data parallel training typically has each worker perform IO independently at
+the start of each batch. However, in a pipeline parallel environment, only the
+first stage uses the input data, and only the last stage uses labels for loss
+calculation.</p>
+<p><strong>Note:</strong>
+The pipeline engine expects data loaders to return a <code>tuple</code> of two items. The
+first returned item is the input batch data, and the second item is the data
+to be used in the loss calculation. As before, inputs and labels should be
+either <code>torch.Tensor</code> type or a <code>tuple</code> of tensors.</p>
+<p>For convenience, the DeepSpeed pipeline engine can construct a distributed
+data loader when a dataset is provided to <code>deepspeed.initialize()</code>. DeepSpeed
+handles the rest of the complexity of data loading, and so the pipeline
+training loop becomes:</p>
+<div><div><pre><code>engine, _, _, _ = deepspeed.initialize(
+    args=args,
+    model=net,
+    model_parameters=[p for p in net.parameters() if p.requires_grad],
+    training_data=cifar_trainset())
+for step in range(args.steps):
+    loss = engine.train_batch()
+</code></pre></div></div>
+<p>Of course, DeepSpeed will work with any data loader that you wish to use.
+Data loaders should be constructed by the first and last stages in the
+pipeline. Each worker should load micro-batches of size
+<code>engine.train_micro_batch_size_per_gpu()</code> and will be queried
+a total of <code>engine.gradient_accumulation_steps()</code> times per <code>train_batch()</code>.</p>
+<p><strong>Watch out!</strong>
+The pipeline engine <em>pulls</em> data from an iterator instead of iterating over
+it. It’s critical that the data stream does not empty in the middle of a
+training batch. Each invocation of <code>train_batch()</code> will pull
+a total of <code>engine.gradient_accumulation_steps()</code> micro-batches of data from
+the data iterator.</p>
+<p>DeepSpeed provides a convenience class <code>deepspeed.utils.RepeatingLoader</code> that
+simply wraps an iterable such as a data loader and restarts it whenever the
+end is reached:</p>
+<div><div><pre><code>train_loader = deepspeed.utils.RepeatingLoader(train_loader)
+train_iter = iter(train_loader)
+for step in range(args.steps):
+    loss = engine.train_batch(data_iter=train_iter)
+</code></pre></div></div>
+<h2>Advanced Topics</h2>
+<h3>Load Balancing Pipeline Modules</h3>
+<p>The performance of pipeline parallel training strongly relies on load
+balance. DeepSpeed provides several mechanisms for partitioning the model
+across GPUs. These strategies can be set with the <code>partition_method</code> keyword
+argument to <code>PipelineModule</code>. Here are partitioning methods currently provided
+by DeepSpeed:</p>
+<ul>
+<li><code>partition_method="parameters"</code> (<strong>default</strong>)
+ balances the number of trainable parameters on each pipeline stage . This is
+ especially useful in memory-constrained environments and when the size of a
+ layer is proportional to the computation time.</li>
+<li><code>partition_method="type:[regex]"</code>
+balances layers whose class names match <code>[regex]</code>. The regular expression
+is not case sensitive. For example, <code>partition_method="type:transformer"</code>
+would balance the number of transformer layers per stage.</li>
+<li><code>partition_method="uniform"</code> balances the number of layers per stage.</li>
+</ul>
+<h3>Memory-Efficient Model Construction</h3>
+<p>Building a <code>Sequential</code> container and providing it to a <code>PipelineModule</code> is a convenient way
+of specifying a pipeline parallel model. However, this approach encounters scalability issues
+for massive models because each worker replicates the whole model in CPU memory.
+For example, a machine with 16 GPUs must have as much local CPU memory as 16 times the model size.</p>
+<p>DeepSpeed provides a <code>LayerSpec</code> class that delays the construction of
+modules until the model layers have been partitioned across workers.
+Then each worker will allocate only the layers it’s assigned to. So, comparing to the
+example from the previous paragraph, using <code>LayerSpec</code> a machine with 16 GPUs will need to
+allocate a total of 1x model size on its CPU memory and not 16x.</p>
+<p>Here is an example of the abbreviated AlexNet model, but expressed only
+with <code>LayerSpec</code>s. Note that the syntax is almost unchanged: <code>nn.ReLU(inplace=True)</code>
+simply becomes <code>LayerSpec(nn.ReLU, inplace=True)</code>.</p>
+<div><div><pre><code>from deepspeed.pipe import PipelineModule, LayerSpec
+class AlexNetPipe(PipelineModule):
+    def __init__(self, num_classes=10, **kwargs):
+        self.num_classes = num_classes
+        specs = [
+            LayerSpec(nn.Conv2d, 3, 64, kernel_size=11, stride=4, padding=2),
+            LayerSpec(nn.ReLU, inplace=True),
+            ...
+            LayerSpec(nn.ReLU, inplace=True),
+            LayerSpec(nn.Linear, 4096, self.num_classes),
+        ]
+        super().__init__(layers=specs, loss_fn=nn.CrossEntropyLoss(), **kwargs)
+</code></pre></div></div>
+<h3>Tied Layers</h3>
+<p>Some models cannot be entirely expressed as pipeline parallel models because
+some layers are reused in the pipeline. For example, Transformer based
+language models commonly use an embedding layer early in the pipeline to map
+vocabulary to hidden states, and then use the embedding to map hidden states
+back to vocabulary at the end of the pipeline. If the model was restricted to
+pure pipeline parallelism, this embedding reuse would prohibit pipeline
+parallelism.</p>
+<p>DeepSpeed provides a <code>TiedLayerSpec</code> that is an extension of
+<code>LayerSpec</code>. <code>TiedLayerSpec</code> requires an additional argument: <code>key</code>.
+Each reuse of a layer is specified with a <code>TiedLayerSpec</code>, and the <code>key</code> field
+is used to identify where a layer is reused.</p>
+<p>Tied layers are replicated on every pipeline stage that owns an instance of
+reuse. Training then proceeds as normal, but an additional all-reduce of the
+tied gradients is added after all backward passes complete. The all-reduce
+ensures that the weights of the tied layer remain in sync across pipeline stages.</p>
+<h3>DualPipeV Schedule</h3>
+<p>DualPipeV is a pipeline schedule from
+DualPipe in which each GPU holds two
+pipeline stages. With <code>P</code> GPUs in the pipeline the model is partitioned into
+<code>2P</code> stages, and GPU <code>r</code> holds stage <code>r</code> and stage <code>2P - 1 - r</code>. A micro-batch
+runs forward from GPU <code>0</code> to GPU <code>P - 1</code>, turns around there, and runs back to
+GPU <code>0</code>. GPU <code>0</code> therefore loads the data and also computes the loss. While one
+of a GPU’s stages waits for its neighbor, the other stage can process a
+different micro-batch.</p>
+<p>To use DualPipeV, build the model with <code>DualPipeVModule</code> in place of
+<code>PipelineModule</code>. It accepts the same arguments, and <code>num_stages</code> is still the
+number of GPUs in the pipeline.</p>
+<div><div><pre><code>from deepspeed.pipe import DualPipeVModule
+net = DualPipeVModule(layers=net, loss_fn=torch.nn.CrossEntropyLoss(), num_stages=2)
+engine, _, _, _ = deepspeed.initialize(config=config, model=net, model_parameters=net.parameters())
+loss = engine.train_batch(data_iter=train_iter)
+</code></pre></div></div>
+<p><code>deepspeed.initialize()</code> selects the DualPipeV engine when it is given a
+<code>DualPipeVModule</code>. <code>train_batch()</code>, <code>eval_batch()</code>, activation checkpointing,
+and saving and loading checkpoints are used as with <code>PipelineModule</code>.</p>
+<p>DualPipeV has the following requirements:</p>
+<ul>
+<li><code>gradient_accumulation_steps</code> must be at least <code>2P</code>. The same minimum applies
+to <code>num_micro_batches</code> in <code>eval_batch()</code>.</li>
+<li><code>dynamic_shape=True</code> is not supported.</li>
+<li>Boolean tensors cannot be passed between stages.</li>
+<li>The <code>pipe_partitioned</code> and <code>grad_partitioned</code> options for model parallelism
+are not supported.</li>
+</ul>
+</section>
+</body></html>

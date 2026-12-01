@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haversine formula</title>
+</head>
+<body>
+<div class="provenance">
+<p>Source: https://en.wikipedia.org/wiki/Haversine_formula (Wikipedia, the free encyclopedia), retrieved 2026-10-25 via the Wikimedia REST API.</p>
+<p>Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0); text by Wikipedia contributors.</p>
+<p>Changes: site navigation, infoboxes, images, tables, reference markers and reference/external-link sections removed; article text and headings kept unchanged.</p>
+</div>
+<hr>
+<h1>Haversine formula</h1>
+<p>The haversine formula determines the great-circle distance between two points on a sphere given their longitudes and latitudes. Important in navigation, it is a special case of a more general formula in spherical trigonometry, the law of haversines, that relates the sides and angles of spherical triangles.</p>
+<p>The first table of haversines in English was published by James Andrew in 1805, but Florian Cajori credits an earlier use by José de Mendoza y Ríos in 1801. The term haversine was coined in 1835 by James Inman, a contraction of &quot;half-versed sine&quot;.</p>
+<p>These names follow from the fact that they are customarily written in terms of the haversine function, given by hav θ = sin ⁠1/2⁠θ. The formulas could equally be written in terms of any multiple of the haversine, such as the older versine function (twice the haversine). Prior to the advent of computers, the elimination of division and multiplication by factors of two proved convenient enough that tables of haversine values and logarithms were included in 19th- and early 20th-century navigation and trigonometric texts. These days, the haversine form is also convenient in that it has no coefficient in front of the sin function.</p>
+<p>The formula is contrasted with spherical law of cosines, which is theoretically equivalent, however.</p>
+<h2>Formulation</h2>
+<p>The basic relation is shown by where</p>
+<ul>
+<li>is the central angle between any two points on a sphere,</li>
+<li>is the distance between the two points along a great circle of the sphere (see spherical distance),</li>
+<li>is the radius of the sphere.</li>
+</ul>
+<p>The haversine formula allows the haversine of to be computed directly from the latitude (represented by φ) and longitude (represented by λ) of the two points: where</p>
+<ul>
+<li>φ1, φ2 are the latitude of point 1 and latitude of point 2,</li>
+<li>λ1, λ2 are the longitude of point 1 and longitude of point 2,</li>
+<li>, .</li>
+</ul>
+<p>The haversine function computes half a versine of the angle θ, or the squares of half chord of the angle on a unit circle (sphere). It is related to other sinusoidal functions:</p>
+<p>To solve for θ from the differences in latitude and longitude explicitly: where can be calculated by: and .</p>
+<p>When using these formulae, one must ensure that h = hav(θ) does not exceed 1 due to a floating point error (d is real only for 0 ≤ h ≤ 1). h only approaches 1 for antipodal points (on opposite sides of the sphere)—in this region, relatively large numerical errors tend to arise in the formula when finite precision is used. Because d is then large (approaching πR, half the circumference) a small error is often not a major concern in this unusual case (although there are other great-circle distance formulas that avoid this problem). (The formula above is sometimes written in terms of the arctangent function, but this suffers from similar numerical problems near h = 1.)</p>
+<p>As described below, a similar formula can be written using cosines (sometimes called the spherical law of cosines, not to be confused with the law of cosines for plane geometry) instead of haversines, but if the two points are close together (e.g. a kilometer apart, on the Earth) one might end up with cos(⁠d/R⁠) = 0.99999999, leading to an inaccurate answer. Since the haversine formula uses sines, it avoids that problem.</p>
+<p>Either formula is only an approximation when applied to the Earth, which is not a perfect sphere: the &quot;Earth radius&quot; R varies from 6356.752 km at the poles to 6378.137 km at the equator. More importantly, the radius of curvature of a north-south line on the earth&#x27;s surface is 1% greater at the poles (≈6399.594 km) than at the equator (≈6335.439 km)—so the haversine formula and law of cosines cannot be guaranteed correct to better than 0.5%. More accurate methods that consider the Earth&#x27;s ellipticity are given by Vincenty&#x27;s formulae and the other formulas in the geographical distance article.</p>
+<h2>The law of haversines</h2>
+<p>Given a unit sphere, a &quot;triangle&quot; on the surface of the sphere is defined by the great circles connecting three points u, v, and w on the sphere. If the lengths of these three sides are a (from u to v), b (from u to w), and c (from v to w), and the angle of the corner opposite c is C, then the law of haversines states:</p>
+<p>Since this is a unit sphere, the lengths a, b, and c are simply equal to the angles (in radians) subtended by those sides from the center of the sphere (for a non-unit sphere, each of these arc lengths is equal to its central angle multiplied by the radius R of the sphere).</p>
+<p>In order to obtain the haversine formula of the previous section from this law, one simply considers the special case where u is the north pole, while v and w are the two points whose separation d is to be determined. In that case, a and b are ⁠π/2⁠ − φ1,2 (that is, the, co-latitudes), C is the longitude separation λ2 − λ1, and c is the desired ⁠d/R⁠. Noting that sin(⁠π/2⁠ − φ) = cos(φ), the haversine formula immediately follows.</p>
+<p>To derive the law of haversines, one starts with the spherical law of cosines:</p>
+<p>As mentioned above, this formula is an ill-conditioned way of solving for c when c is small. Instead, we substitute the identity that cos(θ) = 1 − 2 hav(θ), and also employ the addition identity cos(a − b) = cos(a) cos(b) + sin(a) sin(b), to obtain the law of haversines, above.</p>
+<h2>Proof</h2>
+<p>One can prove the formula: by transforming the points given by their latitude and longitude into cartesian coordinates, then taking their dot product.</p>
+<p>Consider two points on the unit sphere, given by their latitude and longitude :</p>
+<p>These representations are very similar to spherical coordinates, however latitude is measured as angle from the equator and not the north pole. These points have the following representations in cartesian coordinates:</p>
+<p>From here we could directly attempt to calculate the dot product and proceed, however the formulas become significantly simpler when we consider the following fact: the distance between the two points will not change if we rotate the sphere along the -axis. This will in effect add a constant to . Note that similar considerations do not apply to transforming the latitudes - adding a constant to the latitudes may change the distance between the points. By choosing our constant to be , and setting , our new points become:</p>
+<p>With denoting the angle between and , we now have that:</p>
+<h2>Example</h2>
+<p>The haversine formula can be used to find the approximate distance between the White House in Washington, D.C. (latitude 38.898° N, longitude 77.037° W) and the Eiffel Tower in Paris (latitude 48.858° N, longitude 2.294° E). The difference in latitudes is 9.960° and the difference in longitudes is 79.331°. Inputting these into the haversine formula,</p>
+<p>The great-circle distance is this central angle, in radians (55.411 degrees is 0.96710 radians), multiplied by the average radius of the Earth,</p>
+<p>By comparison, using a more accurate ellipsoidal model of the earth, the geodesic distance between these landmarks can be computed as approximately 6177.45 km.</p>
+</body>
+</html>

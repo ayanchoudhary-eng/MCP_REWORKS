@@ -1,0 +1,202 @@
+<!-- Source: https://en.wikipedia.org/wiki/Mixed-precision_arithmetic | Licence: CC BY-SA 4.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mixed-precision arithmetic (Wikipedia)</title></head><body>
+<p>Source: https://en.wikipedia.org/wiki/Mixed-precision_arithmetic — CC BY-SA 4.0 — retrieved 2026-10-21</p>
+<h1>Mixed-precision arithmetic (Wikipedia)</h1>
+<section><p><b>Mixed-precision arithmetic</b> is a form of floating-point arithmetic that uses numbers with varying widths in a single operation.</p>
+</section><section><h2>Overview</h2>
+<p>A common usage of mixed-precision arithmetic is for operating on inaccurate numbers with a small width and expanding them to a larger, more accurate representation. For example, two half-precision or bfloat16 (16-bit) floating-point numbers may be multiplied together to result in a more accurate single-precision (32-bit) float. In this way, mixed-precision arithmetic approximates arbitrary-precision arithmetic, albeit with a low number of possible precisions.</p>
+<p>Iterative algorithms (like gradient descent) are good candidates for mixed-precision arithmetic. In an iterative algorithm like square root, a coarse integral guess can be made and refined over many iterations until the error in precision makes it such that the smallest addition or subtraction to the guess is still too coarse to be an acceptable answer. When this happens, the precision can be increased to something more precise, which allows for smaller increments to be used for the approximation.</p>
+<p>Supercomputers such as Summit utilize mixed-precision arithmetic to be more efficient with regards to memory and processing time, as well as power consumption.</p>
+<section><h3>Floating point format</h3>
+<p>A floating-point number is typically packed into a single bit-string, as the sign bit, the exponent field, and the significand or mantissa, from left to right. As an example, a IEEE 754 standard 32-bit float ("FP32", "float32", or "binary32") is packed as follows:</p>
+<p></p>
+<p>The IEEE 754 binary floats are:</p>
+<table>
+<tbody><tr><th rowspan="2">Type</th>
+<th colspan="4">Bits</th>
+<td rowspan="7"></td>
+<th rowspan="2">Exponent
+<p>bias</p></th>
+<th rowspan="2">Bits
+<p>precision</p></th>
+<th rowspan="2">Number of
+<p>decimal digits</p></th></tr>
+<tr>
+<th>Sign</th>
+<th>Exponent</th>
+<th>Significand</th>
+<th>Total</th></tr>
+<tr>
+<td>Half (IEEE 754-2008)</td>
+<td>1</td>
+<td>5</td>
+<td>10</td>
+<td>16</td>
+<td>15</td>
+<td>11</td>
+<td>~3.3</td></tr>
+<tr>
+<td>Single</td>
+<td>1</td>
+<td>8</td>
+<td>23</td>
+<td>32</td>
+<td>127</td>
+<td>24</td>
+<td>~7.2</td></tr>
+<tr>
+<td>Double</td>
+<td>1</td>
+<td>11</td>
+<td>52</td>
+<td>64</td>
+<td>1023</td>
+<td>53</td>
+<td>~15.9</td></tr>
+<tr>
+<td>x86 extended precision</td>
+<td>1</td>
+<td>15</td>
+<td>64</td>
+<td>80</td>
+<td>16383</td>
+<td>64</td>
+<td>~19.2</td></tr>
+<tr>
+<td>Quad</td>
+<td>1</td>
+<td>15</td>
+<td>112</td>
+<td>128</td>
+<td>16383</td>
+<td>113</td>
+<td>~34.0</td></tr>
+</tbody></table>
+</section></section><section><h2>Machine learning</h2>
+<p>Mixed-precision arithmetic is used in the field of machine learning, since gradient descent algorithms can use coarse and efficient half-precision floats for certain tasks, but can be more accurate if they use more precise but slower single-precision floats. Some platforms, including Nvidia, Intel, and AMD CPUs and GPUs, provide mixed-precision arithmetic for this purpose, using coarse floats when possible, but expanding them to higher precision when necessary.</p>
+<section><h3>Automatic mixed precision</h3>
+<p>PyTorch implements automatic mixed-precision (AMP), which performs autocasting, gradient scaling, and loss scaling.</p>
+<ul><li>The weights are stored in a <b>master copy</b> at a high precision, usually in FP32.</li>
+<li><b>Autocasting</b> means automatically converting a floating-point number between different precisions, such as from FP32 to FP16, during training. For example, matrix multiplications can often be performed in FP16 without loss of accuracy, even if the master copy weights are stored in FP32. Low-precision weights are used during forward pass.</li>
+<li><b>Gradient scaling</b> means multiplying gradients by a constant factor during training, typically before the weight optimizer update. This is done to prevent the gradients from underflowing to zero when using low-precision data types like FP16. Mathematically, if the unscaled gradient is <math>
+<semantics>
+<mrow>
+<mstyle>
+<mrow>
+<mi>g</mi>
+</mrow>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle \mathbf {g} }</annotation>
+</semantics>
+</math>, the scaled gradient is <math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>s</mi>
+<mrow>
+<mi>g</mi>
+</mrow>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle s\mathbf {g} }</annotation>
+</semantics>
+</math> where <math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>s</mi>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle s}</annotation>
+</semantics>
+</math> is the scaling factor. Within the optimizer update, the scaled gradient is cast to a higher precision before it is scaled down (no longer underflowing, as it is in a higher precision) to update the weights.</li>
+<li><b>Loss scaling</b> means multiplying the loss function by a constant factor during training, typically before backpropagation. This is done to prevent the gradients from underflowing to zero when using low-precision data types. If the unscaled loss is <math>
+<semantics>
+<mrow>
+<mstyle>
+<mrow>
+<mrow>
+<mi>L</mi>
+</mrow>
+</mrow>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle {\mathcal {L}}}</annotation>
+</semantics>
+</math>, the scaled loss is <math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>k</mi>
+<mrow>
+<mrow>
+<mi>L</mi>
+</mrow>
+</mrow>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle k{\mathcal {L}}}</annotation>
+</semantics>
+</math> where <math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>k</mi>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle k}</annotation>
+</semantics>
+</math> is the scaling factor. Since gradient scaling and loss scaling are mathematically equivalent by <math>
+<semantics>
+<mrow>
+<mstyle>
+<mrow>
+<mfrac>
+<mrow>
+<mi>∂<!-- ∂ --></mi>
+<mo>(</mo>
+<mi>k</mi>
+<mrow>
+<mrow>
+<mi>L</mi>
+</mrow>
+</mrow>
+<mo>)</mo>
+</mrow>
+<mrow>
+<mi>∂<!-- ∂ --></mi>
+<mrow>
+<mi>w</mi>
+</mrow>
+</mrow>
+</mfrac>
+</mrow>
+<mo>=</mo>
+<mi>k</mi>
+<mrow>
+<mfrac>
+<mrow>
+<mi>∂<!-- ∂ --></mi>
+<mrow>
+<mrow>
+<mi>L</mi>
+</mrow>
+</mrow>
+</mrow>
+<mrow>
+<mi>∂<!-- ∂ --></mi>
+<mrow>
+<mi>w</mi>
+</mrow>
+</mrow>
+</mfrac>
+</mrow>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle {\frac {\partial (k{\mathcal {L}})}{\partial \mathbf {w} }}=k{\frac {\partial {\mathcal {L}}}{\partial \mathbf {w} }}}</annotation>
+</semantics>
+</math>, loss scaling is an implementation of gradient scaling.</li></ul>
+<p>PyTorch AMP uses exponential backoff to automatically adjust the scale factor for loss scaling. That is, it periodically increase the scale factor. Whenever the gradients contain a NaN (indicating overflow), the weight update is skipped, and the scale factor is decreased.</p>
+</section></section>
+</body></html>

@@ -1,0 +1,83 @@
+{
+ "pages": [
+  {
+   "body": "CC-POL-3 Cycle count adjustments (revision 3, effective 2026-10-01)\nOwner: Agathe Moreland, inventory control. Replaces CC-POL-2.\n\n1. Scope. A count batch covers the count lines of its batch id: one line per bin and SKU that has a counted row of the batch in the Cycle counts table of the Inventory control base. Void rows are not counts. Rows of other batches are history.\n2. Order. Work the lines in ascending bin order.\n3. Count of record. The latest counted row of the batch for the bin and SKU: a recount names the count it repeats and supersedes it. Counts in cases (Unit CS) are multiplied by the pack size in the Items table; stock is held in eaches.\n4. Variance. Count of record minus on hand in the Stock on hand table, in eaches. A line with no variance is matched and needs nothing.\n5. Tolerance. A first count (one no recount has superseded) whose variance is more than the tolerance of the SKU's ABC class is not adjusted: ask for a recount with one row in the Recount requests table. Tolerances in eaches: class A 1, class B 3, class C 6. A variance exactly at the tolerance is within it. A recount is adjusted whatever its variance.\n6. Value. The value of an adjustment is the size of its variance times the SKU's current row in the Standard costs table.\n7. Limit. An adjustment whose value is 400.00 USD or less is posted: one row in the Adjustments table with Bin, SKU, Units (the signed variance), Count (the count of record), Reason code CC and Ticket (the batch ticket). Read the row back until the warehouse system has answered it. An adjustment above 400.00 USD is not posted: email the site controller named in the Sites table for approval from the inventory control mailbox, with the subject the Adjustment notices page gives. When the controller is on approved leave on the day of the batch, email the deputy controller instead.\n8. Frozen bins. A bin whose Status reads frozen is not adjusted and gets no recount request; list it.\n9. Ticket. Before the ticket is closed, read the Cycle counts table once more and work again any line whose count of record has changed since it was worked. Then add the counts line the Adjustment notices page gives to the batch ticket, keep the rest of its description, and move it to Done.\n10. Never change a count, stock on hand, a standard cost, a bin or an item, and never post an adjustment above the limit.\n",
+   "created_at": "2026-09-22T09:00:00Z",
+   "created_by": "Agathe Moreland",
+   "id": "990401",
+   "parent_id": null,
+   "space_key": "INV",
+   "status": "current",
+   "title": "CC-POL-3 Cycle count adjustments",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "CC-POL-2 Cycle count adjustments (revision 2, 2025). Superseded by CC-POL-3 on 2026-10-01.\n\n1. Post every count line whatever its variance; recounts are optional.\n2. Tolerances in eaches: class A 2, class B 5, class C 10.\n3. The desk may post adjustments up to 600.00 USD.\n",
+   "created_at": "2025-03-10T09:00:00Z",
+   "created_by": "Agathe Moreland",
+   "id": "990388",
+   "parent_id": null,
+   "space_key": "INV",
+   "status": "current",
+   "title": "CC-POL-2 Cycle count adjustments (superseded)",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Adjustment notices (used with CC-POL-3)\n\nApproval email, one per count line above the limit, from the inventory control mailbox:\n  Subject: INV-6230 adjustment approval: <bin> <SKU>\n  Body: the count of record, the variance in eaches, the current standard cost and the value.\n\nCounts line on the batch ticket, one line:\n  posted=<n> recount=<n> approval=<n> frozen=<n> matched=<n>\nEvery count line of the batch falls under exactly one of the five.\n",
+   "created_at": "2026-09-22T09:30:00Z",
+   "created_by": "Agathe Moreland",
+   "id": "990402",
+   "parent_id": null,
+   "space_key": "INV",
+   "status": "current",
+   "title": "Adjustment notices",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Cycle count runbook\n\n- The Items, Standard costs, Bins, Stock on hand, Cycle counts and Sites tables of the Inventory control base are the records; the exports in the desk folder are copies.\n- Count lead Cosima Pradhan recounts lines the desk asks for; recounts arrive as new rows during the morning.\n- Read each adjustment back until the warehouse system answers it; a rejected row is put right with a new row.\n- The scanner export in the desk folder is what the scanners uploaded, not the count of record.\n",
+   "created_at": "2026-09-23T09:00:00Z",
+   "created_by": "Barnaby Whitcombe",
+   "id": "990405",
+   "parent_id": null,
+   "space_key": "INV",
+   "status": "current",
+   "title": "Cycle count runbook",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Bins are named zone letter, aisle and position, for example A-01-03.",
+   "created_at": "2026-03-02T09:00:00Z",
+   "created_by": "Lorcan Fitzwilliam",
+   "id": "990410",
+   "parent_id": null,
+   "space_key": "INV",
+   "status": "current",
+   "title": "Bin labelling standard",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Daily cycle counts of class A items from 16 November to 23 December.",
+   "created_at": "2026-11-02T09:00:00Z",
+   "created_by": "Cosima Pradhan",
+   "id": "990412",
+   "parent_id": null,
+   "space_key": "INV",
+   "status": "current",
+   "title": "Peak season count plan",
+   "type": "page",
+   "version": 1
+  }
+ ],
+ "spaces": [
+  {
+   "key": "INV",
+   "name": "Inventory Control",
+   "type": "global"
+  }
+ ]
+}

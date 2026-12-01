@@ -1,0 +1,634 @@
+<!-- Source: https://docs.pytorch.org/docs/2.14/distributed.tensor.parallel.html | Licence: PyTorch documentation, BSD-3-Clause | Retrieved: 2026-10-23 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tensor Parallelism - torch.distributed.tensor.parallel — PyTorch 2.14 documentation</title></head><body>
+<p>Source: https://docs.pytorch.org/docs/2.14/distributed.tensor.parallel.html — PyTorch documentation, BSD-3-Clause — retrieved 2026-10-23</p>
+<h1>Tensor Parallelism - torch.distributed.tensor.parallel — PyTorch 2.14 documentation</h1>
+<article>
+<section>
+<h1>Tensor Parallelism - torch.distributed.tensor.parallel</h1>
+<p>Created On: Jun 13, 2025 | Last Updated On: May 12, 2026</p>
+<p>Tensor Parallelism(TP) is built on top of the PyTorch DistributedTensor
+(DTensor)
+and provides different parallelism styles: Colwise, Rowwise, and Sequence Parallelism.</p>
+<div>
+<p>Warning</p>
+<p>Tensor Parallelism APIs are experimental and subject to change.</p>
+</div>
+<p>The entrypoint to parallelize your <code>nn.Module</code> using Tensor Parallelism is:</p>
+<dl>
+<dt>
+torch.distributed.tensor.parallel.parallelize_module(<em>module</em>, <em>device_mesh=None</em>, <em>parallelize_plan=None</em>, <em>*</em>, <em>src_data_rank=0</em>)[source]</dt>
+<dd><p>Apply Tensor Parallelism in PyTorch by parallelizing modules or sub-modules based on a user-specified plan.</p>
+<p>We parallelize module or sub_modules based on a parallelize_plan. The parallelize_plan contains
+<code>ParallelStyle</code>, which indicates how user wants the module or sub_module
+to be parallelized.</p>
+<p>User can also specify different parallel style per module fully qualified name (FQN).</p>
+<p>Note that <code>parallelize_module</code> only accepts a 1-D <code>DeviceMesh</code>, if you have a 2-D or N-D <code>DeviceMesh</code>,
+slice the DeviceMesh to a 1-D sub DeviceMesh first then pass to this API(i.e. <code>device_mesh["tp"]</code>)</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>module</strong> (<code>nn.Module</code>) – Module to be parallelized.</p></li>
+<li><p><strong>device_mesh</strong> (<code>DeviceMesh</code>, optional) – Object which describes the mesh topology of devices for the DTensor.
+If not specified, the call must be under a DeviceMesh context.</p></li>
+<li><p><strong>parallelize_plan</strong> (Union[<code>ParallelStyle</code>, Dict[str, <code>ParallelStyle</code>]], optional) – The plan used to parallelize the module. It can be either a
+<code>ParallelStyle</code> object which contains how we prepare
+input/output for Tensor Parallelism or it can be a dict of module
+FQN and its corresponding <code>ParallelStyle</code> object. If not
+specified, the call will do nothing at the moment.</p></li>
+</ul>
+</dd>
+<dt>Keyword Arguments:</dt>
+<dd><p><strong>src_data_rank</strong> (<em>int</em><em>, </em><em>optional</em>) – the rank of the source data for the logical/global tensor, it is used by
+<code>distribute_tensor()</code> to scatter/broadcast the shards/replicas to other ranks. By default,
+we use <code>group_rank=0</code> on each DeviceMesh dimension as the source data to preserve the single-device
+semantic. If passing <code>None</code> explicitly, <code>parallelize_module()</code> simply uses its local data instead
+of trying to preserve the single-device semantic via scatter/broadcast. Default: 0</p>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>nn.Module</code> object parallelized.</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p></p><p></p><p></p><em>Module</em>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, ColwiseParallel
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt;
+&gt;&gt;&gt; # Define the module.
+&gt;&gt;&gt; m = Model(...)
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt; m = parallelize_module(m, tp_mesh, {"w1": ColwiseParallel(), "w2": RowwiseParallel()})
+&gt;&gt;&gt;
+</pre></div>
+</div>
+</dd>
+</dl>
+<div>
+<p>Note</p>
+<p>For complex module architecture like Attention, MLP layers, we recommend composing
+different ParallelStyles together (i.e. <code>ColwiseParallel</code> and <code>RowwiseParallel</code>) and pass
+as a parallelize_plan, to achieve the desired sharding computation.</p>
+</div>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.tensor.parallel.api.parallelize_module(<em>module</em>, <em>device_mesh=None</em>, <em>parallelize_plan=None</em>, <em>*</em>, <em>src_data_rank=0</em>)[source]</dt>
+<dd><p>Apply Tensor Parallelism in PyTorch by parallelizing modules or sub-modules based on a user-specified plan.</p>
+<p>We parallelize module or sub_modules based on a parallelize_plan. The parallelize_plan contains
+<code>ParallelStyle</code>, which indicates how user wants the module or sub_module
+to be parallelized.</p>
+<p>User can also specify different parallel style per module fully qualified name (FQN).</p>
+<p>Note that <code>parallelize_module</code> only accepts a 1-D <code>DeviceMesh</code>, if you have a 2-D or N-D <code>DeviceMesh</code>,
+slice the DeviceMesh to a 1-D sub DeviceMesh first then pass to this API(i.e. <code>device_mesh["tp"]</code>)</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>module</strong> (<code>nn.Module</code>) – Module to be parallelized.</p></li>
+<li><p><strong>device_mesh</strong> (<code>DeviceMesh</code>, optional) – Object which describes the mesh topology of devices for the DTensor.
+If not specified, the call must be under a DeviceMesh context.</p></li>
+<li><p><strong>parallelize_plan</strong> (Union[<code>ParallelStyle</code>, Dict[str, <code>ParallelStyle</code>]], optional) – The plan used to parallelize the module. It can be either a
+<code>ParallelStyle</code> object which contains how we prepare
+input/output for Tensor Parallelism or it can be a dict of module
+FQN and its corresponding <code>ParallelStyle</code> object. If not
+specified, the call will do nothing at the moment.</p></li>
+</ul>
+</dd>
+<dt>Keyword Arguments:</dt>
+<dd><p><strong>src_data_rank</strong> (<em>int</em><em>, </em><em>optional</em>) – the rank of the source data for the logical/global tensor, it is used by
+<code>distribute_tensor()</code> to scatter/broadcast the shards/replicas to other ranks. By default,
+we use <code>group_rank=0</code> on each DeviceMesh dimension as the source data to preserve the single-device
+semantic. If passing <code>None</code> explicitly, <code>parallelize_module()</code> simply uses its local data instead
+of trying to preserve the single-device semantic via scatter/broadcast. Default: 0</p>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>nn.Module</code> object parallelized.</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p></p><p></p><p></p><em>Module</em>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, ColwiseParallel
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt;
+&gt;&gt;&gt; # Define the module.
+&gt;&gt;&gt; m = Model(...)
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt; m = parallelize_module(m, tp_mesh, {"w1": ColwiseParallel(), "w2": RowwiseParallel()})
+&gt;&gt;&gt;
+</pre></div>
+</div>
+</dd>
+</dl>
+<div>
+<p>Note</p>
+<p>For complex module architecture like Attention, MLP layers, we recommend composing
+different ParallelStyles together (i.e. <code>ColwiseParallel</code> and <code>RowwiseParallel</code>) and pass
+as a parallelize_plan, to achieve the desired sharding computation.</p>
+</div>
+</dd></dl>
+<p>Tensor Parallelism supports the following parallel styles:</p>
+<dl>
+<dt>
+<em>class </em>torch.distributed.tensor.parallel.ColwiseParallel(<em>*</em>, <em>input_layouts=None</em>, <em>output_layouts=None</em>, <em>use_local_output=True</em>)[source]</dt>
+<dd><p>Partition a compatible nn.Module in a column-wise fashion. Currently supports nn.Linear and nn.Embedding.
+Users can compose it together with RowwiseParallel to achieve the sharding of more complicated modules.
+(i.e. MLP, Attention)</p>
+<dl>
+<dt>Keyword Arguments:</dt>
+<dd><ul>
+<li><p><strong>input_layouts</strong> (<em>Placement</em><em>, </em><em>optional</em>) – The DTensor layout of input tensor for the nn.Module, this is used to annotate the input tensor to
+become a DTensor. If not specified, we assume the input tensor to be replicated.</p></li>
+<li><p><strong>output_layouts</strong> (<em>Placement</em><em>, </em><em>optional</em>) – The DTensor layout of the output for the nn.Module, this is used to ensure the output of the nn.Module
+with the user desired layout. If not specified, the output tensor is sharded on the last dimension.</p></li>
+<li><p><strong>use_local_output</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use local <code>torch.Tensor</code> instead of <code>DTensor</code> for the module output, default: True.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>ParallelStyle</code> object that represents Colwise sharding of the nn.Module.</p>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, ColwiseParallel
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; m = Model(...)  # m is a nn.Module that contains a "w1" nn.Linear submodule
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt;
+&gt;&gt;&gt; # By default, the input of the "w1" Linear will be converted to Replicated DTensor
+&gt;&gt;&gt; # and the output of "w1" will return :class:`torch.Tensor` that shards on the last dim.
+&gt;&gt;&gt;
+&gt;&gt;&gt; sharded_mod = parallelize_module(m, tp_mesh, {"w1": ColwiseParallel()})
+&gt;&gt;&gt; ...
+</pre></div>
+</div>
+</dd>
+</dl>
+<div>
+<p>Note</p>
+<p>By default <code>ColwiseParallel</code> output is sharded on the last dimension if the <code>output_layouts</code> not
+specified, if there’re operators that require specific tensor shape (i.e. before the paired <code>RowwiseParallel</code>),
+keep in mind that if the output is sharded the operator might need to be adjusted to the sharded size.</p>
+</div>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.tensor.parallel.RowwiseParallel(<em>*</em>, <em>input_layouts=None</em>, <em>output_layouts=None</em>, <em>use_local_output=True</em>)[source]</dt>
+<dd><p>Partition a compatible nn.Module in a row-wise fashion. Currently supports nn.Linear and nn.Embedding.
+Users can compose it with ColwiseParallel to achieve the sharding of more complicated modules.
+(i.e. MLP, Attention)</p>
+<dl>
+<dt>Keyword Arguments:</dt>
+<dd><ul>
+<li><p><strong>input_layouts</strong> (<em>Placement</em><em>, </em><em>optional</em>) – The DTensor layout of input tensor for the nn.Module, this is used to annotate the input tensor to
+become a DTensor. If not specified, we assume the input tensor to be sharded on the last dimension.</p></li>
+<li><p><strong>output_layouts</strong> (<em>Placement</em><em>, </em><em>optional</em>) – The DTensor layout of the output for the nn.Module, this is used to ensure the output of the nn.Module
+with the user desired layout. If not specified, the output tensor is replicated.</p></li>
+<li><p><strong>use_local_output</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use local <code>torch.Tensor</code> instead of <code>DTensor</code> for the module output, default: True.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>ParallelStyle</code> object that represents Rowwise sharding of the nn.Module.</p>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, RowwiseParallel
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; m = Model(...)  # m is a nn.Module that contains a "w2" nn.Linear submodule
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt;
+&gt;&gt;&gt; # By default, the input of the "w2" Linear will be converted to DTensor that shards on the last dim
+&gt;&gt;&gt; # and the output of "w2" will return a replicated :class:`torch.Tensor`.
+&gt;&gt;&gt;
+&gt;&gt;&gt; sharded_mod = parallelize_module(m, tp_mesh, {"w2": RowwiseParallel()}),
+&gt;&gt;&gt; ...
+</pre></div>
+</div>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.tensor.parallel.SequenceParallel(<em>*</em>, <em>sequence_dim=1</em>, <em>use_local_output=False</em>)[source]</dt>
+<dd><p>SequenceParallel replicates a compatible <code>nn.Module</code> parameters and runs the sharded computation with
+input sharded on the sequence dimension. This currently supports <code>nn.LayerNorm</code>, <code>nn.Dropout</code>, and the
+RMSNorm python implementation</p>
+<p>This style implements the operation that is described in the paper
+Reducing Activation Recomputation in Large Transformer Models</p>
+<p>If the input passed in to this <code>nn.Module</code> is a <code>torch.Tensor</code>, it assumes that the input is already sharded
+on the sequence dimension and converts the input to a <code>DTensor</code> sharded on the sequence dimension. If the input
+passed in to this <code>nn.Module</code> is already a <code>DTensor</code> but is not sharded on the sequence dimension, it would
+redistribute the input to be sharded on the sequence dimension.</p>
+<p>The output of the <code>nn.Module</code> will be sharded on the sequence dimension.</p>
+<dl>
+<dt>Keyword Arguments:</dt>
+<dd><ul>
+<li><p><strong>sequence_dim</strong> (<em>int</em><em>, </em><em>optional</em>) – The sequence dimension of the input tensor for the <code>nn.Module</code>, this is used to annotate the input tensor to
+become a DTensor that is sharded on the sequence dimension, default: 1.</p></li>
+<li><p><strong>use_local_output</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use local <code>torch.Tensor</code> instead of <code>DTensor</code> for the module output, default: False.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>ParallelStyle</code> object that represents Sequence Parallel of the <code>nn.Module</code>.</p>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, SequenceParallel
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; m = Model(...)  # m is a nn.Module that contains a "norm" nn.LayerNorm submodule
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt;
+&gt;&gt;&gt; # By default, the input of the "norm" will be converted to DTensor that shards on the sequence dim
+&gt;&gt;&gt; # and the output of "norm" will return a sharded on sequence dimension :class:`DTensor`.
+&gt;&gt;&gt;
+&gt;&gt;&gt; sharded_mod = parallelize_module(m, tp_mesh, {"norm": SequenceParallel()}),
+&gt;&gt;&gt; ...
+</pre></div>
+</div>
+</dd>
+</dl>
+<div>
+<p>Note</p>
+<p>SequenceParallel style assumes ones initialization if there are weights in the nn.Module (i.e.
+<code>nn.LayerNorm</code> or <code>RMSNorm</code>, and they by default have ones initialization). If you have custom
+inits for the weights on those modules, you need to broadcast the weights before/after parallelizing
+to ensure that they are replicated.</p>
+</div>
+</dd></dl>
+<p>To simply configure the nn.Module’s inputs and outputs with DTensor layouts
+and perform necessary layout redistributions, without distribute the module
+parameters to DTensors, the following <code>ParallelStyle</code> s can be used in
+the <code>parallelize_plan</code> when calling <code>parallelize_module</code>:</p>
+<dl>
+<dt>
+<em>class </em>torch.distributed.tensor.parallel.PrepareModuleInput(<em>*</em>, <em>input_layouts=None</em>, <em>desired_input_layouts=None</em>, <em>input_kwarg_layouts=None</em>, <em>desired_input_kwarg_layouts=None</em>, <em>use_local_output=False</em>)[source]</dt>
+<dd><p>Configure the nn.Module’s inputs to convert the input tensors of the nn.Module to DTensors at runtime according to
+<code>input_layouts</code>, and perform layout redistribution according to the <code>desired_input_layouts</code>.</p>
+<dl>
+<dt>Keyword Arguments:</dt>
+<dd><ul>
+<li><p><strong>input_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Optional</em><em>[</em><em>Placement</em><em>]</em><em>]</em><em>]</em>) – The DTensor layouts of input tensors for the nn.Module, this is used to convert the input tensors to
+DTensors. If some inputs are not torch.Tensor or no need to convert to DTensors, <code>None</code> need to be specified
+as a placeholder. default: None.</p></li>
+<li><p><strong>desired_input_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Optional</em><em>[</em><em>Placement</em><em>]</em><em>]</em><em>]</em>) – The desired DTensor layout of input tensors for the nn.Module, this is used to ensure the inputs of the nn.Module
+have the desired DTensor layouts. This argument needs to have the same length with <code>input_layouts</code>. default: None.</p></li>
+<li><p><strong>input_kwarg_layouts</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Placement</em><em>]</em>) – The DTensor layouts of input kwargs for the nn.Module, this is used to convert the input kwarg tensors to DTensors.
+default: None</p></li>
+<li><p><strong>desired_input_kwarg_layouts</strong> – (Dict[str, Placement]):
+The desired DTensor layout of input kwargs for the nn.Module, this is used to ensure the inputs of the nn.Module
+have the desired DTensor layouts. default: None.</p></li>
+<li><p><strong>use_local_output</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use local <code>torch.Tensor</code> instead of <code>DTensor</code> for the module inputs, default: False.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>ParallelStyle</code> object that prepares the sharding layouts of the nn.Module’s inputs.</p>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, PrepareModuleInput
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; block = TransformerBlock(...)  # block is a nn.Module that contains an "attn" Attention submodule
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt;
+&gt;&gt;&gt; # According to the style specified below, the first input of attn will be annotated to Sharded DTensor
+&gt;&gt;&gt; # and then redistributed to Replicated DTensor.
+&gt;&gt;&gt; parallelize_module(
+&gt;&gt;&gt;     block, # this can be a submodule or module
+&gt;&gt;&gt;     tp_mesh,
+&gt;&gt;&gt;     parallelize_plan={
+&gt;&gt;&gt;         "attn": PrepareModuleInput(
+&gt;&gt;&gt;             input_layouts=(Shard(0), None, None, ...),
+&gt;&gt;&gt;             desired_input_layouts=(Replicate(), None, None, ...)
+&gt;&gt;&gt;         ),
+&gt;&gt;&gt;     }
+&gt;&gt;&gt; )
+</pre></div>
+</div>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.tensor.parallel.PrepareModuleOutput(<em>*</em>, <em>output_layouts</em>, <em>desired_output_layouts</em>, <em>use_local_output=True</em>)[source]</dt>
+<dd><p>Configure the nn.Module’s outputs to convert the output tensors of the nn.Module to DTensors at runtime according to
+<code>output_layouts</code>, and perform layout redistribution according to the <code>desired_output_layouts</code>.</p>
+<dl>
+<dt>Keyword Arguments:</dt>
+<dd><ul>
+<li><p><strong>output_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Placement</em><em>]</em><em>]</em>) – The DTensor layouts of output tensors for the nn.Module, this is used to convert the output tensors to
+DTensors if they are <code>torch.Tensor</code>. If some outputs are not torch.Tensor or no need to convert to DTensors,
+<code>None</code> need to be specified as a placeholder.</p></li>
+<li><p><strong>desired_output_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Placement</em><em>]</em><em>]</em>) – The desired DTensor layouts of output tensors for the nn.Module, this is used to ensure the outputs of the nn.Module
+have the desired DTensor layouts.</p></li>
+<li><p><strong>use_local_output</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use local <code>torch.Tensor</code> instead of <code>DTensor</code> for the module outputs, default: True.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A ParallelStyle object that prepares the sharding layouts of the nn.Module’s outputs.</p>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, PrepareModuleOutput
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; block = TransformerBlock(...)  # block is a nn.Module that contains an "attn" Attention submodule
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt;
+&gt;&gt;&gt; # According to the style specified below, the output of the TransformerBlock will be converted to Replicated DTensor
+&gt;&gt;&gt; # and then redistributed to Sharded DTensor.
+&gt;&gt;&gt; parallelize_module(
+&gt;&gt;&gt;     block, # this can be a submodule or module
+&gt;&gt;&gt;     tp_mesh,
+&gt;&gt;&gt;     parallelize_plan = PrepareModuleOutput(
+&gt;&gt;&gt;         output_layouts=Replicate(),
+&gt;&gt;&gt;         desired_output_layouts=Shard(0)
+&gt;&gt;&gt;     )
+&gt;&gt;&gt; )
+</pre></div>
+</div>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.tensor.parallel.PrepareModuleInputOutput(<em>*</em>, <em>input_layouts=None</em>, <em>desired_input_layouts=None</em>, <em>input_kwarg_layouts=None</em>, <em>desired_input_kwarg_layouts=None</em>, <em>use_local_input=False</em>, <em>output_layouts</em>, <em>desired_output_layouts</em>, <em>use_local_output=True</em>)[source]</dt>
+<dd><p>Configure the nn.Module’s inputs (and outputs) to convert the input tensors (and output tensors, respectively) of the nn.Module
+to DTensors at runtime according to <code>input_layouts</code> (and output_layouts, respectively), and perform layout redistribution
+according to the <code>desired_input_layouts</code> (and <code>desired_output_layouts</code>, respectively). This is a combination of
+<code>PrepareModuleInput</code> and <code>PrepareModuleOutput</code>.</p>
+<dl>
+<dt>Keyword Arguments:</dt>
+<dd><ul>
+<li><p><strong>input_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Optional</em><em>[</em><em>Placement</em><em>]</em><em>]</em><em>]</em>) – The DTensor layouts of input tensors for the nn.Module, this is used to convert the input tensors to
+DTensors. If some inputs are not torch.Tensor or no need to convert to DTensors, <code>None</code> need to be specified
+as a placeholder. default: None.</p></li>
+<li><p><strong>desired_input_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Optional</em><em>[</em><em>Placement</em><em>]</em><em>]</em><em>]</em>) – The desired DTensor layout of input tensors for the nn.Module, this is used to ensure the inputs of the nn.Module
+have the desired DTensor layouts. This argument needs to have the same length with <code>input_layouts</code>. default: None.</p></li>
+<li><p><strong>input_kwarg_layouts</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Placement</em><em>]</em>) – The DTensor layouts of input kwargs for the nn.Module, this is used to convert the input kwarg tensors to DTensors.
+default: None</p></li>
+<li><p><strong>desired_input_kwarg_layouts</strong> – (Dict[str, Placement]):
+The desired DTensor layout of input kwargs for the nn.Module, this is used to ensure the inputs of the nn.Module
+have the desired DTensor layouts. default: None.</p></li>
+<li><p><strong>use_local_input</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use local <code>torch.Tensor</code> instead of <code>DTensor</code> for the module inputs, default: False.</p></li>
+<li><p><strong>output_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Placement</em><em>]</em><em>]</em>) – The DTensor layouts of output tensors for the nn.Module, this is used to convert the output tensors to
+DTensors if they are <code>torch.Tensor</code>. If some outputs are not torch.Tensor or no need to convert to DTensors,
+<code>None</code> need to be specified as a placeholder.</p></li>
+<li><p><strong>desired_output_layouts</strong> (<em>Union</em><em>[</em><em>Placement</em><em>, </em><em>Tuple</em><em>[</em><em>Placement</em><em>]</em><em>]</em>) – The desired DTensor layouts of output tensors for the nn.Module, this is used to ensure the outputs of the nn.Module
+have the desired DTensor layouts.</p></li>
+<li><p><strong>use_local_output</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use local <code>torch.Tensor</code> instead of <code>DTensor</code> for the module outputs, default: True.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>ParallelStyle</code> object that prepares the sharding layouts of the nn.Module’s inputs and outputs.</p>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import parallelize_module, PrepareModuleInputOutput
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; block = TransformerBlock(...)  # block is a nn.Module that contains an "attn" Attention submodule
+&gt;&gt;&gt; tp_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt;
+&gt;&gt;&gt; # According to the style specified below, the first input of attn will be annotated as Sharded DTensor
+&gt;&gt;&gt; # and then redistributed to Replicated DTensor, and the output of the TransformerBlock will be annotated
+&gt;&gt;&gt; # as Replicated DTensor and then redistributed to Sharded DTensor.
+&gt;&gt;&gt; parallelize_module(
+&gt;&gt;&gt;     block, # this can be a submodule or module
+&gt;&gt;&gt;     tp_mesh,
+&gt;&gt;&gt;     parallelize_plan={
+&gt;&gt;&gt;         "attn": PrepareModuleInputOutput(
+&gt;&gt;&gt;             input_layouts=(Shard(0), None, None, ...),
+&gt;&gt;&gt;             desired_input_layouts=(Replicate(), None, None, ...),
+&gt;&gt;&gt;             output_layouts=Replicate(),
+&gt;&gt;&gt;             desired_output_layouts=Shard(0),
+&gt;&gt;&gt;         ),
+&gt;&gt;&gt;     }
+&gt;&gt;&gt; )
+</pre></div>
+</div>
+</dd>
+</dl>
+</dd></dl>
+<div>
+<p>Note</p>
+<p>when using the <code>Shard(dim)</code> as the input/output layouts for the above
+<code>ParallelStyle</code> s, we assume the input/output activation tensors are evenly sharded on
+the tensor dimension <code>dim</code> on the <code>DeviceMesh</code> that TP operates on. For instance,
+since <code>RowwiseParallel</code> accepts input that is sharded on the last dimension, it assumes
+the input tensor has already been evenly sharded on the last dimension. For the case of uneven sharded activation tensors, one could pass in DTensor directly to the partitioned modules, and use <code>use_local_output=False</code> to return DTensor after each <code>ParallelStyle</code>, where DTensor could track the uneven sharding information.</p>
+</div>
+<p>For models like Transformer, we recommend users to use <code>ColwiseParallel</code>
+and <code>RowwiseParallel</code> together in the parallelize_plan for achieve the desired
+sharding for the entire model (i.e. Attention and MLP).</p>
+<p>Parallelized cross-entropy loss computation (loss parallelism), is supported via the following context manager:</p>
+<dl>
+<dt>
+torch.distributed.tensor.parallel.loss_parallel()[source]</dt>
+<dd><p>A context manager that enables loss parallelism, where efficient parallelized loss computation
+can be performed when the input is sharded on the class dimension. Currently only the cross-entropy
+loss is supported.</p>
+<p>Within this context manager, one can use <code>cross_entropy()</code> or
+<code>CrossEntropyLoss</code> as usual, with the following assumptions on the input parameters.
+The corresponding <code>backward()</code> call, if any, also needs to happen under this context manager.</p>
+<p>Both one-dimensional and multi-dimensional <code>DeviceMesh</code> are supported. On a
+multi-dimensional mesh, exactly one mesh dim must shard the class dimension —
+that dim is treated as the “TP” dim and can be in any position (not necessarily
+last). The remaining mesh dims may be <code>Shard</code> (e.g. batch-sharded for DP/CP)
+or <code>Replicate</code>.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>input</strong> (<code>DTensor</code>) – Input logits. Assumed to be sharded on the class dimension on exactly
+one mesh dim.</p></li>
+<li><p><strong>target</strong> (Union[<code>torch.Tensor</code>, <code>DTensor</code>]) – </p><p>Must be ground truth class indices (class probabilities currently not
+supported). Its placements are derived from <code>input</code>’s placements by
+(1) replacing the TP dim’s <code>Shard(class_dim)</code> with <code>Replicate</code> and
+(2) shifting any other <code>Shard(d)</code> with <code>d &gt; class_dim</code> down by one
+(since the class tensor dim is removed from the output):</p>
+<div><div><pre>input tensor shape       input placements             target shape      target placements
+----------------------   --------------------------   ---------------   ------------------------
+(batch, class)           (Shard(0), Shard(1))         (batch,)          (Shard(0), Replicate())
+(batch, class)           (Replicate(), Shard(1))      (batch,)          (Replicate(), Replicate())
+(batch, class, seq)      (Shard(2), Shard(1))         (batch, seq)      (Shard(1), Replicate())
+(batch, class, seq)      (Shard(0), Shard(1))         (batch, seq)      (Shard(0), Replicate())
+</pre></div>
+</div>
+<p>A plain <code>torch.Tensor</code> is only accepted when the derived target
+placements are all <code>Replicate</code> (e.g. on a one-dimensional mesh);
+otherwise a <code>DTensor</code> must be passed explicitly so that the
+intended sharding is unambiguous.</p>
+</li>
+<li><p><strong>weight</strong> (Union[<code>torch.Tensor</code>, <code>DTensor</code>], optional) – If given, assumed to be replicated across the <code>DeviceMesh</code>.</p></li>
+<li><p><strong>label_smoothing</strong> – Currently not supported.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p></p><ul>
+<li><p><code>reduction="none"</code> — per-sample loss; inherits the <code>target</code>
+placements (<code>Shard</code> on batch-parallel dims, <code>Replicate</code> on TP).</p></li>
+<li><p><code>reduction="sum"</code> — scalar; <code>Replicate</code> on the TP dim (the custom
+all-reduce makes each rank’s local value globally correct over TP),
+<code>Partial("sum")</code> on every other <code>Shard</code> mesh dim so that the
+cross-rank reduction happens lazily on materialization/redistribution,
+and <code>Replicate</code> on <code>Replicate</code> mesh dims.</p></li>
+<li><p><code>reduction="mean"</code> — only supported on a one-dimensional mesh; returns
+a fully replicated <code>DTensor</code>.</p></li>
+</ul>
+<p>On a one-dimensional mesh all three cases simplify to a fully replicated
+<code>DTensor</code> (the original behavior).</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p>A <code>DTensor</code> whose placements depend on <code>reduction</code></p>
+</dd>
+</dl>
+<div>
+<p>Note</p>
+<p><code>reduction="mean"</code> is only supported on a one-dimensional <code>DeviceMesh</code>.
+On a multi-dimensional mesh the per-rank division by <code>total_weight</code> uses a
+local count, so aggregating across non-TP dims does not yield the correct
+global mean; use <code>reduction="sum"</code> or <code>"none"</code> instead and divide by the
+global count yourself if needed.</p>
+</div>
+<p>Example</p>
+<p>A sharded DTensor is manually created here to showcase the usage.
+In practice, it is usually the output of a TP module.</p>
+<div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import loss_parallel
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; device_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt; input = torch.randn(4, 16, device="cuda", requires_grad=True)
+&gt;&gt;&gt; dist_input = distribute_tensor(input, device_mesh, placements=[Shard(1)])
+&gt;&gt;&gt; target = torch.randint(16, (4,), device="cuda")
+&gt;&gt;&gt; with loss_parallel():
+&gt;&gt;&gt;     loss = F.cross_entropy(dist_input, target, reduction="mean")
+&gt;&gt;&gt;     loss.backward()
+&gt;&gt;&gt; ...
+</pre></div>
+</div>
+</dd></dl>
+<div>
+<p>Warning</p>
+<div><div><pre>The loss_parallel API is experimental and subject to change.
+</pre></div>
+</div>
+</div>
+<dl>
+<dt>
+torch.distributed.tensor.parallel.loss.loss_parallel()[source]</dt>
+<dd><p>A context manager that enables loss parallelism, where efficient parallelized loss computation
+can be performed when the input is sharded on the class dimension. Currently only the cross-entropy
+loss is supported.</p>
+<p>Within this context manager, one can use <code>cross_entropy()</code> or
+<code>CrossEntropyLoss</code> as usual, with the following assumptions on the input parameters.
+The corresponding <code>backward()</code> call, if any, also needs to happen under this context manager.</p>
+<p>Both one-dimensional and multi-dimensional <code>DeviceMesh</code> are supported. On a
+multi-dimensional mesh, exactly one mesh dim must shard the class dimension —
+that dim is treated as the “TP” dim and can be in any position (not necessarily
+last). The remaining mesh dims may be <code>Shard</code> (e.g. batch-sharded for DP/CP)
+or <code>Replicate</code>.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>input</strong> (<code>DTensor</code>) – Input logits. Assumed to be sharded on the class dimension on exactly
+one mesh dim.</p></li>
+<li><p><strong>target</strong> (Union[<code>torch.Tensor</code>, <code>DTensor</code>]) – </p><p>Must be ground truth class indices (class probabilities currently not
+supported). Its placements are derived from <code>input</code>’s placements by
+(1) replacing the TP dim’s <code>Shard(class_dim)</code> with <code>Replicate</code> and
+(2) shifting any other <code>Shard(d)</code> with <code>d &gt; class_dim</code> down by one
+(since the class tensor dim is removed from the output):</p>
+<div><div><pre>input tensor shape       input placements             target shape      target placements
+----------------------   --------------------------   ---------------   ------------------------
+(batch, class)           (Shard(0), Shard(1))         (batch,)          (Shard(0), Replicate())
+(batch, class)           (Replicate(), Shard(1))      (batch,)          (Replicate(), Replicate())
+(batch, class, seq)      (Shard(2), Shard(1))         (batch, seq)      (Shard(1), Replicate())
+(batch, class, seq)      (Shard(0), Shard(1))         (batch, seq)      (Shard(0), Replicate())
+</pre></div>
+</div>
+<p>A plain <code>torch.Tensor</code> is only accepted when the derived target
+placements are all <code>Replicate</code> (e.g. on a one-dimensional mesh);
+otherwise a <code>DTensor</code> must be passed explicitly so that the
+intended sharding is unambiguous.</p>
+</li>
+<li><p><strong>weight</strong> (Union[<code>torch.Tensor</code>, <code>DTensor</code>], optional) – If given, assumed to be replicated across the <code>DeviceMesh</code>.</p></li>
+<li><p><strong>label_smoothing</strong> – Currently not supported.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p></p><ul>
+<li><p><code>reduction="none"</code> — per-sample loss; inherits the <code>target</code>
+placements (<code>Shard</code> on batch-parallel dims, <code>Replicate</code> on TP).</p></li>
+<li><p><code>reduction="sum"</code> — scalar; <code>Replicate</code> on the TP dim (the custom
+all-reduce makes each rank’s local value globally correct over TP),
+<code>Partial("sum")</code> on every other <code>Shard</code> mesh dim so that the
+cross-rank reduction happens lazily on materialization/redistribution,
+and <code>Replicate</code> on <code>Replicate</code> mesh dims.</p></li>
+<li><p><code>reduction="mean"</code> — only supported on a one-dimensional mesh; returns
+a fully replicated <code>DTensor</code>.</p></li>
+</ul>
+<p>On a one-dimensional mesh all three cases simplify to a fully replicated
+<code>DTensor</code> (the original behavior).</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p>A <code>DTensor</code> whose placements depend on <code>reduction</code></p>
+</dd>
+</dl>
+<div>
+<p>Note</p>
+<p><code>reduction="mean"</code> is only supported on a one-dimensional <code>DeviceMesh</code>.
+On a multi-dimensional mesh the per-rank division by <code>total_weight</code> uses a
+local count, so aggregating across non-TP dims does not yield the correct
+global mean; use <code>reduction="sum"</code> or <code>"none"</code> instead and divide by the
+global count yourself if needed.</p>
+</div>
+<p>Example</p>
+<p>A sharded DTensor is manually created here to showcase the usage.
+In practice, it is usually the output of a TP module.</p>
+<div><div><pre>&gt;&gt;&gt; from torch.distributed.tensor.parallel import loss_parallel
+&gt;&gt;&gt; from torch.distributed.device_mesh import init_device_mesh
+&gt;&gt;&gt; ...
+&gt;&gt;&gt; device_mesh = init_device_mesh("cuda", (8,))
+&gt;&gt;&gt; input = torch.randn(4, 16, device="cuda", requires_grad=True)
+&gt;&gt;&gt; dist_input = distribute_tensor(input, device_mesh, placements=[Shard(1)])
+&gt;&gt;&gt; target = torch.randint(16, (4,), device="cuda")
+&gt;&gt;&gt; with loss_parallel():
+&gt;&gt;&gt;     loss = F.cross_entropy(dist_input, target, reduction="mean")
+&gt;&gt;&gt;     loss.backward()
+&gt;&gt;&gt; ...
+</pre></div>
+</div>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.tensor.parallel.input_reshard.input_reshard(<em>module</em>, <em>tp_device_mesh</em>, <em>input_reshard_dim=None</em>)[source]</dt>
+<dd><p>Register hooks to an nn.Module for input resharding, enabling sharding and restoration during backward computation.</p>
+<p>Register hooks to an nn.Module with input resharding so that we can shard
+per the given <cite>tp_device_mesh</cite> and <cite>input_reshard_dim</cite> and restore the
+input back when recomputing the activations in the backward. The reason
+why we can do this is that for Tensor Parallel(TP), the input are same
+across all TP ranks.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>module</strong> (<code>nn.Module</code>) – Module to be registered with input resharding.</p></li>
+<li><p><strong>tp_device_mesh</strong> (<code>DeviceMesh</code>) – Object which describes the mesh topology
+of devices for Tensor Parallel.</p></li>
+<li><p><strong>input_reshard_dim</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – The dimension of where we perform the sharding
+of input. If set None, there is no sharding of input.
+Default: None</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A <code>nn.Module</code> object registered with TP input resharding.</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p></p><p></p><p></p><em>Module</em>
+</dd>
+</dl>
+</dd></dl>
+</section>
+</article>
+</body></html>

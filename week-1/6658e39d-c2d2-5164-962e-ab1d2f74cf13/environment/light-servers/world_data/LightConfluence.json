@@ -1,0 +1,158 @@
+{
+ "pages": [
+  {
+   "body": "SEV-HOUSE: incident severity on the house scale (revision 3)\n\nStatus: current. Revision 2 is superseded and kept for history only.\n\n1. The house scale runs from S1 (least severe) to S5 (most severe). It is not the industry\nSEV1-SEV5 convention, where SEV1 is the worst. Customers and older runbooks often write\nin that convention; their wording never sets a severity.\n\n2. Severity is read from the impact-by-breadth matrix:\n\n| impact \\ breadth | narrow | wide | broad |\n|------------------|--------|------|-------|\n| outage           | S3     | S4   | S5    |\n| degraded         | S2     | S3   | S4    |\n| minor            | S1     | S1   | S2    |\n\n3. Impact is the incident's Impact field. Breadth is the total of affected users summed over\nall of the incident's affected accounts: narrow below 500, wide from 500 to 9,999, broad\nfrom 10,000.\n\n4. Affected users come from the Affected users table of the Incident impact base: the latest\nsample for each incident and account. Mobile incidents have no samples: use the user count of\nthe incident's open crash group in the error tracker. Incidents reported only by customers\nhave neither: use the affected-user figure stated in the customer's support ticket.\n\n5. Platinum accounts: the adjustment for incidents that touch a platinum account is printed\nin the footnote of the severity matrix poster; use the poster revision that is current. The\nplatinum list is the Platinum list table of the Account programme base; the CRM tier field\nlags contract changes.\n\n6. Paging: an incident at S5 or S4 pages the on-call rotation of its product line, found in\nthe service rotation map (current rows only). Page once: if the rotation already has an open\npage for that incident, do not page again. Titles start with the incident id in brackets,\nfor example [INC-0000]. Never page all-engineering from a re-triage.\n\n7. Record: when the severity changes, replace the severity label (keep the other labels) and\nappend one note line to the incident description in the form\n[retriage] S<new> <- S<old> :: <impact>/<breadth>[+platinum], at most 80 characters.\nEvery reviewed incident, changed or not, gets one row in the retriage log.\n\n8. Account managers of platinum accounts hear about every change to an incident touching\ntheir account: subject Re-triage <incident>: S<old> to S<new>. The manager is on the account's\nCRM company record; when the manager is not active, write to their supervisor.\n\n9. Never close an incident from a re-triage.\n",
+   "created_at": "2026-09-15T09:00:00Z",
+   "created_by": "aditi.rao",
+   "id": "610301",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "SEV-HOUSE: incident severity (house scale)",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "SEV-HOUSE: incident severity on the house scale (revision 2)\n\nStatus: superseded by revision 3 on 2026-09-15.\n\nBreadth used the largest single affected account: narrow below 1,000, wide from 1,000 to\n19,999, broad from 20,000. The matrix and the S1-S5 direction are unchanged in revision 3.\nPaging covered S5 and S4 and also S3 incidents on payments services.\n",
+   "created_at": "2025-11-02T09:00:00Z",
+   "created_by": "aditi.rao",
+   "id": "610288",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "SEV-HOUSE: incident severity (house scale) - revision 2",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "SEV-INDUSTRY: the industry SEV convention (reference only)\n\nSEV1 is the most severe and SEV5 the least. Kept for reading customer reports. The house\nscale on SEV-HOUSE governs every severity we set.\n",
+   "created_at": "2025-11-02T09:00:00Z",
+   "created_by": "aditi.rao",
+   "id": "610290",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "SEV-INDUSTRY: industry SEV convention",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Incident re-triage procedure\n\n1. Work the open incidents newest first by the time each was opened (the Opened line,\ncompared as instants; offsets differ).\n2. For each incident: set the severity per SEV-HOUSE, add the note when it\nchanges, page when the rules say so, add the retriage log row (Incident, Old severity, New\nseverity, Cell, Paged).\n3. When every open incident is done, comment on the tracker ticket\nretriaged=<number of incidents whose severity changed> paged=<number of pages you created>\nand resolve it.\n",
+   "created_at": "2026-09-15T09:30:00Z",
+   "created_by": "aditi.rao",
+   "id": "610305",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "Incident re-triage procedure",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Sections: summary, timeline, impact, causes, actions.",
+   "created_at": "2026-03-01T19:12:00Z",
+   "created_by": "Klara Barros",
+   "id": "610400",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "Postmortem template",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "One incident commander; everyone else posts in the forum.",
+   "created_at": "2026-03-03T09:58:00Z",
+   "created_by": "Ilse Ricci",
+   "id": "610401",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "War-room etiquette",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "Plain words; no internal service names.",
+   "created_at": "2026-03-05T23:02:00Z",
+   "created_by": "Daniel Falk",
+   "id": "610402",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "Status page wording guide",
+   "type": "page",
+   "version": 9
+  },
+  {
+   "body": "Kept in the paging service, not here.",
+   "created_at": "2026-03-07T17:44:00Z",
+   "created_by": "Timo Quinn",
+   "id": "610403",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "Escalation contacts by product line",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "Freezes around month-end close and Black Friday.",
+   "created_at": "2026-03-09T11:33:00Z",
+   "created_by": "Daniel Falk",
+   "id": "610404",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "Change freeze calendar 2026",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Links to the main reliability dashboards.",
+   "created_at": "2026-03-11T17:30:00Z",
+   "created_by": "Ilse Ricci",
+   "id": "610405",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "Dashboard catalogue",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "Shadow two weeks, then secondary for two weeks.",
+   "created_at": "2026-03-13T20:10:00Z",
+   "created_by": "Ilse Jansen",
+   "id": "610406",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "On-call onboarding",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "Support owns customer replies.",
+   "created_at": "2026-03-15T19:34:00Z",
+   "created_by": "Wim Cunha",
+   "id": "610407",
+   "parent_id": null,
+   "space_key": "REL",
+   "status": "current",
+   "title": "Customer communication during incidents",
+   "type": "page",
+   "version": 9
+  }
+ ],
+ "spaces": [
+  {
+   "description": "Reliability handbook",
+   "id": "sp-rel",
+   "key": "REL",
+   "name": "Reliability",
+   "status": "current",
+   "type": "global"
+  }
+ ]
+}

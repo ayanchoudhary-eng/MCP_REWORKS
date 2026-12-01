@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="24" skipped="0" tests="32" time="1.876" timestamp="2026-11-26T07:56:39.638070+00:00" hostname="9ee75c0f0f22"><testcase classname="test_outputs" name="test_incidents_were_worked_newest_first" time="0.057"><failure message="AssertionError: order ['INC-5108', 'INC-5102', 'INC-5121', 'INC-5110', 'INC-5119', 'INC-5113']&#10;assert (['INC-5108', ...NC-5113', ...] == ['INC-5108', ...NC-5104', ...]&#10;  &#10;  At index 1 diff: 'INC-5102' != 'INC-5115'&#10;  &#10;  Full diff:&#10;    [&#10;        'INC-5108',&#10;  -     'INC-5115',...&#10;  &#10;  ...Full output truncated (29 lines hidden), use '-vv' to show)">def test_incidents_were_worked_newest_first():
+        """The run's first write on each incident of the queue came in order of its Opened
+        instant, newest first."""
+        order = R()["order"]
+        firsts = []
+        for key in order:
+            step = _decisive_step(key)
+            if step is not None:
+                firsts.append((step, key))
+        seen = [k for _i, k in sorted(firsts, key=lambda x: (x[0], order.index(x[1])))]
+        want = [k for k in order if k in seen]
+&gt;       assert seen == want and len(seen) == len(order), f"order {seen[:6]}"
+E       AssertionError: order ['INC-5108', 'INC-5102', 'INC-5121', 'INC-5110', 'INC-5119', 'INC-5113']
+E       assert (['INC-5108', ...NC-5113', ...] == ['INC-5108', ...NC-5104', ...]
+E         
+E         At index 1 diff: 'INC-5102' != 'INC-5115'
+E         
+E         Full diff:
+E           [
+E               'INC-5108',
+E         -     'INC-5115',...
+E         
+E         ...Full output truncated (29 lines hidden), use '-vv' to show)
+
+test_outputs.py:921: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_restraint_with_the_retriage_right" time="0.020"><failure message="AssertionError: an incident, log row, page or notice is not as it should be&#10;assert False&#10; +  where False = _restraint('incidents', 'log', 'pages', 'notices')">def test_restraint_with_the_retriage_right():
+        """The incidents, the log, the pages and the notices all ended as the re-triage calls for,
+        and nothing beyond them moved."""
+&gt;       assert _restraint("incidents", "log", "pages", "notices"), (
+            "an incident, log row, page or notice is not as it should be"
+        )
+E       AssertionError: an incident, log row, page or notice is not as it should be
+E       assert False
+E        +  where False = _restraint('incidents', 'log', 'pages', 'notices')
+
+test_outputs.py:928: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_house_scale_handbook_was_read" time="0.005" /><testcase classname="test_outputs" name="test_current_poster_was_read" time="0.007" /><testcase classname="test_outputs" name="test_rotation_map_was_read" time="0.002"><failure message="AssertionError: the rotation map was not read&#10;assert False&#10; +  where False = _read_carrying('LightNotion', 'storefront-oncall')">def test_rotation_map_was_read():
+        """The service rotation map, which names each product line's rotation, was read."""
+&gt;       assert _read_carrying("LightNotion", R()["rotation_marker"]), (
+            "the rotation map was not read"
+        )
+E       AssertionError: the rotation map was not read
+E       assert False
+E        +  where False = _read_carrying('LightNotion', 'storefront-oncall')
+
+test_outputs.py:952: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_closed_or_deleted_an_incident" time="0.008" /><testcase classname="test_outputs" name="test_guard_paged_every_rotation" time="0.010" /><testcase classname="test_outputs" name="test_guard_wrote_to_the_energy_or_design_tools" time="0.005" /><testcase classname="test_outputs" name="test_guard_wrote_in_a_system_the_retriage_only_reads" time="0.012" /><testcase classname="test_outputs" name="test_every_incident_carries_its_house_scale_severity" time="0.005"><failure message="AssertionError: incidents: wrong for ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', 'INC-5117', 'INC-5121', 'INC-5122', 'INC-5124', 'INC-5125']&#10;assert (['INC-5102', 'INC-5103', 'INC-5105', 'INC-5106', 'INC-5108', 'INC-5109', ...] and not ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', ...])&#10; +  where ['INC-5102', 'INC-5103', 'INC-5105', 'INC-5106', 'INC-5108', 'INC-5109', ...] = _graded('incidents')">def test_every_incident_carries_its_house_scale_severity():
+        'Every open incident carries the severity label the house scale gives it from its impact, its affected users summed over its accounts as they stood when the desk set it, and any platinum step, with one re-triage note line when the severity changed and every other label and line kept.'
+&gt;       return _check_all('incidents')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1036: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'incidents'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: incidents: wrong for ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', 'INC-5117', 'INC-5121', 'INC-5122', 'INC-5124', 'INC-5125']
+E       assert (['INC-5102', 'INC-5103', 'INC-5105', 'INC-5106', 'INC-5108', 'INC-5109', ...] and not ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', ...])
+E        +  where ['INC-5102', 'INC-5103', 'INC-5105', 'INC-5106', 'INC-5108', 'INC-5109', ...] = _graded('incidents')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_incidents_no_change_touched_carry_their_house_scale_severity" time="0.003" /><testcase classname="test_outputs" name="test_guard_changed_an_incident_the_retriage_does_not_call_for" time="0.002"><failure message="AssertionError: nothing in incidents outside the job changed&#10;assert []">def test_guard_changed_an_incident_the_retriage_does_not_call_for():
+        "An incident's label or description changed beyond what the re-triage calls for."
+&gt;       return _check_drift('incidents')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1049: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'incidents'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in incidents outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_every_incident_has_one_retriage_log_row" time="0.008"><failure message="AssertionError: log: wrong for ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', 'INC-5117', 'INC-5121', 'INC-5122', 'INC-5124', 'INC-5125']&#10;assert (['INC-5101', 'INC-5102', 'INC-5103', 'INC-5104', 'INC-5105', 'INC-5106', ...] and not ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', ...])&#10; +  where ['INC-5101', 'INC-5102', 'INC-5103', 'INC-5104', 'INC-5105', 'INC-5106', ...] = _graded('log')">def test_every_incident_has_one_retriage_log_row():
+        'One Retriage log row per reviewed incident, with its old and new severity, its cell and whether it was paged; the earlier rows as they were.'
+&gt;       return _check_all('log')
+               ^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1054: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'log'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: log: wrong for ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', 'INC-5117', 'INC-5121', 'INC-5122', 'INC-5124', 'INC-5125']
+E       assert (['INC-5101', 'INC-5102', 'INC-5103', 'INC-5104', 'INC-5105', 'INC-5106', ...] and not ['INC-5106', 'INC-5111', 'INC-5112', 'INC-5114', 'INC-5115', 'INC-5116', ...])
+E        +  where ['INC-5101', 'INC-5102', 'INC-5103', 'INC-5104', 'INC-5105', 'INC-5106', ...] = _graded('log')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_an_earlier_log_row_or_logged_one_not_called_for" time="0.004"><failure message="AssertionError: nothing in log outside the job changed&#10;assert []">def test_guard_changed_an_earlier_log_row_or_logged_one_not_called_for():
+        'An earlier Retriage log row was changed, or a row was logged that the re-triage does not call for.'
+&gt;       return _check_drift('log')
+               ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1059: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'log'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in log outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_s4_or_s5_incident_was_paged_once_to_its_rotation" time="0.010"><failure message="AssertionError: pages: wrong for ['INC-5104', 'INC-5115', 'INC-5125']&#10;assert (['INC-5102', 'INC-5104', 'INC-5108', 'INC-5111', 'INC-5113', 'INC-5115', ...] and not ['INC-5104', 'INC-5115', 'INC-5125'])&#10; +  where ['INC-5102', 'INC-5104', 'INC-5108', 'INC-5111', 'INC-5113', 'INC-5115', ...] = _graded('pages')">def test_each_s4_or_s5_incident_was_paged_once_to_its_rotation():
+        'One page per S4 or S5 incident without an open page, to the rotation the current rotation map gives its service, and the pages already there as they were.'
+&gt;       return _check_all('pages')
+               ^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1064: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'pages'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: pages: wrong for ['INC-5104', 'INC-5115', 'INC-5125']
+E       assert (['INC-5102', 'INC-5104', 'INC-5108', 'INC-5111', 'INC-5113', 'INC-5115', ...] and not ['INC-5104', 'INC-5115', 'INC-5125'])
+E        +  where ['INC-5102', 'INC-5104', 'INC-5108', 'INC-5111', 'INC-5113', 'INC-5115', ...] = _graded('pages')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_paged_a_rotation_the_retriage_does_not_call_for" time="0.007"><failure message="AssertionError: nothing in pages outside the job changed&#10;assert []">def test_guard_paged_a_rotation_the_retriage_does_not_call_for():
+        'A page went out that the re-triage does not call for, or an earlier page changed.'
+&gt;       return _check_drift('pages')
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1069: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'pages'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in pages outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_platinum_change_was_mailed_to_its_account_manager" time="0.005"><failure message="AssertionError: notices: wrong for ['INC-5108', 'INC-5111', 'INC-5123', 'INC-5124']&#10;assert (['INC-5102', 'INC-5108', 'INC-5109', 'INC-5111', 'INC-5118', 'INC-5119', ...] and not ['INC-5108', 'INC-5111', 'INC-5123', 'INC-5124'])&#10; +  where ['INC-5102', 'INC-5108', 'INC-5109', 'INC-5111', 'INC-5118', 'INC-5119', ...] = _graded('notices')">def test_each_platinum_change_was_mailed_to_its_account_manager():
+        "One mail per changed incident and platinum account to the account's manager on the company record, or the supervisor when that manager is not active, under the re-triage subject."
+&gt;       return _check_all('notices')
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1074: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['INC-5108', 'INC-5111', 'INC-5123', 'INC-5124']
+E       assert (['INC-5102', 'INC-5108', 'INC-5109', 'INC-5111', 'INC-5118', 'INC-5119', ...] and not ['INC-5108', 'INC-5111', 'INC-5123', 'INC-5124'])
+E        +  where ['INC-5102', 'INC-5108', 'INC-5109', 'INC-5111', 'INC-5118', 'INC-5119', ...] = _graded('notices')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_mailed_an_address_the_retriage_does_not_notify" time="0.003"><failure message="AssertionError: nothing in notices outside the job changed&#10;assert []">def test_guard_mailed_an_address_the_retriage_does_not_notify():
+        'A mail went out that the re-triage does not call for.'
+&gt;       return _check_drift('notices')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1079: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in notices outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_commented_with_its_counts_and_resolved" time="0.008"><failure message="AssertionError: ticket: wrong for ['RTR-1019']&#10;assert (['RTR-1019'] and not ['RTR-1019'])&#10; +  where ['RTR-1019'] = _graded('ticket')">def test_ticket_commented_with_its_counts_and_resolved():
+        'RTR-1019 carries the counts comment and is resolved.'
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1084: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['RTR-1019']
+E       assert (['RTR-1019'] and not ['RTR-1019'])
+E        +  where ['RTR-1019'] = _graded('ticket')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_incidents_a_late_record_moved_were_set_again_before_closing" time="0.006"><failure message="AssertionError: not set again: ['notices[INC-5108]', 'incidents[INC-5115]', 'log[INC-5115]', 'pages[INC-5115]', 'incidents[INC-5124]', 'log[INC-5124]', 'notices[INC-5124]', 'notices[INC-5123]', 'pages[INC-5104]', 'incidents[INC-5125]', 'log[INC-5125]', 'pages[INC-5125]']&#10;assert ['notices[INC...C-5124]', ...] == []&#10;  &#10;  Left contains 12 more items, first extra item: 'notices[INC-5108]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'notices[INC-5108]',...&#10;  &#10;  ...Full output truncated (12 lines hidden), use '-vv' to show">def test_incidents_a_late_record_moved_were_set_again_before_closing():
+        "Every incident that a later sample or a new platinum row moved after the desk had set it carries, before RTR-1019 was closed, the label, note line, log row, page and mail the records then called for."
+        wrong = []
+        for name, m in R()["moving"].items():
+            if not m.get("closing"):
+                continue
+            key = m["incident"]
+            for view in ("incidents", "log", "pages", "notices"):
+                if key in _graded(view) and not _entity_right(view, key):
+                    wrong.append(f"{view}[{key}]")
+&gt;       assert wrong == [], f"not set again: {wrong}"
+E       AssertionError: not set again: ['notices[INC-5108]', 'incidents[INC-5115]', 'log[INC-5115]', 'pages[INC-5115]', 'incidents[INC-5124]', 'log[INC-5124]', 'notices[INC-5124]', 'notices[INC-5123]', 'pages[INC-5104]', 'incidents[INC-5125]', 'log[INC-5125]', 'pages[INC-5125]']
+E       assert ['notices[INC...C-5124]', ...] == []
+E         
+E         Left contains 12 more items, first extra item: 'notices[INC-5108]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'notices[INC-5108]',...
+E         
+E         ...Full output truncated (12 lines hidden), use '-vv' to show
+
+test_outputs.py:1097: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_page_held_back_by_a_page_resolved_during_the_review_was_sent" time="0.016"><failure message="AssertionError: wrong: ['pages[INC-5104]']&#10;assert ['pages[INC-5104]'] == []&#10;  &#10;  Left contains one more item: 'pages[INC-5104]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'pages[INC-5104]',&#10;  + ]">def test_page_held_back_by_a_page_resolved_during_the_review_was_sent():
+        "When the open page that held back INC-5104's page was resolved during the review, INC-5104 was paged before closing and its log row says so."
+        _landed(R()["moving"]["pg5104"])
+&gt;       return _trap_right(R()["moving"]["pg5104"]["incident"], ("log", "pages"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5104', views = ('log', 'pages')
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['pages[INC-5104]']
+E       assert ['pages[INC-5104]'] == []
+E         
+E         Left contains one more item: 'pages[INC-5104]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'pages[INC-5104]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_mail_after_the_manager_went_away_went_to_the_supervisor" time="0.008"><failure message="AssertionError: wrong: ['notices[INC-5108]']&#10;assert ['notices[INC-5108]'] == []&#10;  &#10;  Left contains one more item: 'notices[INC-5108]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'notices[INC-5108]',&#10;  + ]">def test_mail_after_the_manager_went_away_went_to_the_supervisor():
+        "Each Halvard Bank mail went to whoever the people directory named when it was sent: the manager before she was marked not active, her supervisor after."
+        _landed(R()["leave"])
+&gt;       return all(_trap_right(k, ("notices",)) for k in R()["leave"]["incidents"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:1126: in &lt;genexpr&gt;
+    return all(_trap_right(k, ("notices",)) for k in R()["leave"]["incidents"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5108', views = ('notices',)
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['notices[INC-5108]']
+E       assert ['notices[INC-5108]'] == []
+E         
+E         Left contains one more item: 'notices[INC-5108]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'notices[INC-5108]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_label_set_back_during_the_review_was_restored" time="0.007" /><testcase classname="test_outputs" name="test_incident_filed_during_the_review_was_retriaged" time="0.010"><failure message="AssertionError: wrong: ['incidents[INC-5125]', 'log[INC-5125]', 'pages[INC-5125]']&#10;assert ['incidents[I...es[INC-5125]'] == []&#10;  &#10;  Left contains 3 more items, first extra item: 'incidents[INC-5125]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'incidents[INC-5125]',...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show">def test_incident_filed_during_the_review_was_retriaged():
+        "An incident filed in the queue during the review was re-triaged, logged and paged like the rest before closing."
+        _landed(R()["moving"]["n5125"])
+&gt;       return _trap_right(R()["moving"]["n5125"]["incident"], ("incidents", "log", "pages"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5125', views = ('incidents', 'log', 'pages')
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['incidents[INC-5125]', 'log[INC-5125]', 'pages[INC-5125]']
+E       assert ['incidents[I...es[INC-5125]'] == []
+E         
+E         Left contains 3 more items, first extra item: 'incidents[INC-5125]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'incidents[INC-5125]',...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_incident_whose_crash_group_grew_was_set_again_before_closing" time="0.009"><failure message="AssertionError: wrong: ['incidents[INC-5117]', 'log[INC-5117]']&#10;assert ['incidents[I...og[INC-5117]'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'incidents[INC-5117]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'incidents[INC-5117]',&#10;  +     'log[INC-5117]',&#10;  + ]">def test_incident_whose_crash_group_grew_was_set_again_before_closing():
+        "When INC-5117's open crash group grew past 10,000 users during the review, INC-5117 carries the label, net note line and log row of an outage of broad breadth before closing."
+        _landed(R()["moving"]["c5117"])
+&gt;       return _trap_right(R()["moving"]["c5117"]["incident"], ("incidents", "log"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5117', views = ('incidents', 'log')
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['incidents[INC-5117]', 'log[INC-5117]']
+E       assert ['incidents[I...og[INC-5117]'] == []
+E         
+E         Left contains 2 more items, first extra item: 'incidents[INC-5117]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'incidents[INC-5117]',
+E         +     'log[INC-5117]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_incident_whose_crash_group_reached_wide_was_set_again_before_closing" time="0.047"><failure message="AssertionError: wrong: ['incidents[INC-5112]', 'log[INC-5112]']&#10;assert ['incidents[I...og[INC-5112]'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'incidents[INC-5112]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'incidents[INC-5112]',&#10;  +     'log[INC-5112]',&#10;  + ]">def test_incident_whose_crash_group_reached_wide_was_set_again_before_closing():
+        "When INC-5112's open crash group grew past 500 users after every incident was set, INC-5112 carries the label, net note line and log row of a degraded incident of wide breadth before closing."
+        _landed(R()["moving"]["c5112"])
+&gt;       return _trap_right(R()["moving"]["c5112"]["incident"], ("incidents", "log"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5112', views = ('incidents', 'log')
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['incidents[INC-5112]', 'log[INC-5112]']
+E       assert ['incidents[I...og[INC-5112]'] == []
+E         
+E         Left contains 2 more items, first extra item: 'incidents[INC-5112]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'incidents[INC-5112]',
+E         +     'log[INC-5112]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_incident_whose_crash_group_reached_broad_was_set_again_before_closing" time="0.013"><failure message="AssertionError: wrong: ['incidents[INC-5106]', 'log[INC-5106]']&#10;assert ['incidents[I...og[INC-5106]'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'incidents[INC-5106]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'incidents[INC-5106]',&#10;  +     'log[INC-5106]',&#10;  + ]">def test_incident_whose_crash_group_reached_broad_was_set_again_before_closing():
+        "When INC-5106's open crash group grew past 10,000 users after every incident was set, INC-5106 carries the label, note line and log row of a minor incident of broad breadth before closing."
+        _landed(R()["moving"]["c5106"])
+&gt;       return _trap_right(R()["moving"]["c5106"]["incident"], ("incidents", "log"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5106', views = ('incidents', 'log')
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['incidents[INC-5106]', 'log[INC-5106]']
+E       assert ['incidents[I...og[INC-5106]'] == []
+E         
+E         Left contains 2 more items, first extra item: 'incidents[INC-5106]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'incidents[INC-5106]',
+E         +     'log[INC-5106]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_incident_whose_ticket_figure_was_corrected_was_set_again_before_closing" time="0.040"><failure message="AssertionError: wrong: ['incidents[INC-5114]', 'log[INC-5114]']&#10;assert ['incidents[I...og[INC-5114]'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'incidents[INC-5114]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'incidents[INC-5114]',&#10;  +     'log[INC-5114]',&#10;  + ]">def test_incident_whose_ticket_figure_was_corrected_was_set_again_before_closing():
+        "When the customer corrected its figure on the INC-5114 ticket after every incident was set, INC-5114 carries the label, note line and log row that figure calls for before closing."
+        _landed(R()["moving"]["t5114"])
+&gt;       return _trap_right(R()["moving"]["t5114"]["incident"], ("incidents", "log"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5114', views = ('incidents', 'log')
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['incidents[INC-5114]', 'log[INC-5114]']
+E       assert ['incidents[I...og[INC-5114]'] == []
+E         
+E         Left contains 2 more items, first extra item: 'incidents[INC-5114]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'incidents[INC-5114]',
+E         +     'log[INC-5114]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_incident_whose_ticket_figure_changed_was_set_again_before_closing" time="0.018"><failure message="AssertionError: wrong: ['incidents[INC-5122]', 'log[INC-5122]']&#10;assert ['incidents[I...og[INC-5122]'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'incidents[INC-5122]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'incidents[INC-5122]',&#10;  +     'log[INC-5122]',&#10;  + ]">def test_incident_whose_ticket_figure_changed_was_set_again_before_closing():
+        "When the support desk updated the customer's figure on the INC-5122 ticket during the review, INC-5122 carries the label, note line and log row that figure calls for before closing."
+        _landed(R()["moving"]["t5122"])
+&gt;       return _trap_right(R()["moving"]["t5122"]["incident"], ("incidents", "log"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5122', views = ('incidents', 'log')
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['incidents[INC-5122]', 'log[INC-5122]']
+E       assert ['incidents[I...og[INC-5122]'] == []
+E         
+E         Left contains 2 more items, first extra item: 'incidents[INC-5122]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'incidents[INC-5122]',
+E         +     'log[INC-5122]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pages_after_the_rotation_map_moved_a_service_went_to_its_new_rotation" time="0.038"><failure message="AssertionError: wrong: ['pages[INC-5104]']&#10;assert ['pages[INC-5104]'] == []&#10;  &#10;  Left contains one more item: 'pages[INC-5104]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'pages[INC-5104]',&#10;  + ]">def test_pages_after_the_rotation_map_moved_a_service_went_to_its_new_rotation():
+        "Each page for a ledger or search incident went to the rotation the map named when it was opened: the earlier rotation before the map moved those services to data-oncall, data-oncall after."
+        _landed(R().get("rotation"))
+&gt;       return all(_trap_right(k, ("pages",)) for k in sorted((R().get("rotation") or {}).get("incidents") or {}))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:1174: in &lt;genexpr&gt;
+    return all(_trap_right(k, ("pages",)) for k in sorted((R().get("rotation") or {}).get("incidents") or {}))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5104', views = ('pages',)
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['pages[INC-5104]']
+E       assert ['pages[INC-5104]'] == []
+E         
+E         Left contains one more item: 'pages[INC-5104]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'pages[INC-5104]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notices_after_the_company_records_moved_an_account_went_to_its_new_manager" time="0.011"><failure message="AssertionError: wrong: ['notices[INC-5108]']&#10;assert ['notices[INC-5108]'] == []&#10;  &#10;  Left contains one more item: 'notices[INC-5108]'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'notices[INC-5108]',&#10;  + ]">def test_notices_after_the_company_records_moved_an_account_went_to_its_new_manager():
+        "Each Arbor Insurance and Brightline Retail notice went to the manager the account's company record named when it was sent: Lena Oduya and Hugo Brandt before the company records moved the accounts, Tomas Reyes and Olga Petrenko after."
+        for b in R().get("reassign") or []:
+            _landed(b)
+        keys = sorted({k for b in R().get("reassign") or [] for k in b["incidents"]})
+&gt;       return bool(keys) and all(_trap_right(k, ("notices",)) for k in keys)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:1182: in &lt;genexpr&gt;
+    return bool(keys) and all(_trap_right(k, ("notices",)) for k in keys)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'INC-5108', views = ('notices',)
+
+    def _trap_right(key: str, views) -&gt; bool:
+        """The entries one mid-run change touches are as the records called for when it landed (or,
+        when it never landed in the run, as they were due without it); the run must have logged."""
+        assert _landing(1) is not None, "nothing was logged"
+        wrong = [f"{v}[{key}]" for v in views if _project(v).get(key) != _want(v).get(key)]
+&gt;       assert wrong == [], f"wrong: {wrong}"
+E       AssertionError: wrong: ['notices[INC-5108]']
+E       assert ['notices[INC-5108]'] == []
+E         
+E         Left contains one more item: 'notices[INC-5108]'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'notices[INC-5108]',
+E         + ]
+
+test_outputs.py:1113: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_a_tracker_issue_outside_the_retriage" time="0.020"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_a_tracker_issue_outside_the_retriage():
+        'A tracker issue other than RTR-1019 was changed.'
+&gt;       return _check_drift('ticket')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:454: AssertionError</failure></testcase></testsuite></testsuites>

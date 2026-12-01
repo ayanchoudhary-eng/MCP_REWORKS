@@ -1,0 +1,438 @@
+<!-- Source: https://docs.pytorch.org/docs/2.14/checkpoint.html | Licence: PyTorch documentation, BSD-3-Clause | Retrieved: 2026-10-23 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>torch.utils.checkpoint — PyTorch 2.14 documentation</title></head><body>
+<p>Source: https://docs.pytorch.org/docs/2.14/checkpoint.html — PyTorch documentation, BSD-3-Clause — retrieved 2026-10-23</p>
+<h1>torch.utils.checkpoint — PyTorch 2.14 documentation</h1>
+<article>
+<section>
+<h1>torch.utils.checkpoint</h1>
+<p>Created On: Jun 16, 2025 | Last Updated On: Jul 27, 2026</p>
+<div>
+<p>Note</p>
+<p>Checkpointing is implemented by rerunning a forward-pass segment for
+each checkpointed segment during backward propagation.  This can cause persistent
+states like the RNG state to be more advanced than they would without
+checkpointing.  By default, checkpointing includes logic to juggle
+the RNG state such that checkpointed passes making use of RNG
+(through dropout for example) have deterministic output as
+compared to non-checkpointed passes.  The logic to stash and restore
+RNG states can incur a moderate performance hit depending on the runtime
+of checkpointed operations.  If deterministic output compared to
+non-checkpointed passes is not required, supply <code>preserve_rng_state=False</code>
+to <code>checkpoint</code> or <code>checkpoint_sequential</code> to omit stashing and
+restoring the RNG state during each checkpoint.</p>
+<p>The stashing logic saves and restores the RNG state for CPU and another
+device type (infer the device type from Tensor arguments excluding CPU
+tensors by <code>_infer_device_type</code>) to the <code>run_fn</code>. If there are multiple
+devices, device state will only be saved for devices of a single device type,
+and the remaining devices will be ignored. Consequently, if any checkpointed
+functions involve randomness, this may result in incorrect gradients. (Note
+that if CUDA devices are among the devices detected, it will be prioritized;
+otherwise, the first device encountered will be selected.) If there are no
+CPU-tensors, the default device type state (default value is <code>cuda</code>, and it
+could be set to other device by <code>DefaultDeviceType</code>) will be saved and restored.
+However, the logic has no way to anticipate if the user will move
+Tensors to a new device within the <code>run_fn</code> itself.  Therefore, if you move
+Tensors to a new device (“new” meaning not belonging to the set of
+[current device + devices of Tensor arguments]) within <code>run_fn</code>, deterministic
+output compared to non-checkpointed passes is never guaranteed.</p>
+</div>
+<p><code>checkpoint</code> may also be called without a function to produce a decorator. This
+keeps checkpoint configuration separate from the keyword arguments passed to the
+checkpointed function:</p>
+<div><div><pre>checkpointed_fn = checkpoint(use_reentrant=False, preserve_rng_state=False)(fn)
+out = checkpointed_fn(*args, **kwargs)
+</pre></div>
+</div>
+<dl>
+<dt>
+torch.utils.checkpoint.checkpoint(<em>function: Callable[[...], _T]</em>, <em>*args: Any</em>, <em>use_reentrant: bool | None = None</em>, <em>preserve_rng_state: bool = True</em>, <em>context_fn: Callable[[], Tuple[ContextManager, ContextManager]] = noop_context_fn</em>, <em>determinism_check: str = _DEFAULT_DETERMINISM_MODE</em>, <em>debug: bool = False</em>, <em>early_stop: bool = True</em>, <em>respect_saved_tensors_hooks: bool | None = None</em>, <em>**kwargs: Any</em>) → _T[source]</dt>
+<dt>
+torch.utils.checkpoint.checkpoint(<em>function: None = None</em>, <em>*</em>, <em>use_reentrant: bool | None = None</em>, <em>preserve_rng_state: bool = True</em>, <em>context_fn: Callable[[], Tuple[ContextManager, ContextManager]] = noop_context_fn</em>, <em>determinism_check: str = _DEFAULT_DETERMINISM_MODE</em>, <em>debug: bool = False</em>, <em>early_stop: bool = True</em>, <em>respect_saved_tensors_hooks: bool | None = None</em>) → Callable[[Callable[[_P], _T]], Callable[[_P], _T]]</dt>
+<dd><p>Checkpoint a model or part of the model.</p>
+<p>Activation checkpointing is a technique that trades compute for memory.
+By default, tensors computed during the forward pass are kept alive until
+they are used in gradient computations in the backward pass. To reduce this
+memory usage, tensors produced in the passed <code>function</code> are not kept
+alive until the backward pass. Instead, any passed tensors in <code>args</code>
+are kept alive, and the unsaved tensors are recomputed by re-invoking
+<code>function</code> in the backward pass as needed for gradient computation.
+Activation checkpointing can be applied to any part of a model – this is
+sometimes described as “checkpointing” that part of the model.</p>
+<p>There are currently two checkpointing implementations available, determined
+by the <code>use_reentrant</code> parameter. It is recommended that you use
+<code>use_reentrant=False</code>. Please refer the note below for a discussion of
+their differences.</p>
+<div>
+<p>Warning</p>
+<p>If the <code>function</code> invocation during the backward pass differs
+from the forward pass, e.g., due to a global variable, the checkpointed
+version may not be equivalent, potentially causing an
+error being raised or leading to silently incorrect gradients.</p>
+</div>
+<div>
+<p>Warning</p>
+<p>The <code>use_reentrant</code> parameter should be passed explicitly. In version
+2.9 we will raise an exception if <code>use_reentrant</code> is not passed.
+If you are using the <code>use_reentrant=True</code> variant, please refer to the
+note below for important considerations and potential limitations.</p>
+</div>
+<div>
+<p>Note</p>
+<p>The reentrant variant of checkpoint (<code>use_reentrant=True</code>) and
+the non-reentrant variant of checkpoint (<code>use_reentrant=False</code>)
+differ in the following ways:</p>
+<ul>
+<li><p>Non-reentrant checkpoint stops recomputation as soon as all needed
+intermediate activations have been recomputed. This feature is enabled
+by default, but can be disabled with <code>set_checkpoint_early_stop()</code>.
+Reentrant checkpoint always recomputes <code>function</code> in its
+entirety during the backward pass.</p></li>
+<li><p>The reentrant variant does not record the autograd graph during the
+forward pass, as it runs with the forward pass under
+<code>torch.no_grad()</code>. The non-reentrant version does record the
+autograd graph, allowing one to perform backward on the graph within
+checkpointed regions.</p></li>
+<li><p>The reentrant checkpoint only supports the
+<code>torch.autograd.backward()</code> API for the backward pass without its
+<cite>inputs</cite> argument, while the non-reentrant version supports all ways
+of performing the backward pass.</p></li>
+<li><p>At least one input and output must have <code>requires_grad=True</code> for the
+reentrant variant. If this condition is unmet, the checkpointed part
+of the model will not have gradients. The non-reentrant version does
+not have this requirement.</p></li>
+<li><p>The reentrant version does not consider tensors in nested structures
+(e.g., custom objects, lists, dicts, etc) as participating in
+autograd, while the non-reentrant version does.</p></li>
+<li><p>The reentrant checkpoint does not support checkpointed regions with
+detached tensors from the computational graph, whereas the
+non-reentrant version does. For the reentrant variant, if the
+checkpointed segment contains tensors detached using <code>detach()</code> or
+with <code>torch.no_grad()</code>, the backward pass will raise an error.
+This is because <code>checkpoint</code> makes all the outputs require gradients
+and this causes issues when a tensor is defined to have no gradient in
+the model. To avoid this, detach the tensors outside of the
+<code>checkpoint</code> function.</p></li>
+</ul>
+</div>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>function</strong> – describes what to run in the forward pass of the model or
+part of the model. It should also know how to handle the inputs
+passed as the tuple. For example, in LSTM, if user passes
+<code>(activation, hidden)</code>, <code>function</code> should correctly use the
+first input as <code>activation</code> and the second input as <code>hidden</code>.
+If omitted, <code>checkpoint</code> returns a decorator that can be used to
+wrap a function before passing user arguments.</p></li>
+<li><p><strong>args</strong> – tuple containing inputs to the <code>function</code></p></li>
+</ul>
+</dd>
+<dt>Keyword Arguments:</dt>
+<dd><ul>
+<li><p><strong>preserve_rng_state</strong> (<em>bool</em><em>, </em><em>optional</em>) – Omit stashing and restoring
+the RNG state during each checkpoint. Note that under torch.compile,
+this flag doesn’t take effect and we always preserve RNG state.
+Default: <code>True</code></p></li>
+<li><p><strong>use_reentrant</strong> (<em>bool</em>) – specify whether to use the activation checkpoint variant that
+requires reentrant autograd. This parameter should be passed
+explicitly. In version 2.9 we will raise an exception if
+<code>use_reentrant</code> is not passed. If <code>use_reentrant=False</code>,
+<code>checkpoint</code> will use an implementation that does not require
+reentrant autograd. This allows <code>checkpoint</code> to support additional
+functionality, such as working as expected with
+<code>torch.autograd.grad</code> and support for keyword arguments input into
+the checkpointed function.</p></li>
+<li><p><strong>context_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – A callable returning a tuple of two
+context managers. The function and its recomputation will be run
+under the first and second context managers respectively.
+This argument is only supported if <code>use_reentrant=False</code>.</p></li>
+<li><p><strong>determinism_check</strong> (<em>str</em><em>, </em><em>optional</em>) – A string specifying the determinism
+check to perform. By default it is set to <code>"default"</code> which
+compares the shapes, dtypes, and devices of the recomputed tensors
+against those the saved tensors. To turn off this check, specify
+<code>"none"</code>. Currently these are the only two supported values.
+Please open an issue if you would like to see more determinism
+checks. This argument is only supported if <code>use_reentrant=False</code>,
+if <code>use_reentrant=True</code>, the determinism check is always disabled.</p></li>
+<li><p><strong>debug</strong> (<em>bool</em><em>, </em><em>optional</em>) – If <code>True</code>, error messages will also include
+a trace of the operators ran during the original forward computation
+as well as the recomputation. This argument is only supported if
+<code>use_reentrant=False</code>.</p></li>
+<li><p><strong>early_stop</strong> (<em>bool</em><em>, </em><em>optional</em>) – If <code>True</code>, non-reentrant checkpoint stops
+recomputation as soon as it has computed all needed Tensors. This
+argument is ignored if <code>use_reentrant=True</code>. Can be overridden
+globally using <code>set_checkpoint_early_stop()</code> context manager.
+Default: <code>True</code>.</p></li>
+<li><p><strong>respect_saved_tensors_hooks</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether tensors that
+selective activation checkpointing (SAC) saves are routed through
+the surrounding user
+<code>torch.autograd.graph.saved_tensors_hooks()</code> (e.g.
+<code>torch.autograd.graph.save_on_cpu()</code>). Such tensors are held
+outside the autograd graph, so historically these hooks did not see
+them; a future release will make checkpoint honor the hooks by
+default. Until then the default (<code>None</code>) keeps the legacy behavior
+and emits a <code>FutureWarning</code> when a user hook is in scope; pass
+<code>True</code> to opt in or <code>False</code> to keep the legacy behavior without
+the warning. Has no effect without SAC (plain checkpoint recomputes
+rather than saves) or when <code>use_reentrant=True</code>. This argument is
+only supported if <code>use_reentrant=False</code>.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>Output of running <code>function</code> on <code>*args</code>, or a decorator
+when <code>function</code> is omitted.</p>
+</dd>
+</dl>
+<p>Example</p>
+<div><div><pre>&gt;&gt;&gt; # Direct call: checkpoint the function immediately.
+&gt;&gt;&gt; out = torch.utils.checkpoint.checkpoint(
+...     fn, *args, use_reentrant=False, **kwargs
+... )
+&gt;&gt;&gt; # Decorator/curried form: configure once, then call.
+&gt;&gt;&gt; checkpointed_fn = torch.utils.checkpoint.checkpoint(
+...     use_reentrant=False,
+...     preserve_rng_state=False,
+... )(fn)
+&gt;&gt;&gt; out = checkpointed_fn(*args, **kwargs)
+&gt;&gt;&gt; # The same decorator can be applied directly to a function or method.
+&gt;&gt;&gt; @torch.utils.checkpoint.checkpoint(use_reentrant=False)
+... def fn(*args, **kwargs):
+...     ...
+&gt;&gt;&gt; out = fn(*args, **kwargs)
+</pre></div>
+</div>
+</dd></dl>
+<dl>
+<dt>
+torch.utils.checkpoint.checkpoint_sequential(<em>functions</em>, <em>segments</em>, <em>input</em>, <em>use_reentrant=None</em>, <em>**kwargs</em>)[source]</dt>
+<dd><p>Checkpoint a sequential model to save memory.</p>
+<p>Sequential models execute a list of modules/functions in order
+(sequentially). Therefore, we can divide such a model in various segments
+and checkpoint each segment. All segments except the last will not store
+the intermediate activations. The inputs of each checkpointed segment will
+be saved for re-running the segment in the backward pass.</p>
+<div>
+<p>Warning</p>
+<p>The <code>use_reentrant</code> parameter should be passed explicitly. In version
+2.9 we will raise an exception if <code>use_reentrant</code> is not passed.
+If you are using the <code>use_reentrant=True` variant, please see
+:func:`~torch.utils.checkpoint.checkpoint` for
+the important considerations and limitations of this variant. It is
+recommended that you use ``use_reentrant=False</code>.</p>
+</div>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>functions</strong> – A <code>torch.nn.Sequential</code> or the list of modules or
+functions (comprising the model) to run sequentially.</p></li>
+<li><p><strong>segments</strong> – Number of chunks to create in the model</p></li>
+<li><p><strong>input</strong> – A Tensor that is input to <code>functions</code></p></li>
+<li><p><strong>preserve_rng_state</strong> (<em>bool</em><em>, </em><em>optional</em>) – Omit stashing and restoring
+the RNG state during each checkpoint.
+Default: <code>True</code></p></li>
+<li><p><strong>use_reentrant</strong> (<em>bool</em>) – specify whether to use the activation checkpoint variant that
+requires reentrant autograd. This parameter should be passed
+explicitly. In version 2.5 we will raise an exception if
+<code>use_reentrant</code> is not passed. If <code>use_reentrant=False</code>,
+<code>checkpoint</code> will use an implementation that does not require
+reentrant autograd. This allows <code>checkpoint</code> to support additional
+functionality, such as working as expected with
+<code>torch.autograd.grad</code> and support for keyword arguments input into
+the checkpointed function.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>Output of running <code>functions</code> sequentially on <code>*inputs</code></p>
+</dd>
+</dl>
+<p>Example</p>
+<div><div><pre>&gt;&gt;&gt; model = nn.Sequential(...)
+&gt;&gt;&gt; input_var = checkpoint_sequential(model, chunks, input_var)
+</pre></div>
+</div>
+</dd></dl>
+<dl>
+<dt>
+torch.utils.checkpoint.set_checkpoint_debug_enabled(<em>enabled</em>)[source]</dt>
+<dd><p>Context manager that sets whether checkpoint should print additional debug
+information when running. See the <code>debug</code> flag for
+<code>checkpoint()</code> for more information. Note that
+when set, this context manager overrides the value of <code>debug</code> passed to
+checkpoint. To defer to the local setting, pass <code>None</code> to this context.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><p><strong>enabled</strong> (<em>bool</em>) – Whether checkpoint should print debug information.
+Default is ‘None’.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.utils.checkpoint.CheckpointPolicy(<em>value</em>)[source]</dt>
+<dd><p>Enum for specifying the policy for checkpointing during backpropagation.</p>
+<p>The following policies are supported:</p>
+<ul>
+<li><p><code>{MUST,PREFER}_SAVE</code>: The operation’s output will be saved during the forward
+pass and will not be recomputed during the backward pass</p></li>
+<li><p><code>{MUST,PREFER}_RECOMPUTE</code>: The operation’s output will not be saved during the
+forward pass and will be recomputed during the backward pass</p></li>
+<li><p><code>{MUST,PREFER}_CPU_OFFLOAD</code>: The operation’s output will be saved during the
+forward pass, offloaded to CPU, and reloaded to GPU during the backward pass</p></li>
+</ul>
+<p>Use <code>MUST_*</code> over <code>PREFER_*</code> to indicate that the policy should not be overridden
+by other subsystems like <cite>torch.compile</cite>.</p>
+<div>
+<p>Note</p>
+<p>A policy function that always returns <code>PREFER_RECOMPUTE</code> is
+equivalent to vanilla checkpointing.</p>
+<p>A policy function that returns <code>PREFER_SAVE</code> every op is
+NOT equivalent to not using checkpointing. Using such a policy would
+save additional tensors not limited to ones that are actually needed for
+gradient computation.</p>
+</div>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.utils.checkpoint.SelectiveCheckpointContext(<em>*</em>, <em>is_recompute</em>, <em>op_output=None</em>)[source]</dt>
+<dd><p>Context passed to policy function during selective checkpointing.</p>
+<p>This class is used to pass relevant metadata to the policy function during
+selective checkpointing.</p>
+<p>The policy function is only called during the forward pass. During
+recomputation, cached values are retrieved by index, so <code>is_recompute</code>
+is deprecated and always <code>False</code>.</p>
+<p>Example</p>
+<div><div><pre>&gt;&gt;&gt;
+&gt;&gt;&gt; def policy_fn(ctx, op, *args, **kwargs):
+&gt;&gt;&gt;    print(ctx.op_output)
+&gt;&gt;&gt;
+&gt;&gt;&gt; context_fn = functools.partial(create_selective_checkpoint_contexts, policy_fn)
+&gt;&gt;&gt;
+&gt;&gt;&gt; out = torch.utils.checkpoint.checkpoint(
+&gt;&gt;&gt;     fn, x, y,
+&gt;&gt;&gt;     use_reentrant=False,
+&gt;&gt;&gt;     context_fn=context_fn,
+&gt;&gt;&gt; )
+</pre></div>
+</div>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.utils.checkpoint.create_selective_checkpoint_contexts(<em>policy_fn_or_list</em>, <em>allow_cache_entry_mutation=False</em>)[source]</dt>
+<dd><p>Helper to avoid recomputing certain ops during activation checkpointing.</p>
+<p>Use this with <cite>torch.utils.checkpoint.checkpoint</cite> to control which
+operations are recomputed during the backward pass.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>policy_fn_or_list</strong> (<em>Callable</em><em> or </em><em>List</em>) – </p><ul>
+<li><p>If a policy function is provided, it should accept a
+<code>SelectiveCheckpointContext</code>, the <code>OpOverload</code>, args and
+kwargs to the op, and return a <code>CheckpointPolicy</code> enum value
+indicating whether the execution of the op should be recomputed or not.</p></li>
+<li><p>If a list of operations is provided, it is equivalent to a policy
+returning <cite>CheckpointPolicy.MUST_SAVE</cite> for the specified
+operations and <cite>CheckpointPolicy.PREFER_RECOMPUTE</cite> for all other
+operations.</p></li>
+</ul>
+</li>
+<li><p><strong>allow_cache_entry_mutation</strong> (<em>bool</em><em>, </em><em>optional</em>) – By default, an error is
+raised if any tensors cached by selective activation checkpoint are
+mutated in order to ensure correctness. If set to <cite>True</cite>, this check
+is disabled.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>A tuple of two context managers.</p>
+</dd>
+</dl>
+<p>Example</p>
+<div><div><pre>&gt;&gt;&gt; import functools
+&gt;&gt;&gt;
+&gt;&gt;&gt; x = torch.rand(10, 10, requires_grad=True)
+&gt;&gt;&gt; y = torch.rand(10, 10, requires_grad=True)
+&gt;&gt;&gt;
+&gt;&gt;&gt; ops_to_save = [
+&gt;&gt;&gt;    torch.ops.aten.mm.default,
+&gt;&gt;&gt; ]
+&gt;&gt;&gt;
+&gt;&gt;&gt; def policy_fn(ctx, op, *args, **kwargs):
+&gt;&gt;&gt;    if op in ops_to_save:
+&gt;&gt;&gt;        return CheckpointPolicy.MUST_SAVE
+&gt;&gt;&gt;    else:
+&gt;&gt;&gt;        return CheckpointPolicy.PREFER_RECOMPUTE
+&gt;&gt;&gt;
+&gt;&gt;&gt; context_fn = functools.partial(create_selective_checkpoint_contexts, policy_fn)
+&gt;&gt;&gt;
+&gt;&gt;&gt; # or equivalently
+&gt;&gt;&gt; context_fn = functools.partial(create_selective_checkpoint_contexts, ops_to_save)
+&gt;&gt;&gt;
+&gt;&gt;&gt; def fn(x, y):
+&gt;&gt;&gt;     return torch.sigmoid(torch.matmul(torch.matmul(x, y), y)) * y
+&gt;&gt;&gt;
+&gt;&gt;&gt; out = torch.utils.checkpoint.checkpoint(
+&gt;&gt;&gt;     fn, x, y,
+&gt;&gt;&gt;     use_reentrant=False,
+&gt;&gt;&gt;     context_fn=context_fn,
+&gt;&gt;&gt; )
+</pre></div>
+</div>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.utils.checkpoint.GraphExecGroup[source]</dt>
+<dd><p>Any checkpointed regions encountered by backward under the same instance
+of this context manager will trigger recompute at most once, even if
+there are multiple calls to backward.</p>
+<p>Backward calls under the same instance of this context manager must execute
+over non-overlapping regions of the backward graph even if retain_graph=True.
+In particular, any two backward call cannot use the same saved activation for
+gradient computation.</p>
+<div>
+<p>Note</p>
+<p>This context manager only affects checkpoint with use_reentrant=False, and
+is a no-op otherwise.</p>
+</div>
+</dd></dl>
+<dl>
+<dt>
+torch.utils.checkpoint.set_checkpoint_early_stop(<em>enable</em>)[source]</dt>
+<dd><p>Controls whether checkpoint should stop recomputation early.</p>
+<p>By default, non-reentrant checkpoint stops recomputation as soon as it
+has computed all needed Tensors. This context manager can be used to disable
+that feature if it is problematic for your specific application.</p>
+<p>This context manager only needs to be active when forward is run. It does
+not need to be active during backward.</p>
+<p>Example:</p>
+<div><div><pre>&gt;&gt;&gt; message = "saved tensors default hooks are disabled"
+&gt;&gt;&gt; with set_checkpoint_early_stop(False):
+...     # Any checkpoint under this context manager will respect this
+...     # context manager, even if its backward is performed outside.
+...     out = checkpoint(fn, inputs)
+...
+&gt;&gt;&gt; out.backward()
+</pre></div>
+</div>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.utils.checkpoint.set_device_states(<em>devices</em>, <em>states</em>, <em>*</em>, <em>device_type=None</em>)[source]</dt>
+<dd><p>Sets random number generator states for the specified devices.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>devices</strong> – Device ids to set states for.</p></li>
+<li><p><strong>states</strong> – States to set.</p></li>
+<li><p><strong>device_type</strong> – <code>device_type</code> of the devices to set states for. Default
+is the device returned by a call to <code>DefaultDeviceType.get_device_type()</code>,
+which is <code>cuda</code> if not changed by calling <code>DefaultDeviceType::set_device_type()</code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+</section>
+</article>
+</body></html>

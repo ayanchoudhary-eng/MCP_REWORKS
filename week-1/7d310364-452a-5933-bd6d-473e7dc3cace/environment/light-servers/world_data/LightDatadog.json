@@ -1,0 +1,60 @@
+{
+ "monitors": [
+  {
+   "id": 731001,
+   "name": "wren-7b-base dev throughput",
+   "type": "metric alert",
+   "query": "avg(last_1h):avg:train.tokens_per_sec_per_gpu{run:wren-7b-dev} < 2500",
+   "message": "Last hour on the dev subset: 3,420 tokens/s per GPU. Dev-subset monitor, not a pilot.",
+   "overall_state": "OK",
+   "priority": 3,
+   "tags": [
+    "team:ml-platform"
+   ],
+   "created": "2026-09-01T10:00:00+00:00",
+   "modified": "2026-10-20T10:00:00+00:00"
+  },
+  {
+   "id": 731002,
+   "name": "harrier HBM utilisation",
+   "type": "metric alert",
+   "query": "avg(last_5m):avg:gpu.mem.used_pct{partition:harrier} > 95",
+   "message": "harrier memory utilisation high.",
+   "overall_state": "OK",
+   "priority": 3,
+   "tags": [
+    "team:ml-platform"
+   ],
+   "created": "2026-09-01T10:00:00+00:00",
+   "modified": "2026-10-20T10:00:00+00:00"
+  },
+  {
+   "id": 731003,
+   "name": "merlin node power draw",
+   "type": "metric alert",
+   "query": "avg(last_15m):avg:node.power.watts{partition:merlin} > 3000",
+   "message": "merlin node power above 3 kW.",
+   "overall_state": "OK",
+   "priority": 3,
+   "tags": [
+    "team:ml-platform"
+   ],
+   "created": "2026-09-01T10:00:00+00:00",
+   "modified": "2026-10-20T10:00:00+00:00"
+  },
+  {
+   "id": 731004,
+   "name": "kestrel-b HBM visible to scheduler",
+   "type": "metric alert",
+   "query": "avg(last_1h):avg:gpu.mem.total_gib{partition:kestrel-b} < 89",
+   "message": "Each kestrel-b card reports 89.4 GiB.",
+   "overall_state": "OK",
+   "priority": 3,
+   "tags": [
+    "team:ml-platform"
+   ],
+   "created": "2026-09-01T10:00:00+00:00",
+   "modified": "2026-10-20T10:00:00+00:00"
+  }
+ ]
+}

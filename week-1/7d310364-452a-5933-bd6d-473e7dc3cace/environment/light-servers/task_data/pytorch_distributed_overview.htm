@@ -1,0 +1,98 @@
+<!-- Source: https://docs.pytorch.org/tutorials/beginner/dist_overview.html | Licence: PyTorch tutorials, BSD-3-Clause | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>PyTorch Distributed Overview — PyTorch Tutorials 2.14.0+cu130 documentation</title></head><body>
+<p>Source: https://docs.pytorch.org/tutorials/beginner/dist_overview.html — PyTorch tutorials, BSD-3-Clause — retrieved 2026-10-21</p>
+<h1>PyTorch Distributed Overview — PyTorch Tutorials 2.14.0+cu130 documentation</h1>
+<article>
+<section>
+<h1>PyTorch Distributed Overview</h1><p>Created On: Jul 28, 2020 | Last Updated: Jul 20, 2025 | Last Verified: Nov 05, 2024</p>
+<p><strong>Author</strong>: Will Constable, Wei Feng</p>
+<div>
+<p>Note</p>
+<p> View and edit this tutorial in github.</p>
+</div>
+<p>This is the overview page for the <code>torch.distributed</code> package. The goal of
+this page is to categorize documents into different topics and briefly
+describe each of them. If this is your first time building distributed training
+applications using PyTorch, it is recommended to use this document to navigate
+to the technology that can best serve your use case.</p>
+<section>
+<h2>Introduction</h2>
+<p>The PyTorch Distributed library includes a collective of parallelism modules,
+a communications layer, and infrastructure for launching and
+debugging large training jobs.</p>
+<section>
+<h3>Parallelism APIs</h3>
+<p>These Parallelism Modules offer high-level functionality and compose with existing models:</p>
+<ul>
+<li><p>Distributed Data-Parallel (DDP)</p></li>
+<li><p>Fully Sharded Data-Parallel Training (FSDP2)</p></li>
+<li><p>Tensor Parallel (TP)</p></li>
+<li><p>Pipeline Parallel (PP)</p></li>
+</ul>
+</section>
+<section>
+<h3>Sharding primitives</h3>
+<p><code>DTensor</code> and <code>DeviceMesh</code> are primitives used to build parallelism in terms of sharded or replicated tensors on N-dimensional process groups.</p>
+<ul>
+<li><p>DTensor represents a tensor that is sharded and/or replicated, and communicates automatically to reshard tensors as needed by operations.</p></li>
+<li><p>DeviceMesh abstracts the accelerator device communicators into a multi-dimensional array, which manages the underlying <code>ProcessGroup</code> instances for collective communications in multi-dimensional parallelisms.  Try out our Device Mesh Recipe to learn more.</p></li>
+</ul>
+</section>
+<section>
+<h3>Communications APIs</h3>
+<dl>
+<dt>The PyTorch distributed communication layer (C10D) offers both collective communication APIs (e.g., all_reduce</dt><dd><p>and all_gather)
+and P2P communication APIs (e.g.,
+send
+and isend),
+which are used under the hood in all of the parallelism implementations.
+Writing Distributed Applications with PyTorch
+shows examples of using c10d communication APIs.</p>
+</dd>
+</dl>
+</section>
+<section>
+<h3>Launcher</h3>
+<p>torchrun is a widely-used launcher script, which spawns processes on the local and remote machines for running distributed PyTorch programs.</p>
+</section>
+</section>
+<section>
+<h2>Applying Parallelism To Scale Your Model</h2>
+<p>Data Parallelism is a widely adopted single-program multiple-data training paradigm
+where the model is replicated on every process, every model replica computes local gradients for
+a different set of input data samples, gradients are averaged within the data-parallel communicator group before each optimizer step.</p>
+<p>Model Parallelism techniques (or Sharded Data Parallelism) are required when a model doesn’t fit in GPU, and can be combined together to form multi-dimensional (N-D) parallelism techniques.</p>
+<p>When deciding what parallelism techniques to choose for your model, use these common guidelines:</p>
+<ol>
+<li><p>Use DistributedDataParallel (DDP),
+if your model fits in a single GPU but you want to easily scale up training using multiple GPUs.</p>
+<ul>
+<li><p>Use torchrun, to launch multiple pytorch processes if you are using more than one node.</p></li>
+<li><p>See also: Getting Started with Distributed Data Parallel</p></li>
+</ul>
+</li>
+<li><p>Use FullyShardedDataParallel (FSDP2) when your model cannot fit on one GPU.</p>
+<ul>
+<li><p>See also: Getting Started with FSDP2</p></li>
+</ul>
+</li>
+<li><p>Use Tensor Parallel (TP) and/or Pipeline Parallel (PP) if you reach scaling limitations with FSDP2.</p>
+<ul>
+<li><p>Try our Tensor Parallelism Tutorial</p></li>
+<li><p>See also: TorchTitan end to end example of 3D parallelism</p></li>
+</ul>
+</li>
+</ol>
+<div>
+<p>Note</p>
+<p>Data-parallel training also works with Automatic Mixed Precision (AMP).</p>
+</div>
+</section>
+<section>
+<h2>PyTorch Distributed Developers</h2>
+<p>If you’d like to contribute to PyTorch Distributed, refer to our
+Developer Guide.</p>
+</section>
+</section>
+</article>
+</body></html>

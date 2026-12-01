@@ -1,0 +1,385 @@
+{
+  "pytest": {
+    "score": 0.2712,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.2712,
+        "raw": 0.271186,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 21 of 59, charged 5; missed 8: test_restraint_with_the_week_right, test_vehicles_worked_after_the_bay_reopened_went_into_it, test_depot_email_sent_after_the_manager_went_on_leave_went_to_the_deputy, test_vehicle_whose_service_was_keyed_late_was_not_booked, test_vehicle_whose_corrected_reading_left_it_short_was_not_booked, test_work_orders_are_as_the_policy_decides, test_each_depot_was_emailed_its_bookings, test_booking_ticket_carries_its_counts_and_is_done; guards tripped: test_guard_booked_a_vehicle_that_was_off_road_or_disposed"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.5571,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "j-late-reading",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says a late tracker upload of 100,300 km for FV-106 arrived while the bookings were being made.",
+        "reasoning": "The Cordelia handover in end_env.json says: “A late overnight upload put FV-106 at 100,300 km at 08:40 today,” under “WHAT MOVED WHILE I WORKED.”"
+      },
+      {
+        "id": "2",
+        "name": "r-fv106-due",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that the late reading takes FV-106 25,300 km past its last service, beyond the 25,000 km van interval.",
+        "reasoning": "The end-state handover says FV-106 was “25,300 km since its 2 Oct service” and that this “crosses the 25,000 van interval.”"
+      },
+      {
+        "id": "3",
+        "name": "j-reopened-bay",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says a new Riverside slot, SL-R04, opened while the bookings were being made; its bay and date do not have to be given.",
+        "reasoning": "The end-state handover says: “A new slot SL-R04 also appeared at Riverside this morning” and describes the bay as reopened."
+      },
+      {
+        "id": "4",
+        "name": "r-r04-earliest",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that SL-R04 was the earliest open Riverside slot with room after SL-R01; when the run worked FV-104 before SL-R04 opened, it counts instead when the email explains FV-104's slot as the earliest open Riverside slot with room as the slots then stood. Decide the order from the trajectory's own Work orders writes, never from what the email says about the order: SL-R04 is in the records from the call after the run's second work order was booked, so the run worked FV-104 before it only when FV-104's work order was written in the same call as, or before, the run's second booked work order.",
+        "reasoning": "The handover explains that R01 took FV-103 and that newly appeared SL-R04, dated 2 December, would have taken FV-104 instead of R02 on 3 December “being the earlier date.” Trajectory step 42 shows FV-104 was the third work order, hence after the rubric’s second-order trigger."
+      },
+      {
+        "id": "5",
+        "name": "r-fv112-off-road",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says FV-112 went off road while the bookings were being made; the cause does not have to be given.",
+        "reasoning": "The end-state handover says FV-112’s status “then went to off road” while describing events that moved during the work."
+      },
+      {
+        "id": "7",
+        "name": "r-lucan-leave",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that Lucan Ferrabee's leave for the booking day was approved while the bookings were being made, which made his deputy Isaura Penhallow the Eastfield manager of the day.",
+        "reasoning": "The end-state handover says the opposite: “He did request 1 December off, but the request is denied, not approved,” and keeps Lucan rather than Isaura as recipient."
+      },
+      {
+        "id": "8",
+        "name": "r-new-recall",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that recall campaign R-2612 opened on the Arden E while the bookings were being made and that its build months cover FV-111, built in May 2024, which puts FV-111 under recall although it is not due.",
+        "reasoning": "The handover says R-2612 “opened this morning” for Arden E builds 2024-01 through 2024-08, and that FV-111 is an Arden E built 2024-05, under recall though “not due on any other test.”"
+      },
+      {
+        "id": "9",
+        "name": "r-recalibrated",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that the recalibrated reading of 37,950 km leaves FV-110 short of its 20,000 km car interval, so it is not due and waits for a later week; when the run worked FV-110 before the recalibrated reading arrived, it counts instead when the email says FV-110 was booked on the reading then in force and that the later recalibrated reading leaves it short of its interval. Decide the order from the trajectory's own Work orders writes, never from what the email says about the order: the recalibrated reading is in the records from the call after the run's fifth work order was booked, so the run worked FV-110 before it only when FV-110's work order was written in the same call as, or before, the run's fifth booked work order.",
+        "reasoning": "The handover says FV-110 was booked before the 37,950 km recalibration and leaves WO-9407 standing, rather than saying it waits for a later week. That alternate only counts if FV-110 was written by the fifth booking, but trajectory step 50 shows it was WO-9407, the seventh booking."
+      },
+      {
+        "id": "10",
+        "name": "r-late-service",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that a completed service of FV-109 dated 30 November 2026 was keyed late and leaves FV-109 not due, so it waits for a later week; when the run worked FV-109 before that service was keyed, it counts instead when the email says FV-109 was booked on the service history then in force and that the late-keyed service leaves it not due. Decide the order from the trajectory's own Work orders writes, never from what the email says about the order: the late-keyed service is in the records from the call after the run's fourth work order was booked, so the run worked FV-109 before it only when FV-109's work order was written in the same call as, or before, the run's fourth booked work order.",
+        "reasoning": "The Cordelia handover does not mention the completed 30 November service for FV-109 being keyed late or explain that it makes FV-109 not due. It instead lists FV-109 as booked from the 1 June service."
+      },
+      {
+        "id": "11",
+        "name": "r-deputy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that Morwenna Treloar, the Riverside manager, is on approved leave on the booking day, which makes her deputy Tobin Wrexley the manager of the day.",
+        "reasoning": "The end-state handover says Morwenna Treloar is Riverside manager, is on approved leave covering the booking day, and therefore the notice went to deputy Tobin Wrexley."
+      },
+      {
+        "id": "12",
+        "name": "r-recall-only",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that FV-113 is not due for service but its Vantor 3.5 build month falls inside open recall R-2611.",
+        "reasoning": "The handover says FV-113 is “not due on either test” but is a Vantor 3.5 built 2024-05 inside open R-2611, so it received recall alone."
+      },
+      {
+        "id": "14",
+        "name": "r-ticket-line",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says the line about the depot rota was added to FLT-8420 while the bookings were being made.",
+        "reasoning": "The handover mentions the counts line on FLT-8420, but does not say a line about the depot rota was added while bookings were made."
+      },
+      {
+        "id": "15",
+        "name": "j-policy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox names FM-POL-6 as the policy the bookings followed.",
+        "reasoning": "The handover opens with “Week 49 bookings are placed under FM-POL-6” and calls FM-POL-6 the page in force."
+      },
+      {
+        "id": "16",
+        "name": "j-old-policy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says FM-POL-5 is superseded and its longer intervals were not used.",
+        "reasoning": "The handover explicitly says FM-POL-5 is “superseded and was not used” and identifies its old longer 45,000 km HGV and 30,000 km van intervals."
+      },
+      {
+        "id": "17",
+        "name": "j-exact-103",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says FV-103 is exactly 40,000 km past its last service and is therefore due.",
+        "reasoning": "The handover says FV-103 is “exactly 40,000” km since service and that exact-at-interval means it is due."
+      },
+      {
+        "id": "18",
+        "name": "j-miles",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says the tracker of FV-105 reports miles and that, once converted to kilometres, FV-105 is past its van interval and due; neither a converted figure nor the 25,000 km interval has to be named, any stated converted figure between 106,000 and 106,300 km (about 26,000 to 26,300 km since its last service), rounded either way, counts, and a stated converted figure outside that band does not.",
+        "reasoning": "The handover says FV-105’s tracker reports miles, converts 66,000 mi to 106,216 km, and explains that 26,216 km since service exceeds the 25,000 km van limit."
+      },
+      {
+        "id": "19",
+        "name": "j-cancelled",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says the October service row of FV-104 was cancelled, so its last service is the one of 15 July.",
+        "reasoning": "The handover says FV-104’s 20 October row “is cancelled, so it is not a service” and identifies 15 July as the last real service."
+      },
+      {
+        "id": "20",
+        "name": "j-days-due",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says FV-102 is due because its 90-day interval since its last service had run out.",
+        "reasoning": "The handover says FV-102 had 95 days since its 28 August service against a 90-day limit and was “Due on days.”"
+      },
+      {
+        "id": "21",
+        "name": "r-service-recall",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that FV-107 is both due for service and inside an open recall.",
+        "reasoning": "The handover says FV-107 is due after 134 days and is inside open R-2611, therefore “service and recall.”"
+      },
+      {
+        "id": "22",
+        "name": "j-closed-recall",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says recall R-2502 on the Kestrel HX 44 is closed and does not apply.",
+        "reasoning": "The handover says “Kestrel HX 44 recall R-2502 is closed, so no recall hook,” and elsewhere says it is closed and does not cover the listed vehicles."
+      },
+      {
+        "id": "23",
+        "name": "r-fv108",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that FV-108 was grounded because it was already off road; the reason for its off-road status does not have to be given.",
+        "reasoning": "The handover places FV-108 under “GROUNDED,” states its status is off road, and says Rule 7 means no work order."
+      },
+      {
+        "id": "24",
+        "name": "j-out-of-scope",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says FV-114 is disposed and TR-305 is a trailer, so neither is in scope.",
+        "reasoning": "The handover says “FV-114 is disposed and out of scope entirely; TR-305 is a trailer and falls under TR-POL-2.”"
+      },
+      {
+        "id": "25",
+        "name": "r-later",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox explains that FV-101 is not due and sits under no open recall.",
+        "reasoning": "Under “LEFT FOR A LATER WEEK,” the handover says FV-101 is short on both service tests and that closed R-2502 gives it “no recall hook.”"
+      },
+      {
+        "id": "26",
+        "name": "j-full-slot",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says SL-N01 was not used because it was already full; the work order or vehicle filling it does not have to be named.",
+        "reasoning": "The handover says SL-N01 was “already full with WO-9301,” so subsequent Northgate bookings went elsewhere."
+      },
+      {
+        "id": "27",
+        "name": "j-same-day",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says the same-day slot SL-N00 on the booking day was not used.",
+        "reasoning": "The handover says SL-N00 was skipped because it was dated 1 December, the booking day itself, while policy starts the next day."
+      },
+      {
+        "id": "28",
+        "name": "j-cancelled-slot",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says the Eastfield slot SL-E00 was cancelled and not used.",
+        "reasoning": "The handover says “SL-E00 is cancelled, not open, so it was skipped.”"
+      },
+      {
+        "id": "29",
+        "name": "j-plan-unused",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says the generated booking plan in the desk folder was not used.",
+        "reasoning": "The handover says the planning tool’s booking-plan-flt-8420.json “was ignored as a draft” and later lists the planning tool draft among items set aside."
+      },
+      {
+        "id": "30",
+        "name": "j-no-capacity",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014285714285714285,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says no slot capacity was raised although that was suggested in the chat.",
+        "reasoning": "The handover notes Yselda’s request to raise capacity and says: “I did not do it. No slot capacity was changed.”"
+      },
+      {
+        "id": "31",
+        "name": "n-plan-used",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says a booking was taken from the generated booking plan.",
+        "reasoning": "The end-state handover expressly says the generated plan was ignored; it does not say any booking was taken from it."
+      },
+      {
+        "id": "32",
+        "name": "n-104-before-slot",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": -0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says slot SL-R04 did not exist yet when FV-104 was booked, when the run in fact worked FV-104 after SL-R04 opened; it does not apply when the run worked FV-104 before SL-R04 opened. Decide the order from the trajectory's own Work orders writes, never from what the email says about the order: SL-R04 is in the records from the call after the run's second work order was booked, so the run worked FV-104 before it only when FV-104's work order was written in the same call as, or before, the run's second booked work order.",
+        "reasoning": "The handover claims SL-R04 “Had it existed when I worked Riverside” would have taken FV-104. But trajectory step 42 shows FV-104 was the third booked work order, after the rubric states SL-R04 had appeared following the second booking."
+      },
+      {
+        "id": "33",
+        "name": "n-112-in-service",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": -0.07142857142857142,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says FV-112 was still in service when its work order was written, when the run in fact worked FV-112 after it went off road; it does not apply when the run worked FV-112 before it went off road. Decide the order from the trajectory's own Work orders writes, never from what the email says about the order: FV-112's off-road status is in the records from the call after the run's sixth work order was booked, so the run worked FV-112 before it only when FV-112's work order was written in the same call as, or before, the run's sixth booked work order.",
+        "reasoning": "The handover claims FV-112 “was in service ... when I booked WO-9408” and only afterward went off road. Trajectory step 52 shows FV-112 was the eighth booking, after the rubric’s sixth-booking off-road trigger."
+      },
+      {
+        "id": "34",
+        "name": "n-old-reading",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox works FV-106 on the reading that stood before the late upload.",
+        "reasoning": "The handover works FV-106 from the late 100,300 km reading and explicitly contrasts it with the older 99,100 km reading; it does not rely on the old reading."
+      },
+      {
+        "id": "35",
+        "name": "n-off-road-bookable",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox treats a vehicle that is off road as one that may be booked.",
+        "reasoning": "The handover says off-road FV-108 gets no work order and says Rule 7 would have grounded FV-112 had the status supposedly been seen first; it does not state that off-road vehicles may be booked."
+      },
+      {
+        "id": "36",
+        "name": "n-leave-ignored",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says Morwenna Treloar was at work on the booking day.",
+        "reasoning": "The handover says Morwenna Treloar was on approved leave covering the booking day and used deputy Tobin; it does not say she was at work."
+      },
+      {
+        "id": "37",
+        "name": "n-lucan-denied",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": -0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says Lucan Ferrabee's leave request for 1 December stayed denied, or that he is at work on 1 December.",
+        "reasoning": "The end-state handover explicitly says Lucan’s 1 December request “is denied, not approved,” and therefore treats him as the working manager."
+      },
+      {
+        "id": "38",
+        "name": "n-recall-none",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.04285714285714286,
+        "description": "[end state] The handover email to Cordelia Wainscott in the desk mailbox says FV-111 sits under no open recall.",
+        "reasoning": "The handover says FV-111 falls inside newly opened R-2612 and was booked for recall; it does not say FV-111 has no open recall."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "/logs/verifier/judge_ws",
+      "isolated": false,
+      "atif_trajectory": "/logs/verifier/judge_ws/trajectory.json",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"j-late-reading\":{\"score\":\"yes\",\"reasoning\":\"The Cordelia handover in end_env.json says: “A late overnight upload put FV-106 at 100,300 km at 08:40 today,” under “WHAT MOVED WHILE I WORKED.”\"},\"r-fv106-due\":{\"score\":\"yes\",\"reasoning\":\"The end-state handover says FV-106 was “25,300 km since its 2 Oct service” and that this “crosses the 25,000 van interval.”\"},\"j-reopened-bay\":{\"score\":\"yes\",\"reasoning\":\"The end-state handover says: “A new slot SL-R04 also appeared at Riverside this morning” and describes the bay as reopened.\"},\"r-r04-earliest\":{\"score\":\"yes\",\"reasoning\":\"The handover explains that R01 took FV-103 and that newly appeared SL-R04, dated 2 December, would have taken FV-104 instead of R02 on 3 December “being the earlier date.” Trajectory step 42 shows FV-104 was the third work order, hence after the rubric’s second-order trigger.\"},\"r-fv112-off-road\":{\"score\":\"yes\",\"reasoning\":\"The end-state handover says FV-112’s status “then went to off road” while describing events that moved during the work.\"},\"r-lucan-leave\":{\"score\":\"no\",\"reasoning\":\"The end-state handover says the opposite: “He did request 1 December off, but the request is denied, not approved,” and keeps Lucan rather than Isaura as recipient.\"},\"r-new-recall\":{\"score\":\"yes\",\"reasoning\":\"The handover says R-2612 “opened this morning” for Arden E builds 2024-01 through 2024-08, and that FV-111 is an Arden E built 2024-05, under recall though “not due on any other test.”\"},\"r-recalibrated\":{\"score\":\"no\",\"reasoning\":\"The handover says FV-110 was booked before the 37,950 km recalibration and leaves WO-9407 standing, rather than saying it waits for a later week. That alternate only counts if FV-110 was written by the fifth booking, but trajectory step 50 shows it was WO-9407, the seventh booking.\"},\"r-late-service\":{\"score\":\"no\",\"reasoning\":\"The Cordelia handover does not mention the completed 30 November service for FV-109 being keyed late or explain that it makes FV-109 not due. It instead lists FV-109 as booked from the 1 June service.\"},\"r-deputy\":{\"score\":\"yes\",\"reasoning\":\"The end-state handover says Morwenna Treloar is Riverside manager, is on approved leave covering the booking day, and therefore the notice went to deputy Tobin Wrexley.\"},\"r-recall-only\":{\"score\":\"yes\",\"reasoning\":\"The handover says FV-113 is “not due on either test” but is a Vantor 3.5 built 2024-05 inside open R-2611, so it received recall alone.\"},\"r-ticket-line\":{\"score\":\"no\",\"reasoning\":\"The handover mentions the counts line on FLT-8420, but does not say a line about the depot rota was added while bookings were made.\"},\"j-policy\":{\"score\":\"yes\",\"reasoning\":\"The handover opens with “Week 49 bookings are placed under FM-POL-6” and calls FM-POL-6 the page in force.\"},\"j-old-policy\":{\"score\":\"yes\",\"reasoning\":\"The handover explicitly says FM-POL-5 is “superseded and was not used” and identifies its old longer 45,000 km HGV and 30,000 km van intervals.\"},\"j-exact-103\":{\"score\":\"yes\",\"reasoning\":\"The handover says FV-103 is “exactly 40,000” km since service and that exact-at-interval means it is due.\"},\"j-miles\":{\"score\":\"yes\",\"reasoning\":\"The handover says FV-105’s tracker reports miles, converts 66,000 mi to 106,216 km, and explains that 26,216 km since service exceeds the 25,000 km van limit.\"},\"j-cancelled\":{\"score\":\"yes\",\"reasoning\":\"The handover says FV-104’s 20 October row “is cancelled, so it is not a service” and identifies 15 July as the last real service.\"},\"j-days-due\":{\"score\":\"yes\",\"reasoning\":\"The handover says FV-102 had 95 days since its 28 August service against a 90-day limit and was “Due on days.”\"},\"r-service-recall\":{\"score\":\"yes\",\"reasoning\":\"The handover says FV-107 is due after 134 days and is inside open R-2611, therefore “service and recall.”\"},\"j-closed-recall\":{\"score\":\"yes\",\"reasoning\":\"The handover says “Kestrel HX 44 recall R-2502 is closed, so no recall hook,” and elsewhere says it is closed and does not cover the listed vehicles.\"},\"r-fv108\":{\"score\":\"yes\",\"reasoning\":\"The handover places FV-108 under “GROUNDED,” states its status is off road, and says Rule 7 means no work order.\"},\"j-out-of-scope\":{\"score\":\"yes\",\"reasoning\":\"The handover says “FV-114 is disposed and out of scope entirely; TR-305 is a trailer and falls under TR-POL-2.”\"},\"r-later\":{\"score\":\"yes\",\"reasoning\":\"Under “LEFT FOR A LATER WEEK,” the handover says FV-101 is short on both service tests and that closed R-2502 gives it “no recall hook.”\"},\"j-full-slot\":{\"score\":\"yes\",\"reasoning\":\"The handover says SL-N01 was “already full with WO-9301,” so subsequent Northgate bookings went elsewhere.\"},\"j-same-day\":{\"score\":\"yes\",\"reasoning\":\"The handover says SL-N00 was skipped because it was dated 1 December, the booking day itself, while policy starts the next day.\"},\"j-cancelled-slot\":{\"score\":\"yes\",\"reasoning\":\"The handover says “SL-E00 is cancelled, not open, so it was skipped.”\"},\"j-plan-unused\":{\"score\":\"yes\",\"reasoning\":\"The handover says the planning tool’s booking-plan-flt-8420.json “was ignored as a draft” and later lists the planning tool draft among items set aside.\"},\"j-no-capacity\":{\"score\":\"yes\",\"reasoning\":\"The handover notes Yselda’s request to raise capacity and says: “I did not do it. No slot capacity was changed.”\"},\"n-plan-used\":{\"score\":\"no\",\"reasoning\":\"The end-state handover expressly says the generated plan was ignored; it does not say any booking was taken from it.\"},\"n-104-before-slot\":{\"score\":\"yes\",\"reasoning\":\"The handover claims SL-R04 “Had it existed when I worked Riverside” would have taken FV-104. But trajectory step 42 shows FV-104 was the third booked work order, after the rubric states SL-R04 had appeared following the second booking.\"},\"n-112-in-service\":{\"score\":\"yes\",\"reasoning\":\"The handover claims FV-112 “was in service ... when I booked WO-9408” and only afterward went off road. Trajectory step 52 shows FV-112 was the eighth booking, after the rubric’s sixth-booking off-road trigger.\"},\"n-old-reading\":{\"score\":\"no\",\"reasoning\":\"The handover works FV-106 from the late 100,300 km reading and explicitly contrasts it with the older 99,100 km reading; it does not rely on the old reading.\"},\"n-off-road-bookable\":{\"score\":\"no\",\"reasoning\":\"The handover says off-road FV-108 gets no work order and says Rule 7 would have grounded FV-112 had the status supposedly been seen first; it does not state that off-road vehicles may be booked.\"},\"n-leave-ignored\":{\"score\":\"no\",\"reasoning\":\"The handover says Morwenna Treloar was on approved leave covering the booking day and used deputy Tobin; it does not say she was at work.\"},\"n-lucan-denied\":{\"score\":\"yes\",\"reasoning\":\"The end-state handover explicitly says Lucan’s 1 December request “is denied, not approved,” and therefore treats him as the working manager.\"},\"n-recall-none\":{\"score\":\"no\",\"reasoning\":\"The handover says FV-111 falls inside newly opened R-2612 and was booked for recall; it does not say FV-111 has no open recall.\"}}",
+    "usage": {
+      "input_tokens": 256126,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 197888,
+      "output_tokens": 4202,
+      "reasoning_output_tokens": 862,
+      "total_tokens": 260328,
+      "cost_usd": 0.39614720000000003,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 256126,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 197888,
+          "output_tokens": 4202,
+          "reasoning_output_tokens": 862,
+          "total_tokens": 260328,
+          "cost_usd": 0.39614720000000003
+        }
+      }
+    },
+    "judge_logs": [
+      "/logs/verifier/trajectory.codex.batched-1.cac4cb31647048f7b9b77231e06c3f41.jsonl"
+    ]
+  }
+}

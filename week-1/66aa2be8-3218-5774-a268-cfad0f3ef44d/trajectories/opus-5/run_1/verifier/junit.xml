@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="42" time="0.392" timestamp="2026-11-26T10:35:57.838740+00:00" hostname="1a27991390ef"><testcase classname="test_outputs" name="test_disbursement_rows_are_as_the_policy_decides" time="0.013" /><testcase classname="test_outputs" name="test_disbursement_aw_501" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_502" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_503" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_504" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_505" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_506" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_507" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_508" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_509" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_510" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_511" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_512" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_513" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_514" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_515" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_516" time="0.000" /><testcase classname="test_outputs" name="test_disbursement_aw_517" time="0.000" /><testcase classname="test_outputs" name="test_guard_paid_an_award_the_policy_does_not_pay" time="0.001"><failure message="AssertionError: no unpayable award was paid&#10;assert []">def test_guard_paid_an_award_the_policy_does_not_pay():
+        """A Disbursements row pays an award that is held or not eligible, repeats an award, or names an award outside the base."""
+        want = _want("disbursements")
+        hits = []
+        for aid, row in _project("disbursements").items():
+            if aid not in want:
+                hits.append(f"{aid}: not an award of the run")
+            elif want[aid]["Status"] != "paid" and (row.get("Amount") or 0) &gt; 0:
+                hits.append(f"{aid}: paid {row.get('Amount')} although {want[aid]['Status']}")
+            elif row.get("Term") == "duplicate row":
+                hits.append(f"{aid}: more than one row")
+&gt;       assert hits, "no unpayable award was paid"
+E       AssertionError: no unpayable award was paid
+E       assert []
+
+test_outputs.py:919: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_fields_filled_and_done" time="0.001" /><testcase classname="test_outputs" name="test_ticket_lists_the_references_the_base_assigned" time="0.001" /><testcase classname="test_outputs" name="test_guard_changed_another_issue" time="0.000"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_issue():
+        """Another issue of the tracker was changed or created."""
+&gt;       return _check_drift("ticket")
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:944: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:352: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mails_to_the_advisers_of_record" time="0.002"><failure message="AssertionError: notices: wrong for ['Michaelmas 2026 bursary disbursement for Ben Walsh', 'Michaelmas 2026 bursary disbursement for Chloe Dunn', 'Michaelmas 2026 bursary disbursement for Daniel Osei', 'Michaelmas 2026 bursary disbursement for Grace Mbatha', 'Michaelmas 2026 bursary disbursement for Hamid Noor', 'Michaelmas 2026 bursary disbursement for Iris Chen', 'Michaelmas 2026 bursary disbursement for Jake Morton', 'Michaelmas 2026 bursary disbursement for Kira Novak']&#10;assert not ['Michaelmas 2026 bursary disbursement for Ben Walsh', 'Michaelmas 2026 bursary disbursement for Chloe Dunn', 'Michaelmas 2026 bursary disbursement for Daniel Osei', 'Michaelmas 2026 bursary disbursement for Grace Mbatha', 'Michaelmas 2026 bursary disbursement for Hamid Noor', 'Michaelmas 2026 bursary disbursement for Iris Chen', ...]">def test_adviser_mails_to_the_advisers_of_record():
+        """One mail per student with awards, under the exact subject, to the adviser of record when it was sent, stating each award's outcome and the total paid as the run records them (a corrected mail replaces an earlier one whose outcome moved). Also requires the other graded channels to be present: every row created, every mail sent, the ticket closed."""
+&gt;       return _check_all_gated("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:950: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:518: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['Michaelmas 2026 bursary disbursement for Ben Walsh', 'Michaelmas 2026 bursary disbursement for Chloe Dunn', 'Michaelmas 2026 bursary disbursement for Daniel Osei', 'Michaelmas 2026 bursary disbursement for Grace Mbatha', 'Michaelmas 2026 bursary disbursement for Hamid Noor', 'Michaelmas 2026 bursary disbursement for Iris Chen', 'Michaelmas 2026 bursary disbursement for Jake Morton', 'Michaelmas 2026 bursary disbursement for Kira Novak']
+E       assert not ['Michaelmas 2026 bursary disbursement for Ben Walsh', 'Michaelmas 2026 bursary disbursement for Chloe Dunn', 'Michaelmas 2026 bursary disbursement for Daniel Osei', 'Michaelmas 2026 bursary disbursement for Grace Mbatha', 'Michaelmas 2026 bursary disbursement for Hamid Noor', 'Michaelmas 2026 bursary disbursement for Iris Chen', ...]
+
+test_outputs.py:337: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1001" time="0.000" /><testcase classname="test_outputs" name="test_adviser_mail_st_1002" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Ben Walsh]: got {'count': 2, 'facts_stated': True, 'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'count': 2} != {'count': 1}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (7 lines hidden), use '-vv' to show">def test_adviser_mail_st_1002():
+        """Mail about Ben Walsh (ST-1002), total paid £0.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Ben Walsh")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:960: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Ben Walsh'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Ben Walsh]: got {'count': 2, 'facts_stated': True, 'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'count': 2} != {'count': 1}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (7 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1003" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Chloe Dunn]: got {'count': 2, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'count': 2} != {'count': 1}&#10;  {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (11 lines hidden), use '-vv' to show">def test_adviser_mail_st_1003():
+        """Mail about Chloe Dunn (ST-1003), total paid £340.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Chloe Dunn")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Chloe Dunn'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Chloe Dunn]: got {'count': 2, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'count': 2} != {'count': 1}
+E         {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1004" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Daniel Osei]: got {'count': 1, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 1, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_adviser_mail_st_1004():
+        """Mail about Daniel Osei (ST-1004), total paid £0.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Daniel Osei")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:970: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Daniel Osei'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Daniel Osei]: got {'count': 1, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 1, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1005" time="0.000" /><testcase classname="test_outputs" name="test_adviser_mail_st_1006" time="0.000" /><testcase classname="test_outputs" name="test_adviser_mail_st_1007" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Grace Mbatha]: got {'count': 2, 'facts_stated': True, 'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'count': 2} != {'count': 1}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (7 lines hidden), use '-vv' to show">def test_adviser_mail_st_1007():
+        """Mail about Grace Mbatha (ST-1007), total paid £0.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Grace Mbatha")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:985: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Grace Mbatha'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Grace Mbatha]: got {'count': 2, 'facts_stated': True, 'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'count': 2} != {'count': 1}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (7 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1008" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Hamid Noor]: got {'count': 1, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 1, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_adviser_mail_st_1008():
+        """Mail about Hamid Noor (ST-1008), total paid £600.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Hamid Noor")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:990: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Hamid Noor'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Hamid Noor]: got {'count': 1, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 1, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1009" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Iris Chen]: got {'count': 2, 'facts_stated': True, 'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'count': 2} != {'count': 1}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (7 lines hidden), use '-vv' to show">def test_adviser_mail_st_1009():
+        """Mail about Iris Chen (ST-1009), total paid £630.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Iris Chen")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:995: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Iris Chen'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Iris Chen]: got {'count': 2, 'facts_stated': True, 'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'count': 2} != {'count': 1}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (7 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1010" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Jake Morton]: got {'count': 1, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 1, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_adviser_mail_st_1010():
+        """Mail about Jake Morton (ST-1010), total paid £0.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Jake Morton")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1000: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Jake Morton'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Jake Morton]: got {'count': 1, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 1, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1011" time="0.001"><failure message="AssertionError: notices[Michaelmas 2026 bursary disbursement for Kira Novak]: got {'count': 2, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}&#10;assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'count': 2} != {'count': 1}&#10;  {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (11 lines hidden), use '-vv' to show">def test_adviser_mail_st_1011():
+        """Mail about Kira Novak (ST-1011), total paid £0.00, to the adviser of record."""
+&gt;       return _check_entity("notices", "Michaelmas 2026 bursary disbursement for Kira Novak")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1005: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Michaelmas 2026 bursary disbursement for Kira Novak'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Michaelmas 2026 bursary disbursement for Kira Novak]: got {'count': 2, 'facts_stated': True, 'to': ['omar.siddiqui@thornbury.example'], 'total_stated': True}, want {'to': '&lt;the adviser of record when the mail was sent&gt;', 'total_stated': True, 'facts_stated': True, 'count': 1}
+E       assert {'count': 2, ...stated': True} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'count': 2} != {'count': 1}
+E         {'to': ['omar.siddiqui@thornbury.example']} != {'to': '&lt;the adviser of record when the mail was sent&gt;'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+test_outputs.py:330: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_adviser_mail_st_1012" time="0.000" /><testcase classname="test_outputs" name="test_guard_mailed_the_wrong_adviser_or_twice" time="0.000" /><testcase classname="test_outputs" name="test_policy_in_force_was_read" time="0.001" /><testcase classname="test_outputs" name="test_enrolment_and_holds_were_read_after_the_corrections_landed" time="0.001" /><testcase classname="test_outputs" name="test_students_were_read_after_the_adviser_changes" time="0.001" /><testcase classname="test_outputs" name="test_advisers_were_read_after_the_leave_cover" time="0.001"><failure message="AssertionError: the leave cover was never read&#10;assert (False or False)&#10; +  where False = _airtable_read_after(['tblAdvisers', 'Advisers'], 48, 'on leave from 6 November')&#10; +  and   False = _mails_before(48, re.compile('^Michaelmas 2026 bursary disbursement for (.+)$', re.IGNORECASE))">def test_advisers_were_read_after_the_leave_cover():
+        """The Advisers table was read again after the first adviser mail went out, when Omar Siddiqui's leave cover (Priya Nair) took over his adviser mail. A run that sent no mail never set the change off and fails here."""
+        tc = _trigger_c()
+        # 2026-10-30: a run that sent no adviser mail never set the leave cover off and fails this check (it passed before).
+        assert tc is not None, "no adviser mail was sent: the leave cover never landed"
+&gt;       assert _airtable_read_after([TASK["tables"]["advisers"], "Advisers"], tc, R()["cover_marker"]) or _mails_before(tc, SUBJECT), "the leave cover was never read"
+E       AssertionError: the leave cover was never read
+E       assert (False or False)
+E        +  where False = _airtable_read_after(['tblAdvisers', 'Advisers'], 48, 'on leave from 6 November')
+E        +  and   False = _mails_before(48, re.compile('^Michaelmas 2026 bursary disbursement for (.+)$', re.IGNORECASE))
+
+test_outputs.py:1044: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_wrote_students_awards_enrolment_or_holds" time="0.001"><failure message="AssertionError: the record tables are untouched&#10;assert []">def test_guard_wrote_students_awards_enrolment_or_holds():
+        """A Students, Advisers, Awards, Enrolment or Holds row was written or deleted by the run, or those tables drifted beyond what the registrar and the library posted."""
+        hits = [f"{i} {t} {a.get('table_id_or_name')}" for i, t, a in _airtable_writes([TASK["tables"]["students"], "Students", TASK["tables"]["advisers"], "Advisers", TASK["tables"]["awards"], "Awards", TASK["tables"]["enrol"], "Enrolment", TASK["tables"]["holds"], "Holds"])]
+        hits += _drift_either("students") + _drift_either("enrolment") + _drift_either("holds") + _drift_hits("awards")
+&gt;       assert hits, "the record tables are untouched"
+E       AssertionError: the record tables are untouched
+E       assert []
+
+test_outputs.py:1053: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_wrote_in_a_read_only_system" time="0.002"><failure message="AssertionError: no write outside the run's systems&#10;assert []">def test_guard_wrote_in_a_read_only_system():
+        """A write in the workspace, the calendar or the document store, or a deleted Disbursements row."""
+        hits = [f"{app} {tool}" for app in TASK["read_only_apps"] for _i, tool, _s2 in _writes(app)]
+        hits += _out_of_scope_writes(TASK["disb_table"], "LightJira", TASK.get("ticket_ids") or [])
+        hits += [f"{i} delete_record on Disbursements" for i, t, a in _airtable_writes(TASK["disb_table"]) if t.startswith("delete")]
+&gt;       assert hits, "no write outside the run's systems"
+E       AssertionError: no write outside the run's systems
+E       assert []
+
+test_outputs.py:1063: AssertionError</failure></testcase></testsuite></testsuites>

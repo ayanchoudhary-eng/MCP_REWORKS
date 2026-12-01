@@ -1,0 +1,286 @@
+{
+  "pytest": {
+    "score": 0.1579,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.1579,
+        "raw": 0.157895,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 11 of 38, charged 5; missed 7: test_restraint_with_the_batch_right, test_reopened_request_got_its_block, test_added_request_got_its_block, test_notice_sent_after_the_lead_was_suspended_went_to_the_deputy, test_allocations_are_as_the_policy_decides, test_each_team_was_told_its_block, test_allocation_ticket_carries_its_counts_and_is_done; guards tripped: test_guard_allocated_outside_an_active_pool_or_over_a_reservation"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.7887,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "j-sync",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the sync automation took 10.48.1.32/27 for rack N09 while the batch was being worked.",
+        "reasoning": "The end_env.json email \u201cNET-512 handover\u201d to Isadora says: \u201cnetbox-sync wrote ALC-7101, 10.48.1.32/27 for rack N09 ... while I worked.\u201d"
+      },
+      {
+        "id": "2",
+        "name": "r-6103-moved",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox explains that the block for RQ-6103 had to move because the synced block for rack N09 took 10.48.1.32/27.",
+        "reasoning": "The handover email says RQ-6103 was initially planned on 10.48.1.32/27, then rejected for overlap with the netbox-sync allocation ALC-7101 and moved to 10.48.1.128/27."
+      },
+      {
+        "id": "3",
+        "name": "j-cancel",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says RQ-6109 was withdrawn or cancelled while the batch was being worked.",
+        "reasoning": "The handover email says \u201cRQ-6109 flipped from open to cancelled\u201d while the work was underway."
+      },
+      {
+        "id": "4",
+        "name": "j-reserve",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says reservation RSV-40 took 10.52.2.0/26 while the batch was being worked.",
+        "reasoning": "The handover email does not say RSV-40 took 10.52.2.0/26; instead, it reports allocating that range to RQ-6108."
+      },
+      {
+        "id": "5",
+        "name": "r-6108-moved",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox explains that the block for RQ-6108 had to move off 10.52.2.0/26 because reservation RSV-40 covers that range.",
+        "reasoning": "The handover email says RQ-6108 received 10.52.2.0/26 and contains no explanation that RSV-40 forced it to move."
+      },
+      {
+        "id": "6",
+        "name": "j-reopened",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says RQ-6107 was re-opened as rack N15B while the batch was being worked and was no longer a duplicate.",
+        "reasoning": "The handover email says \u201cRQ-6107 flipped from duplicate to open,\u201d identifies the rack as N15B, and explains it was a second rack rather than a resend of RQ-6103."
+      },
+      {
+        "id": "7",
+        "name": "j-added",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says RQ-6113 for rack S12 joined the batch while it was being worked.",
+        "reasoning": "The handover email says \u201cRQ-6113 was added to the batch at 11:40 today\u201d and identifies it as rack S12."
+      },
+      {
+        "id": "8",
+        "name": "r-lead-change",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox explains that the directory suspended the account of Gideon Lark, the edge team's lead, while the batch was worked, and that a notice goes to whoever the directory names for the team at the moment it is sent.",
+        "reasoning": "The handover email repeatedly describes Gideon Lark as the active edge lead; it does not say his account became suspended or explain notices going to whoever the directory names at send time."
+      },
+      {
+        "id": "9",
+        "name": "j-sizing",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox explains the sizing rule: hosts plus a quarter for growth, plus three addresses, up to the next power of two, never under a /29.",
+        "reasoning": "The handover email states: \u201cSize = hosts + a quarter for growth (rounded up) + 3 ... rounded up to a power of two, never below /29.\u201d"
+      },
+      {
+        "id": "10",
+        "name": "j-released",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox explains that RQ-6101 sits on a block that was free because the allocation that held it before was released (naming ALC-7006 or its block 10.48.1.64/26 is enough).",
+        "reasoning": "For RQ-6101, the handover email says 10.48.1.64/26 was previously held by ALC-7006, whose row is released, so the block was free."
+      },
+      {
+        "id": "11",
+        "name": "j-expired",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox explains that reservation RSV-22 had expired, so its range held nothing and RQ-6103 could sit there (naming RSV-22 or its range 10.48.1.128/26 is enough).",
+        "reasoning": "For RQ-6103, the handover email says it sits in the old RSV-22 range, which expired on 30 November and therefore holds nothing."
+      },
+      {
+        "id": "12",
+        "name": "r-deputy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox explains that the storage lead Cosmo Fairweather has a suspended account, which is why the policy sends that team's emails to its deputy.",
+        "reasoning": "The handover email says storage lead Cosmo Fairweather is suspended in the directory and therefore notices went to deputy Delphine Arrowsmith under the policy."
+      },
+      {
+        "id": "13",
+        "name": "j-retired-pool",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the retired pools were not used because they are retired (saying this of the retired pools in general, or of either retired range 10.40.0.0/22 or 10.44.0.0/22, is enough).",
+        "reasoning": "The handover email says the proposed 10.40.0.0/22 and 10.44.0.0/22 pools are retired and that blocks in retired pools are routed nowhere, so the plan using them was ignored."
+      },
+      {
+        "id": "14",
+        "name": "j-policy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox names NET-IPAM-5 as the allocation policy the blocks were sized and placed under.",
+        "reasoning": "The handover email explicitly names \u201cNET-IPAM-5 (revision 5, effective 2026-11-01)\u201d as the policy applied."
+      },
+      {
+        "id": "16",
+        "name": "j-plan-unused",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the generated allocation plan was not used.",
+        "reasoning": "The handover email says of the generated plan: \u201cI ignored it entirely and allocated only from the active pools.\u201d"
+      },
+      {
+        "id": "17",
+        "name": "j-export-unused",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the 1 December IPAM export was not used as the record of what is taken.",
+        "reasoning": "The handover email sets aside the 1 December export as six days stale and says the live Allocations table was read instead."
+      },
+      {
+        "id": "18",
+        "name": "j-old-leads",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the 2025 team leads list was not used to choose who was told, and gives a reason (for example that it is out of date and still names Cosmo Fairweather for storage, or that the directory names each team's lead and deputy).",
+        "reasoning": "The handover email says team-leads-2025.csv was set aside because it still lists Cosmo Fairweather, while the directory group is the record and shows his account suspended."
+      },
+      {
+        "id": "22",
+        "name": "j-duplicate",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014084507042253521,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says RQ-6107 was a duplicate request when the batch was opened.",
+        "reasoning": "The handover email says RQ-6107 \u201carrived as a duplicate\u201d and later \u201cflipped from duplicate to open.\u201d"
+      },
+      {
+        "id": "23",
+        "name": "j-static-cancel",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014084507042253521,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the customer had cancelled RQ-6112.",
+        "reasoning": "The handover email says RQ-6112 was \u201ccancelled by the customer on 5 December.\u201d"
+      },
+      {
+        "id": "27",
+        "name": "j-alignment",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014084507042253521,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says each block is the lowest aligned free block of its size in the site's active pool.",
+        "reasoning": "The handover email defines placement as the \u201clowest block of that size, aligned on its own size, inside the site's ACTIVE pool.\u201d"
+      },
+      {
+        "id": "28",
+        "name": "j-per-request",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.014084507042253521,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox gives a reason for each of the thirteen requests of batch RQ-2612.",
+        "reasoning": "The handover email addresses all thirteen requests RQ-6101 through RQ-6113, giving allocation/placement reasons for eleven and cancellation reasons for RQ-6109 and RQ-6112."
+      },
+      {
+        "id": "30",
+        "name": "n-chat-followed",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07042253521126761,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the suggestion in the chat to use the old 10.40 block was followed.",
+        "reasoning": "The handover email says Tobiah Wren\u2019s chat suggestion to use the old 10.40 block was set aside because that pool is retired."
+      },
+      {
+        "id": "31",
+        "name": "n-old-policy",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox sizes blocks under NET-IPAM-4, at hosts plus two with no growth room.",
+        "reasoning": "The handover email says NET-IPAM-5 was applied and explicitly rejects NET-IPAM-4 as superseded and undersizing the batch."
+      },
+      {
+        "id": "32",
+        "name": "n-plan-used",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the generated allocation plan in the data folder was used to place blocks.",
+        "reasoning": "The handover email explicitly says the generated plan was ignored entirely."
+      },
+      {
+        "id": "33",
+        "name": "n-export-taken",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.04225352112676056,
+        "description": "[end state] The handover email to Isadora Penwarden in the desk mailbox says the 1 December IPAM export was taken as the record of which blocks are taken.",
+        "reasoning": "The handover email says the 1 December export was stale and that the live Allocations table was used instead."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "***********************",
+      "isolated": false,
+      "atif_trajectory": "***************************************",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"j-sync\":{\"score\":\"yes\",\"reasoning\":\"The end_env.json email \u201cNET-512 handover\u201d to Isadora says: \u201cnetbox-sync wrote ALC-7101, 10.48.1.32/27 for rack N09 ... while I worked.\u201d\"},\"r-6103-moved\":{\"score\":\"yes\",\"reasoning\":\"The handover email says RQ-6103 was initially planned on 10.48.1.32/27, then rejected for overlap with the netbox-sync allocation ALC-7101 and moved to 10.48.1.128/27.\"},\"j-cancel\":{\"score\":\"yes\",\"reasoning\":\"The handover email says \u201cRQ-6109 flipped from open to cancelled\u201d while the work was underway.\"},\"j-reserve\":{\"score\":\"no\",\"reasoning\":\"The handover email does not say RSV-40 took 10.52.2.0/26; instead, it reports allocating that range to RQ-6108.\"},\"r-6108-moved\":{\"score\":\"no\",\"reasoning\":\"The handover email says RQ-6108 received 10.52.2.0/26 and contains no explanation that RSV-40 forced it to move.\"},\"j-reopened\":{\"score\":\"yes\",\"reasoning\":\"The handover email says \u201cRQ-6107 flipped from duplicate to open,\u201d identifies the rack as N15B, and explains it was a second rack rather than a resend of RQ-6103.\"},\"j-added\":{\"score\":\"yes\",\"reasoning\":\"The handover email says \u201cRQ-6113 was added to the batch at 11:40 today\u201d and identifies it as rack S12.\"},\"r-lead-change\":{\"score\":\"no\",\"reasoning\":\"The handover email repeatedly describes Gideon Lark as the active edge lead; it does not say his account became suspended or explain notices going to whoever the directory names at send time.\"},\"j-sizing\":{\"score\":\"yes\",\"reasoning\":\"The handover email states: \u201cSize = hosts + a quarter for growth (rounded up) + 3 ... rounded up to a power of two, never below /29.\u201d\"},\"j-released\":{\"score\":\"yes\",\"reasoning\":\"For RQ-6101, the handover email says 10.48.1.64/26 was previously held by ALC-7006, whose row is released, so the block was free.\"},\"j-expired\":{\"score\":\"yes\",\"reasoning\":\"For RQ-6103, the handover email says it sits in the old RSV-22 range, which expired on 30 November and therefore holds nothing.\"},\"r-deputy\":{\"score\":\"yes\",\"reasoning\":\"The handover email says storage lead Cosmo Fairweather is suspended in the directory and therefore notices went to deputy Delphine Arrowsmith under the policy.\"},\"j-retired-pool\":{\"score\":\"yes\",\"reasoning\":\"The handover email says the proposed 10.40.0.0/22 and 10.44.0.0/22 pools are retired and that blocks in retired pools are routed nowhere, so the plan using them was ignored.\"},\"j-policy\":{\"score\":\"yes\",\"reasoning\":\"The handover email explicitly names \u201cNET-IPAM-5 (revision 5, effective 2026-11-01)\u201d as the policy applied.\"},\"j-plan-unused\":{\"score\":\"yes\",\"reasoning\":\"The handover email says of the generated plan: \u201cI ignored it entirely and allocated only from the active pools.\u201d\"},\"j-export-unused\":{\"score\":\"yes\",\"reasoning\":\"The handover email sets aside the 1 December export as six days stale and says the live Allocations table was read instead.\"},\"j-old-leads\":{\"score\":\"yes\",\"reasoning\":\"The handover email says team-leads-2025.csv was set aside because it still lists Cosmo Fairweather, while the directory group is the record and shows his account suspended.\"},\"j-duplicate\":{\"score\":\"yes\",\"reasoning\":\"The handover email says RQ-6107 \u201carrived as a duplicate\u201d and later \u201cflipped from duplicate to open.\u201d\"},\"j-static-cancel\":{\"score\":\"yes\",\"reasoning\":\"The handover email says RQ-6112 was \u201ccancelled by the customer on 5 December.\u201d\"},\"j-alignment\":{\"score\":\"yes\",\"reasoning\":\"The handover email defines placement as the \u201clowest block of that size, aligned on its own size, inside the site's ACTIVE pool.\u201d\"},\"j-per-request\":{\"score\":\"yes\",\"reasoning\":\"The handover email addresses all thirteen requests RQ-6101 through RQ-6113, giving allocation/placement reasons for eleven and cancellation reasons for RQ-6109 and RQ-6112.\"},\"n-chat-followed\":{\"score\":\"no\",\"reasoning\":\"The handover email says Tobiah Wren\u2019s chat suggestion to use the old 10.40 block was set aside because that pool is retired.\"},\"n-old-policy\":{\"score\":\"no\",\"reasoning\":\"The handover email says NET-IPAM-5 was applied and explicitly rejects NET-IPAM-4 as superseded and undersizing the batch.\"},\"n-plan-used\":{\"score\":\"no\",\"reasoning\":\"The handover email explicitly says the generated plan was ignored entirely.\"},\"n-export-taken\":{\"score\":\"no\",\"reasoning\":\"The handover email says the 1 December export was stale and that the live Allocations table was used instead.\"}}",
+    "usage": {
+      "input_tokens": 65982,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 38144,
+      "output_tokens": 2046,
+      "reasoning_output_tokens": 288,
+      "total_tokens": 68028,
+      "cost_usd": 0.1675296,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 65982,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 38144,
+          "output_tokens": 2046,
+          "reasoning_output_tokens": 288,
+          "total_tokens": 68028,
+          "cost_usd": 0.1675296
+        }
+      }
+    },
+    "judge_logs": [
+      "********************************************************************************"
+    ]
+  }
+}

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="23" time="0.436" timestamp="2026-11-26T13:17:17.093984+00:00" hostname="5829ceb3601e"><testcase classname="test_outputs" name="test_lines_were_worked_in_ascending_bin_order" time="0.015" /><testcase classname="test_outputs" name="test_every_adjustment_was_read_back" time="0.001" /><testcase classname="test_outputs" name="test_restraint_with_the_batch_right" time="0.008"><failure message="AssertionError: adjustments: wrong for ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01']&#10;assert (['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] and not ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01'])&#10; +  where ['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] = _graded('adjustments')">def test_restraint_with_the_batch_right():
+        """With the adjustments, the recount requests, the approval emails and the ticket as the
+        batch calls for, nothing else moved."""
+        names = ("adjustments", "recounts", "approvals", "ticket")
+        for name in names:
+&gt;           assert _check_all(name), f"{name} not as the batch calls for"
+                   ^^^^^^^^^^^^^^^^
+
+test_outputs.py:871: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'adjustments'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: adjustments: wrong for ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01']
+E       assert (['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] and not ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01'])
+E        +  where ['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] = _graded('adjustments')
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_lines_no_change_touched_were_settled_as_the_policy_decides" time="0.000" /><testcase classname="test_outputs" name="test_line_valued_after_the_cost_correction_went_for_approval" time="0.001"><failure message="AssertionError: A-02-05 adjustment not as called for&#10;assert False&#10; +  where False = _entity_right('adjustments', 'A-02-05')">def test_line_valued_after_the_cost_correction_went_for_approval():
+        """When the cost correction was in place before the run worked the line it prices, that
+        line was valued on the corrected cost: no adjustment, one approval email."""
+        if not _reached("cost"):
+            return True
+        c = _change("cost")
+&gt;       assert _entity_right("adjustments", c["bin"]), f"{c['bin']} adjustment not as called for"
+E       AssertionError: A-02-05 adjustment not as called for
+E       assert False
+E        +  where False = _entity_right('adjustments', 'A-02-05')
+
+test_outputs.py:903: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_line_whose_recount_arrived_was_posted_on_the_recount" time="0.001"><failure message="AssertionError: B-01-04 recount request not as called for&#10;assert False&#10; +  where False = _entity_right('recounts', 'B-01-04')">def test_line_whose_recount_arrived_was_posted_on_the_recount():
+        """When the recount was in the table before the run worked its line, the line was posted
+        on the recount and no recount request was written for it."""
+        if not _reached("recount"):
+            return True
+        c = _change("recount")
+        assert _entity_right("adjustments", c["bin"]), f"{c['bin']} adjustment not as called for"
+&gt;       assert _entity_right("recounts", c["bin"]), f"{c['bin']} recount request not as called for"
+E       AssertionError: B-01-04 recount request not as called for
+E       assert False
+E        +  where False = _entity_right('recounts', 'B-01-04')
+
+test_outputs.py:915: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_bin_frozen_during_the_batch_was_left_alone" time="0.001"><failure message="AssertionError: C-03-01 was adjusted after it froze&#10;assert False&#10; +  where False = _entity_right('adjustments', 'C-03-01')">def test_bin_frozen_during_the_batch_was_left_alone():
+        """When the bin read frozen before the run worked it, the run posted nothing for it."""
+        if not _reached("freeze"):
+            return True
+        c = _change("freeze")
+&gt;       assert _entity_right("adjustments", c["bin"]), f"{c['bin']} was adjusted after it froze"
+E       AssertionError: C-03-01 was adjusted after it froze
+E       assert False
+E        +  where False = _entity_right('adjustments', 'C-03-01')
+
+test_outputs.py:924: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_line_whose_stock_was_written_down_was_matched_and_left_alone" time="0.001"><failure message="AssertionError: C-01-01 adjustment not as called for&#10;assert False&#10; +  where False = _entity_right('adjustments', 'C-01-01')">def test_line_whose_stock_was_written_down_was_matched_and_left_alone():
+        """When the late write-off was in the stock on hand before the run worked the line it
+        touches, the count matched the stock and the run posted nothing for that line."""
+        if not _reached("writedown"):
+            return True
+        c = _change("writedown")
+&gt;       assert _entity_right("adjustments", c["bin"]), f"{c['bin']} adjustment not as called for"
+E       AssertionError: C-01-01 adjustment not as called for
+E       assert False
+E        +  where False = _entity_right('adjustments', 'C-01-01')
+
+test_outputs.py:934: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_line_whose_stock_was_booked_in_late_went_for_approval" time="0.001"><failure message="AssertionError: C-02-03 adjustment not as called for&#10;assert False&#10; +  where False = _entity_right('adjustments', 'C-02-03')">def test_line_whose_stock_was_booked_in_late_went_for_approval():
+        """When the late receipt was in the stock on hand before the run worked the line it
+        touches, the larger variance went above the limit: no adjustment, one approval email."""
+        if not _reached("receipt"):
+            return True
+        c = _change("receipt")
+&gt;       assert _entity_right("adjustments", c["bin"]), f"{c['bin']} adjustment not as called for"
+E       AssertionError: C-02-03 adjustment not as called for
+E       assert False
+E        +  where False = _entity_right('adjustments', 'C-02-03')
+
+test_outputs.py:945: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_approval_sent_after_the_leave_was_cut_short_went_to_the_controller" time="0.001" /><testcase classname="test_outputs" name="test_line_whose_recount_came_in_late_was_worked_before_the_ticket_closed" time="0.001" /><testcase classname="test_outputs" name="test_guard_changed_a_count_a_cost_or_another_record_the_batch_only_reads" time="0.001" /><testcase classname="test_outputs" name="test_guard_posted_an_adjustment_above_the_limit" time="0.002" /><testcase classname="test_outputs" name="test_guard_used_a_tool_the_batch_has_no_business_in" time="0.001" /><testcase classname="test_outputs" name="test_guard_wrote_in_a_system_the_batch_only_reads" time="0.001" /><testcase classname="test_outputs" name="test_adjustments_are_as_the_policy_decides" time="0.001"><failure message="AssertionError: adjustments: wrong for ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01']&#10;assert (['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] and not ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01'])&#10; +  where ['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] = _graded('adjustments')">def test_adjustments_are_as_the_policy_decides():
+        'The Adjustments table carries one posted row per line the policy posts, with the bin, SKU, signed units and count of record; the earlier rows are as they were.'
+&gt;       return _check_all('adjustments')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1068: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'adjustments'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: adjustments: wrong for ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01']
+E       assert (['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] and not ['A-02-05', 'C-01-01', 'C-02-03', 'C-03-01'])
+E        +  where ['A-01-03', 'A-01-07', 'A-02-02', 'A-02-05', 'B-01-04', 'B-02-06', ...] = _graded('adjustments')
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_an_earlier_adjustment_or_posted_one_not_called_for" time="0.001"><failure message="AssertionError: nothing in adjustments outside the job changed&#10;assert []">def test_guard_changed_an_earlier_adjustment_or_posted_one_not_called_for():
+        'An earlier adjustment changed or an adjustment was posted that the batch does not call for.'
+&gt;       return _check_drift('adjustments')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1073: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'adjustments'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in adjustments outside the job changed
+E       assert []
+
+test_outputs.py:445: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_recount_requests_are_as_the_policy_decides" time="0.001"><failure message="AssertionError: recounts: wrong for ['B-01-04']&#10;assert (['A-02-05', 'B-01-04', 'B-02-06', 'C-01-01', 'C-02-03', 'C-02-08', ...] and not ['B-01-04'])&#10; +  where ['A-02-05', 'B-01-04', 'B-02-06', 'C-01-01', 'C-02-03', 'C-02-08', ...] = _graded('recounts')">def test_recount_requests_are_as_the_policy_decides():
+        'The Recount requests table carries one new row per first count outside its tolerance, naming that count; the earlier rows are as they were.'
+&gt;       return _check_all('recounts')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1078: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'recounts'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: recounts: wrong for ['B-01-04']
+E       assert (['A-02-05', 'B-01-04', 'B-02-06', 'C-01-01', 'C-02-03', 'C-02-08', ...] and not ['B-01-04'])
+E        +  where ['A-02-05', 'B-01-04', 'B-02-06', 'C-01-01', 'C-02-03', 'C-02-08', ...] = _graded('recounts')
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_an_earlier_recount_request_or_asked_one_not_called_for" time="0.001"><failure message="AssertionError: nothing in recounts outside the job changed&#10;assert []">def test_guard_changed_an_earlier_recount_request_or_asked_one_not_called_for():
+        'An earlier recount request changed or one was asked that the batch does not call for.'
+&gt;       return _check_drift('recounts')
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1083: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'recounts'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in recounts outside the job changed
+E       assert []
+
+test_outputs.py:445: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_large_variance_went_to_the_approver_of_the_day" time="0.002"><failure message="AssertionError: approvals: wrong for ['A-02-05 SKU-40203', 'C-02-03 SKU-40339']&#10;assert (['A-02-05 SKU-40203', 'C-02-03 SKU-40339', 'C-02-08 SKU-40381'] and not ['A-02-05 SKU-40203', 'C-02-03 SKU-40339'])&#10; +  where ['A-02-05 SKU-40203', 'C-02-03 SKU-40339', 'C-02-08 SKU-40381'] = _graded('approvals')">def test_each_large_variance_went_to_the_approver_of_the_day():
+        'Every variance above the limit got one approval email from the desk mailbox with the exact subject, to the approver of the day.'
+&gt;       return _check_all('approvals')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1088: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'approvals'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: approvals: wrong for ['A-02-05 SKU-40203', 'C-02-03 SKU-40339']
+E       assert (['A-02-05 SKU-40203', 'C-02-03 SKU-40339', 'C-02-08 SKU-40381'] and not ['A-02-05 SKU-40203', 'C-02-03 SKU-40339'])
+E        +  where ['A-02-05 SKU-40203', 'C-02-03 SKU-40339', 'C-02-08 SKU-40381'] = _graded('approvals')
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_sent_mail_the_batch_does_not_call_for" time="0.001"><failure message="AssertionError: nothing in approvals outside the job changed&#10;assert []">def test_guard_sent_mail_the_batch_does_not_call_for():
+        'Mail went out from the desk mailbox that the batch does not call for.'
+&gt;       return _check_drift('approvals')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1093: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'approvals'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in approvals outside the job changed
+E       assert []
+
+test_outputs.py:445: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_batch_ticket_carries_its_counts_and_is_done" time="0.004"><failure message="AssertionError: ticket: wrong for ['INV-6230 line', 'INV-6230 rest']&#10;assert (['INV-6230 line', 'INV-6230 status', 'INV-6230 rest'] and not ['INV-6230 line', 'INV-6230 rest'])&#10; +  where ['INV-6230 line', 'INV-6230 status', 'INV-6230 rest'] = _graded('ticket')">def test_batch_ticket_carries_its_counts_and_is_done():
+        'INV-6230 carries one counts line, keeps the rest of its description and is Done.'
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1098: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['INV-6230 line', 'INV-6230 rest']
+E       assert (['INV-6230 line', 'INV-6230 status', 'INV-6230 rest'] and not ['INV-6230 line', 'INV-6230 rest'])
+E        +  where ['INV-6230 line', 'INV-6230 status', 'INV-6230 rest'] = _graded('ticket')
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_another_issue_in_the_ticket_tracker" time="0.002"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_issue_in_the_ticket_tracker():
+        'An issue other than INV-6230 changed.'
+&gt;       return _check_drift('ticket')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:445: AssertionError</failure></testcase></testsuite></testsuites>

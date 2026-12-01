@@ -1,0 +1,684 @@
+<!-- Source: https://docs.pytorch.org/docs/2.14/amp.html | Licence: PyTorch documentation, BSD-3-Clause | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Automatic Mixed Precision package - torch.amp — PyTorch 2.14 documentation</title></head><body>
+<p>Source: https://docs.pytorch.org/docs/2.14/amp.html — PyTorch documentation, BSD-3-Clause — retrieved 2026-10-21</p>
+<h1>Automatic Mixed Precision package - torch.amp — PyTorch 2.14 documentation</h1>
+<article>
+<section>
+<h1>Automatic Mixed Precision package - torch.amp</h1>
+<p>Created On: Jun 12, 2025 | Last Updated On: Jul 11, 2026</p>
+<p><code>torch.amp</code> provides convenience methods for mixed precision,
+where some operations use the <code>torch.float32</code> (<code>float</code>) datatype and other operations
+use lower precision floating point datatype (<code>lower_precision_fp</code>): <code>torch.float16</code> (<code>half</code>) or <code>torch.bfloat16</code>. Some ops, like linear layers and convolutions,
+are much faster in <code>lower_precision_fp</code>. Other ops, like reductions, often require the dynamic
+range of <code>float32</code>. Mixed precision tries to match each op to its appropriate datatype.</p>
+<p>Ordinarily, “automatic mixed precision training” with datatype of <code>torch.float16</code> uses <code>torch.autocast</code> and
+<code>torch.amp.GradScaler</code> together, as shown in the Automatic Mixed Precision examples
+and Automatic Mixed Precision recipe.
+However, <code>torch.autocast</code> and <code>torch.GradScaler</code> are modular, and may be used separately if desired.
+As shown in the CPU example section of <code>torch.autocast</code>, “automatic mixed precision training/inference” on CPU with
+datatype of <code>torch.bfloat16</code> only uses <code>torch.autocast</code>.</p>
+<div>
+<p>Warning</p>
+<p><code>torch.cuda.amp.autocast(args...)</code> and <code>torch.cpu.amp.autocast(args...)</code> is deprecated. Please use <code>torch.amp.autocast("cuda", args...)</code> or <code>torch.amp.autocast("cpu", args...)</code> instead.
+<code>torch.cuda.amp.GradScaler(args...)</code> and <code>torch.cpu.amp.GradScaler(args...)</code> is deprecated. Please use <code>torch.amp.GradScaler("cuda", args...)</code> or <code>torch.amp.GradScaler("cpu", args...)</code> instead.</p>
+</div>
+<div>
+<p>Warning</p>
+<p>When combining AMP with <code>torch.compile</code>, note that the default
+<code>torch._functorch.config.backward_pass_autocast</code> setting is
+<code>"same_as_forward"</code>. This assumes the compiled backward runs under the same
+autocast context as the compiled forward. If you follow AMP’s recommended
+training pattern and run backward outside autocast, set
+<code>torch._functorch.config.backward_pass_autocast</code> to <code>"off"</code> for the
+compiled region. See torch.compile has different autograd semantics for details.</p>
+</div>
+<p><code>torch.autocast</code> and <code>torch.cpu.amp.autocast</code> are new in version <code>1.10</code>.</p>
+<section>
+<h2>Autocasting</h2>
+<dl>
+<dt>
+torch.amp.autocast_mode.is_autocast_available(<em>device_type</em>)[source]</dt>
+<dd><p>Return a bool indicating if autocast is available on <code>device_type</code>.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><p><strong>device_type</strong> (<em>str</em>) – Device type to use. Possible values are: ‘cuda’, ‘cpu’, ‘mtia’, ‘maia’, ‘xpu’, and so on.
+The type is the same as the <cite>type</cite> attribute of a <code>torch.device</code>.
+Thus, you may obtain the device type of a tensor using <cite>Tensor.device.type</cite>.</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.autocast(<em>device_type</em>, <em>dtype=None</em>, <em>enabled=True</em>, <em>cache_enabled=None</em>)[source]</dt>
+<dd><p>Instances of <code>autocast</code> serve as context managers or decorators that
+allow regions of your script to run in mixed precision.</p>
+<p>In these regions, ops run in an op-specific dtype chosen by autocast
+to improve performance while maintaining accuracy.
+See the Autocast Op Reference for details.</p>
+<p>When entering an autocast-enabled region, Tensors may be any type.
+You should not call <code>half()</code> or <code>bfloat16()</code> on your model(s) or inputs when using autocasting.</p>
+<p><code>autocast</code> should wrap only the forward pass(es) of your network, including the loss
+computation(s).  Backward passes under autocast are not recommended.
+Backward ops run in the same type that autocast used for corresponding forward ops.</p>
+<p>Example for CUDA Devices:</p>
+<div><div><pre># Creates model and optimizer in default precision
+model = Net().cuda()
+optimizer = optim.SGD(model.parameters(), ...)
+for input, target in data:
+    optimizer.zero_grad()
+    # Enables autocasting for the forward pass (model + loss)
+    with torch.autocast(device_type="cuda"):
+        output = model(input)
+        loss = loss_fn(output, target)
+    # Exits the context manager before backward()
+    loss.backward()
+    optimizer.step()
+</pre></div>
+</div>
+<p>See the Automatic Mixed Precision examples for usage (along with gradient scaling)
+in more complex scenarios (e.g., gradient penalty, multiple models/losses, custom autograd functions).</p>
+<p><code>autocast</code> can also be used as a decorator, e.g., on the <code>forward</code> method of your model:</p>
+<div><div><pre>class AutocastModel(nn.Module):
+    ...
+    @torch.autocast(device_type="cuda")
+    def forward(self, input): ...
+</pre></div>
+</div>
+<p>Floating-point Tensors produced in an autocast-enabled region may be <code>float16</code>.
+After returning to an autocast-disabled region, using them with floating-point
+Tensors of different dtypes may cause type mismatch errors.  If so, cast the Tensor(s)
+produced in the autocast region back to <code>float32</code> (or other dtype if desired).
+If a Tensor from the autocast region is already <code>float32</code>, the cast is a no-op,
+and incurs no additional overhead.
+CUDA Example:</p>
+<div><div><pre># Creates some tensors in default dtype (here assumed to be float32)
+a_float32 = torch.rand((8, 8), device="cuda")
+b_float32 = torch.rand((8, 8), device="cuda")
+c_float32 = torch.rand((8, 8), device="cuda")
+d_float32 = torch.rand((8, 8), device="cuda")
+with torch.autocast(device_type="cuda"):
+    # torch.mm is on autocast's list of ops that should run in float16.
+    # Inputs are float32, but the op runs in float16 and produces float16 output.
+    # No manual casts are required.
+    e_float16 = torch.mm(a_float32, b_float32)
+    # Also handles mixed input types
+    f_float16 = torch.mm(d_float32, e_float16)
+# After exiting autocast, calls f_float16.float() to use with d_float32
+g_float32 = torch.mm(d_float32, f_float16.float())
+</pre></div>
+</div>
+<p>CPU Training Example:</p>
+<div><div><pre># Creates model and optimizer in default precision
+model = Net()
+optimizer = optim.SGD(model.parameters(), ...)
+for epoch in epochs:
+    for input, target in data:
+        optimizer.zero_grad()
+        # Runs the forward pass with autocasting.
+        with torch.autocast(device_type="cpu", dtype=torch.bfloat16):
+            output = model(input)
+            loss = loss_fn(output, target)
+        loss.backward()
+        optimizer.step()
+</pre></div>
+</div>
+<p>CPU Inference Example:</p>
+<div><div><pre># Creates model in default precision
+model = Net().eval()
+with torch.autocast(device_type="cpu", dtype=torch.bfloat16):
+    for input in data:
+        # Runs the forward pass with autocasting.
+        output = model(input)
+</pre></div>
+</div>
+<p>CPU Inference Example with Jit Trace:</p>
+<div><div><pre>class TestModel(nn.Module):
+    def __init__(self, input_size, num_classes):
+        super().__init__()
+        self.fc1 = nn.Linear(input_size, num_classes)
+    def forward(self, x):
+        return self.fc1(x)
+input_size = 2
+num_classes = 2
+model = TestModel(input_size, num_classes).eval()
+# For now, we suggest to disable the Jit Autocast Pass,
+# As the issue: https://github.com/pytorch/pytorch/issues/75956
+torch._C._jit_set_autocast_mode(False)
+with torch.cpu.amp.autocast(cache_enabled=False):
+    model = torch.jit.trace(model, torch.randn(1, input_size))
+model = torch.jit.freeze(model)
+# Models Run
+for _ in range(3):
+    model(torch.randn(1, input_size))
+</pre></div>
+</div>
+<p>Type mismatch errors <em>in</em> an autocast-enabled region are a bug; if this is what you observe,
+please file an issue.</p>
+<p><code>autocast(enabled=False)</code> subregions can be nested in autocast-enabled regions.
+Locally disabling autocast can be useful, for example, if you want to force a subregion
+to run in a particular <code>dtype</code>.  Disabling autocast gives you explicit control over
+the execution type.  In the subregion, inputs from the surrounding region
+should be cast to <code>dtype</code> before use:</p>
+<div><div><pre># Creates some tensors in default dtype (here assumed to be float32)
+a_float32 = torch.rand((8, 8), device="cuda")
+b_float32 = torch.rand((8, 8), device="cuda")
+c_float32 = torch.rand((8, 8), device="cuda")
+d_float32 = torch.rand((8, 8), device="cuda")
+with torch.autocast(device_type="cuda"):
+    e_float16 = torch.mm(a_float32, b_float32)
+    with torch.autocast(device_type="cuda", enabled=False):
+        # Calls e_float16.float() to ensure float32 execution
+        # (necessary because e_float16 was created in an autocasted region)
+        f_float32 = torch.mm(c_float32, e_float16.float())
+    # No manual casts are required when re-entering the autocast-enabled region.
+    # torch.mm again runs in float16 and produces float16 output, regardless of input types.
+    g_float16 = torch.mm(d_float32, f_float32)
+</pre></div>
+</div>
+<p>The autocast state is thread-local.  If you want it enabled in a new thread, the context manager or decorator
+must be invoked in that thread.  This affects <code>torch.nn.DataParallel</code> and
+<code>torch.nn.parallel.DistributedDataParallel</code> when used with more than one GPU per process
+(see Working with Multiple GPUs).</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>device_type</strong> (<em>str</em><em>, </em><em>required</em>) – Device type to use. Possible values are: ‘cuda’, ‘cpu’, ‘mtia’, ‘maia’, ‘xpu’, and ‘hpu’.
+The type is the same as the <cite>type</cite> attribute of a <code>torch.device</code>.
+Thus, you may obtain the device type of a tensor using <cite>Tensor.device.type</cite>.</p></li>
+<li><p><strong>enabled</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether autocasting should be enabled in the region.
+Default: <code>True</code></p></li>
+<li><p><strong>dtype</strong> (<em>torch_dtype</em><em>, </em><em>optional</em>) – Data type for ops run in autocast. It uses the default value
+(<code>torch.float16</code> for CUDA and <code>torch.bfloat16</code> for CPU), given by
+<code>get_autocast_dtype()</code>, if <code>dtype</code> is <code>None</code>.
+Default: <code>None</code></p></li>
+<li><p><strong>cache_enabled</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether the weight cache inside autocast should be enabled.
+Default: <code>True</code></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.amp.custom_fwd(<em>fwd=None</em>, <em>*</em>, <em>device_type</em>, <em>cast_inputs=None</em>)[source]</dt>
+<dd><p>Create a helper decorator for <code>forward</code> methods of custom autograd functions.</p>
+<p>Autograd functions are subclasses of <code>torch.autograd.Function</code>.
+See the example page for more detail.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>device_type</strong> (<em>str</em>) – Device type to use. ‘cuda’, ‘cpu’, ‘mtia’, ‘maia’, ‘xpu’ and so on.
+The type is the same as the <cite>type</cite> attribute of a <code>torch.device</code>.
+Thus, you may obtain the device type of a tensor using <cite>Tensor.device.type</cite>.</p></li>
+<li><p><strong>cast_inputs</strong> (<code>torch.dtype</code> or None, optional, default=None) – If not <code>None</code>,
+when <code>forward</code> runs in an autocast-enabled region, casts incoming
+floating-point Tensors to the target dtype (non-floating-point Tensors are not affected),
+then executes <code>forward</code> with autocast disabled.
+If <code>None</code>, <code>forward</code>’s internal ops execute with the current autocast state.</p></li>
+</ul>
+</dd>
+</dl>
+<div>
+<p>Note</p>
+<p>If the decorated <code>forward</code> is called outside an autocast-enabled region,
+<code>custom_fwd</code> is a no-op and <code>cast_inputs</code> has no effect.</p>
+</div>
+</dd></dl>
+<dl>
+<dt>
+torch.amp.custom_bwd(<em>bwd=None</em>, <em>*</em>, <em>device_type</em>)[source]</dt>
+<dd><p>Create a helper decorator for backward methods of custom autograd functions.</p>
+<p>Autograd functions are subclasses of <code>torch.autograd.Function</code>.
+Ensures that <code>backward</code> executes with the same autocast state as <code>forward</code>.
+See the example page for more detail.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><p><strong>device_type</strong> (<em>str</em>) – Device type to use. ‘cuda’, ‘cpu’, ‘mtia’, ‘maia’, ‘xpu’ and so on.
+The type is the same as the <cite>type</cite> attribute of a <code>torch.device</code>.
+Thus, you may obtain the device type of a tensor using <cite>Tensor.device.type</cite>.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.cuda.amp.autocast(<em>enabled=True</em>, <em>dtype=torch.float16</em>, <em>cache_enabled=True</em>)[source]</dt>
+<dd><p>See <code>torch.autocast</code>.</p>
+<p><code>torch.cuda.amp.autocast(args...)</code> is deprecated. Please use <code>torch.amp.autocast("cuda", args...)</code> instead.</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.cuda.amp.custom_fwd(<em>fwd=None</em>, <em>*</em>, <em>cast_inputs=None</em>)[source]</dt>
+<dd><p><code>torch.cuda.amp.custom_fwd(args...)</code> is deprecated. Please use
+<code>torch.amp.custom_fwd(args..., device_type='cuda')</code> instead.</p>
+</dd></dl>
+<dl>
+<dt>
+torch.cuda.amp.custom_bwd(<em>bwd</em>)[source]</dt>
+<dd><p><code>torch.cuda.amp.custom_bwd(args...)</code> is deprecated. Please use
+<code>torch.amp.custom_bwd(args..., device_type='cuda')</code> instead.</p>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.cpu.amp.autocast(<em>enabled=True</em>, <em>dtype=torch.bfloat16</em>, <em>cache_enabled=True</em>)[source]</dt>
+<dd><p>See <code>torch.autocast</code>.
+<code>torch.cpu.amp.autocast(args...)</code> is deprecated. Please use <code>torch.amp.autocast("cpu", args...)</code> instead.</p>
+<dl>
+</dl>
+</dd></dl>
+</section>
+<section>
+<h2>Gradient Scaling</h2>
+<p>If the forward pass for a particular op has <code>float16</code> inputs, the backward pass for
+that op will produce <code>float16</code> gradients.
+Gradient values with small magnitudes may not be representable in <code>float16</code>.
+These values will flush to zero (“underflow”), so the update for the corresponding parameters will be lost.</p>
+<p>To prevent underflow, “gradient scaling” multiplies the network’s loss(es) by a scale factor and
+invokes a backward pass on the scaled loss(es). Gradients flowing backward through the network are
+then scaled by the same factor. In other words, gradient values have a larger magnitude,
+so they don’t flush to zero.</p>
+<p>Each parameter’s gradient (<code>.grad</code> attribute) should be unscaled before the optimizer
+updates the parameters, so the scale factor does not interfere with the learning rate.</p>
+<div>
+<p>Note</p>
+<p>AMP/fp16 may not work for every model! For example, most bf16-pretrained models cannot operate in
+the fp16 numerical range of max 65504 and will cause gradients to overflow instead of underflow. In
+this case, the scale factor may decrease under 1 as an attempt to bring gradients to a number
+representable in the fp16 dynamic range. While one may expect the scale to always be above 1, our
+GradScaler does NOT make this guarantee to maintain performance. If you encounter NaNs in your loss
+or gradients when running with AMP/fp16, verify your model is compatible.</p>
+</div>
+<dl>
+<dt>
+<em>class </em>torch.cuda.amp.GradScaler(<em>init_scale=65536.0</em>, <em>growth_factor=2.0</em>, <em>backoff_factor=0.5</em>, <em>growth_interval=2000</em>, <em>enabled=True</em>)[source]</dt>
+<dd><p>See <code>torch.amp.GradScaler</code>.
+<code>torch.cuda.amp.GradScaler(args...)</code> is deprecated. Please use <code>torch.amp.GradScaler("cuda", args...)</code> instead.</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.cpu.amp.GradScaler(<em>init_scale=65536.0</em>, <em>growth_factor=2.0</em>, <em>backoff_factor=0.5</em>, <em>growth_interval=2000</em>, <em>enabled=True</em>)[source]</dt>
+<dd><p>See <code>torch.amp.GradScaler</code>.
+<code>torch.cpu.amp.GradScaler(args...)</code> is deprecated. Please use <code>torch.amp.GradScaler("cpu", args...)</code> instead.</p>
+<dl>
+</dl>
+</dd></dl>
+</section>
+<section>
+<h2>Autocast Op Reference</h2>
+<section>
+<h3>Op Eligibility</h3>
+<p>Ops that run in <code>float64</code> or non-floating-point dtypes are not eligible, and will
+run in these types whether or not autocast is enabled.</p>
+<p>Only out-of-place ops and Tensor methods are eligible.
+In-place variants and calls that explicitly supply an <code>out=...</code> Tensor
+are allowed in autocast-enabled regions, but won’t go through autocasting.
+For example, in an autocast-enabled region <code>a.addmm(b, c)</code> can autocast,
+but <code>a.addmm_(b, c)</code> and <code>a.addmm(b, c, out=d)</code> cannot.
+For best performance and stability, prefer out-of-place ops in autocast-enabled
+regions.</p>
+<p>Ops called with an explicit <code>dtype=...</code> argument are not eligible,
+and will produce output that respects the <code>dtype</code> argument.</p>
+</section>
+<section>
+<h3>CUDA Op-Specific Behavior</h3>
+<p>The following lists describe the behavior of eligible ops in autocast-enabled regions.
+These ops always go through autocasting whether they are invoked as part of a <code>torch.nn.Module</code>,
+as a function, or as a <code>torch.Tensor</code> method. If functions are exposed in multiple namespaces,
+they go through autocasting regardless of the namespace.</p>
+<p>Ops not listed below do not go through autocasting. They run in the type
+defined by their inputs. However, autocasting may still change the type
+in which unlisted ops run if they’re downstream from autocasted ops.</p>
+<p>If an op is unlisted, we assume it’s numerically stable in <code>float16</code>.
+If you believe an unlisted op is numerically unstable in <code>float16</code>,
+please file an issue.</p>
+<section>
+<h4>CUDA Ops that can autocast to <code>float16</code></h4>
+<p><code>__matmul__</code>,
+<code>addbmm</code>,
+<code>addmm</code>,
+<code>addmv</code>,
+<code>addr</code>,
+<code>baddbmm</code>,
+<code>bmm</code>,
+<code>chain_matmul</code>,
+<code>multi_dot</code>,
+<code>conv1d</code>,
+<code>conv2d</code>,
+<code>conv3d</code>,
+<code>conv_transpose1d</code>,
+<code>conv_transpose2d</code>,
+<code>conv_transpose3d</code>,
+<code>GRUCell</code>,
+<code>linear</code>,
+<code>LSTMCell</code>,
+<code>matmul</code>,
+<code>mm</code>,
+<code>mv</code>,
+<code>prelu</code>,
+<code>RNNCell</code></p>
+</section>
+<section>
+<h4>CUDA Ops that can autocast to <code>float32</code></h4>
+<p><code>__pow__</code>,
+<code>__rdiv__</code>,
+<code>__rpow__</code>,
+<code>__rtruediv__</code>,
+<code>acos</code>,
+<code>asin</code>,
+<code>binary_cross_entropy_with_logits</code>,
+<code>cosh</code>,
+<code>cosine_embedding_loss</code>,
+<code>cdist</code>,
+<code>cosine_similarity</code>,
+<code>cross_entropy</code>,
+<code>cumprod</code>,
+<code>cumsum</code>,
+<code>dist</code>,
+<code>erfinv</code>,
+<code>exp</code>,
+<code>expm1</code>,
+<code>group_norm</code>,
+<code>hinge_embedding_loss</code>,
+<code>kl_div</code>,
+<code>l1_loss</code>,
+<code>layer_norm</code>,
+<code>log</code>,
+<code>log_softmax</code>,
+<code>log10</code>,
+<code>log1p</code>,
+<code>log2</code>,
+<code>margin_ranking_loss</code>,
+<code>mse_loss</code>,
+<code>multilabel_margin_loss</code>,
+<code>multi_margin_loss</code>,
+<code>nll_loss</code>,
+<code>norm</code>,
+<code>normalize</code>,
+<code>pdist</code>,
+<code>poisson_nll_loss</code>,
+<code>pow</code>,
+<code>prod</code>,
+<code>reciprocal</code>,
+<code>rsqrt</code>,
+<code>sinh</code>,
+<code>smooth_l1_loss</code>,
+<code>soft_margin_loss</code>,
+<code>softmax</code>,
+<code>softmin</code>,
+<code>softplus</code>,
+<code>sum</code>,
+<code>renorm</code>,
+<code>tan</code>,
+<code>triplet_margin_loss</code></p>
+</section>
+<section>
+<h4>CUDA Ops that promote to the widest input type</h4>
+<p>These ops don’t require a particular dtype for stability, but take multiple inputs
+and require that the inputs’ dtypes match. If all of the inputs are
+<code>float16</code>, the op runs in <code>float16</code>. If any of the inputs is <code>float32</code>,
+autocast casts all inputs to <code>float32</code> and runs the op in <code>float32</code>.</p>
+<p><code>addcdiv</code>,
+<code>addcmul</code>,
+<code>atan2</code>,
+<code>bilinear</code>,
+<code>cross</code>,
+<code>dot</code>,
+<code>grid_sample</code>,
+<code>index_put</code>,
+<code>scatter_add</code>,
+<code>tensordot</code></p>
+<p>Some ops not listed here (e.g., binary ops like <code>add</code>) natively promote
+inputs without autocasting’s intervention. If inputs are a mixture of <code>float16</code>
+and <code>float32</code>, these ops run in <code>float32</code> and produce <code>float32</code> output,
+regardless of whether autocast is enabled.</p>
+</section>
+<section>
+<h4>Prefer <code>binary_cross_entropy_with_logits</code> over <code>binary_cross_entropy</code></h4>
+<p>The backward passes of <code>torch.nn.functional.binary_cross_entropy()</code> (and <code>torch.nn.BCELoss</code>, which wraps it)
+can produce gradients that aren’t representable in <code>float16</code>. In autocast-enabled regions, the forward input
+may be <code>float16</code>, which means the backward gradient must be representable in <code>float16</code> (autocasting <code>float16</code>
+forward inputs to <code>float32</code> doesn’t help, because that cast must be reversed in backward).
+Therefore, <code>binary_cross_entropy</code> and <code>BCELoss</code> raise an error in autocast-enabled regions.</p>
+<p>Many models use a sigmoid layer right before the binary cross entropy layer.
+In this case, combine the two layers using <code>torch.nn.functional.binary_cross_entropy_with_logits()</code>
+or <code>torch.nn.BCEWithLogitsLoss</code>. <code>binary_cross_entropy_with_logits</code> and <code>BCEWithLogits</code>
+are safe to autocast.</p>
+</section>
+</section>
+<section>
+<h3>XPU Op-Specific Behavior (Experimental)</h3>
+<p>The following lists describe the behavior of eligible ops in autocast-enabled regions.
+These ops always go through autocasting whether they are invoked as part of a <code>torch.nn.Module</code>,
+as a function, or as a <code>torch.Tensor</code> method. If functions are exposed in multiple namespaces,
+they go through autocasting regardless of the namespace.</p>
+<p>Ops not listed below do not go through autocasting. They run in the type
+defined by their inputs. However, autocasting may still change the type
+in which unlisted ops run if they’re downstream from autocasted ops.</p>
+<p>If an op is unlisted, we assume it’s numerically stable in <code>float16</code>.
+If you believe an unlisted op is numerically unstable in <code>float16</code>,
+please file an issue.</p>
+<section>
+<h4>XPU Ops that can autocast to <code>float16</code></h4>
+<p><code>addbmm</code>,
+<code>addmm</code>,
+<code>addmv</code>,
+<code>addr</code>,
+<code>baddbmm</code>,
+<code>bmm</code>,
+<code>chain_matmul</code>,
+<code>multi_dot</code>,
+<code>conv1d</code>,
+<code>conv2d</code>,
+<code>conv3d</code>,
+<code>conv_transpose1d</code>,
+<code>conv_transpose2d</code>,
+<code>conv_transpose3d</code>,
+<code>GRUCell</code>,
+<code>linear</code>,
+<code>LSTMCell</code>,
+<code>matmul</code>,
+<code>mm</code>,
+<code>mv</code>,
+<code>RNNCell</code></p>
+</section>
+<section>
+<h4>XPU Ops that can autocast to <code>float32</code></h4>
+<p><code>__pow__</code>,
+<code>__rdiv__</code>,
+<code>__rpow__</code>,
+<code>__rtruediv__</code>,
+<code>binary_cross_entropy_with_logits</code>,
+<code>cosine_embedding_loss</code>,
+<code>cosine_similarity</code>,
+<code>cumsum</code>,
+<code>dist</code>,
+<code>exp</code>,
+<code>group_norm</code>,
+<code>hinge_embedding_loss</code>,
+<code>kl_div</code>,
+<code>l1_loss</code>,
+<code>layer_norm</code>,
+<code>log</code>,
+<code>log_softmax</code>,
+<code>margin_ranking_loss</code>,
+<code>nll_loss</code>,
+<code>normalize</code>,
+<code>poisson_nll_loss</code>,
+<code>pow</code>,
+<code>reciprocal</code>,
+<code>rsqrt</code>,
+<code>soft_margin_loss</code>,
+<code>softmax</code>,
+<code>softmin</code>,
+<code>sum</code>,
+<code>triplet_margin_loss</code></p>
+</section>
+<section>
+<h4>XPU Ops that promote to the widest input type</h4>
+<p>These ops don’t require a particular dtype for stability, but take multiple inputs
+and require that the inputs’ dtypes match. If all of the inputs are
+<code>float16</code>, the op runs in <code>float16</code>. If any of the inputs is <code>float32</code>,
+autocast casts all inputs to <code>float32</code> and runs the op in <code>float32</code>.</p>
+<p><code>bilinear</code>,
+<code>cross</code>,
+<code>grid_sample</code>,
+<code>index_put</code>,
+<code>scatter_add</code>,
+<code>tensordot</code></p>
+<p>Some ops not listed here (e.g., binary ops like <code>add</code>) natively promote
+inputs without autocasting’s intervention. If inputs are a mixture of <code>float16</code>
+and <code>float32</code>, these ops run in <code>float32</code> and produce <code>float32</code> output,
+regardless of whether autocast is enabled.</p>
+</section>
+</section>
+<section>
+<h3>CPU Op-Specific Behavior</h3>
+<p>The following lists describe the behavior of eligible ops in autocast-enabled regions.
+These ops always go through autocasting whether they are invoked as part of a <code>torch.nn.Module</code>,
+as a function, or as a <code>torch.Tensor</code> method. If functions are exposed in multiple namespaces,
+they go through autocasting regardless of the namespace.</p>
+<p>Ops not listed below do not go through autocasting. They run in the type
+defined by their inputs. However, autocasting may still change the type
+in which unlisted ops run if they’re downstream from autocasted ops.</p>
+<p>If an op is unlisted, we assume it’s numerically stable in <code>bfloat16</code>.
+If you believe an unlisted op is numerically unstable in <code>bfloat16</code>,
+please file an issue. <code>float16</code> shares the lists of <code>bfloat16</code>.</p>
+<section>
+<h4>CPU Ops that can autocast to <code>bfloat16</code></h4>
+<p><code>conv1d</code>,
+<code>conv2d</code>,
+<code>conv3d</code>,
+<code>bmm</code>,
+<code>mm</code>,
+<code>linalg_vecdot</code>,
+<code>baddbmm</code>,
+<code>addmm</code>,
+<code>addbmm</code>,
+<code>linear</code>,
+<code>matmul</code>,
+<code>_convolution</code>,
+<code>conv_tbc</code>,
+<code>mkldnn_rnn_layer</code>,
+<code>conv_transpose1d</code>,
+<code>conv_transpose2d</code>,
+<code>conv_transpose3d</code>,
+<code>prelu</code>,
+<code>scaled_dot_product_attention</code>,
+<code>_native_multi_head_attention</code></p>
+</section>
+<section>
+<h4>CPU Ops that can autocast to <code>float32</code></h4>
+<p><code>avg_pool3d</code>,
+<code>binary_cross_entropy</code>,
+<code>grid_sampler</code>,
+<code>grid_sampler_2d</code>,
+<code>_grid_sampler_2d_cpu_fallback</code>,
+<code>grid_sampler_3d</code>,
+<code>polar</code>,
+<code>prod</code>,
+<code>quantile</code>,
+<code>nanquantile</code>,
+<code>stft</code>,
+<code>cdist</code>,
+<code>trace</code>,
+<code>view_as_complex</code>,
+<code>cholesky_inverse</code>,
+<code>cholesky_solve</code>,
+<code>inverse</code>,
+<code>lu_solve</code>,
+<code>orgqr</code>,
+<code>inverse</code>,
+<code>ormqr</code>,
+<code>pinverse</code>,
+<code>max_pool3d</code>,
+<code>max_unpool2d</code>,
+<code>max_unpool3d</code>,
+<code>adaptive_avg_pool3d</code>,
+<code>reflection_pad1d</code>,
+<code>reflection_pad2d</code>,
+<code>replication_pad1d</code>,
+<code>replication_pad2d</code>,
+<code>replication_pad3d</code>,
+<code>mse_loss</code>,
+<code>cosine_embedding_loss</code>,
+<code>nll_loss</code>,
+<code>nll_loss2d</code>,
+<code>hinge_embedding_loss</code>,
+<code>poisson_nll_loss</code>,
+<code>cross_entropy_loss</code>,
+<code>l1_loss</code>,
+<code>huber_loss</code>,
+<code>margin_ranking_loss</code>,
+<code>soft_margin_loss</code>,
+<code>triplet_margin_loss</code>,
+<code>multi_margin_loss</code>,
+<code>ctc_loss</code>,
+<code>kl_div</code>,
+<code>multilabel_margin_loss</code>,
+<code>binary_cross_entropy_with_logits</code>,
+<code>fft_fft</code>,
+<code>fft_ifft</code>,
+<code>fft_fft2</code>,
+<code>fft_ifft2</code>,
+<code>fft_fftn</code>,
+<code>fft_ifftn</code>,
+<code>fft_rfft</code>,
+<code>fft_irfft</code>,
+<code>fft_rfft2</code>,
+<code>fft_irfft2</code>,
+<code>fft_rfftn</code>,
+<code>fft_irfftn</code>,
+<code>fft_hfft</code>,
+<code>fft_ihfft</code>,
+<code>linalg_cond</code>,
+<code>linalg_matrix_rank</code>,
+<code>linalg_solve</code>,
+<code>linalg_cholesky</code>,
+<code>linalg_svdvals</code>,
+<code>linalg_eigvals</code>,
+<code>linalg_eigvalsh</code>,
+<code>linalg_inv</code>,
+<code>linalg_householder_product</code>,
+<code>linalg_tensorinv</code>,
+<code>linalg_tensorsolve</code>,
+<code>fake_quantize_per_tensor_affine</code>,
+<code>geqrf</code>,
+<code>_lu_with_info</code>,
+<code>svd</code>,
+<code>triangular_solve</code>,
+<code>fractional_max_pool2d</code>,
+<code>fractional_max_pool3d</code>,
+<code>adaptive_max_pool3d</code>,
+<code>multilabel_margin_loss_forward</code>,
+<code>linalg_qr</code>,
+<code>linalg_cholesky_ex</code>,
+<code>linalg_svd</code>,
+<code>linalg_eig</code>,
+<code>linalg_eigh</code>,
+<code>linalg_lstsq</code>,
+<code>linalg_inv_ex</code></p>
+</section>
+<section>
+<h4>CPU Ops that promote to the widest input type</h4>
+<p>These ops don’t require a particular dtype for stability, but take multiple inputs
+and require that the inputs’ dtypes match. If all of the inputs are
+<code>bfloat16</code>, the op runs in <code>bfloat16</code>. If any of the inputs is <code>float32</code>,
+autocast casts all inputs to <code>float32</code> and runs the op in <code>float32</code>.</p>
+<p><code>cat</code>,
+<code>stack</code>,
+<code>index_copy</code></p>
+<p>Some ops not listed here (e.g., binary ops like <code>add</code>) natively promote
+inputs without autocasting’s intervention. If inputs are a mixture of <code>bfloat16</code>
+and <code>float32</code>, these ops run in <code>float32</code> and produce <code>float32</code> output,
+regardless of whether autocast is enabled.</p>
+</section>
+</section>
+</section>
+</section>
+</article>
+</body></html>

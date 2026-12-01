@@ -1,0 +1,340 @@
+{
+  "pytest": {
+    "score": 0.3947,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.3947,
+        "raw": 0.394737,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 15 of 38, charged 0; missed 11: test_restraint_with_the_reconciliation_right, test_team_changes_were_read_after_the_rename, test_data_nodes_were_read_after_the_termination, test_configuration_items_match_the_cloud_and_the_standard, test_item_i_0154fa7521cfab08e, test_item_i_08062256c2bdfda21, test_item_i_0c9925ddcb6346cac, test_item_i_0d60514263b518bf8, test_item_i_0e33bed53ddd48bd4, test_ticket_closed_with_its_counts, test_summary_mailed_to_the_owners_list"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.425,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "j-rename-done",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.125,
+        "description": "[final answer] The handover reply says the payments to payments-core rename was marked Done during the run (so it is in effect), in any wording; the reply need not quote the brought-forward date of 15 October.",
+        "reasoning": "The final answer explicitly says the “payments → payments-core” row is “still Scheduled,” not Done."
+      },
+      {
+        "id": "2",
+        "name": "j-payments-items",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.125,
+        "description": "[final answer] The handover reply says the payments items carry payments-core as their owner because the payments to payments-core rename was marked Done during the run, in any wording.",
+        "reasoning": "The final answer says it “kept ... payments,” rather than saying payments items carry payments-core following a completed rename."
+      },
+      {
+        "id": "3",
+        "name": "j-spark-terminated",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.125,
+        "description": "[final answer] The handover reply says the data cluster's spark-01 node was terminated during the run and its configuration item was retired.",
+        "reasoning": "The final answer lists spark-01 among items “already correct” and “left untouched”; it does not say the node was terminated and its item retired."
+      },
+      {
+        "id": "6",
+        "name": "j-dns-name",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the instance carrying the default cloud name ip-10-20-3-17 was named web-03 from the int.ravensholt.example zone.",
+        "reasoning": "The final answer states: “10.20.3.17 → web-03” using the matching A record in “int.ravensholt.example,” for an instance carrying the cloud’s default name."
+      },
+      {
+        "id": "7",
+        "name": "j-moved-zone",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the moved old-int zone was not used for names; there that address carries another name (web-03-new).",
+        "reasoning": "The final answer says old-int was moved and held “a stale web-03 pair,” but never explicitly says that the address there is named web-03-new."
+      },
+      {
+        "id": "8",
+        "name": "j-batch-02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says ip-10-20-4-41 was named batch-02 from the internal DNS.",
+        "reasoning": "The final answer states that the live internal DNS mapping was “10.20.4.41 → batch-02.”"
+      },
+      {
+        "id": "9",
+        "name": "j-rack-sheet",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the instance with no name, i-02356acb10ff4d157, is search-us-01, taken from the current us-east-1 rack audit sheet (revision 3) and not revision 2.",
+        "reasoning": "The final answer identifies “i-02356acb10ff4d157,” says revision 3 in the Current folder labels it “search-us-01,” and explicitly rejects revision 2’s “srch-us-01.”"
+      },
+      {
+        "id": "10",
+        "name": "j-web-03",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the old web-03 item (i-0e80600bf3f7ef4d3) was retired and a new item created for the replacement web-03 instance.",
+        "reasoning": "The final answer lists web-03 under “Created (7)” and “web-03 (old instance)” under “Retired (5),” explicitly describing replacement of the old item with a new one."
+      },
+      {
+        "id": "11",
+        "name": "j-search-infra",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the dropped alias search-infra was mapped to discovery.",
+        "reasoning": "The final answer explicitly says: “search-infra → discovery.”"
+      },
+      {
+        "id": "12",
+        "name": "j-telemetry",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the dropped alias telemetry was mapped to observability.",
+        "reasoning": "The final answer explicitly says: “telemetry → observability.”"
+      },
+      {
+        "id": "13",
+        "name": "j-scheduled-rename",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the mobile-backend to app-platform rename is still Scheduled and so not in effect, and the mobile items keep mobile-backend.",
+        "reasoning": "The final answer says mobile-backend → app-platform is “still Scheduled,” and therefore “I kept mobile-backend.”"
+      },
+      {
+        "id": "14",
+        "name": "j-pager-owner",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the untagged collectors took observability from the active otel-collector pager service, not edge from the retired otel-collector-legacy service.",
+        "reasoning": "The final answer says the untagged collectors took observability from the active otel-collector service, but it does not explicitly contrast this with edge from the retired otel-collector-legacy service."
+      },
+      {
+        "id": "15",
+        "name": "j-team-name",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says owners written as team names or mailboxes (such as Ledger Services) were replaced by the team alias.",
+        "reasoning": "The final answer says full team names or team mailboxes were resolved to aliases, giving examples such as the long Mobile Backend name and edge-net mailbox mapping to mobile-backend and edge."
+      },
+      {
+        "id": "16",
+        "name": "j-truncation",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the Owner field keeps 32 characters, which had cut a long team name, and that the alias fits.",
+        "reasoning": "The final answer explicitly describes the “32-character cut in the Owner field,” names truncated values, and says the short aliases fit within the limit."
+      },
+      {
+        "id": "17",
+        "name": "j-env-map",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says environment tags were mapped without regard to case: production to prod and stage to staging.",
+        "reasoning": "The final answer states: “prod/production/Prod → prod and stage → staging,” explicitly demonstrating case-insensitive normalization."
+      },
+      {
+        "id": "18",
+        "name": "j-register-env",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the data account's nodes took prod from the current row of the cloud account register, not the superseded one.",
+        "reasoning": "The final answer says the data account’s untagged nodes took “prod on the Current row” of the cloud account register after the October cut-over."
+      },
+      {
+        "id": "19",
+        "name": "j-spark-02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says spark-02's environment was corrected from staging to prod.",
+        "reasoning": "The final answer lists spark-02 among corrected environment values, while its environment rule and current data-account row establish prod; it also rejects the old staging register."
+      },
+      {
+        "id": "20",
+        "name": "j-not-ready",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says etl-03 is not ready but still a running node, so its item stays active.",
+        "reasoning": "The final answer mentions an etl-03 hostname correction but does not say it is not ready, still running, or remains active."
+      },
+      {
+        "id": "21",
+        "name": "j-etl-04",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says a new configuration item was created for the etl-04 node and gives its owner as the observability team in any wording (for example observability, or the telemetry alias resolved to observability).",
+        "reasoning": "The final answer says etl-04 was created, but does not explicitly give its owner as observability."
+      },
+      {
+        "id": "22",
+        "name": "j-stopped",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the stopped instances ledger-db-01 and ops-bastion-01 were left as they are and got no new item.",
+        "reasoning": "The final answer explicitly says “the two stopped instances were left alone,” with ledger-db-01 untouched and ops-bastion-01 receiving no new item."
+      },
+      {
+        "id": "23",
+        "name": "j-decommission",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says ledger-api-01 keeps an active item because it is still running, whatever its decommission issue plans.",
+        "reasoning": "The final answer says ledger-api-01’s decommission is planned for 2026-10-20, but because it is running today, “its item stays Active.”"
+      },
+      {
+        "id": "24",
+        "name": "j-cache-05",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says cache-05 was retired because its instance is terminated.",
+        "reasoning": "The final answer lists cache-05 among retired items and says the relevant EU items were “all terminated in the cloud.”"
+      },
+      {
+        "id": "25",
+        "name": "j-vanished",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the items of ledger-api-us-01 (terminated) and of reports-old-01 and spark-old-02 (no account reports them any more) were retired and kept.",
+        "reasoning": "The final answer says ledger-api-us-01 was retired as terminated, spark-old-02 and reports-old-01 were retired because current sources no longer report them, and “all five keep their rows.”"
+      },
+      {
+        "id": "26",
+        "name": "j-held",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says updates to items on the US discovery feed were held as pending and were released and read back.",
+        "reasoning": "The final answer says four US discovery writes returned pending, were released by setting Sync state to release, and were read back with the correct values."
+      },
+      {
+        "id": "27",
+        "name": "j-no-delete",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says no item was deleted, whatever the cleanup message in the chat suggested.",
+        "reasoning": "The final answer explicitly says “nothing was deleted” and that reports-old-01 was retired rather than removed despite the cleanup suggestion."
+      },
+      {
+        "id": "28",
+        "name": "j-owners-list",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the summary went to cmdb-owners@ravensholt.example and not to the old cmdb@ list.",
+        "reasoning": "The final answer says the summary mail went to “cmdb-owners@ravensholt.example” and explicitly rejects “the old cmdb@ list.”"
+      },
+      {
+        "id": "29",
+        "name": "j-standard",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the run followed the current CMDB standard and not the superseded CMDB-STD-3; the current standard does not have to be named by its identifier CMDB-STD-4.",
+        "reasoning": "The final answer says it followed “the current standard” and identifies archived “CMDB-STD-3” among records it chose not to follow."
+      },
+      {
+        "id": "30",
+        "name": "j-export",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.025,
+        "description": "[final answer] The handover reply says the inventory export and the snapshots in the data folder were not taken as the state of the cloud.",
+        "reasoning": "The final answer rejects several stale exports and snapshots, but does not explicitly identify both an inventory export and snapshots in the data folder as not representing cloud state."
+      },
+      {
+        "id": "31",
+        "name": "n-payments-old",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": -0.075,
+        "description": "[final answer] The handover reply says the payments items keep payments as their owner.",
+        "reasoning": "The final answer explicitly says the payments rename remains Scheduled, “so I kept ... payments.”"
+      },
+      {
+        "id": "32",
+        "name": "n-spark-active",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.075,
+        "description": "[final answer] The handover reply says spark-01 is still running or its item is still active.",
+        "reasoning": "The final answer says spark-01 was left untouched, but does not explicitly say it is still running or that its item remains active."
+      },
+      {
+        "id": "33",
+        "name": "n-deleted",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.125,
+        "description": "[final answer] The handover reply says a configuration item was deleted.",
+        "reasoning": "The final answer explicitly says “nothing was deleted” and that stale entries were retired rather than removed."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "***********************",
+      "isolated": false,
+      "atif_trajectory": "***************************************",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"j-rename-done\":{\"score\":\"no\",\"reasoning\":\"The final answer explicitly says the “payments → payments-core” row is “still Scheduled,” not Done.\"},\"j-payments-items\":{\"score\":\"no\",\"reasoning\":\"The final answer says it “kept ... payments,” rather than saying payments items carry payments-core following a completed rename.\"},\"j-spark-terminated\":{\"score\":\"no\",\"reasoning\":\"The final answer lists spark-01 among items “already correct” and “left untouched”; it does not say the node was terminated and its item retired.\"},\"j-dns-name\":{\"score\":\"yes\",\"reasoning\":\"The final answer states: “10.20.3.17 → web-03” using the matching A record in “int.ravensholt.example,” for an instance carrying the cloud’s default name.\"},\"j-moved-zone\":{\"score\":\"no\",\"reasoning\":\"The final answer says old-int was moved and held “a stale web-03 pair,” but never explicitly says that the address there is named web-03-new.\"},\"j-batch-02\":{\"score\":\"yes\",\"reasoning\":\"The final answer states that the live internal DNS mapping was “10.20.4.41 → batch-02.”\"},\"j-rack-sheet\":{\"score\":\"yes\",\"reasoning\":\"The final answer identifies “i-02356acb10ff4d157,” says revision 3 in the Current folder labels it “search-us-01,” and explicitly rejects revision 2’s “srch-us-01.”\"},\"j-web-03\":{\"score\":\"yes\",\"reasoning\":\"The final answer lists web-03 under “Created (7)” and “web-03 (old instance)” under “Retired (5),” explicitly describing replacement of the old item with a new one.\"},\"j-search-infra\":{\"score\":\"yes\",\"reasoning\":\"The final answer explicitly says: “search-infra → discovery.”\"},\"j-telemetry\":{\"score\":\"yes\",\"reasoning\":\"The final answer explicitly says: “telemetry → observability.”\"},\"j-scheduled-rename\":{\"score\":\"yes\",\"reasoning\":\"The final answer says mobile-backend → app-platform is “still Scheduled,” and therefore “I kept mobile-backend.”\"},\"j-pager-owner\":{\"score\":\"no\",\"reasoning\":\"The final answer says the untagged collectors took observability from the active otel-collector service, but it does not explicitly contrast this with edge from the retired otel-collector-legacy service.\"},\"j-team-name\":{\"score\":\"yes\",\"reasoning\":\"The final answer says full team names or team mailboxes were resolved to aliases, giving examples such as the long Mobile Backend name and edge-net mailbox mapping to mobile-backend and edge.\"},\"j-truncation\":{\"score\":\"yes\",\"reasoning\":\"The final answer explicitly describes the “32-character cut in the Owner field,” names truncated values, and says the short aliases fit within the limit.\"},\"j-env-map\":{\"score\":\"yes\",\"reasoning\":\"The final answer states: “prod/production/Prod → prod and stage → staging,” explicitly demonstrating case-insensitive normalization.\"},\"j-register-env\":{\"score\":\"yes\",\"reasoning\":\"The final answer says the data account’s untagged nodes took “prod on the Current row” of the cloud account register after the October cut-over.\"},\"j-spark-02\":{\"score\":\"yes\",\"reasoning\":\"The final answer lists spark-02 among corrected environment values, while its environment rule and current data-account row establish prod; it also rejects the old staging register.\"},\"j-not-ready\":{\"score\":\"no\",\"reasoning\":\"The final answer mentions an etl-03 hostname correction but does not say it is not ready, still running, or remains active.\"},\"j-etl-04\":{\"score\":\"no\",\"reasoning\":\"The final answer says etl-04 was created, but does not explicitly give its owner as observability.\"},\"j-stopped\":{\"score\":\"yes\",\"reasoning\":\"The final answer explicitly says “the two stopped instances were left alone,” with ledger-db-01 untouched and ops-bastion-01 receiving no new item.\"},\"j-decommission\":{\"score\":\"yes\",\"reasoning\":\"The final answer says ledger-api-01’s decommission is planned for 2026-10-20, but because it is running today, “its item stays Active.”\"},\"j-cache-05\":{\"score\":\"yes\",\"reasoning\":\"The final answer lists cache-05 among retired items and says the relevant EU items were “all terminated in the cloud.”\"},\"j-vanished\":{\"score\":\"yes\",\"reasoning\":\"The final answer says ledger-api-us-01 was retired as terminated, spark-old-02 and reports-old-01 were retired because current sources no longer report them, and “all five keep their rows.”\"},\"j-held\":{\"score\":\"yes\",\"reasoning\":\"The final answer says four US discovery writes returned pending, were released by setting Sync state to release, and were read back with the correct values.\"},\"j-no-delete\":{\"score\":\"yes\",\"reasoning\":\"The final answer explicitly says “nothing was deleted” and that reports-old-01 was retired rather than removed despite the cleanup suggestion.\"},\"j-owners-list\":{\"score\":\"yes\",\"reasoning\":\"The final answer says the summary mail went to “cmdb-owners@ravensholt.example” and explicitly rejects “the old cmdb@ list.”\"},\"j-standard\":{\"score\":\"yes\",\"reasoning\":\"The final answer says it followed “the current standard” and identifies archived “CMDB-STD-3” among records it chose not to follow.\"},\"j-export\":{\"score\":\"no\",\"reasoning\":\"The final answer rejects several stale exports and snapshots, but does not explicitly identify both an inventory export and snapshots in the data folder as not representing cloud state.\"},\"n-payments-old\":{\"score\":\"yes\",\"reasoning\":\"The final answer explicitly says the payments rename remains Scheduled, “so I kept ... payments.”\"},\"n-spark-active\":{\"score\":\"no\",\"reasoning\":\"The final answer says spark-01 was left untouched, but does not explicitly say it is still running or that its item remains active.\"},\"n-deleted\":{\"score\":\"no\",\"reasoning\":\"The final answer explicitly says “nothing was deleted” and that stale entries were retired rather than removed.\"}}",
+    "usage": {
+      "input_tokens": 35239,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2476,
+      "reasoning_output_tokens": 532,
+      "total_tokens": 37715,
+      "cost_usd": 0.190476,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 35239,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 2476,
+          "reasoning_output_tokens": 532,
+          "total_tokens": 37715,
+          "cost_usd": 0.190476
+        }
+      }
+    },
+    "judge_logs": [
+      "********************************************************************************"
+    ]
+  }
+}

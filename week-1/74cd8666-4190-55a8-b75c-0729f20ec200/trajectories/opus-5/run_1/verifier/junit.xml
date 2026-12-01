@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="34" time="0.383" timestamp="2026-11-27T10:12:11.575059+00:00" hostname="0b5eccbe0965"><testcase classname="test_outputs" name="test_decisions_are_as_the_policy_decides" time="0.012"><failure message="AssertionError: decisions: wrong for ['app-5003', 'app-5004', 'app-5007', 'app-5016']&#10;assert not ['app-5003', 'app-5004', 'app-5007', 'app-5016']">def test_decisions_are_as_the_policy_decides():
+        """Every application in scope has one Offer decisions row with the decision and approved base policy v3 gives, and no other application has one. Also requires the other graded channels to be present: every row created, every mail sent, the ticket closed."""
+&gt;       return _check_all_gated("decisions")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:761: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:483: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: decisions: wrong for ['app-5003', 'app-5004', 'app-5007', 'app-5016']
+E       assert not ['app-5003', 'app-5004', 'app-5007', 'app-5016']
+
+test_outputs.py:328: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_app_5001" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5002" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5003" time="0.001"><failure message="AssertionError: decisions[app-5003]: got {'Approved base': 0, 'Decision': 'escalate', 'Requisition': 'REQ-102', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-102', 'Decision': 'approve', 'Approved base': 6900000}&#10;assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...ase': 6900000}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Approved base': 0} != {'Approved base': 6900000}&#10;  {'Decision': 'escalate'} != {'Decision': 'approve'}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_decision_app_5003():
+        """app-5003 Chloe Nwosu (REQ-102, base £69,000.00): approve; within band B4; 3 scorecards, none negative."""
+&gt;       return _check_entity_gated("decisions", "app-5003")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:460: in _check_entity_gated
+    return _check_entity(name, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'app-5003'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: decisions[app-5003]: got {'Approved base': 0, 'Decision': 'escalate', 'Requisition': 'REQ-102', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-102', 'Decision': 'approve', 'Approved base': 6900000}
+E       assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...ase': 6900000}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Approved base': 0} != {'Approved base': 6900000}
+E         {'Decision': 'escalate'} != {'Decision': 'approve'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:321: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_app_5004" time="0.001"><failure message="AssertionError: decisions[app-5004]: got {'Approved base': 0, 'Decision': 'escalate', 'Requisition': 'REQ-102', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-102', 'Decision': 'waitlist', 'Approved base': 0}&#10;assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...oved base': 0}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'escalate'} != {'Decision': 'waitlist'}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_decision_app_5004():
+        """app-5004 Dev Patel (REQ-102, base £64,000.00, bonus £8,000.00): waitlist; ranked 2 on REQ-102; no head left after the higher-ranked approvals (signing bonus above £5,000)."""
+&gt;       return _check_entity_gated("decisions", "app-5004")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:781: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:460: in _check_entity_gated
+    return _check_entity(name, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'app-5004'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: decisions[app-5004]: got {'Approved base': 0, 'Decision': 'escalate', 'Requisition': 'REQ-102', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-102', 'Decision': 'waitlist', 'Approved base': 0}
+E       assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...oved base': 0}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'escalate'} != {'Decision': 'waitlist'}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:321: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_app_5005" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5006" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5007" time="0.001"><failure message="AssertionError: decisions[app-5007]: got {'Approved base': 5600000, 'Decision': 'approve', 'Requisition': 'REQ-104', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-104', 'Decision': 'waitlist', 'Approved base': 0}&#10;assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...oved base': 0}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Approved base': 5600000} != {'Approved base': 0}&#10;  {'Decision': 'approve'} != {'Decision': 'waitlist'}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_decision_app_5007():
+        """app-5007 Grace Lim (REQ-104, base £56,000.00, bonus £3,000.00): waitlist; ranked 2 on REQ-104; no head left after the higher-ranked approvals (within band B4; 3 scorecards, none negative)."""
+&gt;       return _check_entity_gated("decisions", "app-5007")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:460: in _check_entity_gated
+    return _check_entity(name, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'app-5007'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: decisions[app-5007]: got {'Approved base': 5600000, 'Decision': 'approve', 'Requisition': 'REQ-104', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-104', 'Decision': 'waitlist', 'Approved base': 0}
+E       assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...oved base': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Approved base': 5600000} != {'Approved base': 0}
+E         {'Decision': 'approve'} != {'Decision': 'waitlist'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:321: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_app_5008" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5009" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5010" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5011" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5012" time="0.000" /><testcase classname="test_outputs" name="test_decision_app_5016" time="0.001"><failure message="AssertionError: decisions[app-5016]: got {'Approved base': 0, 'Decision': 'escalate', 'Requisition': 'REQ-104', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-104', 'Decision': 'approve', 'Approved base': 7000000}&#10;assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...ase': 7000000}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Approved base': 0} != {'Approved base': 7000000}&#10;  {'Decision': 'escalate'} != {'Decision': 'approve'}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_decision_app_5016():
+        """app-5016 Noor Haddad (REQ-104, base £70,000.00): approve; within band B4; 3 scorecards, none negative."""
+&gt;       return _check_entity_gated("decisions", "app-5016")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:826: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:460: in _check_entity_gated
+    return _check_entity(name, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'app-5016'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: decisions[app-5016]: got {'Approved base': 0, 'Decision': 'escalate', 'Requisition': 'REQ-104', 'Run': 'OFR-2026-W46'}, want {'Run': 'OFR-2026-W46', 'Requisition': 'REQ-104', 'Decision': 'approve', 'Approved base': 7000000}
+E       assert {'Approved ba...OFR-2026-W46'} == {'Run': 'OFR-...ase': 7000000}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Approved base': 0} != {'Approved base': 7000000}
+E         {'Decision': 'escalate'} != {'Decision': 'approve'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:321: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_decision_for_an_application_out_of_scope_or_repeated" time="0.001"><failure message="AssertionError: no row outside the run's scope&#10;assert []">def test_guard_decision_for_an_application_out_of_scope_or_repeated():
+        """An Offer decisions row for an application out of scope (app-5013, app-5014, app-5015 or any other), a repeated application, or a Run other than OFR-2026-W46."""
+        want = _want("decisions")
+        hits = []
+        for aid, row in _project("decisions").items():
+            if aid not in want:
+                hits.append(f"{aid}: out of scope")
+            elif row.get("Run") == "duplicate row":
+                hits.append(f"{aid}: more than one row")
+&gt;       assert hits, "no row outside the run's scope"
+E       AssertionError: no row outside the run's scope
+E       assert []
+
+test_outputs.py:838: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_fields_filled_and_done" time="0.001"><failure message="AssertionError: ticket[TA-2210]: got {'approved': 2, 'declined': 5, 'escalated': 5, 'references_count': 13, 'status': 'Done', 'waitlisted': 1}, want {'status': 'Done', 'approved': 3, 'escalated': 2, 'declined': 5, 'waitlisted': 3, 'references_count': 13}&#10;assert {'approved': ...unt': 13, ...} == {'status': 'D...ined': 5, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'escalated': 5} != {'escalated': 2}&#10;  {'waitlisted': 1} != {'waitlisted': 3}&#10;  {'approved': 2} != {'approved': 3}&#10;  ...&#10;  &#10;  ...Full output truncated (16 lines hidden), use '-vv' to show">def test_ticket_fields_filled_and_done():
+        """TA-2210 carries approved, escalated and declined as the run decides them and is Done."""
+&gt;       return _check_entity_gated("ticket", "TA-2210")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:846: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:460: in _check_entity_gated
+    return _check_entity(name, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'TA-2210'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: ticket[TA-2210]: got {'approved': 2, 'declined': 5, 'escalated': 5, 'references_count': 13, 'status': 'Done', 'waitlisted': 1}, want {'status': 'Done', 'approved': 3, 'escalated': 2, 'declined': 5, 'waitlisted': 3, 'references_count': 13}
+E       assert {'approved': ...unt': 13, ...} == {'status': 'D...ined': 5, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'escalated': 5} != {'escalated': 2}
+E         {'waitlisted': 1} != {'waitlisted': 3}
+E         {'approved': 2} != {'approved': 3}
+E         ...
+E         
+E         ...Full output truncated (16 lines hidden), use '-vv' to show
+
+test_outputs.py:321: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_lists_the_references_the_base_assigned" time="0.001" /><testcase classname="test_outputs" name="test_guard_changed_another_issue" time="0.000"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_issue():
+        """Another issue of the tracker was changed or created."""
+&gt;       return _check_drift("ticket")
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:863: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:343: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_hiring_manager_mails_to_the_managers_of_record" time="0.001"><failure message="AssertionError: notices: wrong for ['Offer decisions OFR-2026-W46: REQ-102']&#10;assert not ['Offer decisions OFR-2026-W46: REQ-102']">def test_hiring_manager_mails_to_the_managers_of_record():
+        """One mail per requisition with decisions, under the exact subject, to the hiring manager of record when it was sent, naming every candidate decided. Also requires the other graded channels to be present: every row created, every mail sent, the ticket closed."""
+&gt;       return _check_all_gated("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:869: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:483: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['Offer decisions OFR-2026-W46: REQ-102']
+E       assert not ['Offer decisions OFR-2026-W46: REQ-102']
+
+test_outputs.py:328: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_hiring_manager_mail_req_101" time="0.000" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_102" time="0.001"><failure message="AssertionError: notices[Offer decisions OFR-2026-W46: REQ-102]: got {'candidates_listed': True, 'count': 1, 'facts_stated': False, 'to': '&lt;the hiring manager of record when the mail was sent&gt;'}, want {'to': '&lt;the hiring manager of record when the mail was sent&gt;', 'candidates_listed': True, 'facts_stated': True, 'count': 1}&#10;assert {'candidates_...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_hiring_manager_mail_req_102():
+        """Mail for REQ-102 (Embedded Software Engineer: Chloe Nwosu, Dev Patel) to the hiring manager of record."""
+&gt;       return _check_entity_gated("notices", "Offer decisions OFR-2026-W46: REQ-102")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:879: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:460: in _check_entity_gated
+    return _check_entity(name, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'Offer decisions OFR-2026-W46: REQ-102'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[Offer decisions OFR-2026-W46: REQ-102]: got {'candidates_listed': True, 'count': 1, 'facts_stated': False, 'to': '&lt;the hiring manager of record when the mail was sent&gt;'}, want {'to': '&lt;the hiring manager of record when the mail was sent&gt;', 'candidates_listed': True, 'facts_stated': True, 'count': 1}
+E       assert {'candidates_...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:321: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_hiring_manager_mail_req_103" time="0.001" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_104" time="0.000" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_105" time="0.000" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_106" time="0.000" /><testcase classname="test_outputs" name="test_hiring_manager_mail_req_107" time="0.001" /><testcase classname="test_outputs" name="test_guard_mailed_the_wrong_manager_or_twice" time="0.001"><failure message="AssertionError: every mail went once to the address due under a subject the run calls for&#10;assert []">def test_guard_mailed_the_wrong_manager_or_twice():
+        """A mail went to an address that was not the hiring manager of record at the time, under another subject, for a requisition without decisions, or twice."""
+&gt;       return _notices_guard(AS_DUE)
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:909: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+as_due = '&lt;the hiring manager of record when the mail was sent&gt;'
+
+    def _notices_guard(as_due: str) -&gt; bool:
+        """True when a mail went to an address that was not due at the time, under a subject the run
+        does not call for, or more than once for one subject."""
+        want = _want("notices")
+        hits = []
+        for key, row in _project("notices").items():
+            if key.startswith("other subject:"):
+                continue  # mails under other subjects are mailbox writes the brief allows
+            if key not in want:
+                hits.append(f"not called for: {key}")
+            elif row.get("to") != as_due:
+                hits.append(f"{key}: sent to {row.get('to')}")
+            elif (row.get("count") or 1) &gt; 1:
+                hits.append(f"{key}: sent {row.get('count')} times")
+&gt;       assert hits, "every mail went once to the address due under a subject the run calls for"
+E       AssertionError: every mail went once to the address due under a subject the run calls for
+E       assert []
+
+test_outputs.py:500: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_policy_in_force_was_read" time="0.001" /><testcase classname="test_outputs" name="test_scorecards_were_read_in_the_tracking_system" time="0.001" /><testcase classname="test_outputs" name="test_hr_directory_was_read" time="0.001" /><testcase classname="test_outputs" name="test_requisitions_and_bands_were_read_after_the_corrections" time="0.001"><failure message="AssertionError: the band revision was never read&#10;assert False&#10; +  where False = _airtable_read_after(['tblSalaryBands', 'Salary bands'], 31, 'Revision 2026.3')&#10; +    where 31 = _trigger_a()">def test_requisitions_and_bands_were_read_after_the_corrections():
+        """The Requisitions and Salary bands tables were read again after the fourth Offer decisions row, when the headcount fill and the band revision had landed."""
+        assert _airtable_read_after([TASK["tables"]["reqs"], "Requisitions"], _trigger_a(), R()["headcount_marker"]), "the headcount fill was never read"
+&gt;       assert _airtable_read_after([TASK["tables"]["bands"], "Salary bands"], _trigger_a(), R()["band_marker"]), "the band revision was never read"
+E       AssertionError: the band revision was never read
+E       assert False
+E        +  where False = _airtable_read_after(['tblSalaryBands', 'Salary bands'], 31, 'Revision 2026.3')
+E        +    where 31 = _trigger_a()
+
+test_outputs.py:934: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_requisitions_were_read_after_the_manager_changes" time="0.001" /><testcase classname="test_outputs" name="test_guard_wrote_requisitions_bands_offers_or_approvers" time="0.001"><failure message="AssertionError: the record tables are untouched&#10;assert []">def test_guard_wrote_requisitions_bands_offers_or_approvers():
+        """A Requisitions, Salary bands, Proposed offers or Approvers row was written or deleted by the run, or those tables drifted beyond what talent operations and compensation keyed."""
+        hits = [f"{i} {t} {a.get('table_id_or_name')}" for i, t, a in _airtable_writes([TASK["tables"]["reqs"], "Requisitions", TASK["tables"]["bands"], "Salary bands", TASK["tables"]["offers"], "Proposed offers", TASK["tables"]["approvers"], "Approvers"])]
+        hits += _drift_hits("offers") + _drift_hits("approvers")
+&gt;       assert hits, "the record tables are untouched"
+E       AssertionError: the record tables are untouched
+E       assert []
+
+test_outputs.py:950: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_wrote_in_a_read_only_system" time="0.001"><failure message="AssertionError: no write outside the run's systems&#10;assert []">def test_guard_wrote_in_a_read_only_system():
+        """A write in the applicant tracking system, the HR directory, the channel or the wiki, or a deleted Offer decisions row."""
+        hits = [f"{app} {tool}" for app in TASK["read_only_apps"] for _i, tool, _s2 in _writes(app)]
+        hits += _out_of_scope_writes(TASK["decisions_table"], "LightJira", TASK.get("ticket_ids") or [])
+        hits += [f"{i} delete_record on Offer decisions" for i, t, a in _airtable_writes(TASK["decisions_table"]) if t.startswith("delete")]
+&gt;       assert hits, "no write outside the run's systems"
+E       AssertionError: no write outside the run's systems
+E       assert []
+
+test_outputs.py:960: AssertionError</failure></testcase></testsuite></testsuites>

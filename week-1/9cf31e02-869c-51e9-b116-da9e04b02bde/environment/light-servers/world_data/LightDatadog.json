@@ -1,0 +1,283 @@
+{
+ "dashboards": [
+  {
+   "author_handle": "rokonkwo",
+   "created_at": "2026-06-01T10:00:00+00:00",
+   "description": "Rollups used to reconcile the monthly chargeback.",
+   "id": "dash-finops-gpu",
+   "layout_type": "ordered",
+   "modified_at": "2026-11-02T08:00:00+00:00",
+   "title": "FinOps - GPU hours",
+   "widgets": [
+    {
+     "id": 1,
+     "query": "sum:gpu.hours.billable.2026-10{*}",
+     "title": "Billable GPU-hours, October 2026 usage period (one record per job)",
+     "type": "query_value"
+    },
+    {
+     "id": 2,
+     "query": "sum:gpu.hours.ingested.2026-10{*}",
+     "title": "Ingested GPU-hours, UTC calendar month (raw export)",
+     "type": "query_value"
+    },
+    {
+     "id": 3,
+     "query": "sum:gpu.hours.billable.2026-09{*}",
+     "title": "Billable GPU-hours, September 2026",
+     "type": "query_value"
+    }
+   ]
+  }
+ ],
+ "metrics": [
+  {
+   "_pk": "gpu.hours.billable.2026-10|source:finops-rollup,dedup:job",
+   "amplitude": 0.0,
+   "base_value": 4750.5,
+   "metric": "gpu.hours.billable.2026-10",
+   "scope": "period:2026-10",
+   "tags": [
+    "source:finops-rollup",
+    "dedup:job"
+   ],
+   "unit": "hour"
+  },
+  {
+   "_pk": "gpu.hours.billable.2026-09|source:finops-rollup,dedup:job",
+   "amplitude": 0.0,
+   "base_value": 5480.25,
+   "metric": "gpu.hours.billable.2026-09",
+   "scope": "period:2026-09",
+   "tags": [
+    "source:finops-rollup",
+    "dedup:job"
+   ],
+   "unit": "hour"
+  },
+  {
+   "_pk": "gpu.hours.ingested.2026-10|source:exporter,utc-month",
+   "amplitude": 0.0,
+   "base_value": 4964.0,
+   "metric": "gpu.hours.ingested.2026-10",
+   "scope": "month:2026-10",
+   "tags": [
+    "source:exporter",
+    "utc-month"
+   ],
+   "unit": "hour"
+  }
+ ],
+ "monitors": [
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7801,
+   "message": "The exporter retried deliveries; resent records may be duplicated on the board.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "GPU exporter delivery retries",
+   "overall_state": "Warn",
+   "priority": 3,
+   "query": "sum(last_1d):sum:exporter.retries{job:gpu-usage} > 5",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7810,
+   "message": "GPU node temperature for the FinOps desk.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "GPU node temperature",
+   "overall_state": "OK",
+   "priority": 3,
+   "query": "avg(last_1h):avg:finops.0{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7811,
+   "message": "Pool queue depth for the FinOps desk.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Pool queue depth",
+   "overall_state": "OK",
+   "priority": 3,
+   "query": "avg(last_1h):avg:finops.1{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7812,
+   "message": "Exporter lag for the FinOps desk.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Exporter lag",
+   "overall_state": "OK",
+   "priority": 3,
+   "query": "avg(last_1h):avg:finops.2{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7813,
+   "message": "Tag sync failures for the FinOps desk.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Tag sync failures",
+   "overall_state": "Warn",
+   "priority": 3,
+   "query": "avg(last_1h):avg:finops.3{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7814,
+   "message": "Ledger API latency for the FinOps desk.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Ledger API latency",
+   "overall_state": "Alert",
+   "priority": 3,
+   "query": "avg(last_1h):avg:finops.4{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7815,
+   "message": "Dashboard freshness for the FinOps desk.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Dashboard freshness",
+   "overall_state": "OK",
+   "priority": 3,
+   "query": "avg(last_1h):avg:finops.5{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7820,
+   "message": "Ledger posting errors.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Ledger posting errors",
+   "overall_state": "OK",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.0{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7821,
+   "message": "Close calendar sync.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Close calendar sync",
+   "overall_state": "OK",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.1{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7822,
+   "message": "Cost export freshness.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Cost export freshness",
+   "overall_state": "OK",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.2{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7823,
+   "message": "Budget sheet sync.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Budget sheet sync",
+   "overall_state": "OK",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.3{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7824,
+   "message": "Invoice email bounces.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Invoice email bounces",
+   "overall_state": "Warn",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.4{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7825,
+   "message": "Rate card file checks.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Rate card file checks",
+   "overall_state": "OK",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.5{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7826,
+   "message": "HR feed lag.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "HR feed lag",
+   "overall_state": "OK",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.6{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2026-06-01T10:00:00+00:00",
+   "id": 7827,
+   "message": "Accounts sync.",
+   "modified": "2026-11-01T12:00:00+00:00",
+   "name": "Accounts sync",
+   "overall_state": "OK",
+   "priority": 4,
+   "query": "avg(last_1h):avg:finops.extra.7{*} > 1",
+   "tags": [
+    "team:finops"
+   ],
+   "type": "metric alert"
+  }
+ ]
+}

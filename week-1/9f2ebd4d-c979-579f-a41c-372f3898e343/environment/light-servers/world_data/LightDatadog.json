@@ -1,0 +1,49 @@
+{
+ "monitors": [
+  {
+   "created": "2025-06-02T09:00:00Z",
+   "id": 71720,
+   "message": "Wave release is slow at DC Corby. Notify warehouse systems.",
+   "modified": "2026-11-24T07:40:00Z",
+   "name": "wms wave release duration",
+   "overall_state": "OK",
+   "priority": 2,
+   "query": "avg(last_15m):avg:wms.wave.release_seconds{site:corby} > 600",
+   "tags": [
+    "service:wms",
+    "team:warehouse-systems"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2025-06-02T09:00:00Z",
+   "id": 71721,
+   "message": "Orders are queueing between the web shop and the WMS.",
+   "modified": "2026-11-24T07:40:00Z",
+   "name": "order feed backlog",
+   "overall_state": "OK",
+   "priority": 2,
+   "query": "max(last_10m):max:orderfeed.backlog{env:prod} > 250",
+   "tags": [
+    "service:order-platform-feed",
+    "team:warehouse-systems"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2025-06-02T09:00:00Z",
+   "id": 71722,
+   "message": "Handhelds are failing to sync. Notify warehouse systems.",
+   "modified": "2026-11-24T07:40:00Z",
+   "name": "handheld sync failures",
+   "overall_state": "OK",
+   "priority": 2,
+   "query": "sum(last_1h):sum:handheld.sync.failures{env:prod} > 20",
+   "tags": [
+    "service:handheld-sync",
+    "team:warehouse-systems"
+   ],
+   "type": "metric alert"
+  }
+ ]
+}

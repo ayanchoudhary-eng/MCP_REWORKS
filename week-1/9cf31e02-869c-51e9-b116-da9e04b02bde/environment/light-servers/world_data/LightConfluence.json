@@ -1,0 +1,190 @@
+{
+ "pages": [
+  {
+   "body": "FIN-CHG-4 GPU chargeback (effective 2026-07-01, revision 4)\n\n1. Period. A month's chargeback covers the usage records whose start time falls inside that\n   month's usage-period event on the finance close calendar (start inclusive, end exclusive).\n   The event carries its own time zone; convert before comparing with the UTC start times on\n   the export.\n2. One record per job. The scheduler export sometimes sends a record twice after a delivery\n   timeout; count each job once.\n3. Attribution. A dedicated resource's record belongs to the team whose tag was in force at the\n   record's start time: the tag row with the latest effective time at or before that start. The\n   current tag does not matter. Records on the shared pool belong to the team in the team label\n   of the record's namespace. The tag register and the cluster's namespace labels are kept in the\n   FinOps base.\n4. Invoice. Price the organisation's total GPU-hours for the month through the marginal tiers of\n   the rate card in force on the first day of the month (approved cards only). Round the total to\n   the cent, half up. A reissued card replaces the earlier card with the same effective date.\n5. Small teams. A team with fewer than 60.00 GPU-hours in the month is not charged itself; its\n   hours are added to platform-overhead's hours before the split.\n6. Shares. Each charged team's share is invoice x team hours / total hours, exactly. Whole cents\n   go out by largest remainder: every team first gets the whole-cent part of its share, then the\n   remaining cents go one each to the largest fractional remainders. Between equal remainders the\n   team whose name sorts first (ascending) wins.\n7. Allocation exceptions. A team with a completed (signed) allocation exception is charged no\n   more than the monthly cap on the signed revision of its exception sheet (the desk files the sheets\n   with its run files, in the data folder of the run workspace, /workspace/data); the cents above the\n   cap are added to platform-overhead's charge. Exceptions that were declined, voided or never\n   signed do not apply. A sheet's revision is signed when its envelope completes.\n8. Posting. One invoice per charged team in the ledger, to the team's chargeback customer, dated\n   the last calendar day of the period, one line on the GPU compute chargeback item with the\n   memo `GPU-CHG-<YYYY-MM> <team>`. The ledger sometimes reports a timeout, and a timeout\n   says nothing about whether the invoice was saved: look in the ledger before you post again\n   or move on. Log each posted invoice on the posting log in the FinOps base before\n   you post the next team's invoice. Never void an invoice someone else posted.\n9. Notices. Each charged team's owner (the owner on its cost-centre account) gets one email\n   with the subject `GPU chargeback <YYYY-MM> <team>: USD <amount>`. When the owner has left\n   the company, the account's finance approver gets it instead.\n",
+   "created_at": "2026-06-20T10:00:00Z",
+   "created_by": "rokonkwo",
+   "id": "830104",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "FIN-CHG-4 GPU chargeback",
+   "type": "page",
+   "version": 4
+  },
+  {
+   "body": "FIN-CHG-3 GPU chargeback (effective 2026-01-01, superseded by FIN-CHG-4 on 2026-07-01)\n\n1. Period: the calendar month in UTC.\n2. Attribution: the resource's current tag at the time of the run.\n3. Invoice: flat USD 2.25 per GPU-hour.\n4. Small teams: fewer than 50.00 GPU-hours roll into platform-overhead.\n5. Shares: rounded to the nearest cent; the difference is posted to platform-overhead.\n",
+   "created_at": "2025-12-15T10:00:00Z",
+   "created_by": "tlindgren",
+   "id": "830088",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "FIN-CHG-3 GPU chargeback (superseded)",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "Chargebacks post after the usage period closes. Read the usage-period event on the finance close calendar, not the export window. Reconcile the deduplicated period total with the billable GPU-hours rollup on the FinOps dashboard before posting; if they disagree, stop and find out why. When everything is posted, complete the close task and resolve the ticket with the team-to-cents note.",
+   "created_at": "2026-08-02T10:00:00Z",
+   "created_by": "rokonkwo",
+   "id": "830120",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Month-close runbook: chargebacks",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "Cloud spend is charged by account tag, monthly, in UTC.",
+   "created_at": "2026-03-01T09:27:00Z",
+   "created_by": "znowak",
+   "id": "830200",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Cloud chargeback (CLOUD-CHG-2)",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Network egress is charged by VPC owner at list price.",
+   "created_at": "2026-03-03T20:45:00Z",
+   "created_by": "ylund",
+   "id": "830201",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Network chargeback (NET-CHG-1)",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Licences are trued up quarterly against seat counts.",
+   "created_at": "2026-03-05T16:24:00Z",
+   "created_by": "jgraf",
+   "id": "830202",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Licence true-up process",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "Accruals are reviewed by the controller on the third working day.",
+   "created_at": "2026-03-07T12:02:00Z",
+   "created_by": "bfalk",
+   "id": "830203",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Accruals checklist",
+   "type": "page",
+   "version": 4
+  },
+  {
+   "body": "The desk rotates weekly; the rota is in the people directory.",
+   "created_at": "2026-03-09T21:00:00Z",
+   "created_by": "mmarques",
+   "id": "830204",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "FinOps desk rota",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "Each cost centre has one chargeback customer per charge type.",
+   "created_at": "2026-03-11T11:27:00Z",
+   "created_by": "smoreau",
+   "id": "830205",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Ledger customers for internal charges",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Teams asked for early estimates; estimates are not postings.",
+   "created_at": "2026-03-13T09:27:00Z",
+   "created_by": "mmarques",
+   "id": "830206",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Budget call notes - October",
+   "type": "page",
+   "version": 7
+  },
+  {
+   "body": "The FinOps dashboards hold the billable rollups used to reconcile.",
+   "created_at": "2026-03-15T18:33:00Z",
+   "created_by": "zeriksen",
+   "id": "830207",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Dashboards we keep",
+   "type": "page",
+   "version": 8
+  },
+  {
+   "body": "One item per record; the export window is wider than a month.",
+   "created_at": "2026-03-17T14:36:00Z",
+   "created_by": "kquinn",
+   "id": "830208",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "How to read the usage export",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "GPU-hour: one GPU for one hour. Pool: the shared H100 cluster.",
+   "created_at": "2026-03-19T20:37:00Z",
+   "created_by": "kquinn",
+   "id": "830209",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Glossary",
+   "type": "page",
+   "version": 3
+  },
+  {
+   "body": "Usage periods and books-close events live on the finance close calendar.",
+   "created_at": "2026-03-21T13:27:00Z",
+   "created_by": "smoreau",
+   "id": "830210",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Close calendar",
+   "type": "page",
+   "version": 6
+  },
+  {
+   "body": "Exceptions are drafted, revised and signed in the signing service.",
+   "created_at": "2026-03-23T09:08:00Z",
+   "created_by": "nquinn",
+   "id": "830211",
+   "parent_id": null,
+   "space_key": "FIN",
+   "status": "current",
+   "title": "Exception requests",
+   "type": "page",
+   "version": 1
+  }
+ ],
+ "spaces": [
+  {
+   "key": "FIN",
+   "name": "Finance"
+  }
+ ]
+}
