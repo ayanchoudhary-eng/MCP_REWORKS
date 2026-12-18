@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Time Zones | MariaDB Documentation</title></head><body>
+<!-- source: https://mariadb.com/docs/server/reference/data-types/string-data-types/character-sets/internationalization-and-localization/time-zones | licence: CC BY-SA / GNU FDL (MariaDB documentation) | retrieved 2026-10-25 -->
+<p><em>Source: https://mariadb.com/docs/server/reference/data-types/string-data-types/character-sets/internationalization-and-localization/time-zones . Licence: CC BY-SA / GNU FDL (MariaDB documentation). Retrieved 2026-10-25. Exported from the page's Markdown view and rendered as HTML; navigation, page widgets and images stripped; text, headings, code and tables unchanged.</em></p>
+<p>&gt; For the complete documentation index, see <a href="https://mariadb.com/docs/llms.txt">llms.txt</a>. Markdown versions of documentation pages are available by appending <code>.md</code> to page URLs; this page is available as <a href="https://mariadb.com/docs/server/reference/data-types/string-data-types/character-sets/internationalization-and-localization/time-zones.md">Markdown</a>.</p>
+<h2>Time Zones</h2>
+<p>Complete Time Zones data type guide for MariaDB. Complete reference for syntax, valid values, storage requirements, and range limits for production use.</p>
+<p>MariaDB keeps track of several time zone settings.</p>
+<h3>Setting the Time Zone</h3>
+<p>The <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#time_zone">time_zone</a> system variable is the primary way to set the time zone. It can be specified in one of the following formats:</p>
+<ul><li>The default value is <code>SYSTEM</code>, which indicates that the system time zone defined in the <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#system_time_zone">system_time_zone</a> system variable will be used. Note that if you are using <code>SYSTEM</code> with replication in either statement or mixed mode, you MUST use the same value for <code>system_time_zone</code> on all replicas (otherwise <code>TIMESTAMP</code> columns will not replicate correctly). See <a href="#system-time-zone">System Time Zone</a> below for more information.</li><li>An offset from <a href="/docs/server/reference/data-types/string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md">Coordinated Universal Time (UTC)</a>, such as <code>+5:00</code> or <code>-9:00</code>, can also be used.</li><li>If the time zone tables in the <a href="/docs/server/reference/system-tables/the-mysql-database-tables.md">mysql</a> database were loaded, then a named time zone, such as <code>America/New_York</code>, <code>Africa/Johannesburg</code>, or <code>Europe/Helsinki</code>, is also permissible. See <a href="#mysql-time-zone-tables">mysql Time Zone Tables</a> below for more information.</li></ul>
+<p>There are two time zone settings that can be set within MariaDB--the global server time zone, and the time zone for your current session. There is also a third time zone setting which may be relevant--the system time zone.</p>
+<h4>Global Server Time Zone</h4>
+<p>The global server time zone can be changed at server startup by setting the <code>--default-time-zone</code> option either on the command-line or in a server <a href="/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md#option-groups">option group</a> in an <a href="/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md">option file</a>. For example:</p>
+<pre>[mariadb]
+...
+default_time_zone = &#x27;America/New_York&#x27;</pre>
+<p>The global server time zone can also be changed dynamically by setting the <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#time_zone">time_zone</a> system variable as a user account that has the <a href="/docs/server/reference/sql-statements/account-management-sql-statements/grant.md#super">SUPER</a> privilege. For example:</p>
+<pre>SET GLOBAL time_zone = &#x27;America/New_York&#x27;;</pre>
+<p>The current global server time zone can be viewed by looking at the global value of the <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#time_zone">time_zone</a> system variable. For example:</p>
+<pre>SHOW GLOBAL VARIABLES LIKE &#x27;time_zone&#x27;;
++---------------+--------+
+| Variable_name | Value  |
++---------------+--------+
+| time_zone     | SYSTEM |
++---------------+--------+</pre>
+<h4>Session Time Zone</h4>
+<p>Each session that connects to the server will also have its own time zone. This time zone is initially inherited from the global value of the <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#time_zone">time_zone</a> system variable, which sets the session value of the same variable.</p>
+<p>A session's time zone can be changed dynamically by setting the <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#time_zone">time_zone</a> system variable. For example:</p>
+<pre>SET time_zone = &#x27;America/New_York&#x27;;</pre>
+<p>The current session time zone can be viewed by looking at the session value of the <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#time_zone">time_zone</a> system variable. For example:</p>
+<pre>SHOW SESSION VARIABLES LIKE &#x27;time_zone&#x27;;
++---------------+--------+
+| Variable_name | Value  |
++---------------+--------+
+| time_zone     | SYSTEM |
++---------------+--------+</pre>
+<h4>System Time Zone</h4>
+<p>The system time zone is determined when the server starts, and it sets the value of the <a href="/docs/server/server-management/variables-and-modes/server-system-variables.md#system_time_zone">system_time_zone</a> system variable. The system time zone is usually read from the operating system's environment. You can change the system time zone in several different ways, such as:</p>
+<ul><li>If you are starting the server with <a href="/docs/server/server-management/starting-and-stopping-mariadb/mariadbd-safe.md">mariadbd-safe</a>, then you can set the system time zone with the <code>--timezone</code> option either on the command-line or in the [mariadbd-safe] <a href="/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md#option-groups">option group</a> in an <a href="/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md">option file</a>. For example:</li></ul>
+<pre>[mariadbd-safe]
+timezone=&#x27;America/New_York&#x27;</pre>
+<ul><li>If you are using a Unix-like operating system, then you can set the system time zone by setting the <code>TZ</code> <a href="/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/mariadb-environment-variables.md">environment variable</a> in your shell before starting the server. For example:</li></ul>
+<pre>$ export TZ=&#x27;America/New_York&#x27;
+$ service mariadb start</pre>
+<ul><li>On some Linux operating systems, you can change the default time zone for the whole system by making the <a href="https://www.freedesktop.org/software/systemd/man/localtime.html">/etc/localtime</a> symbolic link point to the desired time zone. For example:</li></ul>
+<pre>$ sudo rm /etc/localtime
+$ sudo ln -s /usr/share/zoneinfo/America/New_York /etc/localtime</pre>
+<ul><li>On some Debian-based Linux operating systems, you can change the default time zone for the whole system by executing the following:</li></ul>
+<pre>sudo dpkg-reconfigure tzdata</pre>
+<ul><li>On Linux operating systems that use <a href="/docs/server/server-management/starting-and-stopping-mariadb/systemd.md">systemd</a>, you can change the default time zone for the whole system by using the <a href="https://www.freedesktop.org/software/systemd/man/timedatectl.html">timedatectl</a> utility. For example:</li></ul>
+<pre>sudo timedatectl set-timezone America/New_York</pre>
+<h3>Time Zone Effects</h3>
+<h4>Time Zone Effects on Functions</h4>
+<p>Some functions are affected by the time zone settings. These include:</p>
+<ul><li><a href="/docs/server/reference/sql-functions/date-time-functions/now.md">NOW()</a></li><li><a href="/docs/server/reference/sql-functions/date-time-functions/sysdate.md">SYSDATE()</a></li><li><a href="/docs/server/reference/sql-functions/date-time-functions/curdate.md">CURDATE()</a></li><li><a href="/docs/server/reference/sql-functions/date-time-functions/curtime.md">CURTIME()</a></li><li><a href="/docs/server/reference/sql-functions/date-time-functions/unix_timestamp.md">UNIX_TIMESTAMP()</a></li></ul>
+<p>Some functions are not affected. These include:</p>
+<ul><li><a href="/docs/server/reference/sql-functions/date-time-functions/utc_date.md">UTC_DATE()</a></li><li><a href="/docs/server/reference/sql-functions/date-time-functions/utc_time.md">UTC_TIME()</a></li><li><a href="/docs/server/reference/sql-functions/date-time-functions/utc_timestamp.md">UTC_TIMESTAMP()</a></li></ul>
+<h4>Time Zone Effects on Data Types</h4>
+<p>Some data types are affected by the time zone settings.</p>
+<ul><li><a href="/docs/server/reference/data-types/date-and-time-data-types/timestamp.md">TIMESTAMP</a> - See <a href="/docs/server/reference/data-types/date-and-time-data-types/timestamp.md#time-zones">TIMESTAMP: Time Zones</a> for information on how this data type is affected by time zones.</li><li><a href="/docs/server/reference/data-types/date-and-time-data-types/datetime.md">DATETIME</a> - Unlike <code>TIMESTAMP</code>, <code>DATETIME</code> values are not converted to or from the session’s time zone.</li></ul>
+<h3>mysql Time Zone Tables</h3>
+<p>The <a href="/docs/server/reference/system-tables/the-mysql-database-tables.md">mysql</a> database contains a number of time zone tables:</p>
+<ul><li><a href="/docs/server/reference/system-tables/the-mysql-database-tables/mysql-time_zone-table.md">time_zone</a></li><li><a href="/docs/server/reference/system-tables/the-mysql-database-tables/mysql-time_zone_leap_second-table.md">time_zone_leap_second</a></li><li><a href="/docs/server/reference/system-tables/the-mysql-database-tables/mysql-time_zone_name-table.md">time_zone_name</a></li><li><a href="/docs/server/reference/system-tables/the-mysql-database-tables/mysql-time_zone_transition-table.md">time_zone_transition</a></li><li><a href="/docs/server/reference/system-tables/the-mysql-database-tables/mysql-time_zone_transition_type-table.md">time_zone_transition_type</a></li></ul>
+<p>By default, these time zone tables in the <a href="/docs/server/reference/system-tables/the-mysql-database-tables.md">mysql</a> database are created, but not populated.</p>
+<p>If you are using a Unix-like operating system, then you can populate these tables using the <a href="/docs/server/clients-and-utilities/administrative-tools/mariadb-tzinfo-to-sql.md">mariadb-tzinfo-to-sql</a> utility, which uses the <a href="https://linux.die.net/man/5/tzfile">zoneinfo</a> data available on Linux, Mac OS X, FreeBSD and Solaris.</p>
+<p>If you are using Windows, then you will need to import pre-populated time zone tables. These are available at <a href="https://mirror.mariadb.org/zoneinfo/">MariaDB mirrors</a>.</p>
+<p>Time zone data needs to be updated on occasion. When that happens, the time zone tables may need to be reloaded.</p>
+<h3>See Also</h3>
+<ul><li><a href="https://www.youtube.com/watch?v=IV8q_mbZzEo">LinuxJedi in Spacetime: Properly Handling Time and Date</a> (video)</li></ul>
+<p><i>This page is licensed: CC BY-SA / Gnu FDL</i></p>
+</body></html>

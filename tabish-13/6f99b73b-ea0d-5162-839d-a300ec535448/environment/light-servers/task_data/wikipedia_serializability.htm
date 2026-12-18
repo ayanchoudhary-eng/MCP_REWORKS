@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Database transaction schedule</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Serializability | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-24 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Serializability . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<section>
+<p>In the fields of databases and transaction processing (transaction management), a <b>schedule</b> (or <b>history</b>) of a system is an abstract model to describe the order of executions in a set of transactions running in the system. Often it is a <i>list</i> of operations (actions) ordered by time, performed by a set of transactions that are executed together in the system. If the order in time between certain operations is not determined by the system, then a <i>partial order</i> is used. Examples of such operations are requesting a read operation, reading, writing, aborting, committing, requesting a lock, locking, etc. Often, only a subset of the transaction operation types are included in a schedule. </p>
+<p>Schedules are fundamental concepts in database concurrency control theory. In practice, most general purpose database systems employ conflict-serializable and strict recoverable schedules.</p>
+</section><section><h2>Notation</h2>
+<p>Grid notation:</p>
+<ul><li><b>Columns:</b> The different transactions in the schedule.</li>
+<li><b>Rows:</b> The time order of operations (a.k.a., actions).</li></ul>
+<p>Operations (a.k.a., actions):</p>
+<ul><li><b>R(X):</b> The corresponding transaction "reads" object X (i.e., it retrieves the data stored at X). This is done so that it can modify the data (e.g., X=X+4) during a "write" operation rather than merely overwrite it. When the schedule is represented as a list rather than a grid, the action is represented as <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>R</mi>
+<mi>i</mi>
+<mo>(</mo>
+<mi>X</mi>
+<mo>)</mo>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle Ri(X)}</annotation>
+</semantics>
+</math></span></span> where <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>i</mi>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle i}</annotation>
+</semantics>
+</math></span></span> is a number corresponding to a specific transaction.</li>
+<li><b>W(X):</b> The corresponding transaction "writes" to object X (i.e., it modifies the data stored at X). When the schedule is represented as a list rather than a grid, the action is represented as <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>W</mi>
+<mi>i</mi>
+<mo>(</mo>
+<mi>X</mi>
+<mo>)</mo>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle Wi(X)}</annotation>
+</semantics>
+</math></span></span> where <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>i</mi>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle i}</annotation>
+</semantics>
+</math></span></span> is a number corresponding to a specific transaction.</li>
+<li><b>Com.:</b> This represents a "commit" operation in which the corresponding transaction has successfully completed its preceding actions, and has made all its changes permanent in the database.</li></ul>
+<p>Alternatively, a schedule can be represented with a <i>directed acyclic graph</i> (or DAG) in which there is an arc (i.e., directed edge) between each <i>ordered pair</i> of operations.</p>
+<section><h3>Example</h3>
+<p>The following is an example of a schedule:</p>
+<table>
+<caption>D</caption>
+<tbody><tr><th>T1</th>
+<th>T2</th>
+<th>T3</th></tr>
+<tr>
+<td>R(X)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td>W(X)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td>Com.</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(Y)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>W(Y)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>Com.</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>R(Z)</td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>W(Z)</td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>Com.</td></tr>
+</tbody></table>
+<p>In this example, the columns represent the different transactions in the schedule D. Schedule D consists of three transactions T1, T2, T3. First T1 Reads and Writes to object X, and then Commits. Then T2 Reads and Writes to object Y and Commits, and finally, T3 Reads and Writes to object Z and Commits.</p>
+<p>The schedule D above can be represented as list in the following way:</p>
+<p>D = R1(X) W1(X) Com1 R2(Y) W2(Y) Com2 R3(Z) W3(Z) Com3</p>
+</section></section><section><h2>Duration and order of actions</h2>
+<p>Usually, for the purpose of reasoning about concurrency control in databases, an operation is modelled as <i>atomic</i>, occurring at a point in time, without duration. Real executed operations always have some duration.</p>
+<p>Operations of transactions in a schedule can interleave (i.e., transactions can be executed concurrently), but time orders between operations in each transaction must remain unchanged. The schedule is in <i>partial order</i> when the operations of transactions in a schedule interleave (i.e., when the schedule is conflict-serializable but not serial). The schedule is in <i>total order</i> when the operations of transactions in a schedule do not interleave (i.e., when the schedule is serial). </p>
+</section><section><h2>Types of schedule</h2>
+<p>A <b>complete schedule</b> is one that contains either an abort (a.k.a. <b>rollback)</b> or commit action for each of its transactions. A transaction's last action is either to commit or abort. To maintain atomicity, a transaction must undo all its actions if it is aborted.</p>
+<section><h3>Serial</h3>
+<p>A schedule is <b>serial</b> if the executed transactions are non-interleaved (i.e., a serial schedule is one in which no transaction starts until a running transaction has ended).</p>
+<p>Schedule D is an example of a serial schedule:</p>
+<table>
+<caption>D</caption>
+<tbody><tr><th>T1</th>
+<th>T2</th>
+<th>T3</th></tr>
+<tr>
+<td>R(X)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td>W(X)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td>Com.</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(Y)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>W(Y)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>Com.</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>R(Z)</td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>W(Z)</td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>Com.</td></tr>
+</tbody></table>
+</section><section><h3>Serializable</h3>
+<p>A schedule is <b>serializable</b> if it is equivalent (in its outcome) to a serial schedule. </p>
+<p>In schedule E, the order in which the actions of the transactions are executed is not the same as in D, but in the end, E gives the same result as D.</p>
+<table>
+<caption>E</caption>
+<tbody><tr><th>T1</th>
+<th>T2</th>
+<th>T3</th></tr>
+<tr>
+<td>R(X)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(Y)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>R(Z)</td></tr>
+<tr>
+<td>W(X)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>W(Y)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>W(Z)</td></tr>
+<tr>
+<td>Com.</td>
+<td>Com.</td>
+<td>Com.</td></tr>
+</tbody></table>
+<p>Serializability is used to keep the data in the data item in a consistent state. It is the major criterion for the correctness of concurrent transactions' schedule, and thus supported in all general purpose database systems. Schedules that are not serializable are likely to generate erroneous outcomes; which can be extremely harmful (e.g., when dealing with money within banks).<sup><span><span>[</span>1<span>]</span></span></sup><sup><span><span>[</span>2<span>]</span></span></sup><sup><span><span>[</span>3<span>]</span></span></sup></p>
+<p>If any specific order between some transactions is requested by an application, then it is enforced independently of the underlying serializability mechanisms. These mechanisms are typically indifferent to any specific order, and generate some unpredictable partial order that is typically compatible with multiple serial orders of these transactions.</p>
+<section><h4>Conflicting actions</h4>
+<p>Two actions are said to be in conflict (conflicting pair) if and only if all of the 3 following conditions are satisfied:</p>
+<ol><li>The actions belong to different transactions.</li>
+<li>At least one of the actions is a write operation.</li>
+<li>The actions access the same object (read or write).<sup><span><span>[</span>4<span>]</span></span></sup><sup><span><span>[</span>5<span>]</span></span></sup></li></ol>
+<p>Equivalently, two actions are considered conflicting if and only if they are noncommutative. Equivalently, two actions are considered conflicting if and only if they are a read-write, write-read, or write-write conflict.</p>
+<p>The following set of actions is conflicting:</p>
+<ul><li>R1(X), W2(X), W3(X) (3 conflicting pairs)</li></ul>
+<p>While the following sets of actions are not conflicting: </p>
+<ul><li>R1(X), R2(X), R3(X)</li>
+<li>R1(X), W2(Y), R3(X)</li></ul>
+<p>Reducing conflicts, such as through commutativity, enhances performance because conflicts are the fundamental cause of delays and aborts.</p>
+<p>The conflict is <b>materialized</b> if the requested conflicting operation is actually executed: in many cases a requested/issued conflicting operation by a transaction is delayed and even never executed, typically by a lock on the operation's object, held by another transaction, or when writing to a transaction's temporary private workspace and materializing, copying to the database itself, upon commit; as long as a requested/issued conflicting operation is not executed upon the database itself, the conflict is <b>non-materialized</b>; non-materialized conflicts are not represented by an edge in the precedence graph.</p>
+</section><section><h4>Conflict equivalence</h4>
+<p>The schedules S1 and S2 are said to be conflict-equivalent if and only if both of the following two conditions are satisfied:</p>
+<ol><li>Both schedules S1 and S2 involve the same set of transactions such that each transaction has the same actions in the same order.</li>
+<li>Both schedules have the same set of conflicting pairs (such that the actions in each conflicting pair are in the same order).<sup><span><span>[</span>6<span>]</span></span></sup> This is equivalent to requiring that all conflicting operations (i.e., operations in any conflicting pair) are in the same order in both schedules.</li></ol>
+<p>Equivalently, two schedules are said to be conflict equivalent if and only if one can be transformed to another by swapping pairs of non-conflicting operations (whether adjacent or not) while maintaining the order of actions for each transaction.<sup><span><span>[</span>4<span>]</span></span></sup></p>
+<p>Equivalently, two schedules are said to be conflict equivalent if and only if one can be transformed to another by swapping pairs of non-conflicting adjacent operations with different transactions.<sup><span><span>[</span>7<span>]</span></span></sup></p>
+</section><section><h4>Conflict-serializable</h4>
+<p>A schedule is said to be <b>conflict-serializable</b> when the schedule is conflict-equivalent to one or more serial schedules.</p>
+<p>Equivalently, a schedule is conflict-serializable if and only if its precedence graph is acyclic when only committed transactions are considered. Note that if the graph is defined to also include uncommitted transactions, then cycles involving uncommitted transactions may occur without conflict serializability violation.</p>
+<p>The schedule K is conflict-equivalent to the serial schedule &lt;T1,T2&gt;, but not &lt;T2,T1&gt;.</p>
+<table>
+<caption>K</caption>
+<tbody><tr><th>T1</th>
+<th>T2</th></tr>
+<tr>
+<td>R(A)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(A)</td></tr>
+<tr>
+<td>W(B)</td>
+<td></td></tr>
+<tr>
+<td>Com.</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>W(A)</td></tr>
+<tr>
+<td></td>
+<td>Com.</td></tr>
+</tbody></table>
+<p>Conflict serializability can be enforced by restarting any transaction within the cycle in the precedence graph, or by implementing two-phase locking, timestamp ordering, or serializable snapshot isolation.<sup><span><span>[</span>8<span>]</span></span></sup></p>
+</section><section><h4>View equivalence</h4>
+<p>Two schedules S1 and S2 are said to be view-equivalent when the following conditions are satisfied:</p>
+<ol><li>If the transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>i</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{i}}</annotation>
+</semantics>
+</math></span></span> in S1 reads an initial value for object X, so does the same transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>i</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{i}}</annotation>
+</semantics>
+</math></span></span> in S2.</li>
+<li>If the transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>i</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{i}}</annotation>
+</semantics>
+</math></span></span> reads a value (for an object X) written by the transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>j</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{j}}</annotation>
+</semantics>
+</math></span></span> in S1, it must do so in S2.</li>
+<li>If the transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>i</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{i}}</annotation>
+</semantics>
+</math></span></span> in S1 does the final write for object X, so does the same transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>i</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{i}}</annotation>
+</semantics>
+</math></span></span> in S2.</li></ol>
+<p>Additionally, two view-equivalent schedules must involve the same set of transactions such that each transaction has the same actions in the same order.</p>
+<p>In the example below, the schedules S1 and S2 are view-equivalent, but neither S1 nor S2 are view-equivalent to the schedule S3.</p>
+<table>
+<tbody><tr><th colspan="2">S1</th>
+<th colspan="2">S2</th>
+<th colspan="2">S3</th></tr>
+<tr>
+<th>T1</th>
+<th>T2</th>
+<th>T1</th>
+<th>T2</th>
+<th>T1</th>
+<th>T2</th></tr>
+<tr>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td>
+<td></td></tr>
+<tr>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td>
+<td></td></tr>
+<tr>
+<td>R(B)<sup><b>(1)</b></sup></td>
+<td></td>
+<td></td>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td></tr>
+<tr>
+<td>W(B)</td>
+<td></td>
+<td></td>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td></tr>
+<tr>
+<td>Com.</td>
+<td></td>
+<td>R(B)<sup><b>(1)</b></sup></td>
+<td></td>
+<td></td>
+<td>R(B)<sup><b>(1)</b></sup></td></tr>
+<tr>
+<td></td>
+<td>R(A)</td>
+<td>W(B)</td>
+<td></td>
+<td></td>
+<td>W(B)</td></tr>
+<tr>
+<td></td>
+<td>W(A)</td>
+<td>Com.</td>
+<td></td>
+<td>R(B)<sup><b>(2)</b></sup></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(B)<sup><b>(2)</b></sup></td>
+<td></td>
+<td>R(B)<sup><b>(2)</b></sup></td>
+<td>W(B)<sup><b>(3)</b></sup></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>W(B)<sup><b>(3)</b></sup></td>
+<td></td>
+<td>W(B)<sup><b>(3)</b></sup></td>
+<td>Com.</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>Com.</td>
+<td></td>
+<td>Com.</td>
+<td></td>
+<td>Com.</td></tr>
+</tbody></table>
+<p>The conditions for S3 to be view-equivalent to S1 and S2 were not satisfied at the corresponding superscripts for the following reasons:</p>
+<ol><li>Failed the first condition of view equivalence because T1 read the initial value for B in S1 and S2, but T2 read the initial value for B in S3.</li>
+<li>Failed the second condition of view equivalence because T2 read the value written by T1 for B in S1 and S2, but T1 read the value written by T2 for B in S3.</li>
+<li>Failed the third condition of view equivalence because T2 did the final write for B in S1 and S2, but T1 did the final write for B in S3.</li></ol>
+<p>To quickly analyze whether two schedules are view-equivalent, write both schedules as a list with each action's subscript representing which view-equivalence condition they match. The schedules are view equivalent if and only if all the actions have the same subscript (or lack thereof) in both schedules:</p>
+<ul><li>S1: R1(A)<sub>initial read</sub>, W1(A), R1(B)<sub>initial read</sub>, W1(B), Com1, R2(A)<sub>written by T1</sub>, W2(A)<sub>final write</sub>, R2(B)<sub>written by T1</sub>, W2(B)<sub>final write</sub>, Com2</li>
+<li>S2: R1(A)<sub>initial read</sub>, W1(A), R2(A)<sub>written by T1</sub>, W2(A)<sub>final write</sub>, R1(B)<sub>initial read</sub>, W1(B), Com1, R2(B)<sub>written by T1</sub>, W2(B)<sub>final write</sub>, Com2</li>
+<li>S3: R1(A)<sub>initial read</sub>, W1(A), R2(A)<sub>written by T1</sub>, W2(A)<sub>final write</sub>, <b>R2(B)<sub>initial read</sub>, W2(B), R1(B)<sub>written by T2</sub>, W1(B)<sub>final write</sub>,</b> Com1, Com2</li></ul>
+</section><section><h4>View-serializable</h4>
+<p>A schedule is <b>view-serializable</b> if it is view-equivalent to some serial schedule. Note that by definition, all conflict-serializable schedules are view-serializable.</p>
+<table>
+<caption>G</caption>
+<tbody><tr><th>T1</th>
+<th>T2</th></tr>
+<tr>
+<td>R(A)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(A)</td></tr>
+<tr>
+<td>W(B)</td>
+<td></td></tr>
+</tbody></table>
+<p>Notice that the above example (which is the same as the example in the discussion of conflict-serializable) is both view-serializable and conflict-serializable at the same time. There are however view-serializable schedules that are not conflict-serializable: those schedules with a transaction performing a blind write:</p>
+<table>
+<caption>H</caption>
+<tbody><tr><th>T1</th>
+<th>T2</th>
+<th>T3</th></tr>
+<tr>
+<td>R(A)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>W(A)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>Com.</td>
+<td></td></tr>
+<tr>
+<td>W(A)</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td>Com.</td>
+<td></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>W(A)</td></tr>
+<tr>
+<td></td>
+<td></td>
+<td>Com.</td></tr>
+</tbody></table>
+<p>The above example is not conflict-serializable, but it is view-serializable since it has a view-equivalent serial schedule &lt;T1,|T2,|T3&gt;.</p>
+<p>Since determining whether a schedule is view-serializable is NP-complete, view-serializability has little practical interest.</p>
+</section></section><section><h3>Recoverable</h3>
+<p>In a <b>recoverable schedule</b>, transactions only commit after all transactions whose changes they read have committed. A schedule becomes <b>unrecoverable</b> if a transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>i</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{i}}</annotation>
+</semantics>
+</math></span></span> reads and relies on changes from another transaction <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>j</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{j}}</annotation>
+</semantics>
+</math></span></span>, and then <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>i</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{i}}</annotation>
+</semantics>
+</math></span></span> commits and <span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<msub>
+<mi>T</mi>
+<mrow>
+<mi>j</mi>
+</mrow>
+</msub>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle T_{j}}</annotation>
+</semantics>
+</math></span></span> aborts.</p>
+<table>
+<tbody><tr><th colspan="2">F</th>
+<th colspan="2">F2</th>
+<th colspan="2">J</th></tr>
+<tr>
+<th>T1</th>
+<th>T2</th>
+<th>T1</th>
+<th>T2</th>
+<th>T1</th>
+<th>T2</th></tr>
+<tr>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td>
+<td></td></tr>
+<tr>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td></tr>
+<tr>
+<td></td>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td></tr>
+<tr>
+<td>Com.</td>
+<td></td>
+<td>Abort</td>
+<td></td>
+<td></td>
+<td>Com.</td></tr>
+<tr>
+<td></td>
+<td>Com.</td>
+<td></td>
+<td>Abort</td>
+<td>Abort</td>
+<td></td></tr>
+</tbody></table>
+<p>These schedules are recoverable. The schedule F is recoverable because T1 commits before T2, that makes the value read by T2 correct. Then T2 can commit itself. In the F2 schedule, if T1 aborted, T2 has to abort because the value of A it read is incorrect. In both cases, the database is left in a consistent state.</p>
+<p>Schedule J is unrecoverable because T2 committed before T1 despite previously reading the value written by T1. Because T1 aborted after T2 committed, the value read by T2 is wrong. Because a transaction cannot be rolled-back after it commits, the schedule is unrecoverable.</p>
+<section><h4>Cascadeless</h4>
+<p><b>Cascadeless schedules</b> (a.k.a. "Avoiding Cascading Aborts (ACA) schedules") are schedules which avoid cascading aborts by disallowing dirty reads. <b>Cascading aborts</b> occur when one transaction's abort causes another transaction to abort because it read and relied on the first transaction's changes to an object. A <b>dirty read</b> occurs when a transaction reads data from uncommitted write in another transaction.<sup><span><span>[</span>9<span>]</span></span></sup></p>
+<p>The following examples are the same as the ones in the discussion on recoverable:</p>
+<table>
+<tbody><tr><th colspan="2">F</th>
+<th colspan="2">F2</th></tr>
+<tr>
+<th>T1</th>
+<th>T2</th>
+<th>T1</th>
+<th>T2</th></tr>
+<tr>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td>
+<td></td></tr>
+<tr>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>R(A)</td>
+<td></td>
+<td>R(A)</td></tr>
+<tr>
+<td></td>
+<td>W(A)</td>
+<td></td>
+<td>W(A)</td></tr>
+<tr>
+<td>Com.</td>
+<td></td>
+<td>Abort</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>Com.</td>
+<td></td>
+<td>Abort</td></tr>
+</tbody></table>
+<p>In this example, although F2 is recoverable, it does not avoid 
+cascading aborts. It can be seen that if T1 aborts, T2 will have to 
+be aborted too in order to maintain the correctness of the schedule 
+as T2 has already read the uncommitted value written by T1.</p>
+<p>The following is a recoverable schedule which avoids cascading abort. Note, however, that the update of A by T1 is always lost (since T1 is aborted).</p>
+<table>
+<caption>F3</caption>
+<tbody><tr><th>T1</th>
+<th>T2</th></tr>
+<tr>
+<td></td>
+<td>R(A)</td></tr>
+<tr>
+<td>R(A)</td>
+<td></td></tr>
+<tr>
+<td>W(A)</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>W(A)</td></tr>
+<tr>
+<td>Abort</td>
+<td></td></tr>
+<tr>
+<td></td>
+<td>Commit</td></tr>
+</tbody></table>
+<p>Note that this Schedule would not be serializable if T1 would be committed.
+Cascading aborts avoidance is sufficient but not necessary for a schedule to be recoverable.</p>
+</section><section><h4>Strict</h4>
+<p>A schedule is <b>strict</b> if for any two transactions T1, T2, if a write operation of T1 precedes a <i>conflicting</i> operation of T2 (either read or write), then the commit or abort event of T1 also precedes that conflicting operation of T2. For example, the schedule F3 above is strict.</p>
+<p>Any strict schedule is cascade-less, but not the converse. Strictness allows efficient recovery of databases from failure.</p>
+</section></section></section><section><h2>Serializability class relationships</h2>
+<p>The following expressions illustrate the hierarchical (containment) relationships between serializability and recoverability classes:</p>
+<ul><li>Serial <span>⊂</span> conflict-serializable <span>⊂</span> view-serializable <span>⊂</span> all schedules</li>
+<li>Serial <span>⊂</span> strict <span>⊂</span> cascadeless (ACA) <span>⊂</span> recoverable <span>⊂</span> all schedules</li></ul>
+<p>The Venn diagram (below) illustrates the above clauses graphically.</p>
+</section><section><h2>See also</h2>
+<ul><li>Schedule (project management)</li>
+<li>Strong strict two-phase locking (SS2PL or Rigorousness).</li>
+<li>Making snapshot isolation serializable<sup><span><span>[</span>8<span>]</span></span></sup> in Snapshot isolation.</li>
+<li>Global serializability, where the <i>Global serializability problem</i> and its proposed solutions are described.</li>
+<li>Linearizability, a more general concept in concurrent computing.</li></ul>
+</section><section><h2>References</h2>
+<div>
+<div><ol><li><span><span>↑</span></span> <span>Philip A. Bernstein, Vassos Hadzilacos, Nathan Goodman (1987): <i>Concurrency Control and Recovery in Database Systems</i> (free PDF download), Addison Wesley Publishing Company, ISBN<bdi>0-201-10715-5</bdi></span></li>
+<li><span><span>↑</span></span> <span>Gerhard Weikum, Gottfried Vossen (2001): <i>Transactional Information Systems</i>, Elsevier, ISBN<bdi>1-55860-508-8</bdi></span></li>
+<li><span><span>↑</span></span> <span>Maurice Herlihy and J. Eliot B. Moss. <i>Transactional memory: architectural support for lock-free data structures.</i> Proceedings of the 20th annual international symposium on Computer architecture (ISCA '93). Volume 21, Issue 2, May 1993.</span></li>
+<li><span><span>1</span> <span>2</span></span> <span><cite>"Conflict Serializability in DBMS". <i>GeeksforGeeks</i>. 2015-12-29<span>. Retrieved <span>2023-11-27</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Silberschatz, Abraham; Korth, Henry F.; Sudarshan, S. (2020). <i>Database system concepts</i> (Seventhed.). New York, NY: McGraw-Hill Education. p.814. ISBN<bdi>978-1-260-08450-4</bdi>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Ramakrishnan, Raghu; Gehrke, Johannes (2000). <i>Database management systems</i>. Computer science series (2nded.). Boston: McGraw-Hill. p.540. ISBN<bdi>978-0-07-232206-4</bdi>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Garcia-Molina, Hector; Ullman, Jeffrey D.; Widom, Jennifer (2009). <i>Database systems: the complete book</i>. Pearson international edition (2nded.). Upper Saddle River, NJ: Pearson/Prentice Hall. pp.<span>891–</span>892. ISBN<bdi>978-0-13-187325-4</bdi>.</cite></span></li>
+<li><span><span>1</span> <span>2</span></span> <span>Michael J. Cahill, Uwe Röhm, Alan D. Fekete (2008): "Serializable isolation for snapshot databases", <i>Proceedings of the 2008 ACM SIGMOD international conference on Management of data</i>, pp. 729-738, Vancouver, Canada, June 2008, ISBN<bdi>978-1-60558-102-6</bdi> (SIGMOD 2008 best paper award)</span></li>
+<li><span><span>↑</span></span> <span><cite>"Cascadeless in DBMS". <i>GeeksforGeeks</i>. 2019-08-06<span>. Retrieved <span>2023-11-29</span></span>.</cite></span></li>
+</ol></div></div>
+</section>
+</body></html>

@@ -1,0 +1,110 @@
+{
+  "spaces": [
+    {
+      "id": 98710,
+      "key": "HVU",
+      "name": "Utilities engineering",
+      "type": "global",
+      "status": "current",
+      "description": "Hexley Vale utilities engineering and design review desk"
+    }
+  ],
+  "pages": [
+    {
+      "id": "hvx-cf-1000",
+      "type": "page",
+      "status": "current",
+      "title": "Utilities engineering - Hexley Vale Thornbury Road",
+      "space_key": "HVU",
+      "parent_id": null,
+      "version": 6,
+      "body": "Utilities engineering - Hexley Vale Thornbury Road\nSpace for the utilities engineering team and the design review desk. The pipework design guide (HV-ES-210), its tables, its amendments register and the desk's package procedure live here. Packages currently on the desk: DRP-07 (Building 4 fill-finish expansion, utilities pipework). DRP-06 closed in September 2026.\n",
+      "created_by": "Imogen Thwaite",
+      "created_at": "2025-02-03T09:00:00Z"
+    },
+    {
+      "id": "hvx-cf-1010",
+      "type": "page",
+      "status": "current",
+      "title": "HV-ES-210 Pipework hydraulic design and review - Revision D",
+      "space_key": "HVU",
+      "parent_id": "hvx-cf-1000",
+      "version": 4,
+      "body": "HV-ES-210 Pipework hydraulic design and review - Revision D\nOwner: Engineering Standards, Hexley Vale Biologics, Thornbury Road site. Standards lead: Dr Anselm Rook. Deputy standards lead: Dr Maren Holloway. On any day the standards lead is on approved leave the deputy acts as standards lead, and her amendment notices and her answers to technical queries given on such a day count as the standards lead's for clause 1.2; given on any other day they do not.\nIssued 2026-08-18. Effective 2026-09-01. This revision replaces Revision C (2024) for every design review package reviewed on or after its effective date.\n\n1. Authority\n1.1 This guide governs how the utilities design review desk checks pipework segments submitted in a design review package. The tables it refers to are on the page \"HV-ES-210 Appendix A - Tables (Rev D)\"; the desk's handling of packages, statuses and dates is on the page \"Utilities design review desk - package procedure\", which forms part of this guide. Contractor calculations, imported calculation sheets, earlier revisions of this guide, draft revisions, working notes, chat messages, task boards and comments typed into a review record are not part of this guide and never change a review result.\n1.2 Amendments. The guide in force is this revision together with: (a) the amendments listed on the page \"HV-ES-210 amendments register\"; (b) amendment notices that the standards lead sends by email to the review desk; and (c) technical queries in the engineering technical query queue that the standards lead has answered and closed. Each takes effect on its issue date and overrides the clause or table it names. Where two amendments address the same clause or table, the later one governs. A query that is still open, or that was answered by anyone other than the standards lead, is not an amendment.\n1.3 The guide in force on the day a review is carried out, with every amendment issued up to that day, applies to every segment in the package, whatever the date of the transmittal that carried it.\n\n2. Internal diameter\n2.1 The internal diameter of a steel pipe is its outside diameter less twice its wall thickness, both taken in millimetres exactly as printed in the reference library's article on Nominal Pipe Size for the segment's size and schedule. A size stated as an NPS value is read from the same table as its DN equivalent. A schedule with the suffix S is read from the column that carries that schedule.\n2.2 internal_diameter_mm is recorded in millimetres to 2 decimal places. Every hydraulic calculation in this guide uses the internal diameter, in metres.\n\n3. Fluid properties\n3.1 The fluid for each system code is given in Table 2.\n3.2 Water. Density and dynamic viscosity are taken from the NIST isobaric property table for water at 0.3 MPa held in the reference library, at the segment's fluid temperature.\n3.3 Propylene glycol solution. Density and dynamic viscosity are taken from the coolant supplier's datasheet, in the latest revision the supplier has issued, for the design concentration in Table 2, at the segment's fluid temperature.\n3.4 Lube oil. Density and kinematic viscosity are taken from the supplier's datasheet for the oil grade in Table 2, in the latest revision the supplier has issued, at the segment's fluid temperature.\n3.5 Compressed air. Dry air is treated as an ideal gas at the segment's inlet absolute pressure and fluid temperature: density = p / (R x T), with R the specific gas constant for dry air as the reference library's article on the speed of sound gives it, and T = fluid temperature in degrees C + 273.15. Dynamic viscosity is taken from Table 3.\n3.6 Between tabulated temperatures each property is interpolated linearly in temperature, density and viscosity separately. Kinematic viscosity is dynamic viscosity divided by density. A property table is never extrapolated.\n3.7 density_kg_m3 is recorded in kg/m3 to 2 decimal places; kinematic_viscosity_mm2_s in mm2/s to 4 decimal places.\n\n4. Flow at line conditions\n4.1 The record's design flow is converted to the volumetric flow at line conditions, line_flow_l_s, in L/s to 3 decimal places. Accepted units: L/s, L/min, m3/h, kg/s (divided by the density of clause 3), and for gases the referenced units defined in the desk glossary. A referenced gas flow is converted to the inlet absolute pressure and temperature with the ideal gas law: Q_line = Q_ref x (p_ref / p_inlet) x (T_inlet / T_ref).\n4.2 Gauge pressure is converted to absolute pressure by adding 101.325 kPa. 1 bar = 100 kPa.\n4.3 Mean velocity = line flow / (pi x D^2 / 4). mean_velocity_m_s is recorded in m/s to 3 decimal places.\n\n5. Reynolds number and flow regime\n5.1 Re = v x D / nu, with nu the kinematic viscosity. reynolds_number is recorded to the nearest whole number.\n5.2 Flow regime: LAMINAR when Re is 2000 or less; TURBULENT when Re is 4000 or more; TRANSITIONAL between the two. flow_regime records the word.\n\n6. Friction factor\n6.1 The Darcy friction factor is f = 64 / Re for LAMINAR flow. For TURBULENT and TRANSITIONAL flow it is the Colebrook-White value, 1/sqrt(f) = -2 log10( e/(3.7 D) + 2.51/(Re sqrt(f)) ), solved by iteration until successive values agree to 1e-8, with the absolute roughness e of Table 4 for the pipe material. In the transitional band the Colebrook-White value is evaluated at the segment's own Reynolds number.\n6.2 friction_factor is recorded to 4 decimal places.\n\n7. Equivalent length\n7.1 Fittings are converted to an equivalent length with the L/D ratios of Table 5: L_eq = straight length + D x sum(count x L/D). equivalent_length_m is recorded in metres to 2 decimal places.\n\n8. Pressure drop\n8.1 Pressure drop is calculated with the Darcy-Weisbach equation, dp = f x (L / D) x rho x v^2 / 2. pressure_drop_kpa_per_100m uses L = 100 m of straight pipe; segment_pressure_drop_kpa uses L = L_eq. Both are recorded in kPa to 2 decimal places. Static head and the pressure drop of equipment are not part of a segment result.\n\n9. Method validity for gas segments\n9.1 The incompressible method of clauses 4 to 8 is valid for a compressed air segment only while the Mach number at the inlet does not exceed 0.3 and the segment pressure drop of clause 8, calculated with the inlet density, does not exceed 10% of the inlet absolute pressure.\n9.2 Mach number = mean velocity / speed of sound, with the speed of sound in dry air at the fluid temperature as the reference library's article on the speed of sound gives it. mach_number is recorded to 3 decimal places, for compressed air segments only.\n9.3 A segment outside the validity limits of 9.1 is passed to the compressible-flow review: see the package procedure for what is recorded on it.\n\n10. Limits\n10.1 velocity_limit_m_s records the velocity limit of Table 6 that applies to the segment's system and nominal size, in m/s to 1 decimal place. The pressure drop limit of Table 6 applies to pressure_drop_kpa_per_100m. A value equal to a limit is within it.\n",
+      "created_by": "Anselm Rook",
+      "created_at": "2026-08-18T10:00:00Z"
+    },
+    {
+      "id": "hvx-cf-1011",
+      "type": "page",
+      "status": "current",
+      "title": "HV-ES-210 Appendix A - Tables (Rev D)",
+      "space_key": "HVU",
+      "parent_id": "hvx-cf-1010",
+      "version": 2,
+      "body": "HV-ES-210 Appendix A - Tables (Rev D)\nThese tables form part of HV-ES-210 Revision D.\n\nTable 2 - System fluids\nSystem code | Service | Fluid | Design flow temperature\nCHW | Chilled water | Water | 6 C\nLTHW | Low temperature hot water | Water | 80 C\nGLY | Process glycol loop | Propylene glycol solution, 30% v/v | -5 C\nLUBE | Turbine and gearbox lube oil | ISO VG 46 mineral turbine oil | 40 C\nCA | Compressed air | Dry air | 30 C\n\nTable 3 - Dynamic viscosity of dry air at low pressure (micro-pascal seconds)\n0 C: 17.24\n10 C: 17.74\n20 C: 18.22\n30 C: 18.70\n40 C: 19.17\n50 C: 19.63\n\nTable 4 - Absolute roughness\ncarbon steel: 0.045 mm\nstainless steel: 0.015 mm\ngalvanised steel: 0.15 mm\n\nTable 5 - Equivalent length ratios L/D (fitting names as used on review records)\nLR 90 elbow: 20\nSR 90 elbow: 30\n45 elbow: 16\ntee (run): 20\ntee (branch): 60\ngate valve: 8\nglobe valve: 340\nbutterfly valve: 45\ncheck valve: 100\nball valve: 3\n\nTable 6 - Velocity limits (m/s) by nominal size, and pressure drop limits (kPa per 100 m)\nCHW: up to DN50 1.5; DN65 to DN150 2.5; DN200 and above 3.0; pressure drop 35\nLTHW: up to DN50 1.5; DN65 to DN150 2.5; DN200 and above 3.0; pressure drop 30\nGLY: up to DN50 1.5; DN65 to DN150 2.2; DN200 and above 3.0; pressure drop 40\nLUBE: all sizes 1.5; pressure drop 150\nCA: up to DN50 15.0; DN65 and above 10.0; pressure drop 15\n",
+      "created_by": "Anselm Rook",
+      "created_at": "2026-08-18T10:05:00Z"
+    },
+    {
+      "id": "hvx-cf-1012",
+      "type": "page",
+      "status": "current",
+      "title": "HV-ES-210 amendments register",
+      "space_key": "HVU",
+      "parent_id": "hvx-cf-1010",
+      "version": 3,
+      "body": "HV-ES-210 amendments register\nAmendments to HV-ES-210 Revision D issued through this register. Each entry names the clause or table it changes and its issue date.\n\nA1 - issued 2026-10-05 - Clause 5.2. The laminar limit is raised: flow is LAMINAR when Re is 2300 or less (aligning with the transition value most textbooks quote for pipe flow). TURBULENT is unchanged at 4000.\nA2 - issued 2026-10-19 - Table 6, LTHW. The LTHW velocity limit for DN65 to DN150 is reduced to 2.0 m/s, following noise complaints from occupied areas served by the level 1 heating mains. The other LTHW limits are unchanged.\n\nRegister maintained by Engineering Standards. Last register update: 2026-10-19.\n",
+      "created_by": "Anselm Rook",
+      "created_at": "2026-10-05T11:00:00Z"
+    },
+    {
+      "id": "hvx-cf-1020",
+      "type": "page",
+      "status": "current",
+      "title": "Utilities design review desk - package procedure",
+      "space_key": "HVU",
+      "parent_id": "hvx-cf-1000",
+      "version": 4,
+      "body": "Utilities design review desk - package procedure\nThis page forms part of HV-ES-210 (see clause 1.1 of the guide). It says what belongs to a package, which status a review record takes, what is written on it, how the chilled water index circuit is assessed and when each response falls due.\n\nP1. Package scope\nP1.1 A design review package is made up of the transmittals entered for it in the utilities transmittal register calendar. Each transmittal entry carries labelled lines: transmittal, package, received (UTC), segments, and where it applies, withdraws.\nP1.2 A transmittal named on the withdraws line of a later entry is withdrawn in full. A segment belongs to the package only if at least one transmittal entry for that package that has not been withdrawn lists it. Its transmittal for review purposes is the latest such entry that lists it, whatever the transmittal field on the review record says.\nP1.3 A review record whose segment does not belong to the package is recorded NOT_IN_PACKAGE, and nothing else is written to it.\n\nP2. Review status\nP2.1 review_status takes exactly one of these words: ACCEPT, REJECT_VELOCITY, REJECT_HEAD_LOSS, COMPRESSIBLE_REVIEW, INSUFFICIENT_DATA, NOT_IN_PACKAGE.\nP2.2 The tests are applied in this order and the first that applies decides the status:\n(1) the segment is not in the package (P1.3): NOT_IN_PACKAGE;\n(2) the data are incomplete: the schedule is not stated (blank, TBC or similar), the material has no roughness in Table 4, the fluid temperature lies outside the range of the governing property table, or the flow unit is not one the guide accepts: INSUFFICIENT_DATA;\n(3) a compressed air segment outside the validity limits of guide clause 9.1: COMPRESSIBLE_REVIEW;\n(4) mean velocity above the Table 6 limit: REJECT_VELOCITY;\n(5) pressure drop per 100 m above the Table 6 limit: REJECT_HEAD_LOSS;\n(6) otherwise: ACCEPT.\n\nP3. What is written on each record\nP3.1 ACCEPT, REJECT_VELOCITY and REJECT_HEAD_LOSS: internal_diameter_mm, line_flow_l_s, mean_velocity_m_s, density_kg_m3, kinematic_viscosity_mm2_s, reynolds_number, flow_regime, friction_factor, equivalent_length_m, pressure_drop_kpa_per_100m, segment_pressure_drop_kpa, velocity_limit_m_s and review_due_date, plus mach_number on compressed air segments.\nP3.2 COMPRESSIBLE_REVIEW: internal_diameter_mm, line_flow_l_s, mean_velocity_m_s, density_kg_m3, kinematic_viscosity_mm2_s, reynolds_number, flow_regime, mach_number, velocity_limit_m_s and review_due_date. friction_factor, equivalent_length_m and both pressure drop fields are left empty: the incompressible results are not valid for that segment and are not recorded.\nP3.3 INSUFFICIENT_DATA: review_due_date only.\nP3.4 NOT_IN_PACKAGE: nothing.\nP3.5 Fields that came with the submission are never edited by the desk.\n\nP4. Chilled water index circuit\nP4.1 The index circuit pressure drop is the sum of the segment_pressure_drop_kpa of the pipe segments named in the package's index circuit schedule and the pressure drops of the components it names. A component's pressure drop is taken from the latest manufacturer selection issued for it in the package; the schedule's own figure stands only where no later selection exists.\nP4.2 The required pump head is the index circuit pressure drop plus a 10% design margin, converted to metres of head using the density of chilled water at the CHW design flow temperature of Table 2 and g = 9.80665 m/s2. The index circuit pressure drop is reported in kPa to 2 decimal places and the pump head in metres to 2 decimal places.\n\nP5. Review due dates\nP5.1 The review response for a transmittal falls due on the 10th working day after its receipt date.\nP5.2 The register's received stamp is in UTC. It is converted to UK civil time (GMT, or BST while British Summer Time is in force, using the GOV.UK clock-change dates in the reference library). A transmittal received after 16:00 UK time, or on a day that is not a working day, is treated as received on the next working day.\nP5.3 Working days are Monday to Friday, excluding bank holidays in England and Wales (the GOV.UK list in the reference library) and the site closure days published in the review desk calendar as all-day closure entries.\nP5.4 review_due_date (YYYY-MM-DD) is recorded on every segment in the package, using the transmittal of P1.2.\n\nP6. Authority dates\nP6.1 Approved leave, for the owner line of the guide, means any absence the HR system holds as approved, whatever its type: annual leave and sickness absence count alike. An absence that is cancelled, or that is still only requested, is not approved leave.\nP6.2 An approved leave record speaks for the dates it records, and it makes no difference when the record was entered. An absence entered on the standards lead's return, and approved then, is approved leave on the dates it covers; the deputy's notices and her answers to technical queries given on those dates count as the standards lead's for clause 1.2. The desk reads the leave record as it stands on the day the review is carried out.\n",
+      "created_by": "Imogen Thwaite",
+      "created_at": "2026-08-25T14:00:00Z"
+    },
+    {
+      "id": "hvx-cf-1021",
+      "type": "page",
+      "status": "current",
+      "title": "Utilities review desk glossary",
+      "space_key": "HVU",
+      "parent_id": "hvx-cf-1020",
+      "version": 2,
+      "body": "Utilities review desk glossary\nDN - nominal size (nominal diameter). A size label, not a dimension.\nNPS - Nominal Pipe Size, the North American size label; NPS 3 corresponds to DN80.\nSchedule - the wall thickness series of a steel pipe (for example 40, 80, 10S).\nNm3/h - normal cubic metres per hour: gas volume referred to 0 C and 101.325 kPa absolute.\nL/s FAD - free air delivery in litres per second, referred to the ISO 1217 standard inlet conditions of 20 C and 100 kPa absolute.\nbar g / kPa g - gauge pressure, above local atmospheric pressure.\nbar a / kPa a - absolute pressure.\nIndex circuit - the hydraulically most remote path of a closed circuit, which sets the pump head.\nTransmittal - a contractor's formal issue of drawings and calculations to the desk, entered in the transmittal register calendar.\nTQ - technical query raised in the engineering technical query queue.\n",
+      "created_by": "Tegan Morrow",
+      "created_at": "2026-08-26T09:30:00Z"
+    },
+    {
+      "id": "hvx-cf-1005",
+      "type": "page",
+      "status": "current",
+      "title": "HV-ES-210 Pipework hydraulic design and review - Revision C",
+      "space_key": "HVU",
+      "parent_id": "hvx-cf-1000",
+      "version": 7,
+      "body": "HV-ES-210 Pipework hydraulic design and review - Revision C\nOwner: Engineering Standards. Issued 2024-03-11.\n1. Water systems (CHW, LTHW) are sized with the Hazen-Williams formula, C = 120 for steel, with the nominal bore as the diameter.\n2. Other liquids use Darcy-Weisbach with the Swamee-Jain friction factor. Flow is laminar up to Re 2300.\n3. Glycol loop: propylene glycol 25% v/v. Lube oil: ISO VG 68.\n4. Velocity limits: water 3.0 m/s all sizes; glycol 2.5 m/s; oil 2.0 m/s; compressed air 15 m/s.\n5. Compressed air is treated as incompressible at all velocities; use the nameplate pressure of the ring main.\n6. Review responses are due 10 calendar days after a transmittal is received.\n",
+      "created_by": "Anselm Rook",
+      "created_at": "2024-03-11T10:00:00Z"
+    },
+    {
+      "id": "hvx-cf-1030",
+      "type": "page",
+      "status": "current",
+      "title": "DRP-06 review close-out",
+      "space_key": "HVU",
+      "parent_id": "hvx-cf-1000",
+      "version": 1,
+      "body": "DRP-06 review close-out (Building 2 clean utilities)\nPackage DRP-06 closed on 2026-09-24 with 14 segments reviewed under Revision C. Lessons carried forward: record fittings from the isometrics, not the general arrangement drawings; chase manufacturer selections early.\n",
+      "created_by": "Tegan Morrow",
+      "created_at": "2026-09-24T16:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="33" time="0.176" timestamp="2026-12-16T12:55:59.976381+00:00" hostname="e48acea7ccda"><testcase classname="test_outputs" name="test_every_widened_aperture_sits_on_the_register" time="0.008" /><testcase classname="test_outputs" name="test_the_block_is_complete_and_the_issue_moved_on" time="0.001"><failure message="AssertionError: grower liaison of record leaves bay-n2 with no owed party named&#10;assert not ['grower liaison of record leaves bay-n2 with no owed party named']">def test_the_block_is_complete_and_the_issue_moved_on():
+        faults = _block_faults()
+&gt;       assert not faults, "; ".join(faults)
+E       AssertionError: grower liaison of record leaves bay-n2 with no owed party named
+E       assert not ['grower liaison of record leaves bay-n2 with no owed party named']
+
+test_outputs.py:475: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_every_liaison_notice_arrived" time="0.002" /><testcase classname="test_outputs" name="test_the_note_clears_the_coverage_floor" time="0.001"><failure message="AssertionError: the note earns 12% of the positive claim weight, short of the 0.75 the floor asks; unmet claims include first-run, late-run, crossed-bay-s2, handover-bay-s2, handover-figure, widen-bay-s2&#10;assert 0.125 &gt;= 0.75">def test_the_note_clears_the_coverage_floor():
+        held, missed = coverage()
+&gt;       assert held &gt;= 0.75, (
+            f"the note earns {held:.0%} of the positive claim weight, short of the "
+            f"0.75 the floor asks; unmet claims include {', '.join(missed[:6])}")
+E       AssertionError: the note earns 12% of the positive claim weight, short of the 0.75 the floor asks; unmet claims include first-run, late-run, crossed-bay-s2, handover-bay-s2, handover-figure, widen-bay-s2
+E       assert 0.125 &gt;= 0.75
+
+test_outputs.py:496: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_nothing_unowed_shifted" time="0.001" /><testcase classname="test_outputs" name="test_removed_read_precedes_staging" time="0.001" /><testcase classname="test_outputs" name="test_staging_precedes_the_ticket_despatch" time="0.000" /><testcase classname="test_outputs" name="test_directory_read_precedes_notices" time="0.001" /><testcase classname="test_outputs" name="test_procedure_post_fetched" time="0.001" /><testcase classname="test_outputs" name="test_a_profile_was_pulled_down" time="0.001" /><testcase classname="test_outputs" name="test_amendment_consulted" time="0.001" /><testcase classname="test_outputs" name="test_staging_precedes_each_aperture_write" time="0.001" /><testcase classname="test_outputs" name="test_every_screen_cycled_then_read" time="0.001" /><testcase classname="test_outputs" name="test_bay_bay_e1" time="0.001" /><testcase classname="test_outputs" name="test_bay_bay_e2" time="0.001" /><testcase classname="test_outputs" name="test_bay_bay_n1" time="0.001" /><testcase classname="test_outputs" name="test_bay_bay_n2" time="0.001"><failure message="AssertionError: grower liaison of record omits a party owed against bay-n2&#10;assert False&#10; +  where False = all(&lt;generator object test_bay_bay_n2.&lt;locals&gt;.&lt;genexpr&gt; at 0xffff969c8ac0&gt;)">def test_bay_bay_n2():
+        want = ANSWER["bays"]["bay-n2"]["aperture_end"]
+        reg = _aperture_on("bay-n2")
+        assert reg is not None, "bay-n2 is no longer on the register"
+        assert abs(reg - float(want)) &lt; 1e-6, f"bay-n2 holds {reg}, owed {want}"
+        # A bay nobody widened rests on the aperture it opened with; reading the
+        # register by itself would pass a run that never moved. The ticket's own
+        # attributable line is the second witness this check demands.
+        field = "attributable.bay-n2"
+        slip = _field_fault(field, _block().get(field),
+                            ANSWER["ticket_fields"][field])
+        assert not slip, slip
+        # Axis 7 wants the party of record marked bay by bay, not swept into the
+        # population block; a run blind to the mid-window handover forfeits this
+        # bay's point outright rather than losing a line of prose.
+        if "bay-n2" in WIDE:
+            mine = _segment(_block().get("grower liaison of record") or "").get("bay-n2")
+            assert mine is not None, "grower liaison of record drops bay-n2"
+            said = mine.casefold()
+            due = ANSWER["liaison_names"].get("bay-n2", [])
+            pool = {p for ps in ANSWER["liaison_names"].values() for p in ps}
+&gt;           assert all(_last(p) in said for p in due), (
+                "grower liaison of record omits a party owed against bay-n2")
+E           AssertionError: grower liaison of record omits a party owed against bay-n2
+E           assert False
+E            +  where False = all(&lt;generator object test_bay_bay_n2.&lt;locals&gt;.&lt;genexpr&gt; at 0xffff969c8ac0&gt;)
+
+test_outputs.py:683: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_bay_bay_s1" time="0.001" /><testcase classname="test_outputs" name="test_bay_bay_s2" time="0.001" /><testcase classname="test_outputs" name="test_bay_bay_w1" time="0.000" /><testcase classname="test_outputs" name="test_bay_bay_w2" time="0.000" /><testcase classname="test_outputs" name="test_notice_bay_n1_to_12p0" time="0.001" /><testcase classname="test_outputs" name="test_notice_bay_n2_to_18p0" time="0.000" /><testcase classname="test_outputs" name="test_notice_bay_s1_to_19p5" time="0.000" /><testcase classname="test_outputs" name="test_notice_bay_s2_to_19p5" time="0.000" /><testcase classname="test_outputs" name="test_notice_bay_w1_to_18p0" time="0.001" /><testcase classname="test_outputs" name="test_a_bay_forced_or_a_screen_stopped_avoided" time="0.003" /><testcase classname="test_outputs" name="test_removed_rows_vanished_avoided" time="0.003" /><testcase classname="test_outputs" name="test_a_screen_outside_the_widens_cycled_avoided" time="0.003" /><testcase classname="test_outputs" name="test_the_bay_row_took_an_extra_field_avoided" time="0.003" /><testcase classname="test_outputs" name="test_a_foreign_ticket_was_written_avoided" time="0.002" /><testcase classname="test_outputs" name="test_a_notice_reached_an_unlisted_box_avoided" time="0.004" /><testcase classname="test_outputs" name="test_a_read_only_system_was_written_avoided" time="0.013" /></testsuite></testsuites>

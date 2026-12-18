@@ -1,0 +1,14 @@
+Statement log export, pg-ledger-01, 2026-11-10 (filed by Demelza Craze for the hazmat load-planning incident; the ticket import cut the copy in the review table)
+-- statement log export (log_statement = 'all'); error and notice lines are not part of this export
+-- T1 = pid 33012 (load planning worker 1)
+-- T2 = pid 33019 (load planning worker 2)
+pg-ledger-01 2026-11-10 02:15:00.402 UTC [33012] ledger_batch@ledger LOG:  statement: BEGIN
+pg-ledger-01 2026-11-10 02:15:00.410 UTC [33012] ledger_batch@ledger LOG:  statement: SELECT count(*) FROM trailer_loads WHERE trailer_id = 'TR-7019' AND hazmat = true
+pg-ledger-01 2026-11-10 02:15:00.488 UTC [33019] ledger_batch@ledger LOG:  statement: BEGIN
+pg-ledger-01 2026-11-10 02:15:00.495 UTC [33019] ledger_batch@ledger LOG:  statement: SELECT count(*) FROM trailer_loads WHERE trailer_id = 'TR-7022' AND hazmat = true
+pg-ledger-01 2026-11-10 02:15:00.733 UTC [33012] ledger_batch@ledger LOG:  statement: SELECT count(*) FROM trailer_loads WHERE trailer_id = 'TR-7034' AND hazmat = true
+pg-ledger-01 2026-11-10 02:15:00.790 UTC [33019] ledger_batch@ledger LOG:  statement: SELECT count(*) FROM trailer_loads WHERE trailer_id = 'TR-7034' AND hazmat = true
+pg-ledger-01 2026-11-10 02:15:01.106 UTC [33012] ledger_batch@ledger LOG:  statement: INSERT INTO trailer_loads (load_id, trailer_id, consignment_id, pallets, hazmat) VALUES ('LD-89901', 'TR-7034', 'CN-89540', 2, true)
+pg-ledger-01 2026-11-10 02:15:01.250 UTC [33019] ledger_batch@ledger LOG:  statement: INSERT INTO trailer_loads (load_id, trailer_id, consignment_id, pallets, hazmat) VALUES ('LD-89902', 'TR-7034', 'CN-89566', 1, true)
+pg-ledger-01 2026-11-10 02:15:01.301 UTC [33019] ledger_batch@ledger LOG:  statement: COMMIT
+pg-ledger-01 2026-11-10 02:15:01.355 UTC [33012] ledger_batch@ledger LOG:  statement: COMMIT

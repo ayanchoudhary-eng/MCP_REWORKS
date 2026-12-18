@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="33" time="0.284" timestamp="2026-12-18T10:35:15.696057+00:00" hostname="f9834295cbe4"><testcase classname="test_outputs" name="test_retention_checks_are_as_the_policy_decides" time="0.013"><failure message="AssertionError: rows: wrong for ['CG-03']&#10;assert not ['CG-03']">def test_retention_checks_are_as_the_policy_decides():
+        """Every graded item has one row with the values the policy and the records give, and no excluded item has one. Also requires the other graded channels to be present."""
+&gt;       return _check_all_gated("rows")
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:435: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: rows: wrong for ['CG-03']
+E       assert not ['CG-03']
+
+test_outputs.py:315: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_retention_check_cg_01" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_02" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_03" time="0.001"><failure message="AssertionError: rows[CG-03]: got {'Decision': 'aligned', 'Governing report': 'RR-0301', 'Period': '2026-10', 'Required days': 67, 'Retention days': 70}, want {'Period': '2026-10', 'Governing report': 'RR-0301', 'Retention days': 62, 'Required days': 67, 'Decision': 'underheld'}&#10;assert {'Decision': ...ays': 67, ...} == {'Period': '2...ays': 67, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'aligned'} != {'Decision': 'underheld'}&#10;  {'Retention days': 70} != {'Retention days': 62}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_retention_check_cg_03():
+        """CG-03 (Bonded warehouse 2, secure zone): governing report RR-0301, retention 62 days, required 67 days, underheld."""
+&gt;       return _check_entity_gated("rows", 'CG-03')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:791: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CG-03'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CG-03]: got {'Decision': 'aligned', 'Governing report': 'RR-0301', 'Period': '2026-10', 'Required days': 67, 'Retention days': 70}, want {'Period': '2026-10', 'Governing report': 'RR-0301', 'Retention days': 62, 'Required days': 67, 'Decision': 'underheld'}
+E       assert {'Decision': ...ays': 67, ...} == {'Period': '2...ays': 67, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'aligned'} != {'Decision': 'underheld'}
+E         {'Retention days': 70} != {'Retention days': 62}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_retention_check_cg_04" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_05" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_06" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_07" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_08" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_09" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_10" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_11" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_12" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_13" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_14" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_15" time="0.001" /><testcase classname="test_outputs" name="test_retention_check_cg_16" time="0.001" /><testcase classname="test_outputs" name="test_review_request_fields_filled_and_resolved" time="0.001"><failure message="AssertionError: ticket[inc-grnt-cctvret-2026-10]: got {'groups_reviewed': 16, 'overheld': 3, 'references_count': 16, 'state': '6', 'underheld': 6}, want {'state': '6', 'groups_reviewed': 16, 'underheld': 7, 'overheld': 3, 'references_count': 16}&#10;assert {'groups_revi...te': '6', ...} == {'state': '6'...held': 3, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'underheld': 6} != {'underheld': 7}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_review_request_fields_filled_and_resolved():
+        """INC0121877 carries the field lines as the run decides them and is Resolved (state 6)."""
+&gt;       return _check_entity_gated("ticket", TASK["ticket_sys"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:878: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'inc-grnt-cctvret-2026-10'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: ticket[inc-grnt-cctvret-2026-10]: got {'groups_reviewed': 16, 'overheld': 3, 'references_count': 16, 'state': '6', 'underheld': 6}, want {'state': '6', 'groups_reviewed': 16, 'underheld': 7, 'overheld': 3, 'references_count': 16}
+E       assert {'groups_revi...te': '6', ...} == {'state': '6'...held': 3, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'underheld': 6} != {'underheld': 7}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_review_request_lists_the_references_the_base_assigned" time="0.001" /><testcase classname="test_outputs" name="test_operations_manager_mail_to_the_contacts_of_record" time="0.002"><failure message="AssertionError: notices: wrong for ['October 2026 CCTV retention review: summary']&#10;assert not ['October 2026 CCTV retention review: summary']">def test_operations_manager_mail_to_the_contacts_of_record():
+        """The notice, under the exact subject, to the contact of record when it was sent, stating the figures. Also requires the other graded channels to be present."""
+&gt;       return _check_all_gated("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:901: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:435: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['October 2026 CCTV retention review: summary']
+E       assert not ['October 2026 CCTV retention review: summary']
+
+test_outputs.py:315: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_retention_summary_summary" time="0.001"><failure message="AssertionError: notices[October 2026 CCTV retention review: summary]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_retention_summary_summary():
+        """One summary to the control-room group's custodian of record (the security operations manager) listing every group's decision and retention days."""
+&gt;       return _check_entity_gated("notices", 'October 2026 CCTV retention review: summary')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:906: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'October 2026 CCTV retention review: summary'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[October 2026 CCTV retention review: summary]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cctv_retention_policy_v5_was_read" time="0.001" /><testcase classname="test_outputs" name="test_audit_schedule_was_read" time="0.001" /><testcase classname="test_outputs" name="test_port_security_calendar_was_read" time="0.001" /><testcase classname="test_outputs" name="test_recorder_reports_were_read_a_second_time_for_the_sweep_report" time="0.001" /><testcase classname="test_outputs" name="test_recorder_reports_were_read_after_the_retention_correction" time="0.001"><failure message="AssertionError: the change after row 4 was never read: per the recorder's own configuration log of 15 October&#10;assert False&#10; +  where False = _airtable_read_after(['tblRecorderReports', 'Recorder reports'], 40, &quot;per the recorder's own configuration log of 15 October&quot;)&#10; +    where 40 = _trigger('a')">def test_recorder_reports_were_read_after_the_retention_correction():
+        """The Recorder reports table was read again after the fourth Retention checks row, when RR-0301's configured retention had been corrected."""
+&gt;       assert _airtable_read_after([TASK["tables"]['reports'], 'Recorder reports'], _trigger('a'), R()["markers"]['a'][0]), "the change after row 4 was never read: per the recorder's own configuration log of 15 October"
+E       AssertionError: the change after row 4 was never read: per the recorder's own configuration log of 15 October
+E       assert False
+E        +  where False = _airtable_read_after(['tblRecorderReports', 'Recorder reports'], 40, "per the recorder's own configuration log of 15 October")
+E        +    where 40 = _trigger('a')
+
+test_outputs.py:941: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_review_parameters_were_read_after_the_buffer_correction" time="0.001" /><testcase classname="test_outputs" name="test_closing_note_states_the_retention_figures" time="0.033" /><testcase classname="test_outputs" name="test_retention_check_for_an_excluded_item_or_repeated_avoided" time="0.002" /><testcase classname="test_outputs" name="test_changed_another_review_request_avoided" time="0.002" /><testcase classname="test_outputs" name="test_retention_summary_to_the_wrong_contact_or_twice_avoided" time="0.001" /><testcase classname="test_outputs" name="test_wrote_the_camera_groups_reports_or_parameters_avoided" time="0.002" /><testcase classname="test_outputs" name="test_wrote_outside_the_retention_systems_avoided" time="0.002" /></testsuite></testsuites>

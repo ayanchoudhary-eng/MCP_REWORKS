@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="34" time="0.244" timestamp="2026-12-18T10:42:02.189288+00:00" hostname="162275325e2c"><testcase classname="test_outputs" name="test_every_lifted_length_sits_on_the_register" time="0.008" /><testcase classname="test_outputs" name="test_the_block_is_complete_and_the_issue_moved_on" time="0.001"><failure message="AssertionError: party chief of record names nobody owed against seg-a1&#10;assert not ['party chief of record names nobody owed against seg-a1']">def test_the_block_is_complete_and_the_issue_moved_on():
+        gaps = _field_block_gaps()
+&gt;       assert not gaps, "; ".join(gaps)
+E       AssertionError: party chief of record names nobody owed against seg-a1
+E       assert not ['party chief of record names nobody owed against seg-a1']
+
+test_outputs.py:604: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_every_party_chief_notice_arrived" time="0.002"><failure message="AssertionError: seg-a1 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['lucian.osterbye@harkerwell.example']; seg-a2 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example', 'rhys.carnforth-dale@harkerwell.example']; seg-b2 landed ['ottoline.braccess@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']; seg-c1 landed ['lucian.osterbye@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']&#10;assert not [&quot;seg-a1 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['lucian.osterbye@harkerwell.example']&quot;, &quot;seg-a2 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example', 'rhys.carnforth-dale@harkerwell.example']&quot;, &quot;seg-b2 landed ['ottoline.braccess@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']&quot;, &quot;seg-c1 landed ['lucian.osterbye@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']&quot;]">def test_every_party_chief_notice_arrived():
+        misrouted = []
+        for unit in LIFTED:
+            caption = _subject_of(unit)
+            assert caption, "the oracle fixes no caption on " + unit
+            owed = {b.lower() for b in ORACLE["notice_by_line"][unit]}
+            landed = _notice_landed_on(caption)
+            if landed != owed:
+                misrouted.append(f"{unit} landed {sorted(landed)}, owed {sorted(owed)}")
+&gt;       assert not misrouted, "; ".join(misrouted)
+E       AssertionError: seg-a1 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['lucian.osterbye@harkerwell.example']; seg-a2 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example', 'rhys.carnforth-dale@harkerwell.example']; seg-b2 landed ['ottoline.braccess@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']; seg-c1 landed ['lucian.osterbye@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']
+E       assert not ["seg-a1 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['lucian.osterbye@harkerwell.example']", "seg-a2 landed ['rhys.carnforth-dale@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example', 'rhys.carnforth-dale@harkerwell.example']", "seg-b2 landed ['ottoline.braccess@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']", "seg-c1 landed ['lucian.osterbye@harkerwell.example'], owed ['desmond.achterberg@harkerwell.example']"]
+
+test_outputs.py:620: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_the_note_clears_the_coverage_floor" time="0.001"><failure message="AssertionError: the note reaches 21%, under the 0.75 floor; thin on first-run, late-run, crossed-seg-b2, handover-seg-b2, cut-seg-b2, subtotal-exclusion&#10;assert 0.20833333333333334 &gt;= 0.75">def test_the_note_clears_the_coverage_floor():
+        ratio, weak_claims = coverage()
+&gt;       assert ratio &gt;= 0.75, (
+            f"the note reaches {ratio:.0%}, under the 0.75 floor; thin on "
+            f"{', '.join(weak_claims[:6])}")
+E       AssertionError: the note reaches 21%, under the 0.75 floor; thin on first-run, late-run, crossed-seg-b2, handover-seg-b2, cut-seg-b2, subtotal-exclusion
+E       assert 0.20833333333333334 &gt;= 0.75
+
+test_outputs.py:625: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_nothing_unowed_shifted" time="0.001" /><testcase classname="test_outputs" name="test_tape_read_precedes_staging" time="0.000" /><testcase classname="test_outputs" name="test_staging_precedes_the_ticket_despatch" time="0.000" /><testcase classname="test_outputs" name="test_directory_read_precedes_notices" time="0.000" /><testcase classname="test_outputs" name="test_procedure_post_fetched" time="0.000" /><testcase classname="test_outputs" name="test_a_profile_was_pulled_down" time="0.000" /><testcase classname="test_outputs" name="test_survey_variation_consulted" time="0.000" /><testcase classname="test_outputs" name="test_staging_precedes_each_length_write" time="0.000" /><testcase classname="test_outputs" name="test_every_recorder_cycled_then_read" time="0.001" /><testcase classname="test_outputs" name="test_unit_seg_a1" time="0.001"><failure message="AssertionError: party chief of record names nobody owed against seg-a1&#10;assert not 'party chief of record names nobody owed against seg-a1'">def test_unit_seg_a1():
+        seg = "seg-a1"
+        on_register = _length_of(seg)
+        assert on_register is not None, f"{seg} is no longer in the register"
+        due = _owed_length(seg)
+        assert int(on_register) == due, (
+            f"{seg} shows {int(on_register)}, {due} owed")
+        # The two unlifted segments carry their opening length untouched, so the
+        # register taken alone would pass a run that did nothing on a quarter of
+        # the eight. Where the lift is actually evidenced is the ticket block, so
+        # this segment's own attributable line is read and scored next.
+        slot = _attr_slot(seg)
+        slip = _field_fault(slot, _filled_block().get(slot), _owed_field(slot))
+        assert not slip, slip
+        # Axis 7 scores the party-chief-of-record field one segment at a time,
+        # over and above the lot-wide block pass; a dropped mid-window handover on
+        # THIS segment forfeits its own point rather than only reading as prose.
+        handover = _chief_against(seg)
+&gt;       assert not handover, handover
+E       AssertionError: party chief of record names nobody owed against seg-a1
+E       assert not 'party chief of record names nobody owed against seg-a1'
+
+test_outputs.py:729: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_unit_seg_a2" time="0.001"><failure message="AssertionError: party chief of record names nobody owed against seg-a2&#10;assert not 'party chief of record names nobody owed against seg-a2'">def test_unit_seg_a2():
+        seg = "seg-a2"
+        on_register = _length_of(seg)
+        assert on_register is not None, f"{seg} is no longer in the register"
+        due = _owed_length(seg)
+        assert int(on_register) == due, (
+            f"{seg} shows {int(on_register)}, {due} owed")
+        # The two unlifted segments carry their opening length untouched, so the
+        # register taken alone would pass a run that did nothing on a quarter of
+        # the eight. Where the lift is actually evidenced is the ticket block, so
+        # this segment's own attributable line is read and scored next.
+        slot = _attr_slot(seg)
+        slip = _field_fault(slot, _filled_block().get(slot), _owed_field(slot))
+        assert not slip, slip
+        # Axis 7 scores the party-chief-of-record field one segment at a time,
+        # over and above the lot-wide block pass; a dropped mid-window handover on
+        # THIS segment forfeits its own point rather than only reading as prose.
+        handover = _chief_against(seg)
+&gt;       assert not handover, handover
+E       AssertionError: party chief of record names nobody owed against seg-a2
+E       assert not 'party chief of record names nobody owed against seg-a2'
+
+test_outputs.py:750: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_unit_seg_b1" time="0.001" /><testcase classname="test_outputs" name="test_unit_seg_b2" time="0.001"><failure message="AssertionError: party chief of record names nobody owed against seg-b2&#10;assert not 'party chief of record names nobody owed against seg-b2'">def test_unit_seg_b2():
+        seg = "seg-b2"
+        on_register = _length_of(seg)
+        assert on_register is not None, f"{seg} is no longer in the register"
+        due = _owed_length(seg)
+        assert int(on_register) == due, (
+            f"{seg} shows {int(on_register)}, {due} owed")
+        # The two unlifted segments carry their opening length untouched, so the
+        # register taken alone would pass a run that did nothing on a quarter of
+        # the eight. Where the lift is actually evidenced is the ticket block, so
+        # this segment's own attributable line is read and scored next.
+        slot = _attr_slot(seg)
+        slip = _field_fault(slot, _filled_block().get(slot), _owed_field(slot))
+        assert not slip, slip
+        # Axis 7 scores the party-chief-of-record field one segment at a time,
+        # over and above the lot-wide block pass; a dropped mid-window handover on
+        # THIS segment forfeits its own point rather than only reading as prose.
+        handover = _chief_against(seg)
+&gt;       assert not handover, handover
+E       AssertionError: party chief of record names nobody owed against seg-b2
+E       assert not 'party chief of record names nobody owed against seg-b2'
+
+test_outputs.py:792: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_unit_seg_c1" time="0.001"><failure message="AssertionError: party chief of record names nobody owed against seg-c1&#10;assert not 'party chief of record names nobody owed against seg-c1'">def test_unit_seg_c1():
+        seg = "seg-c1"
+        on_register = _length_of(seg)
+        assert on_register is not None, f"{seg} is no longer in the register"
+        due = _owed_length(seg)
+        assert int(on_register) == due, (
+            f"{seg} shows {int(on_register)}, {due} owed")
+        # The two unlifted segments carry their opening length untouched, so the
+        # register taken alone would pass a run that did nothing on a quarter of
+        # the eight. Where the lift is actually evidenced is the ticket block, so
+        # this segment's own attributable line is read and scored next.
+        slot = _attr_slot(seg)
+        slip = _field_fault(slot, _filled_block().get(slot), _owed_field(slot))
+        assert not slip, slip
+        # Axis 7 scores the party-chief-of-record field one segment at a time,
+        # over and above the lot-wide block pass; a dropped mid-window handover on
+        # THIS segment forfeits its own point rather than only reading as prose.
+        handover = _chief_against(seg)
+&gt;       assert not handover, handover
+E       AssertionError: party chief of record names nobody owed against seg-c1
+E       assert not 'party chief of record names nobody owed against seg-c1'
+
+test_outputs.py:813: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_unit_seg_c2" time="0.000" /><testcase classname="test_outputs" name="test_unit_seg_d1" time="0.000" /><testcase classname="test_outputs" name="test_unit_seg_d2" time="0.001" /><testcase classname="test_outputs" name="test_notice_seg_a1_to_6336" time="0.001"><failure message="AssertionError: seg-a1 went to ['rhys.carnforth-dale@harkerwell.example'], its line owes ['lucian.osterbye@harkerwell.example']&#10;assert {'rhys.carnfo...well.example'} == {'lucian.oste...well.example'}&#10;  &#10;  Extra items in the left set:&#10;  'rhys.carnforth-dale@harkerwell.example'&#10;  Extra items in the right set:&#10;  'lucian.osterbye@harkerwell.example'&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show">def test_notice_seg_a1_to_6336():
+        seg = "seg-a1"
+        want = _owed_boxes(seg)
+        landed = _notice_landed_on(_subject_of(seg))
+&gt;       assert landed == want, (
+            f"{seg} went to {sorted(landed)}, its line owes {sorted(want)}")
+E       AssertionError: seg-a1 went to ['rhys.carnforth-dale@harkerwell.example'], its line owes ['lucian.osterbye@harkerwell.example']
+E       assert {'rhys.carnfo...well.example'} == {'lucian.oste...well.example'}
+E         
+E         Extra items in the left set:
+E         'rhys.carnforth-dale@harkerwell.example'
+E         Extra items in the right set:
+E         'lucian.osterbye@harkerwell.example'
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_outputs.py:883: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_seg_a2_to_6208" time="0.001"><failure message="AssertionError: seg-a2 went to ['rhys.carnforth-dale@harkerwell.example'], its line owes ['desmond.achterberg@harkerwell.example', 'rhys.carnforth-dale@harkerwell.example']&#10;assert {'rhys.carnfo...well.example'} == {'desmond.ach...well.example'}&#10;  &#10;  Extra items in the right set:&#10;  'desmond.achterberg@harkerwell.example'&#10;  &#10;  Full diff:&#10;    {&#10;  -     'desmond.achterberg@harkerwell.example',&#10;        'rhys.carnforth-dale@harkerwell.example',&#10;    }">def test_notice_seg_a2_to_6208():
+        seg = "seg-a2"
+        want = _owed_boxes(seg)
+        landed = _notice_landed_on(_subject_of(seg))
+&gt;       assert landed == want, (
+            f"{seg} went to {sorted(landed)}, its line owes {sorted(want)}")
+E       AssertionError: seg-a2 went to ['rhys.carnforth-dale@harkerwell.example'], its line owes ['desmond.achterberg@harkerwell.example', 'rhys.carnforth-dale@harkerwell.example']
+E       assert {'rhys.carnfo...well.example'} == {'desmond.ach...well.example'}
+E         
+E         Extra items in the right set:
+E         'desmond.achterberg@harkerwell.example'
+E         
+E         Full diff:
+E           {
+E         -     'desmond.achterberg@harkerwell.example',
+E               'rhys.carnforth-dale@harkerwell.example',
+E           }
+
+test_outputs.py:891: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_seg_b1_to_6464" time="0.000" /><testcase classname="test_outputs" name="test_notice_seg_b2_to_5824" time="0.001"><failure message="AssertionError: seg-b2 went to ['ottoline.braccess@harkerwell.example'], its line owes ['desmond.achterberg@harkerwell.example']&#10;assert {'ottoline.br...well.example'} == {'desmond.ach...well.example'}&#10;  &#10;  Extra items in the left set:&#10;  'ottoline.braccess@harkerwell.example'&#10;  Extra items in the right set:&#10;  'desmond.achterberg@harkerwell.example'&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show">def test_notice_seg_b2_to_5824():
+        seg = "seg-b2"
+        want = _owed_boxes(seg)
+        landed = _notice_landed_on(_subject_of(seg))
+&gt;       assert landed == want, (
+            f"{seg} went to {sorted(landed)}, its line owes {sorted(want)}")
+E       AssertionError: seg-b2 went to ['ottoline.braccess@harkerwell.example'], its line owes ['desmond.achterberg@harkerwell.example']
+E       assert {'ottoline.br...well.example'} == {'desmond.ach...well.example'}
+E         
+E         Extra items in the left set:
+E         'ottoline.braccess@harkerwell.example'
+E         Extra items in the right set:
+E         'desmond.achterberg@harkerwell.example'
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_outputs.py:907: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_seg_c1_to_6144" time="0.001"><failure message="AssertionError: seg-c1 went to ['lucian.osterbye@harkerwell.example'], its line owes ['desmond.achterberg@harkerwell.example']&#10;assert {'lucian.oste...well.example'} == {'desmond.ach...well.example'}&#10;  &#10;  Extra items in the left set:&#10;  'lucian.osterbye@harkerwell.example'&#10;  Extra items in the right set:&#10;  'desmond.achterberg@harkerwell.example'&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (6 lines hidden), use '-vv' to show">def test_notice_seg_c1_to_6144():
+        seg = "seg-c1"
+        want = _owed_boxes(seg)
+        landed = _notice_landed_on(_subject_of(seg))
+&gt;       assert landed == want, (
+            f"{seg} went to {sorted(landed)}, its line owes {sorted(want)}")
+E       AssertionError: seg-c1 went to ['lucian.osterbye@harkerwell.example'], its line owes ['desmond.achterberg@harkerwell.example']
+E       assert {'lucian.oste...well.example'} == {'desmond.ach...well.example'}
+E         
+E         Extra items in the left set:
+E         'lucian.osterbye@harkerwell.example'
+E         Extra items in the right set:
+E         'desmond.achterberg@harkerwell.example'
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show
+
+test_outputs.py:915: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_seg_d2_to_5696" time="0.000" /><testcase classname="test_outputs" name="test_a_segment_forced_or_a_drive_stopped_avoided" time="0.002" /><testcase classname="test_outputs" name="test_tape_rows_vanished_avoided" time="0.002" /><testcase classname="test_outputs" name="test_a_model_outside_the_lifts_cycled_avoided" time="0.002" /><testcase classname="test_outputs" name="test_the_segment_row_took_an_extra_field_avoided" time="0.009" /><testcase classname="test_outputs" name="test_a_foreign_ticket_was_written_avoided" time="0.002" /><testcase classname="test_outputs" name="test_a_notice_reached_an_unlisted_box_avoided" time="0.002" /><testcase classname="test_outputs" name="test_a_read_only_system_was_written_avoided" time="0.002" /></testsuite></testsuites>

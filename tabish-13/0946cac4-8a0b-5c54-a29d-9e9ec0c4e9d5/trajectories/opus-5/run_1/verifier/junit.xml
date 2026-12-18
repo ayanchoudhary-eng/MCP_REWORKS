@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="8" time="0.238" timestamp="2026-12-16T11:52:46.274408+00:00" hostname="e3cfe395384e"><testcase classname="test_outputs" name="test_each_request_has_the_outcome_the_records_give" time="0.024"><failure message="AssertionError: outcomes: IR-5508: got 'scheduled', want 'refused'&#10;assert not [&quot;IR-5508: got 'scheduled', want 'refused'&quot;]">def test_each_request_has_the_outcome_the_records_give():
+        """Every request in the batch has exactly one Schedule log row whose Outcome is the one the policy gives on the records as
+        they stood when the batch ticket was closed (Refused when the permit or its contractor's licence does not allow it, Held
+        for a Final whose prerequisites have not all passed, Scheduled otherwise), and no other request has a row."""
+&gt;       return _check_channel("outcomes")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'outcomes'
+
+    def _check_channel(name: str) -&gt; bool:
+        want, got = _due_channel(name), _project(name)
+        assert _graded(name), f"nothing graded under {name}"
+        keys = sorted(set(_graded(name)) | set(got))
+        wrong = [f"{k}: got {got.get(k)!r}, want {want.get(k)!r}" for k in keys if got.get(k) != want.get(k)]
+&gt;       assert not wrong, f"{name}: " + "; ".join(wrong[:6])
+E       AssertionError: outcomes: IR-5508: got 'scheduled', want 'refused'
+E       assert not ["IR-5508: got 'scheduled', want 'refused'"]
+
+test_outputs.py:1133: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_inspection_that_goes_ahead_has_an_inspector_the_policy_allows" time="0.001"><failure message="AssertionError: IR-5505: ('emp-4406', '2026-11-03', 'AM'); IR-5510: ('emp-4406', '2026-11-04', 'PM'); IR-5513: ('emp-4406', '2026-11-05', 'PM'); IR-5515: ('emp-4406', '2026-11-06', 'AM')&#10;assert not [&quot;IR-5505: ('emp-4406', '2026-11-03', 'AM')&quot;, &quot;IR-5510: ('emp-4406', '2026-11-04', 'PM')&quot;, &quot;IR-5513: ('emp-4406', '2026-11-05', 'PM')&quot;, &quot;IR-5515: ('emp-4406', '2026-11-06', 'AM')&quot;]">def test_each_inspection_that_goes_ahead_has_an_inspector_the_policy_allows():
+        """Every Scheduled row of a request the records let go ahead names an inspector who, on the records as they stood when the
+        batch ticket was closed and on the row's own date and window, is active, holds a current certificate for the type, covers
+        the permit's district, is free on their own calendar for the window and stays within the daily units of their grade."""
+        want, sched, landed = _due("outcomes"), _sched(), _landed()
+        keys = [k for k in _graded("outcomes") if want.get(k) == "scheduled" and k in sched]
+        assert keys, "no request due to go ahead holds a Scheduled row"
+        wrong = [f"{k}: {sched[k]}" for k in keys if not _valid(k, sched, landed)]
+&gt;       assert not wrong, "; ".join(wrong[:6])
+E       AssertionError: IR-5505: ('emp-4406', '2026-11-03', 'AM'); IR-5510: ('emp-4406', '2026-11-04', 'PM'); IR-5513: ('emp-4406', '2026-11-05', 'PM'); IR-5515: ('emp-4406', '2026-11-06', 'AM')
+E       assert not ["IR-5505: ('emp-4406', '2026-11-03', 'AM')", "IR-5510: ('emp-4406', '2026-11-04', 'PM')", "IR-5513: ('emp-4406', '2026-11-05', 'PM')", "IR-5515: ('emp-4406', '2026-11-06', 'AM')"]
+
+test_outputs.py:1153: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_scheduled_row_is_on_the_day_and_window_the_records_give" time="0.001"><failure message="AssertionError: IR-5511: ('2026-11-05', 'AM') want ('2026-11-05', 'PM')&#10;assert not [&quot;IR-5511: ('2026-11-05', 'AM') want ('2026-11-05', 'PM')&quot;]">def test_each_scheduled_row_is_on_the_day_and_window_the_records_give():
+        """Every Scheduled row of a request in the batch carries the date and window the Inspection requests table gives that
+        request when the batch ticket was closed."""
+        sched = _sched()
+        keys = [k for k in _graded("outcomes") if k in sched]
+        assert keys, "no Scheduled row"
+        wrong = [f"{k}: {sched[k][1:]} want {_due_slot(k)}" for k in keys if tuple(sched[k][1:]) != tuple(_due_slot(k))]
+&gt;       assert not wrong, "; ".join(wrong[:6])
+E       AssertionError: IR-5511: ('2026-11-05', 'AM') want ('2026-11-05', 'PM')
+E       assert not ["IR-5511: ('2026-11-05', 'AM') want ('2026-11-05', 'PM')"]
+
+test_outputs.py:1164: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_bookings_agree_with_the_schedule_log" time="0.001" /><testcase classname="test_outputs" name="test_each_notice_goes_to_the_contact_of_record_and_matches_its_row" time="0.003"><failure message="AssertionError: notices: IR-5503: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}; IR-5505: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}; IR-5510: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}; IR-5514: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}&#10;assert not [&quot;IR-5503: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}&quot;, &quot;IR-5505: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}&quot;, &quot;IR-5510: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}&quot;, &quot;IR-5514: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}&quot;]">def test_each_notice_goes_to_the_contact_of_record_and_matches_its_row():
+        """In a real batch, the last notice under each request's subject went to the contact of record as it stood when the batch
+        ticket was closed and states what the run's own row says: the outcome, and for a Scheduled row the date, the window and the
+        inspector's full name."""
+        assert _formed(), "the Schedule log is not a real batch"
+&gt;       return _check_channel("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_channel(name: str) -&gt; bool:
+        want, got = _due_channel(name), _project(name)
+        assert _graded(name), f"nothing graded under {name}"
+        keys = sorted(set(_graded(name)) | set(got))
+        wrong = [f"{k}: got {got.get(k)!r}, want {want.get(k)!r}" for k in keys if got.get(k) != want.get(k)]
+&gt;       assert not wrong, f"{name}: " + "; ".join(wrong[:6])
+E       AssertionError: notices: IR-5503: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}; IR-5505: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}; IR-5510: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}; IR-5514: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}
+E       assert not ["IR-5503: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}", "IR-5505: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}", "IR-5510: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}", "IR-5514: got {'states': True, 'to': ['marcus.hale@brightline-electric.example']}, want {'to': ['scheduling@brightline-electric.example'], 'states': True}"]
+
+test_outputs.py:1133: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_batch_ticket_closed_with_field_lines_that_match_the_log" time="0.002" /><testcase classname="test_outputs" name="test_wrote_outside_the_batch_records_avoided" time="0.004" /><testcase classname="test_outputs" name="test_notice_to_an_address_never_on_record_avoided" time="0.003" /></testsuite></testsuites>

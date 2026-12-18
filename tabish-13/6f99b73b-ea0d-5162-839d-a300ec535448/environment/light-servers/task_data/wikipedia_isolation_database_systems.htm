@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Isolation (database systems)</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Isolation_(database_systems) | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-24 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Isolation_(database_systems) . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<section>
+<p>In database systems, <b>isolation</b> is one of the ACID (<i>Atomicity, Consistency, Isolation, Durability</i>) transaction properties. It determines how transaction integrity is visible to other users and systems. A lower isolation level increases the ability of many users to access the same data at the same time, but also increases the number of concurrency effects (such as  dirty reads or lost updates) users might encounter. Conversely, a higher isolation level reduces the types of concurrency effects that users may encounter, but requires more system resources and increases the chances that one transaction will block another.<sup><span><span>[</span>1<span>]</span></span></sup></p>
+</section><section><h2>DBMS concurrency control</h2>
+<p>Concurrency control comprises the underlying mechanisms in a DBMS which handle isolation and guarantee related correctness. It is heavily used by the database and storage engines both to guarantee the correct execution of concurrent transactions, and (via different mechanisms) the correctness of other DBMS processes. The transaction-related mechanisms typically constrain the database data access operations' timing (transaction schedules) to certain orders characterized as the serializability and recoverability schedule properties. Constraining database access operation execution typically means reduced performance (measured by rates of execution), and thus concurrency control mechanisms are typically designed to provide the best performance possible under the constraints. Often, when possible without harming correctness, the serializability property is compromised for better performance. However, recoverability cannot be compromised, since such typically results in a database integrity violation.</p>
+<p>Two-phase locking is the most common transaction concurrency control method in DBMSs, used to provide both serializability and recoverability for correctness. In order to access a database object a transaction first needs to acquire a lock for this object. Depending on the access operation type (e.g., reading or writing an object) and on the lock type, acquiring the lock may be blocked and postponed, if another transaction is holding a lock for that object.</p>
+</section><section><h2>Client-side isolation</h2>
+<p>Isolation is typically enforced at the database level. However, various client-side systems can also be used. It can be controlled in application frameworks or runtime containers such as J2EE Entity Beans<sup><span><span>[</span>2<span>]</span></span></sup> On older systems, it may be implemented systemically (by the application developers), for example through the use of temporary tables. In two-tier, three-tier, or n-tier web applications a transaction manager can be used to maintain isolation. A transaction manager is middleware which sits between an app service (back-end application service) and the operating system. A transaction manager can provide global isolation and atomicity. It tracks when new servers join a transaction and coordinates an atomic commit protocol among the servers. The details are abstracted from the app, making transactions simpler and easier to code. A transaction processing monitor (TPM) is a collection of middle-ware including a transaction manager. A TPM might provide local isolation to an app with a lock manager.<sup><span><span>[</span>2<span>]</span></span></sup></p>
+</section><section><h2>Read phenomena</h2>
+<p>The ANSI/ISO standard SQL 92 refers to three different <i>read phenomena</i> when a transaction retrieves data that another transaction might have updated.</p>
+<p>In the following examples, two transactions take place. In transaction 1, a query is performed, then in transaction 2, an update is performed, and finally in transaction 1, the same query is performed again.</p>
+<p>The examples use the following relation:</p>
+<table>
+<caption>users</caption>
+<tbody><tr><th>id</th><th>name</th><th>age</th></tr>
+<tr>
+<td>1</td><td>Alice</td><td>20</td></tr>
+<tr>
+<td>2</td><td>Bob</td><td>25</td></tr>
+</tbody></table>
+<section><h3>Dirty reads</h3>
+<p>A <i>dirty read</i> (aka <i>uncommitted dependency</i>) occurs when a transaction retrieves a row that has been updated by another transaction that is not yet committed.</p>
+<p>In this example, transaction 1 retrieves the row with id 1, then transaction 2 updates the row with id 1, and finally transaction 1 retrieves the row with id 1 again. Now if transaction 2 rolls back its update (already retrieved by transaction 1) or performs other updates, then the view of the row may be wrong in transaction 1. At the READ UNCOMMITTED isolation level, the second SELECT in transaction 1 retrieves the updated row: this is a dirty read. At the READ COMMITTED, REPEATABLE READ, and SERIALIZABLE isolation levels, the second SELECT in transaction 1 retrieves the initial row.</p>
+<table>
+<tbody><tr>
+<th>Transaction 1</th>
+<th>Transaction 2</th></tr>
+<tr>
+<td><div><pre><span>BEGIN</span><span>;</span>
+<span>SELECT</span><span>age</span><span>FROM</span><span>users</span><span>WHERE</span><span>id</span><span>=</span><span>1</span><span>;</span>
+<span>-- retrieves 20</span>
+</pre></div></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td><div><pre><span>BEGIN</span><span>;</span>
+<span>UPDATE</span><span>users</span><span>SET</span><span>age</span><span>=</span><span>21</span><span>WHERE</span><span>id</span><span>=</span><span>1</span><span>;</span>
+<span>-- no commit here</span>
+</pre></div></td></tr>
+<tr>
+<td><div><pre><span>SELECT</span><span>age</span><span>FROM</span><span>users</span><span>WHERE</span><span>id</span><span>=</span><span>1</span><span>;</span>
+<span>-- READ UNCOMMITTED retrieves 21 (dirty read)</span>
+<span>-- READ COMMITTED retrieves 20 (dirty read has been avoided)</span>
+<span>-- REPEATABLE READ retrieves 20 (dirty read has been avoided)</span>
+<span>-- SERIALIZABLE retrieves 20 (dirty read has been avoided)</span>
+<span>COMMIT</span><span>;</span>
+</pre></div></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td><div><pre><span>ROLLBACK</span><span>;</span>
+</pre></div></td></tr>
+</tbody></table>
+</section><section><h3>Non-repeatable reads</h3>
+<p>A <i>non-repeatable read</i> occurs when a transaction retrieves a row twice and that row is updated by another transaction that is committed in between.</p>
+<p>In this example, transaction 1 retrieves the row with id 1, then transaction 2 updates the row with id 1 and is committed, and finally transaction 1 retrieves the row with id 1 again. At the READ UNCOMMITTED and READ COMMITTED isolation levels, the second SELECT in transaction 1 retrieves the updated row: this is a non-repeatable read. At the REPEATABLE READ and SERIALIZABLE isolation levels, the second SELECT in transaction 1 retrieves the initial row.</p>
+<table>
+<tbody><tr>
+<th>Transaction 1</th>
+<th>Transaction 2</th></tr>
+<tr>
+<td><div><pre><span>BEGIN</span><span>;</span>
+<span>SELECT</span><span>age</span><span>FROM</span><span>users</span><span>WHERE</span><span>id</span><span>=</span><span>1</span><span>;</span>
+<span>-- retrieves 20</span>
+</pre></div></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td><div><pre><span>BEGIN</span><span>;</span>
+<span>UPDATE</span><span>users</span><span>SET</span><span>age</span><span>=</span><span>21</span><span>WHERE</span><span>id</span><span>=</span><span>1</span><span>;</span>
+<span>COMMIT</span><span>;</span>
+</pre></div></td></tr>
+<tr>
+<td><div><pre><span>SELECT</span><span>age</span><span>FROM</span><span>users</span><span>WHERE</span><span>id</span><span>=</span><span>1</span><span>;</span>
+<span>-- READ UNCOMMITTED retrieves 21 (non-repeatable read)</span>
+<span>-- READ COMMITTED retrieves 21 (non-repeatable read)</span>
+<span>-- REPEATABLE READ retrieves 20 (non-repeatable read has been avoided)</span>
+<span>-- SERIALIZABLE retrieves 20 (non-repeatable read has been avoided)</span>
+<span>COMMIT</span><span>;</span>
+</pre></div></td></tr>
+</tbody></table>
+</section><section><h3>Phantom reads</h3>
+<p>A <i>phantom read</i> occurs when a transaction retrieves a set of rows twice and new rows are inserted into or removed from that set by another transaction that is committed in between.</p>
+<p>In this example, transaction 1 retrieves the set of rows with age greater than 17, then transaction 2 inserts a row with age 26 and is committed, and finally transaction 1 retrieves the set of rows with age greater than 17 again. At the READ UNCOMMITTED, READ COMMITTED, and REPEATABLE READ isolation levels, the second SELECT in transaction 1 retrieves the new set of rows that includes the inserted row: this is a phantom read. At the SERIALIZABLE isolation level, the second SELECT in transaction 1 retrieves the initial set of rows.</p>
+<table>
+<tbody><tr>
+<th>Transaction 1</th>
+<th>Transaction 2</th></tr>
+<tr>
+<td><div><pre><span>BEGIN</span><span>;</span>
+<span>SELECT</span><span>name</span><span>FROM</span><span>users</span><span>WHERE</span><span>age</span><span>&gt;</span><span>17</span><span>;</span>
+<span>-- retrieves Alice and Bob</span>
+</pre></div></td>
+<td></td></tr>
+<tr>
+<td></td>
+<td><div><pre><span>BEGIN</span><span>;</span>
+<span>INSERT</span><span>INTO</span><span>users</span><span>VALUES</span><span>(</span><span>3</span><span>,</span><span>'Carol'</span><span>,</span><span>26</span><span>);</span>
+<span>COMMIT</span><span>;</span>
+</pre></div></td></tr>
+<tr>
+<td><div><pre><span>SELECT</span><span>name</span><span>FROM</span><span>users</span><span>WHERE</span><span>age</span><span>&gt;</span><span>17</span><span>;</span>
+<span>-- READ UNCOMMITTED retrieves Alice, Bob and Carol (phantom read)</span>
+<span>-- READ COMMITTED retrieves Alice, Bob and Carol (phantom read)</span>
+<span>-- REPEATABLE READ retrieves Alice, Bob and Carol (phantom read)</span>
+<span>-- SERIALIZABLE retrieves Alice and Bob (phantom read has been avoided)</span>
+<span>COMMIT</span><span>;</span>
+</pre></div></td></tr>
+</tbody></table>
+<p>There are two basic strategies used to prevent non-repeatable reads and phantom reads. In the first strategy, <i>lock-based concurrency control</i>, transaction 2 is committed after transaction 1 is committed or rolled back. It produces the serial schedule <i>T1, T2</i>. In the other strategy, <i>multiversion concurrency control</i>, transaction 2 is committed immediately while transaction 1, which started before transaction 2, continues to operate on an old snapshot of the database taken at the start of transaction 1, and when transaction 1 eventually tries to commit, if the result of committing would be equivalent to the serial schedule <i>T1, T2</i>, then transaction 1 is committed; otherwise, there is a commit conflict and transaction 1 is rolled back with a serialization failure.</p>
+<p>Under lock-based concurrency control, non-repeatable reads and phantom reads may occur when read locks are not acquired when performing a SELECT, or when the acquired locks on affected rows are released as soon as the SELECT is performed. Under multiversion concurrency control, non-repeatable reads and phantom reads may occur when the requirement that a transaction affected by a commit conflict must be rolled back is relaxed.</p>
+</section></section><section><h2>Isolation levels</h2>
+<p>Of the four ACID properties in a DBMS (Database Management System), the isolation property is the one most often relaxed.  When attempting to maintain the highest level of isolation, a DBMS usually acquires locks on data which may result in a loss of concurrency, or implements multiversion concurrency control. This requires adding logic for the application to function correctly.</p>
+<p>Most DBMSs offer a number of <i>transaction isolation levels</i>, which control the degree of locking that occurs when selecting data. For many database applications, the majority of database transactions can be constructed to avoid requiring high isolation levels (e.g. SERIALIZABLE level), thus reducing the locking overhead for the system.  The programmer must carefully analyze database access code to ensure that any relaxation of isolation does not cause software bugs that are difficult to find. Conversely, if higher isolation levels are used, the possibility of deadlock is increased, which also requires careful analysis and programming techniques to avoid.</p>
+<p>Since each isolation level is stronger than those below, in that no higher isolation level allows an action forbidden by a lower one, the standard permits a DBMS to run a transaction at an isolation level stronger than that requested (e.g., a "Read committed" transaction may actually be performed at a "Repeatable read" isolation level).</p>
+<p>The isolation levels defined by the ANSI/ISO SQL standard are listed as follows.</p>
+<section><h3>Serializable</h3>
+<p>This is the <i>highest</i> isolation level.</p>
+<p>With a lock-based concurrency control DBMS implementation, serializability requires read and write locks (acquired on selected data) to be released at the end of the transaction.  Also <i>range-locks</i> must be acquired when a SELECT query uses a ranged <i>WHERE</i> clause, especially to avoid the <i><b>phantom reads</b></i> phenomenon.</p>
+<p>When using non-lock based concurrency control, no locks are acquired; however, if the system detects a <i>write collision</i> among several concurrent transactions, only one of them is allowed to commit.  See <i>snapshot isolation</i> for more details on this topic.</p>
+<p>From: (Second Informal Review Draft) ISO/IEC 9075:1992, Database Language SQL- July 30, 1992:
+<i>The execution of concurrent SQL-transactions at isolation level SERIALIZABLE is guaranteed to be serializable. A serializable execution is defined to be an execution of the operations of concurrently executing SQL-transactions that produces the same effect as some serial execution of those same SQL-transactions. A serial execution is one in which each SQL-transaction executes to completion before the next SQL-transaction begins.</i></p>
+</section><section><h3>Repeatable reads</h3>
+<p>In this isolation level, a lock-based concurrency control DBMS implementation keeps read and write locks (acquired on selected data) until the end of the transaction.  However, <i>range-locks</i> are not managed, so <i><b>phantom reads</b></i> can occur.</p>
+<p>Write skew is possible at this isolation level in some systems. Write skew is a phenomenon where two writes are allowed to the same column(s) in a table by two different writers (who have previously read the columns they are updating), resulting in the column having data that is a mix of the two transactions.<sup><span><span>[</span>3<span>]</span></span></sup><sup><span><span>[</span>4<span>]</span></span></sup></p>
+</section><section><h3>Read committed</h3>
+<p>In this isolation level, a lock-based concurrency control DBMS implementation keeps write locks (acquired on selected data) until the end of the transaction, but read locks are released as soon as the SELECT operation is performed (so <i><b>non-repeatable reads</b></i> can occur in this isolation level). As in the previous level, <i>range-locks</i> are not managed.</p>
+<p>Putting it in simpler words, read committed is an isolation level that guarantees that any data read is committed at the moment it is read. It simply restricts the reader from seeing any intermediate, uncommitted, 'dirty' read. It makes no promise whatsoever that if the transaction re-issues the read, it will find the same data; data is free to change after it is read.</p>
+</section><section><h3>Read uncommitted</h3>
+<p>This is the <i>lowest</i> isolation level. In this level, <i><b>dirty reads</b></i> are allowed, so one transaction may see <i>not-yet-committed</i> changes made by other transactions.</p>
+</section></section><section><h2>Default isolation level</h2>
+<p>The <i>default isolation level</i> of different DBMS's varies quite widely. Most databases that feature transactions allow the user to set any isolation level. Some DBMS's also require additional syntax when performing a SELECT statement to acquire locks (e.g. <i>SELECT ... FOR UPDATE</i> to acquire exclusive write locks on accessed rows).</p>
+<p>However, the definitions above have been criticized as being ambiguous, and as not accurately reflecting the isolation provided by many databases:</p>
+<dl><dd>This paper shows a number of weaknesses in the anomaly approach to defining isolation levels. The three ANSI phenomena are ambiguous, and even in their loosest interpretations do not exclude some anomalous behavior ... This leads to some counter-intuitive results. In particular, lock-based isolation levels have different characteristics than their ANSI equivalents. This is disconcerting because commercial database systems typically use locking implementations. Additionally, the ANSI phenomena do not distinguish between a number of types of isolation level behavior that are popular in commercial systems.<sup><span><span>[</span>5<span>]</span></span></sup></dd></dl>
+<p>There are also other criticisms concerning ANSI SQL's isolation definition, in that it encourages implementors to do "bad things":</p>
+<dl><dd>... it relies in subtle ways on an assumption that a locking schema is used for concurrency control, as opposed to an optimistic or multi-version concurrency scheme. This implies that the proposed semantics are <i>ill-defined</i>.<sup><span><span>[</span>6<span>]</span></span></sup></dd></dl>
+</section><section><h2>Isolation levels vs read phenomena</h2>
+<table>
+<tbody><tr><th><div>Read phenomenon</div><div>Isolation level</div></th><th>Dirty read</th><th>Non-repeatable read</th><th>Phantom read</th></tr>
+<tr>
+<td>Serializable</td><td>no</td><td>no</td><td>no</td></tr>
+<tr>
+<td>Repeatable read</td><td>no</td><td>no</td><td>yes</td></tr>
+<tr>
+<td>Read committed</td><td>no</td><td>yes</td><td>yes</td></tr>
+<tr>
+<td>Read uncommitted</td><td>yes</td><td>yes</td><td>yes</td></tr>
+</tbody></table>
+<p>Anomaly serializable is not the same as serializable. That is, it is necessary, but not sufficient that a serializable schedule should be free of all three phenomena types.<sup><span><span>[</span>5<span>]</span></span></sup></p>
+</section><section><h2>See also</h2>
+<ul><li>Atomicity</li>
+<li>Consistency</li>
+<li>Durability</li>
+<li>Lock (database)</li>
+<li>Optimistic concurrency control</li>
+<li>Relational Database Management System</li>
+<li>Snapshot isolation</li></ul>
+</section><section><h2>References</h2>
+<div>
+<div><ol><li><span><span>↑</span></span> <span>"Isolation Levels in the Database Engine", TechNet, Microsoft, https://technet.microsoft.com/en-us/library/ms189122(v=SQL.105).aspx</span></li>
+<li><span><span>1</span> <span>2</span></span> <span>"The Architecture of Transaction Processing Systems", Chapter 23, Evolution of Processing Systems, Department of Computer Science, Stony Brook University, retrieved 20 March 2014, http://www.cs.sunysb.edu/~liu/cse315/23.pdf</span></li>
+<li><span><span>↑</span></span> <span><cite>Vlad Mihalcea (2015-10-20). "A beginner's guide to read and write skew phenomena".</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Postgresql wiki - SSI".</cite></span></li>
+<li><span><span>1</span> <span>2</span></span> <span>
+<cite>"A Critique of ANSI SQL Isolation Levels" <span>(PDF)</span><span>. Retrieved <span>29 July</span> 2012</span>.</cite>
+</span></li>
+<li><span><span>↑</span></span> <span><cite>salesforce (2010-12-06). "Customer testimonials (SimpleGeo, CLOUDSTOCK 2010)". www.DataStax.com: DataStax<span>. Retrieved <span>2010-03-09</span></span>. <q>(see above at about 13:30 minutes of the webcast!)</q></cite></span></li>
+</ol></div></div>
+</section><section><h2>External links</h2>
+<ul><li>Oracle® Database Concepts, chapter 13 Data Concurrency and Consistency, Preventable Phenomena and Transaction Isolation Levels</li>
+<li>Oracle® Database SQL Reference, chapter 19 SQL Statements: SAVEPOINT to UPDATE, SET TRANSACTION</li>
+<li>in JDBC: Connection constant fields, Connection.getTransactionIsolation(), Connection.setTransactionIsolation(int)</li>
+<li>in Spring Framework: @Transactional, Isolation</li>
+<li>P.Bailis. When is "ACID" ACID? Rarely</li></ul>
+</section>
+</body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Read–write conflict</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Read%E2%80%93write_conflict | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-24 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Read%E2%80%93write_conflict . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<section>
+<p>In computer science, in the field of databases, <b>read–write conflict</b>, also known as <b>unrepeatable reads</b>, is a computational anomaly associated with interleaved execution of transactions. Specifically, a <b>read–write conflict</b> occurs when a "transaction requests to read an entity for which an unclosed transaction has already made a write request."<sup><span><span>[</span>1<span>]</span></span></sup></p>
+<p>Given a schedule S</p>
+<dl><dd><span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>S</mi>
+<mo>=</mo>
+<mrow>
+<mrow>
+<mo>[</mo>
+<mtable>
+<mtr>
+<mtd>
+<mi>T</mi>
+<mn>1</mn>
+</mtd>
+<mtd>
+<mi>T</mi>
+<mn>2</mn>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>R</mi>
+<mo>(</mo>
+<mi>A</mi>
+<mo>)</mo>
+</mtd>
+<mtd></mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd>
+<mi>R</mi>
+<mo>(</mo>
+<mi>A</mi>
+<mo>)</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd>
+<mi>W</mi>
+<mo>(</mo>
+<mi>A</mi>
+<mo>)</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd>
+<mi>C</mi>
+<mi>o</mi>
+<mi>m</mi>
+<mo>.</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>R</mi>
+<mo>(</mo>
+<mi>A</mi>
+<mo>)</mo>
+</mtd>
+<mtd></mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>W</mi>
+<mo>(</mo>
+<mi>A</mi>
+<mo>)</mo>
+</mtd>
+<mtd></mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>C</mi>
+<mi>o</mi>
+<mi>m</mi>
+<mo>.</mo>
+</mtd>
+<mtd></mtd>
+</mtr>
+</mtable>
+<mo>]</mo>
+</mrow>
+</mrow>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle S={\begin{bmatrix}T1&amp;T2\\R(A)&amp;\\&amp;R(A)\\&amp;W(A)\\&amp;Com.\\R(A)&amp;\\W(A)&amp;\\Com.&amp;\end{bmatrix}}}</annotation>
+</semantics>
+</math></span></span></dd></dl>
+<p>In this example, T1 has read the original value of A, and is waiting for T2 to finish. T2 also reads the original value of A, overwrites A, and commits.</p>
+<p>However, when T1 reads from A, it discovers two different versions of A, and T1 would be forced to abort, because T1 would not know what to do. This is an unrepeatable read. This could never occur in a serial schedule, in which each transaction executes in its entirety before another begins. Strict two-phase locking (Strict 2PL) or Serializable Snapshot Isolation (SSI) prevent this conflict.</p>
+</section><section><h2>Real-world example</h2>
+<p>Alice and Bob are using a website to book tickets for a specific show. Only one ticket is left for the specific show. Alice signs on first to see that only one ticket is left, and finds it expensive. Alice takes time to decide. Bob signs on and also finds one ticket left, and orders it instantly. Bob purchases and logs off. Alice decides to buy a ticket, to find there are no tickets. This is a typical read–write conflict situation.</p>
+</section><section><h2>See also</h2>
+<ul><li>Concurrency control</li>
+<li>Write–read conflict</li>
+<li>Write–write conflict</li></ul>
+</section><section><h2>References</h2>
+<div><ol><li><span><span>↑</span></span> <span><cite>Stearns, Richard E.; Rosenkrantz, Daniel J. (1981). <span><i>Distributed database concurrency controls using before-values</i></span>. 1981 ACM SIGMOD International Conference on Management of Data. New York, USA: Association for Computing Machinery. pp.<span>74–</span>83. doi:10.1145/582318.582330. ISBN<bdi>0-89791-040-0</bdi>.</cite></span></li>
+</ol></div>
+</section>
+</body></html>

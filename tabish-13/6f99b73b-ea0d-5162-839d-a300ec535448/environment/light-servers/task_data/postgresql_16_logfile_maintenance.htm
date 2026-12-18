@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PostgreSQL: Documentation: 16: 25.3. Log File Maintenance</title></head><body>
+<!-- source: https://www.postgresql.org/docs/16/logfile-maintenance.html | licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/) | retrieved 2026-10-26 -->
+<p><em>Source: https://www.postgresql.org/docs/16/logfile-maintenance.html . Licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/). Retrieved 2026-10-26. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+
+
+<div>
+<div>
+<div>
+<div>
+<h2>25.3. Log File Maintenance #</h2>
+</div>
+</div>
+</div>
+<p>It is a good idea to save the database server's log output somewhere, rather than just discarding it via <code>/dev/null</code>. The log output is invaluable when diagnosing problems.</p>
+<div>
+<h3>Note</h3>
+<p>The server log can contain sensitive information and needs to be protected, no matter how or where it is stored, or the destination to which it is routed. For example, some DDL statements might contain plaintext passwords or other authentication details. Logged statements at the <code>ERROR</code> level might show the SQL source code for applications and might also contain some parts of data rows. Recording data, events and related information is the intended function of this facility, so this is not a leakage or a bug. Please ensure the server logs are visible only to appropriately authorized people.</p>
+</div>
+<p>Log output tends to be voluminous (especially at higher debug levels) so you won't want to save it indefinitely. You need to <span><em>rotate</em></span> the log files so that new log files are started and old ones removed after a reasonable period of time.</p>
+<p>If you simply direct the <span>stderr</span> of <code>postgres</code> into a file, you will have log output, but the only way to truncate the log file is to stop and restart the server. This might be acceptable if you are using <span>PostgreSQL</span> in a development environment, but few production servers would find this behavior acceptable.</p>
+<p>A better approach is to send the server's <span>stderr</span> output to some type of log rotation program. There is a built-in log rotation facility, which you can use by setting the configuration parameter <code>logging_collector</code> to <code>true</code> in <code>postgresql.conf</code>. The control parameters for this program are described in Section 20.8.1. You can also use this approach to capture the log data in machine readable <acronym>CSV</acronym> (comma-separated values) format.</p>
+<p>Alternatively, you might prefer to use an external log rotation program if you have one that you are already using with other server software. For example, the <span>rotatelogs</span> tool included in the <span>Apache</span> distribution can be used with <span>PostgreSQL</span>. One way to do this is to pipe the server's <span>stderr</span> output to the desired program. If you start the server with <code>pg_ctl</code>, then <span>stderr</span> is already redirected to <span>stdout</span>, so you just need a pipe command, for example:</p>
+<pre>
+pg_ctl start | rotatelogs /var/log/pgsql_log 86400
+</pre>
+<p>You can combine these approaches by setting up <span>logrotate</span> to collect log files produced by <span>PostgreSQL</span> built-in logging collector. In this case, the logging collector defines the names and location of the log files, while <span>logrotate</span> periodically archives these files. When initiating log rotation, <span>logrotate</span> must ensure that the application sends further output to the new file. This is commonly done with a <code>postrotate</code> script that sends a <code>SIGHUP</code> signal to the application, which then reopens the log file. In <span>PostgreSQL</span>, you can run <code>pg_ctl</code> with the <code>logrotate</code> option instead. When the server receives this command, the server either switches to a new log file or reopens the existing file, depending on the logging configuration (see Section 20.8.1).</p>
+<div>
+<h3>Note</h3>
+<p>When using static log file names, the server might fail to reopen the log file if the max open file limit is reached or a file table overflow occurs. In this case, log messages are sent to the old log file until a successful log rotation. If <span>logrotate</span> is configured to compress the log file and delete it, the server may lose the messages logged in this time frame. To avoid this issue, you can configure the logging collector to dynamically assign log file names and use a <code>prerotate</code> script to ignore open log files.</p>
+</div>
+<p>Another production-grade approach to managing log output is to send it to <span>syslog</span> and let <span>syslog</span> deal with file rotation. To do this, set the configuration parameter <code>log_destination</code> to <code>syslog</code> (to log to <span>syslog</span> only) in <code>postgresql.conf</code>. Then you can send a <code>SIGHUP</code> signal to the <span>syslog</span> daemon whenever you want to force it to start writing a new log file. If you want to automate log rotation, the <span>logrotate</span> program can be configured to work with log files from <span>syslog</span>.</p>
+<p>On many systems, however, <span>syslog</span> is not very reliable, particularly with large log messages; it might truncate or drop messages just when you need them the most. Also, on <span>Linux</span>, <span>syslog</span> will flush each message to disk, yielding poor performance. (You can use a <span>“<span><code>-</code></span>”</span> at the start of the file name in the <span>syslog</span> configuration file to disable syncing.)</p>
+<p>Note that all the solutions described above take care of starting new log files at configurable intervals, but they do not handle deletion of old, no-longer-useful log files. You will probably want to set up a batch job to periodically delete old log files. Another possibility is to configure the rotation program so that old log files are overwritten cyclically.</p>
+<p><span>pgBadger</span> is an external project that does sophisticated log file analysis. <span>check_postgres</span> provides Nagios alerts when important messages appear in the log files, as well as detection of many other extraordinary conditions.</p>
+</div>
+
+
+</body></html>

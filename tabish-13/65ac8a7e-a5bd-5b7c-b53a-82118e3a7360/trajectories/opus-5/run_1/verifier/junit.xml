@@ -1,0 +1,585 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="21" skipped="0" tests="31" time="0.658" timestamp="2026-12-18T10:35:15.226243+00:00" hostname="7801d44e60c2"><testcase classname="test_outputs" name="test_cure_verdicts_are_as_the_policy_decides" time="0.013"><failure message="AssertionError: rows: wrong for ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-07', 'CL-08', 'CL-09', 'CL-10', 'CL-11', 'CL-12', 'CL-13', 'CL-14', 'CL-15']&#10;assert not ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06', ...]">def test_cure_verdicts_are_as_the_policy_decides():
+        """Every graded item has one row with the values the policy and the records give, and no excluded item has one. Also requires the other graded channels to be present."""
+&gt;       return _check_all_gated("rows")
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:782: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:435: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: rows: wrong for ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-07', 'CL-08', 'CL-09', 'CL-10', 'CL-11', 'CL-12', 'CL-13', 'CL-14', 'CL-15']
+E       assert not ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06', ...]
+
+test_outputs.py:315: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_01" time="0.001"><failure message="AssertionError: rows[CL-01]: got {'Decision': 'sound', 'Floor margin tenths': 62, 'Governing scan': 'S-0101', 'Period': '2026-10', 'Tg tenths': 1232}, want {'Period': '2026-10', 'Governing scan': 'S-0101', 'Tg tenths': 1232, 'Floor margin tenths': 47, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 47, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 62} != {'Floor margin tenths': 47}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_01():
+        """CL-01 (PR-2210, aerospace structural): governing scan S-0101, Tg 1232 tenths, floor margin 47 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:787: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-01]: got {'Decision': 'sound', 'Floor margin tenths': 62, 'Governing scan': 'S-0101', 'Period': '2026-10', 'Tg tenths': 1232}, want {'Period': '2026-10', 'Governing scan': 'S-0101', 'Tg tenths': 1232, 'Floor margin tenths': 47, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 47, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 62} != {'Floor margin tenths': 47}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_02" time="0.001"><failure message="AssertionError: rows[CL-02]: got {'Decision': 'sound', 'Floor margin tenths': 8, 'Governing scan': 'S-0201', 'Period': '2026-10', 'Tg tenths': 1178}, want {'Period': '2026-10', 'Governing scan': 'S-0201', 'Tg tenths': 1178, 'Floor margin tenths': -7, 'Decision': 'post-cure'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': -7, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'sound'} != {'Decision': 'post-cure'}&#10;  {'Floor margin tenths': 8} != {'Floor margin tenths': -7}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_cure_verdict_cl_02():
+        """CL-02 (PR-2210, aerospace structural): governing scan S-0201, Tg 1178 tenths, floor margin -7 tenths, post-cure."""
+&gt;       return _check_entity_gated("rows", 'CL-02')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:792: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-02'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-02]: got {'Decision': 'sound', 'Floor margin tenths': 8, 'Governing scan': 'S-0201', 'Period': '2026-10', 'Tg tenths': 1178}, want {'Period': '2026-10', 'Governing scan': 'S-0201', 'Tg tenths': 1178, 'Floor margin tenths': -7, 'Decision': 'post-cure'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': -7, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'sound'} != {'Decision': 'post-cure'}
+E         {'Floor margin tenths': 8} != {'Floor margin tenths': -7}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_03" time="0.001"><failure message="AssertionError: rows[CL-03]: got {'Decision': 'sound', 'Floor margin tenths': 23, 'Governing scan': 'S-0301', 'Period': '2026-10', 'Tg tenths': 1043}, want {'Period': '2026-10', 'Governing scan': 'S-0301', 'Tg tenths': 1043, 'Floor margin tenths': 8, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...nths': 8, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 23} != {'Floor margin tenths': 8}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_03():
+        """CL-03 (PR-1850, general structural): governing scan S-0301, Tg 1043 tenths, floor margin 8 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-03')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:797: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-03'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-03]: got {'Decision': 'sound', 'Floor margin tenths': 23, 'Governing scan': 'S-0301', 'Period': '2026-10', 'Tg tenths': 1043}, want {'Period': '2026-10', 'Governing scan': 'S-0301', 'Tg tenths': 1043, 'Floor margin tenths': 8, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...nths': 8, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 23} != {'Floor margin tenths': 8}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_04" time="0.001"><failure message="AssertionError: rows[CL-04]: got {'Decision': 'sound', 'Floor margin tenths': 9, 'Governing scan': 'S-0401', 'Period': '2026-10', 'Tg tenths': 1029}, want {'Period': '2026-10', 'Governing scan': 'S-0401', 'Tg tenths': 1029, 'Floor margin tenths': -6, 'Decision': 'post-cure'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': -6, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'sound'} != {'Decision': 'post-cure'}&#10;  {'Floor margin tenths': 9} != {'Floor margin tenths': -6}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_cure_verdict_cl_04():
+        """CL-04 (PR-1850, general structural): governing scan S-0401, Tg 1029 tenths, floor margin -6 tenths, post-cure."""
+&gt;       return _check_entity_gated("rows", 'CL-04')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:802: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-04'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-04]: got {'Decision': 'sound', 'Floor margin tenths': 9, 'Governing scan': 'S-0401', 'Period': '2026-10', 'Tg tenths': 1029}, want {'Period': '2026-10', 'Governing scan': 'S-0401', 'Tg tenths': 1029, 'Floor margin tenths': -6, 'Decision': 'post-cure'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': -6, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'sound'} != {'Decision': 'post-cure'}
+E         {'Floor margin tenths': 9} != {'Floor margin tenths': -6}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_05" time="0.001"><failure message="AssertionError: rows[CL-05]: got {'Decision': 'sound', 'Floor margin tenths': 42, 'Governing scan': 'S-0501', 'Period': '2026-10', 'Tg tenths': 912}, want {'Period': '2026-10', 'Governing scan': 'S-0501', 'Tg tenths': 912, 'Floor margin tenths': 27, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 27, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 42} != {'Floor margin tenths': 27}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_05():
+        """CL-05 (PR-1420, electronics potting): governing scan S-0501, Tg 912 tenths, floor margin 27 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-05')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:807: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-05'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-05]: got {'Decision': 'sound', 'Floor margin tenths': 42, 'Governing scan': 'S-0501', 'Period': '2026-10', 'Tg tenths': 912}, want {'Period': '2026-10', 'Governing scan': 'S-0501', 'Tg tenths': 912, 'Floor margin tenths': 27, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 27, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 42} != {'Floor margin tenths': 27}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_06" time="0.001"><failure message="AssertionError: rows[CL-06]: got {'Decision': 'sound', 'Floor margin tenths': 11, 'Governing scan': 'S-0601', 'Period': '2026-10', 'Tg tenths': 881}, want {'Period': '2026-10', 'Governing scan': 'S-0601', 'Tg tenths': 881, 'Floor margin tenths': -4, 'Decision': 'post-cure'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': -4, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'sound'} != {'Decision': 'post-cure'}&#10;  {'Floor margin tenths': 11} != {'Floor margin tenths': -4}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_cure_verdict_cl_06():
+        """CL-06 (PR-1420, electronics potting): governing scan S-0601, Tg 881 tenths, floor margin -4 tenths, post-cure."""
+&gt;       return _check_entity_gated("rows", 'CL-06')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:812: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-06'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-06]: got {'Decision': 'sound', 'Floor margin tenths': 11, 'Governing scan': 'S-0601', 'Period': '2026-10', 'Tg tenths': 881}, want {'Period': '2026-10', 'Governing scan': 'S-0601', 'Tg tenths': 881, 'Floor margin tenths': -4, 'Decision': 'post-cure'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': -4, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'sound'} != {'Decision': 'post-cure'}
+E         {'Floor margin tenths': 11} != {'Floor margin tenths': -4}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_07" time="0.001"><failure message="AssertionError: rows[CL-07]: got {'Decision': 'post-cure', 'Floor margin tenths': -39, 'Governing scan': 'S-0701', 'Period': '2026-10', 'Tg tenths': 1131}, want {'Period': '2026-10', 'Governing scan': 'S-0701', 'Tg tenths': 1131, 'Floor margin tenths': -54, 'Decision': 'post-cure'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -54, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': -39} != {'Floor margin tenths': -54}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_07():
+        """CL-07 (PR-2210, aerospace structural): governing scan S-0701, Tg 1131 tenths, floor margin -54 tenths, post-cure."""
+&gt;       return _check_entity_gated("rows", 'CL-07')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:817: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-07'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-07]: got {'Decision': 'post-cure', 'Floor margin tenths': -39, 'Governing scan': 'S-0701', 'Period': '2026-10', 'Tg tenths': 1131}, want {'Period': '2026-10', 'Governing scan': 'S-0701', 'Tg tenths': 1131, 'Floor margin tenths': -54, 'Decision': 'post-cure'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -54, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': -39} != {'Floor margin tenths': -54}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_08" time="0.001"><failure message="AssertionError: rows[CL-08]: got {'Decision': 'post-cure', 'Floor margin tenths': -52, 'Governing scan': 'S-0801', 'Period': '2026-10', 'Tg tenths': 1118}, want {'Period': '2026-10', 'Governing scan': 'S-0801', 'Tg tenths': 1118, 'Floor margin tenths': -67, 'Decision': 'scrap'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -67, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'post-cure'} != {'Decision': 'scrap'}&#10;  {'Floor margin tenths': -52} != {'Floor margin tenths': -67}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (10 lines hidden), use '-vv' to show">def test_cure_verdict_cl_08():
+        """CL-08 (PR-2210, aerospace structural): governing scan S-0801, Tg 1118 tenths, floor margin -67 tenths, scrap."""
+&gt;       return _check_entity_gated("rows", 'CL-08')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:822: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-08'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-08]: got {'Decision': 'post-cure', 'Floor margin tenths': -52, 'Governing scan': 'S-0801', 'Period': '2026-10', 'Tg tenths': 1118}, want {'Period': '2026-10', 'Governing scan': 'S-0801', 'Tg tenths': 1118, 'Floor margin tenths': -67, 'Decision': 'scrap'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -67, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'post-cure'} != {'Decision': 'scrap'}
+E         {'Floor margin tenths': -52} != {'Floor margin tenths': -67}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_09" time="0.001"><failure message="AssertionError: rows[CL-09]: got {'Decision': 'sound', 'Floor margin tenths': 53, 'Governing scan': 'S-0901', 'Period': '2026-10', 'Tg tenths': 1073}, want {'Period': '2026-10', 'Governing scan': 'S-0901', 'Tg tenths': 1073, 'Floor margin tenths': 38, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 38, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 53} != {'Floor margin tenths': 38}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_09():
+        """CL-09 (PR-1850, general structural): governing scan S-0901, Tg 1073 tenths, floor margin 38 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:827: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-09'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-09]: got {'Decision': 'sound', 'Floor margin tenths': 53, 'Governing scan': 'S-0901', 'Period': '2026-10', 'Tg tenths': 1073}, want {'Period': '2026-10', 'Governing scan': 'S-0901', 'Tg tenths': 1073, 'Floor margin tenths': 38, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 38, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 53} != {'Floor margin tenths': 38}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_10" time="0.001"><failure message="AssertionError: rows[CL-10]: got {'Decision': 'sound', 'Floor margin tenths': 77, 'Governing scan': 'S-1001', 'Period': '2026-10', 'Tg tenths': 947}, want {'Period': '2026-10', 'Governing scan': 'S-1001', 'Tg tenths': 947, 'Floor margin tenths': 62, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 62, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 77} != {'Floor margin tenths': 62}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_10():
+        """CL-10 (PR-1420, electronics potting): governing scan S-1001, Tg 947 tenths, floor margin 62 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-10')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:832: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-10'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-10]: got {'Decision': 'sound', 'Floor margin tenths': 77, 'Governing scan': 'S-1001', 'Period': '2026-10', 'Tg tenths': 947}, want {'Period': '2026-10', 'Governing scan': 'S-1001', 'Tg tenths': 947, 'Floor margin tenths': 62, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 62, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 77} != {'Floor margin tenths': 62}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_11" time="0.001"><failure message="AssertionError: rows[CL-11]: got {'Decision': 'post-cure', 'Floor margin tenths': -54, 'Governing scan': 'S-1101', 'Period': '2026-10', 'Tg tenths': 966}, want {'Period': '2026-10', 'Governing scan': 'S-1101', 'Tg tenths': 966, 'Floor margin tenths': -69, 'Decision': 'post-cure'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -69, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': -54} != {'Floor margin tenths': -69}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_11():
+        """CL-11 (PR-1850, general structural): governing scan S-1101, Tg 966 tenths, floor margin -69 tenths, post-cure."""
+&gt;       return _check_entity_gated("rows", 'CL-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:837: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-11]: got {'Decision': 'post-cure', 'Floor margin tenths': -54, 'Governing scan': 'S-1101', 'Period': '2026-10', 'Tg tenths': 966}, want {'Period': '2026-10', 'Governing scan': 'S-1101', 'Tg tenths': 966, 'Floor margin tenths': -69, 'Decision': 'post-cure'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -69, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': -54} != {'Floor margin tenths': -69}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_12" time="0.001"><failure message="AssertionError: rows[CL-12]: got {'Decision': 'sound', 'Floor margin tenths': 26, 'Governing scan': 'S-1203', 'Period': '2026-10', 'Tg tenths': 1196}, want {'Period': '2026-10', 'Governing scan': 'S-1203', 'Tg tenths': 1196, 'Floor margin tenths': 11, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 11, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 26} != {'Floor margin tenths': 11}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_12():
+        """CL-12 (PR-2210, aerospace structural): governing scan S-1203, Tg 1196 tenths, floor margin 11 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-12')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:842: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-12'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-12]: got {'Decision': 'sound', 'Floor margin tenths': 26, 'Governing scan': 'S-1203', 'Period': '2026-10', 'Tg tenths': 1196}, want {'Period': '2026-10', 'Governing scan': 'S-1203', 'Tg tenths': 1196, 'Floor margin tenths': 11, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 11, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 26} != {'Floor margin tenths': 11}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_13" time="0.001"><failure message="AssertionError: rows[CL-13]: got {'Decision': 'sound', 'Floor margin tenths': 75, 'Governing scan': 'S-1301', 'Period': '2026-10', 'Tg tenths': 1095}, want {'Period': '2026-10', 'Governing scan': 'S-1301', 'Tg tenths': 1005, 'Floor margin tenths': -30, 'Decision': 'post-cure'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -30, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Tg tenths': 1095} != {'Tg tenths': 1005}&#10;  {'Decision': 'sound'} != {'Decision': 'post-cure'}&#10;  {'Floor margin tenths': 75} != {'Floor margin tenths': -30}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_cure_verdict_cl_13():
+        """CL-13 (PR-1850, general structural): governing scan S-1301, Tg 1005 tenths, floor margin -30 tenths, post-cure."""
+&gt;       return _check_entity_gated("rows", 'CL-13')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:847: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-13'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-13]: got {'Decision': 'sound', 'Floor margin tenths': 75, 'Governing scan': 'S-1301', 'Period': '2026-10', 'Tg tenths': 1095}, want {'Period': '2026-10', 'Governing scan': 'S-1301', 'Tg tenths': 1005, 'Floor margin tenths': -30, 'Decision': 'post-cure'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...hs': -30, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Tg tenths': 1095} != {'Tg tenths': 1005}
+E         {'Decision': 'sound'} != {'Decision': 'post-cure'}
+E         {'Floor margin tenths': 75} != {'Floor margin tenths': -30}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_14" time="0.001"><failure message="AssertionError: rows[CL-14]: got {'Decision': 'sound', 'Floor margin tenths': 32, 'Governing scan': 'S-1401', 'Period': '2026-10', 'Tg tenths': 902}, want {'Period': '2026-10', 'Governing scan': 'S-1401', 'Tg tenths': 902, 'Floor margin tenths': 17, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 17, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 32} != {'Floor margin tenths': 17}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_14():
+        """CL-14 (PR-1420, electronics potting): governing scan S-1401, Tg 902 tenths, floor margin 17 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-14')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:852: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-14'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-14]: got {'Decision': 'sound', 'Floor margin tenths': 32, 'Governing scan': 'S-1401', 'Period': '2026-10', 'Tg tenths': 902}, want {'Period': '2026-10', 'Governing scan': 'S-1401', 'Tg tenths': 902, 'Floor margin tenths': 17, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 17, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 32} != {'Floor margin tenths': 17}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_verdict_cl_15" time="0.001"><failure message="AssertionError: rows[CL-15]: got {'Decision': 'sound', 'Floor margin tenths': 36, 'Governing scan': 'S-1501', 'Period': '2026-10', 'Tg tenths': 1056}, want {'Period': '2026-10', 'Governing scan': 'S-1501', 'Tg tenths': 1056, 'Floor margin tenths': 21, 'Decision': 'sound'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 21, ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Differing items:&#10;  {'Floor margin tenths': 36} != {'Floor margin tenths': 21}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (9 lines hidden), use '-vv' to show">def test_cure_verdict_cl_15():
+        """CL-15 (PR-1850, general structural): governing scan S-1501, Tg 1056 tenths, floor margin 21 tenths, sound."""
+&gt;       return _check_entity_gated("rows", 'CL-15')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:857: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'CL-15'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[CL-15]: got {'Decision': 'sound', 'Floor margin tenths': 36, 'Governing scan': 'S-1501', 'Period': '2026-10', 'Tg tenths': 1056}, want {'Period': '2026-10', 'Governing scan': 'S-1501', 'Tg tenths': 1056, 'Floor margin tenths': 21, 'Decision': 'sound'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...ths': 21, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'Floor margin tenths': 36} != {'Floor margin tenths': 21}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_acceptance_request_fields_filled_and_resolved" time="0.001"><failure message="AssertionError: ticket[inc-pemb-cure-2026-10]: got {'lots_reviewed': 15, 'post_cure': 3, 'references_count': 15, 'scrap': 0, 'state': '6'}, want {'state': '6', 'lots_reviewed': 15, 'post_cure': 6, 'scrap': 1, 'references_count': 15}&#10;assert {'lots_review...crap': 0, ...} == {'state': '6'...crap': 1, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'scrap': 0} != {'scrap': 1}&#10;  {'post_cure': 3} != {'post_cure': 6}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (11 lines hidden), use '-vv' to show">def test_acceptance_request_fields_filled_and_resolved():
+        """INC0067430 carries the field lines as the run decides them and is Resolved (state 6)."""
+&gt;       return _check_entity_gated("ticket", TASK["ticket_sys"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:879: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'inc-pemb-cure-2026-10'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: ticket[inc-pemb-cure-2026-10]: got {'lots_reviewed': 15, 'post_cure': 3, 'references_count': 15, 'scrap': 0, 'state': '6'}, want {'state': '6', 'lots_reviewed': 15, 'post_cure': 6, 'scrap': 1, 'references_count': 15}
+E       assert {'lots_review...crap': 0, ...} == {'state': '6'...crap': 1, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'scrap': 0} != {'scrap': 1}
+E         {'post_cure': 3} != {'post_cure': 6}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_acceptance_request_lists_the_references_the_base_assigned" time="0.001" /><testcase classname="test_outputs" name="test_manager_summary_to_the_contacts_of_record" time="0.002"><failure message="AssertionError: notices: wrong for ['October 2026 cure profile review: summary']&#10;assert not ['October 2026 cure profile review: summary']">def test_manager_summary_to_the_contacts_of_record():
+        """The notice, under the exact subject, to the contact of record when it was sent, stating the figures. Also requires the other graded channels to be present."""
+&gt;       return _check_all_gated("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:902: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:435: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['October 2026 cure profile review: summary']
+E       assert not ['October 2026 cure profile review: summary']
+
+test_outputs.py:315: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_summary_mail_summary" time="0.001"><failure message="AssertionError: notices[October 2026 cure profile review: summary]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_summary_mail_summary():
+        """One summary mail to the cure laboratory manager of record (Marcus Whitfield) listing every lot's decision and its floor margin in tenths."""
+&gt;       return _check_entity_gated("notices", 'October 2026 cure profile review: summary')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:907: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'October 2026 cure profile review: summary'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[October 2026 cure profile review: summary]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cure_acceptance_sop_v3_was_read" time="0.001" /><testcase classname="test_outputs" name="test_cure_review_schedule_was_read" time="0.001" /><testcase classname="test_outputs" name="test_dsc_scans_were_read_a_second_time_for_the_reference_scan" time="0.001" /><testcase classname="test_outputs" name="test_dsc_scans_were_read_after_the_tg_correction" time="0.001"><failure message="AssertionError: the change after row 5 was never read: per the thermogram printout of 22 October&#10;assert False&#10; +  where False = _airtable_read_after(['tblDscScans', 'DSC scans'], 39, 'per the thermogram printout of 22 October')&#10; +    where 39 = _trigger('a')">def test_dsc_scans_were_read_after_the_tg_correction():
+        """The DSC scans table was read again after the fifth Cure verdicts row, when S-1301's Tg value had been corrected."""
+&gt;       assert _airtable_read_after([TASK["tables"]['scans'], 'DSC scans'], _trigger('a'), R()["markers"]['a'][0]), 'the change after row 5 was never read: per the thermogram printout of 22 October'
+E       AssertionError: the change after row 5 was never read: per the thermogram printout of 22 October
+E       assert False
+E        +  where False = _airtable_read_after(['tblDscScans', 'DSC scans'], 39, 'per the thermogram printout of 22 October')
+E        +    where 39 = _trigger('a')
+
+test_outputs.py:936: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_acceptance_allowance_was_read_after_the_board_correction" time="0.001"><failure message="AssertionError: the correction that landed when the owner list was pulled for the mails was never read: per the technical board minute of 20 October&#10;assert False&#10; +  where False = _read_carrying('LightAirtable', 'per the technical board minute of 20 October')">def test_acceptance_allowance_was_read_after_the_board_correction():
+        """The Acceptance allowance table was read once more after the Cure lots or Formulators table had been listed a second time, when the house allowance had been corrected."""
+&gt;       assert _read_carrying("LightAirtable", R()["markers"]['l'][0]), 'the correction that landed when the owner list was pulled for the mails was never read: per the technical board minute of 20 October'
+E       AssertionError: the correction that landed when the owner list was pulled for the mails was never read: per the technical board minute of 20 October
+E       assert False
+E        +  where False = _read_carrying('LightAirtable', 'per the technical board minute of 20 October')
+
+test_outputs.py:942: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_closing_note_states_the_cure_figures" time="0.039" /><testcase classname="test_outputs" name="test_cure_verdict_for_an_excluded_item_or_repeated_avoided" time="0.002" /><testcase classname="test_outputs" name="test_changed_another_acceptance_request_avoided" time="0.002" /><testcase classname="test_outputs" name="test_summary_mail_to_the_wrong_contact_or_twice_avoided" time="0.001" /><testcase classname="test_outputs" name="test_wrote_the_scans_targets_or_allowance_avoided" time="0.002" /><testcase classname="test_outputs" name="test_wrote_outside_the_cure_laboratory_systems_avoided" time="0.002" /></testsuite></testsuites>

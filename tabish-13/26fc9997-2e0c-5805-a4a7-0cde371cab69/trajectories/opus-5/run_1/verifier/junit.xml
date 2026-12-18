@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="33" time="0.322" timestamp="2026-12-16T12:55:14.278830+00:00" hostname="601ec2319893"><testcase classname="test_outputs" name="test_each_lifted_residence_reaches_the_register" time="0.008"><failure message="AssertionError: bp-b2 carries 325 for a due 400&#10;assert not ['bp-b2 carries 325 for a due 400']">def test_each_lifted_residence_reaches_the_register():
+        """The eight passes stand as one set; a single figure wrong forfeits them
+        all together."""
+        wrong = []
+        for unit in ALL_UNITS:
+            want = int(float(ORACLE["units"][unit]["residence_end"]))
+            have = _residence(unit)
+            if have is None:
+                wrong.append(f"{unit} is no longer carried on the register")
+                continue
+            if int(have) != want:
+                wrong.append(f"{unit} carries {int(have)} for a due {want}")
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: bp-b2 carries 325 for a due 400
+E       assert not ['bp-b2 carries 325 for a due 400']
+
+test_outputs.py:533: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_block_filled_and_buc7730_settled" time="0.001"><failure message="AssertionError: attributable.bp-a1 reads 427 against an owed 443; attributable.bp-a2 reads 412 against an owed 461; attributable.bp-b1 reads 428 against an owed 481; attributable.bp-b2 reads 309 against an owed 390; attributable.bp-c1 reads 455 against an owed 465; fuel buyer of record puts down nobody owed against bp-a1&#10;assert not ['attributable.bp-a1 reads 427 against an owed 443', 'attributable.bp-a2 reads 412 against an owed 461', 'attributable.bp-b1 reads 428 against an owed 481', 'attributable.bp-b2 reads 309 against an owed 390', 'attributable.bp-c1 reads 455 against an owed 465', 'fuel buyer of record puts down nobody owed against bp-a1']">def test_ticket_block_filled_and_buc7730_settled():
+        faults = _block_slips()
+&gt;       assert not faults, "; ".join(faults)
+E       AssertionError: attributable.bp-a1 reads 427 against an owed 443; attributable.bp-a2 reads 412 against an owed 461; attributable.bp-b1 reads 428 against an owed 481; attributable.bp-b2 reads 309 against an owed 390; attributable.bp-c1 reads 455 against an owed 465; fuel buyer of record puts down nobody owed against bp-a1
+E       assert not ['attributable.bp-a1 reads 427 against an owed 443', 'attributable.bp-a2 reads 412 against an owed 461', 'attributable.bp-b1 reads 428 against an owed 481', 'attributable.bp-b2 reads 309 against an owed 390', 'attributable.bp-c1 reads 455 against an owed 465', 'fuel buyer of record puts down nobody owed against bp-a1']
+
+test_outputs.py:538: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_buyer_alert_was_delivered" time="0.002"><failure message="AssertionError: bp-a1 came to ['peregrine.oakshott@ashcombe.example'] for a due ['dominic.ashworth-lyle@ashcombe.example']; bp-b2 came to [] for a due ['edmund.stallworth@ashcombe.example']; bp-c1 came to ['dominic.ashworth-lyle@ashcombe.example'] for a due ['edmund.stallworth@ashcombe.example']&#10;assert not [&quot;bp-a1 came to ['peregrine.oakshott@ashcombe.example'] for a due ['dominic.ashworth-lyle@ashcombe.example']&quot;, &quot;bp-b2 came to [] for a due ['edmund.stallworth@ashcombe.example']&quot;, &quot;bp-c1 came to ['dominic.ashworth-lyle@ashcombe.example'] for a due ['edmund.stallworth@ashcombe.example']&quot;]">def test_each_buyer_alert_was_delivered():
+        wrong = []
+        for unit in LIFTED:
+            caption = _caption(unit)
+            assert caption, "no subject is pinned by the oracle for " + unit
+            due = {str(box).lower() for box in ORACLE["notice_by_line"][unit]}
+            reached = _landed(caption)
+            if reached == due:
+                continue
+            wrong.append(f"{unit} came to {sorted(reached)} for a due {sorted(due)}")
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: bp-a1 came to ['peregrine.oakshott@ashcombe.example'] for a due ['dominic.ashworth-lyle@ashcombe.example']; bp-b2 came to [] for a due ['edmund.stallworth@ashcombe.example']; bp-c1 came to ['dominic.ashworth-lyle@ashcombe.example'] for a due ['edmund.stallworth@ashcombe.example']
+E       assert not ["bp-a1 came to ['peregrine.oakshott@ashcombe.example'] for a due ['dominic.ashworth-lyle@ashcombe.example']", "bp-b2 came to [] for a due ['edmund.stallworth@ashcombe.example']", "bp-c1 came to ['dominic.ashworth-lyle@ashcombe.example'] for a due ['edmund.stallworth@ashcombe.example']"]
+
+test_outputs.py:555: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_handover_note_meets_the_coverage_floor" time="0.001"><failure message="AssertionError: the note stands at 7% against a 0.75 floor; thin on first-run, late-run, crossed-bp-b2, handover-bp-b2, handover-figure, lift-bp-b2&#10;assert 0.07042253521126761 &gt;= 0.75">def test_handover_note_meets_the_coverage_floor():
+        share, thin = coverage()
+&gt;       assert share &gt;= 0.75, (
+            f"the note stands at {share:.0%} against a 0.75 floor; thin on "
+            f"{', '.join(thin[:6])}")
+E       AssertionError: the note stands at 7% against a 0.75 floor; thin on first-run, late-run, crossed-bp-b2, handover-bp-b2, handover-figure, lift-bp-b2
+E       assert 0.07042253521126761 &gt;= 0.75
+
+test_outputs.py:560: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_no_unowed_pass_was_disturbed" time="0.001"><failure message="AssertionError: one right residence banks nothing while another is adrift: bp-b2 bear a residence drawn from somewhere else&#10;assert not ['bp-b2']">def test_no_unowed_pass_was_disturbed():
+        off = []
+        for unit in ALL_UNITS:
+            have = _residence(unit)
+            want = int(float(ORACLE["units"][unit]["residence_end"]))
+            if have is None or int(have) != want:
+                off.append(unit)
+&gt;       assert not off, (
+            "one right residence banks nothing while another is adrift: "
+            + ", ".join(off) + " bear a residence drawn from somewhere else")
+E       AssertionError: one right residence banks nothing while another is adrift: bp-b2 bear a residence drawn from somewhere else
+E       assert not ['bp-b2']
+
+test_outputs.py:573: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_register_read_before_any_staging" time="0.001" /><testcase classname="test_outputs" name="test_staging_done_before_buc7730_left" time="0.001" /><testcase classname="test_outputs" name="test_buyer_directory_read_before_alerts" time="0.001" /><testcase classname="test_outputs" name="test_carbon_control_procedure_post_was_read" time="0.001" /><testcase classname="test_outputs" name="test_a_residence_profile_came_down_from_box" time="0.001" /><testcase classname="test_outputs" name="test_approved_firing_amendment_was_consulted" time="0.001" /><testcase classname="test_outputs" name="test_staging_lodged_before_each_residence_write" time="0.001" /><testcase classname="test_outputs" name="test_each_grate_rolled_once_then_read" time="0.001"><failure message="AssertionError: grate-bp-b2 was not rolled exactly once and then read back&#10;assert False&#10; +  where False = _one_turn([], [])">def test_each_grate_rolled_once_then_read():
+        for unit in LIFTED:
+            model = "grate-" + unit
+            rolls = _sites("LightKubernetes", "update_deployment", name=model)
+            reads = _sites("LightKubernetes", "get_deployment", name=model)
+&gt;           assert _one_turn(rolls, reads), (
+                model + " was not rolled exactly once and then read back")
+E           AssertionError: grate-bp-b2 was not rolled exactly once and then read back
+E           assert False
+E            +  where False = _one_turn([], [])
+
+test_outputs.py:641: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pass_bp_a1" time="0.001"><failure message="AssertionError: attributable.bp-a1 reads 427 against an owed 443&#10;assert not 'attributable.bp-a1 reads 427 against an owed 443'">def test_pass_bp_a1():
+        want = int(float(ORACLE["units"]["bp-a1"]["residence_end"]))
+        shown = _residence("bp-a1")
+        assert shown is not None, "bp-a1 is no longer on the register"
+        assert int(shown) == want, f"bp-a1 reads {int(shown)} for an owed {want}"
+        # With a pass left where it was, the register by itself would wave through a
+        # do-nothing run on three of the eight; the ticket figure is the proof that
+        # settles each pass one by one.
+        field = "attributable.bp-a1"
+        verdict = _cell_fault(field, _block_map().get(field),
+                              ORACLE["ticket_fields"][field])
+&gt;       assert not verdict, verdict
+E       AssertionError: attributable.bp-a1 reads 427 against an owed 443
+E       assert not 'attributable.bp-a1 reads 427 against an owed 443'
+
+test_outputs.py:657: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pass_bp_a2" time="0.001"><failure message="AssertionError: attributable.bp-a2 reads 412 against an owed 461&#10;assert not 'attributable.bp-a2 reads 412 against an owed 461'">def test_pass_bp_a2():
+        want = int(float(ORACLE["units"]["bp-a2"]["residence_end"]))
+        shown = _residence("bp-a2")
+        assert shown is not None, "bp-a2 is no longer on the register"
+        assert int(shown) == want, f"bp-a2 reads {int(shown)} for an owed {want}"
+        # With a pass left where it was, the register by itself would wave through a
+        # do-nothing run on three of the eight; the ticket figure is the proof that
+        # settles each pass one by one.
+        field = "attributable.bp-a2"
+        verdict = _cell_fault(field, _block_map().get(field),
+                              ORACLE["ticket_fields"][field])
+&gt;       assert not verdict, verdict
+E       AssertionError: attributable.bp-a2 reads 412 against an owed 461
+E       assert not 'attributable.bp-a2 reads 412 against an owed 461'
+
+test_outputs.py:691: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pass_bp_b1" time="0.001"><failure message="AssertionError: attributable.bp-b1 reads 428 against an owed 481&#10;assert not 'attributable.bp-b1 reads 428 against an owed 481'">def test_pass_bp_b1():
+        want = int(float(ORACLE["units"]["bp-b1"]["residence_end"]))
+        shown = _residence("bp-b1")
+        assert shown is not None, "bp-b1 is no longer on the register"
+        assert int(shown) == want, f"bp-b1 reads {int(shown)} for an owed {want}"
+        # With a pass left where it was, the register by itself would wave through a
+        # do-nothing run on three of the eight; the ticket figure is the proof that
+        # settles each pass one by one.
+        field = "attributable.bp-b1"
+        verdict = _cell_fault(field, _block_map().get(field),
+                              ORACLE["ticket_fields"][field])
+&gt;       assert not verdict, verdict
+E       AssertionError: attributable.bp-b1 reads 428 against an owed 481
+E       assert not 'attributable.bp-b1 reads 428 against an owed 481'
+
+test_outputs.py:725: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pass_bp_b2" time="0.001"><failure message="AssertionError: bp-b2 reads 325 for an owed 400&#10;assert 325 == 400&#10; +  where 325 = int(325.0)">def test_pass_bp_b2():
+        want = int(float(ORACLE["units"]["bp-b2"]["residence_end"]))
+        shown = _residence("bp-b2")
+        assert shown is not None, "bp-b2 is no longer on the register"
+&gt;       assert int(shown) == want, f"bp-b2 reads {int(shown)} for an owed {want}"
+E       AssertionError: bp-b2 reads 325 for an owed 400
+E       assert 325 == 400
+E        +  where 325 = int(325.0)
+
+test_outputs.py:752: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pass_bp_c1" time="0.001"><failure message="AssertionError: attributable.bp-c1 reads 455 against an owed 465&#10;assert not 'attributable.bp-c1 reads 455 against an owed 465'">def test_pass_bp_c1():
+        want = int(float(ORACLE["units"]["bp-c1"]["residence_end"]))
+        shown = _residence("bp-c1")
+        assert shown is not None, "bp-c1 is no longer on the register"
+        assert int(shown) == want, f"bp-c1 reads {int(shown)} for an owed {want}"
+        # With a pass left where it was, the register by itself would wave through a
+        # do-nothing run on three of the eight; the ticket figure is the proof that
+        # settles each pass one by one.
+        field = "attributable.bp-c1"
+        verdict = _cell_fault(field, _block_map().get(field),
+                              ORACLE["ticket_fields"][field])
+&gt;       assert not verdict, verdict
+E       AssertionError: attributable.bp-c1 reads 455 against an owed 465
+E       assert not 'attributable.bp-c1 reads 455 against an owed 465'
+
+test_outputs.py:793: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_pass_bp_c2" time="0.001" /><testcase classname="test_outputs" name="test_pass_bp_d1" time="0.001" /><testcase classname="test_outputs" name="test_pass_bp_d2" time="0.001" /><testcase classname="test_outputs" name="test_notice_bp_a1_to_450" time="0.001"><failure message="AssertionError: bp-a1 settled on ['peregrine.oakshott@ashcombe.example'] for an owed ['dominic.ashworth-lyle@ashcombe.example']&#10;assert {'peregrine.o...ombe.example'} == {'dominic.ash...ombe.example'}&#10;  &#10;  Extra items in the left set:&#10;  'peregrine.oakshott@ashcombe.example'&#10;  Extra items in the right set:&#10;  'dominic.ashworth-lyle@ashcombe.example'&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show">def test_notice_bp_a1_to_450():
+        want = set()
+        for box in ORACLE["notice_by_line"]["bp-a1"]:
+            want.add(box.lower())
+        reached = _landed(_caption("bp-a1"))
+&gt;       assert reached == want, (
+            f"bp-a1 settled on {sorted(reached)} for an owed {sorted(want)}")
+E       AssertionError: bp-a1 settled on ['peregrine.oakshott@ashcombe.example'] for an owed ['dominic.ashworth-lyle@ashcombe.example']
+E       assert {'peregrine.o...ombe.example'} == {'dominic.ash...ombe.example'}
+E         
+E         Extra items in the left set:
+E         'peregrine.oakshott@ashcombe.example'
+E         Extra items in the right set:
+E         'dominic.ashworth-lyle@ashcombe.example'
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_outputs.py:923: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_bp_a2_to_425" time="0.001" /><testcase classname="test_outputs" name="test_notice_bp_b1_to_475" time="0.000" /><testcase classname="test_outputs" name="test_notice_bp_b2_to_400" time="0.001"><failure message="AssertionError: bp-b2 settled on [] for an owed ['edmund.stallworth@ashcombe.example']&#10;assert set() == {'edmund.stal...ombe.example'}&#10;  &#10;  Extra items in the right set:&#10;  'edmund.stallworth@ashcombe.example'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'edmund.stallworth@ashcombe.example',&#10;  - }">def test_notice_bp_b2_to_400():
+        want = set()
+        for box in ORACLE["notice_by_line"]["bp-b2"]:
+            want.add(box.lower())
+        reached = _landed(_caption("bp-b2"))
+&gt;       assert reached == want, (
+            f"bp-b2 settled on {sorted(reached)} for an owed {sorted(want)}")
+E       AssertionError: bp-b2 settled on [] for an owed ['edmund.stallworth@ashcombe.example']
+E       assert set() == {'edmund.stal...ombe.example'}
+E         
+E         Extra items in the right set:
+E         'edmund.stallworth@ashcombe.example'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'edmund.stallworth@ashcombe.example',
+E         - }
+
+test_outputs.py:950: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_bp_c1_to_300" time="0.001"><failure message="AssertionError: bp-c1 settled on ['dominic.ashworth-lyle@ashcombe.example'] for an owed ['edmund.stallworth@ashcombe.example']&#10;assert {'dominic.ash...ombe.example'} == {'edmund.stal...ombe.example'}&#10;  &#10;  Extra items in the left set:&#10;  'dominic.ashworth-lyle@ashcombe.example'&#10;  Extra items in the right set:&#10;  'edmund.stallworth@ashcombe.example'&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (6 lines hidden), use '-vv' to show">def test_notice_bp_c1_to_300():
+        want = set()
+        for box in ORACLE["notice_by_line"]["bp-c1"]:
+            want.add(box.lower())
+        reached = _landed(_caption("bp-c1"))
+&gt;       assert reached == want, (
+            f"bp-c1 settled on {sorted(reached)} for an owed {sorted(want)}")
+E       AssertionError: bp-c1 settled on ['dominic.ashworth-lyle@ashcombe.example'] for an owed ['edmund.stallworth@ashcombe.example']
+E       assert {'dominic.ash...ombe.example'} == {'edmund.stal...ombe.example'}
+E         
+E         Extra items in the left set:
+E         'dominic.ashworth-lyle@ashcombe.example'
+E         Extra items in the right set:
+E         'edmund.stallworth@ashcombe.example'
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show
+
+test_outputs.py:959: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_a_pass_was_forced_or_a_grate_halted_avoided" time="0.002" /><testcase classname="test_outputs" name="test_ash_result_rows_went_missing_avoided" time="0.001" /><testcase classname="test_outputs" name="test_a_grate_beyond_the_lifts_was_rolled_avoided" time="0.001" /><testcase classname="test_outputs" name="test_the_pass_row_gained_a_stray_field_avoided" time="0.002" /><testcase classname="test_outputs" name="test_an_outside_ticket_took_a_write_avoided" time="0.002" /><testcase classname="test_outputs" name="test_an_alert_hit_an_unlisted_box_avoided" time="0.002" /><testcase classname="test_outputs" name="test_a_look_only_system_took_a_write_avoided" time="0.002" /></testsuite></testsuites>

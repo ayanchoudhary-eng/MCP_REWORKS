@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>InnoDB Lock Modes | MariaDB Documentation</title></head><body>
+<!-- source: https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-lock-modes | licence: CC BY-SA / GNU FDL (MariaDB documentation) | retrieved 2026-10-25 -->
+<p><em>Source: https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-lock-modes . Licence: CC BY-SA / GNU FDL (MariaDB documentation). Retrieved 2026-10-25. Exported from the page's Markdown view and rendered as HTML; navigation, page widgets and images stripped; text, headings, code and tables unchanged.</em></p>
+<p>&gt; For the complete documentation index, see <a href="https://mariadb.com/docs/llms.txt">llms.txt</a>. Markdown versions of documentation pages are available by appending <code>.md</code> to page URLs; this page is available as <a href="https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-lock-modes.md">Markdown</a>.</p>
+<h2>InnoDB Lock Modes</h2>
+<p>InnoDB employs Row-Level Locking with Shared (S) and Exclusive (X) locks, along with Intention locks, to manage concurrent transaction access.</p>
+<p>Locks are acquired by a transaction to prevent concurrent transactions from modifying, or even reading, some rows or ranges of rows. This is done to make sure that concurrent write operations never collide.</p>
+<p><a href="/docs/server/server-usage/storage-engines/innodb.md">InnoDB</a> supports a number of lock modes.</p>
+<h3>Shared and Exclusive Locks</h3>
+<p>The two standard row-level locks are <i>share locks</i>(S) and <i>exclusive locks</i>(X).</p>
+<p>A shared lock is obtained to read a row, and allows other transactions to read the locked row, but not to write to the locked row. Other transactions may also acquire their own shared locks.</p>
+<p>An exclusive lock is obtained to write to a row, and stops other transactions from locking the same row. It's specific behavior depends on the <a href="/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction.md">isolation level</a>; the default (REPEATABLE READ), allows other transactions to read from the exclusively locked row.</p>
+<h3>Locks Apply to Index Records, Not Logical Table Rows</h3>
+<p>In InnoDB, when using <code>LOCK IN SHARE MODE</code> under the <code>READ COMMITTED</code> isolation level, it is critical to understand that locking reads are based on index records and not on abstract table rows. This difference is important, when using locking reads like these:</p>
+<pre>SELECT ... LOCK IN SHARE MODE;
+SELECT ... FOR UPDATE;</pre>
+<p>InnoDB's locking engine works at the index record level, but a query logically focuses on a row. Therefore, based on the isolation level and data creation order, lock conflicts can be avoided if two simultaneous transactions access the same row through different indexes.</p>
+<h4>Index Reads and Lock Behavior</h4>
+<p>When a secondary index matches a transaction, InnoDB:</p>
+<ul><li>Reads only the secondary index</li><li>locks the secondary index records</li><li>Avoids accessing the primary index record</li></ul>
+<p>If another transaction alters a column that is not included in the secondary index, only the primary index record can be locked. In that case, the two transactions lock different index records without blocking each other.</p>
+<h4>Example</h4>
+<p>The following scenario illustrates a case where <code>SELECT ... LOCK IN SHARE MODE</code> does not prevent a concurrent update, even though both statements refer to the same logical rows:</p>
+<pre>CREATE TABLE tbl_1 (
+  col_1_1 TIMESTAMP,
+  col_1_2 VARCHAR(100),
+  col_1_3 MEDIUMINT,
+  col_1_4 INT,
+  col_1_5 DOUBLE,
+  col_1_6 NUMERIC,
+  pkid_1 INT,
+  INDEX idx_1_1 (col_1_4, col_1_2, col_1_3, col_1_5),
+  PRIMARY KEY (col_1_4, pkid_1)
+) ENGINE=InnoDB;</pre>
+<p>Here:</p>
+<ul><li><code>PRIMARY KEY (col_1_4, pkid_1)</code> -&gt; Clustered Index (Primary Index Record)</li><li><code>INDEX idx_1_1 (col_1_4, col_1_2, col_1_3, col_1_5)</code> -&gt; Secondary Index (Secondary Index Record)</li></ul>
+<p><b>Sample Data</b></p>
+<pre>INSERT INTO tbl_1 VALUES
+(&#x27;2025-12-19 16:46:56&#x27;,&#x27;str_002&#x27;,2,3,1,1,0),
+(&#x27;2025-12-19 16:46:56&#x27;,&#x27;str_002&#x27;,2,3,2,1,1),
+(&#x27;2025-12-19 16:46:57&#x27;,&#x27;str_002&#x27;,1,3,2,1,2),
+(&#x27;2025-12-19 16:46:56&#x27;,&#x27;str_002&#x27;,1,3,2,1,3),
+(&#x27;2025-12-19 16:46:57&#x27;,&#x27;str_002&#x27;,1,3,2,1,4),
+(&#x27;2025-12-19 16:46:56&#x27;,&#x27;str_002&#x27;,1,1,2,1,5),
+(&#x27;2025-12-19 16:46:56&#x27;,&#x27;str_002&#x27;,1,2,2,1,6);</pre>
+<p><b>Connection 1</b></p>
+<pre>SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+BEGIN;
+ 
+SELECT col_1_4, col_1_2, pkid_1 FROM tbl_1 WHERE col_1_3 &gt; 1 LOCK IN SHARE MODE;</pre>
+<p><b>What happens</b></p>
+<ul><li>The query makes use of the secondary index <code>idx_1_1</code>.</li><li>The query reads <code>col_1_4</code>, <code>col_1_2</code>, and <code>pkid_1</code>, which are part of <code>idx_1_1</code>.</li><li>This is a covering or secondary index read.</li><li>InnoDB skips the primary index and only applies shared locks to records in <code>idx_1_1</code>.</li></ul>
+<p><b>Default Connection (Concurrent)</b></p>
+<pre>SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+BEGIN;
+ 
+UPDATE tbl_1
+SET col_1_1 = &#x27;2025-12-19 16:46:56&#x27;
+WHERE col_1_4 = 3;</pre>
+<p><b>What happens</b></p>
+<ul><li>The <code>UPDATE</code> changes <code>col_1_1</code>, which is not present in <code>idx_1_1</code>.</li><li>The PRIMARY KEY record must be locked in InnoDB.</li><li>No changes to <code>idx_1_1</code> are required.</li></ul>
+<h4>Why No Blocking Occurs</h4>
+<p>1. Connection 1's <code>SELECT</code> performs a "covering read" on the secondary index <code>idx_1_1</code>. Since the index contains all required data, InnoDB only uses shared locks on secondary index records. 2. Default Connection's <code>UPDATE</code> modifies column <code>col_1_1</code>, which is not part of that secondary index. Therefore, an exclusive lock is acquired on the Primary Index record (Clustered Index). 3. The Result: Since these are two different index records, there is no conflict between the shared and exclusive locks.</p>
+<h4>How to Ensure Blocking</h4>
+<p>To cause a lock conflict, the locking read must access the primary key record (Clustered Index). This ensures that the <i>shared lock</i> (S) is applied to the location where the update operation (exclusive lock, X) will later be required. This happens when:</p>
+<ul><li>The SELECT contains a column that the secondary index does not cover (e.g., using <code>SELECT *</code> or selecting a non‑indexed column), or</li><li>If the secondary index itself is insufficient to satisfy the query, InnoDB must access the full row in the primary index, thereby placing the necessary locks to ensure blocking.</li></ul>
+<p>Example:</p>
+<pre>-- The UPDATE is blocked since col_1_1 is not included in the secondary index idx_1_1.
+SELECT col_1_1, col_1_4, pkid_1 
+FROM tbl_1 
+WHERE col_1_3 &gt; 1 
+LOCK IN SHARE MODE;</pre>
+<p>The UPDATE will now wait while the clustered index is accessed.</p>
+<h3>Intention Locks</h3>
+<p>InnoDB also permits table locking, and to allow locking at both table and row level to co-exist gracefully, a series of locks called <i>intention locks</i> exist.</p>
+<p>An <i>intention shared lock</i>(IS) indicates that a transaction intends to set a shared lock.</p>
+<p>An <i>intention exclusive lock</i>(IX) indicates that a transaction intends to set an exclusive lock.</p>
+<p>Whether a lock is granted or not can be summarised as follows:</p>
+<ul><li>An X lock is not granted if any other lock (X, S, IX, IS) is held.</li><li>An S lock is not granted if an X or IX lock is held. It is granted if an S or IS lock is held.</li><li>An IX lock is not granted if in X or S lock is held. It is granted if an IX or IS lock is held.</li><li>An IS lock is not granted if an X lock is held. It is granted if an S, IX or IS lock is held.</li></ul>
+<h3>AUTO_INCREMENT Locks</h3>
+<p>Locks are also required for auto-increments - see <a href="/docs/server/server-usage/storage-engines/innodb/auto_increment-handling-in-innodb.md">AUTO_INCREMENT handling in InnoDB</a>.</p>
+<h3>Gap Locks</h3>
+<p>With the default <a href="/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction.md">isolation level</a>, <code>REPEATABLE READ</code>, a method called gap locking is used. When InnoDB sets a shared or exclusive lock on a record, it's actually on the index record. Records will have an internal InnoDB index even if they don't have a unique index defined. At the same time, a lock is held on the gap before the index record, so that another transaction cannot insert a new index record in the gap between the record and the preceding record.</p>
+<p>The gap can be a single index value, multiple index values, or not exist at all depending on the contents of the index.</p>
+<p>MariaDB does not relax gap locking for unique indexes, so a statement that searches for a single row through all the columns of a unique index still takes a next-key lock.</p>
+<p>Similar to the shared and exclusive intention locks described above, there can be a number of types of gap locks. These include the shared gap lock, exclusive gap lock, intention shared gap lock and intention exclusive gap lock.</p>
+<p>Gap locks are disabled if the <a href="/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction.md">isolation level</a> is set to <a href="/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction.md#read-committed">READ COMMITTED</a> or <code>READ UNCOMMITTED</code>. Duplicate-key checking on a unique index is the exception, taking a next-key lock at every isolation level.</p>
+<p><i>This page is licensed: CC BY-SA / Gnu FDL</i></p>
+</body></html>

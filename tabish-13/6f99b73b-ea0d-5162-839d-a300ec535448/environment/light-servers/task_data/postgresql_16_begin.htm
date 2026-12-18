@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PostgreSQL: Documentation: 16: BEGIN</title></head><body>
+<!-- source: https://www.postgresql.org/docs/16/sql-begin.html | licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/) | retrieved 2026-10-24 -->
+<p><em>Source: https://www.postgresql.org/docs/16/sql-begin.html . Licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+
+<div>
+<div>
+<h2><span>BEGIN</span></h2>
+<p>BEGIN — start a transaction block</p>
+</div>
+<div>
+<h2>Synopsis</h2>
+<pre>
+BEGIN [ WORK | TRANSACTION ] [ <em><code>transaction_mode</code></em> [, ...] ]
+<span>where <em><code>transaction_mode</code></em> is one of:</span>
+    ISOLATION LEVEL { SERIALIZABLE | REPEATABLE READ | READ COMMITTED | READ UNCOMMITTED }
+    READ WRITE | READ ONLY
+    [ NOT ] DEFERRABLE
+</pre>
+</div>
+<div>
+<h2>Description</h2>
+<p><code>BEGIN</code> initiates a transaction block, that is, all statements after a <code>BEGIN</code> command will be executed in a single transaction until an explicit <code>COMMIT</code> or <code>ROLLBACK</code> is given. By default (without <code>BEGIN</code>), <span>PostgreSQL</span> executes transactions in <span>“<span>autocommit</span>”</span> mode, that is, each statement is executed in its own transaction and a commit is implicitly performed at the end of the statement (if execution was successful, otherwise a rollback is done).</p>
+<p>Statements are executed more quickly in a transaction block, because transaction start/commit requires significant CPU and disk activity. Execution of multiple statements inside a transaction is also useful to ensure consistency when making several related changes: other sessions will be unable to see the intermediate states wherein not all the related updates have been done.</p>
+<p>If the isolation level, read/write mode, or deferrable mode is specified, the new transaction has those characteristics, as if <code>SET TRANSACTION</code> was executed.</p>
+</div>
+<div>
+<h2>Parameters</h2>
+<div>
+<dl>
+<dt><span><code>WORK</code><br/></span><span><code>TRANSACTION</code></span></dt>
+<dd>
+<p>Optional key words. They have no effect.</p>
+</dd>
+</dl>
+</div>
+<p>Refer to <span>SET TRANSACTION</span> for information on the meaning of the other parameters to this statement.</p>
+</div>
+<div>
+<h2>Notes</h2>
+<p><code>START TRANSACTION</code> has the same functionality as <code>BEGIN</code>.</p>
+<p>Use <code>COMMIT</code> or <code>ROLLBACK</code> to terminate a transaction block.</p>
+<p>Issuing <code>BEGIN</code> when already inside a transaction block will provoke a warning message. The state of the transaction is not affected. To nest transactions within a transaction block, use savepoints (see <span>SAVEPOINT</span>).</p>
+<p>For reasons of backwards compatibility, the commas between successive <em><code>transaction_modes</code></em> can be omitted.</p>
+</div>
+<div>
+<h2>Examples</h2>
+<p>To begin a transaction block:</p>
+<pre>
+BEGIN;
+</pre>
+</div>
+<div>
+<h2>Compatibility</h2>
+<p><code>BEGIN</code> is a <span>PostgreSQL</span> language extension. It is equivalent to the SQL-standard command <code>START TRANSACTION</code>, whose reference page contains additional compatibility information.</p>
+<p>The <code>DEFERRABLE</code> <em><code>transaction_mode</code></em> is a <span>PostgreSQL</span> language extension.</p>
+<p>Incidentally, the <code>BEGIN</code> key word is used for a different purpose in embedded SQL. You are advised to be careful about the transaction semantics when porting database applications.</p>
+</div>
+<div>
+<h2>See Also</h2><span><span>COMMIT</span>, <span>ROLLBACK</span>, <span>START TRANSACTION</span>, <span>SAVEPOINT</span></span>
+</div>
+</div>
+
+</body></html>

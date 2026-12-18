@@ -1,0 +1,88 @@
+{
+  "exported_at": "2026-09-01T06:00:00Z",
+  "query": "SELECT d.datname, r.rolname, s.setconfig FROM pg_db_role_setting s LEFT JOIN pg_database d ON d.oid = s.setdatabase LEFT JOIN pg_roles r ON r.oid = s.setrole",
+  "note": "One export per cluster, taken with the estate register refresh. Settings made later are in the change system.",
+  "clusters": {
+    "pg-ledger-01": [
+      {
+        "datname": "ledger",
+        "rolname": "ledger_batch",
+        "setconfig": [
+          "default_transaction_isolation=repeatable read",
+          "statement_timeout=0"
+        ]
+      },
+      {
+        "datname": "ledger",
+        "rolname": "ledger_app",
+        "setconfig": [
+          "statement_timeout=30s"
+        ]
+      },
+      {
+        "datname": "holds",
+        "rolname": "holds_app",
+        "setconfig": [
+          "statement_timeout=15s"
+        ]
+      }
+    ],
+    "pg-dock-02": [
+      {
+        "datname": "dockslots",
+        "rolname": "dockslot_app",
+        "setconfig": [
+          "default_transaction_isolation=repeatable read"
+        ]
+      },
+      {
+        "datname": "dockslots",
+        "rolname": "kiosk_legacy",
+        "setconfig": [
+          "default_transaction_isolation=read uncommitted"
+        ]
+      },
+      {
+        "datname": "dockslots",
+        "rolname": "dockops_svc",
+        "setconfig": [
+          "application_name=dockops"
+        ]
+      },
+      {
+        "datname": "dockslots",
+        "rolname": "dockrep_ro",
+        "setconfig": [
+          "default_transaction_read_only=on"
+        ]
+      }
+    ],
+    "pg-dock-12": [
+      {
+        "datname": "dockslots",
+        "rolname": "dockslot_app",
+        "setconfig": [
+          "default_transaction_isolation=serializable"
+        ]
+      }
+    ],
+    "pg-legacy-03": [
+      {
+        "datname": "roster",
+        "rolname": "roster_app",
+        "setconfig": [
+          "default_transaction_isolation=serializable"
+        ]
+      }
+    ],
+    "pg-acq-07": [
+      {
+        "datname": "telemetry",
+        "rolname": "telem_app",
+        "setconfig": [
+          "work_mem=64MB"
+        ]
+      }
+    ]
+  }
+}

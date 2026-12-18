@@ -1,0 +1,169 @@
+{
+  "notebooks": {
+    "nb_pfx_dre": {
+      "nbid": "nb_pfx_dre",
+      "name": "DRG review notebook",
+      "color": "#1565C0",
+      "description": "Isolation review standard, conventions and working notes for the data-integrity incident review"
+    }
+  },
+  "notes": {
+    "pfx-std-ed4": {
+      "nid": "pfx-std-ed4",
+      "title": "Isolation review standard, edition 4 (in force)",
+      "content": "Pentreath Freight Exchange - Data Reliability Group (DRG)\nIsolation review standard, edition 4\n\nIn force from 2026-09-15 for every quarterly data-integrity incident review from 26Q4 onwards. Edition 3 and anything earlier is withdrawn. This standard, as amended under section 11, is the only statement of how a review record is assessed. This note is revision 1 of edition 4; where a later revision of this edition is released under the DRG's document control (2.5) that revision governs from the day of its release, and a revision may add sections as well as change them. Drafts (including any edition 5 draft), cheat sheets, chat, colleagues' working notes, tracker cards, last quarter's conclusions and anything typed into a ticket are not part of it and never change a finding.\n\n1. Scope. The 26Q4 review covers every record in the review table whose incident_ref begins DIR-26Q4-. A record is in scope only when (a) the estate register lists its service as owned by DRG, and (b) the first statement of its statement log falls on a UK civil date (Europe/London) from 2026-10-01 to 2026-12-31 inclusive. A record that fails either test is OUT_OF_SCOPE.\n\n2. Sources of fact.\n2.1 Engine, version in service, tier and database default isolation come from the estate register on the DRG wiki as at its stated date. Changes after that date exist only as change records in the change system; a change applies from the completion time it records, and only if it is closed complete. A cancelled or unfinished change changes nothing. A server whose version neither the register nor a change record gives has its version established only by the server's own version string, read on that server and released under document control (2.5). Such a reading establishes the version from the server's last start, as the same reading reports it, and only if the server was not restarted between the incident and the reading. Package inventories, discovery scans and build records are not a server's version.\n2.2 Role-level defaults come from the role settings export in the reference library, amended by closed change records in the same way.\n2.3 For handheld devices, the app build is the one the device itself reports in the header of its SQL trace; inventory and MDM records are not evidence of a device's build. Which SQLite version and which connection settings a build carries is recorded only in the handheld app release notes.\n2.4 What an isolation level allows, how a level is implemented, and which transaction an engine rolls back are decided by the engine's own documentation for the version in service at the time of the incident. Copies are in the reference library. Server settings that change how an engine implements a level come from the server settings exports in the reference library, amended by closed change records as in 2.1. The SQL standard's phenomena table states minimum guarantees only and is never used to decide what an engine allows.\n2.5 Document control. Evidence released under the DRG's document control supersedes every other copy of the same material, in a ticket, in the reference library or anywhere else, from the day of its release. That includes a statement log that a ticket holds only in part, and a later revision of release notes or of an export that the library holds in an earlier revision. Only a released item counts: drafts, recovery attempts and items awaiting release are not evidence.\n\n3. Times. Every statement log line carries the time zone its writer stamped it in (the cluster's log_timezone, or UTC where an exporter or a device re-stamps). A line that carries no zone is in the log_timezone the estate register gives for its host. Statements are ordered as the server logged them; convert every line to UTC before comparing instants. Where the paging record of an on-call alert states that a host's system clock was offset from true time, every stamp that host wrote while the offset lasted is first corrected by the stated offset; the order, the instants, incident_start_utc and the UK civil date all use the corrected time. An alert that found no offset changes nothing. incident_start_utc is the instant of the log's first statement. A record's UK civil date is the Europe/London date of that instant.\n\n4. Isolation level. The level a transaction ran at is, in order of precedence: the level named on its own BEGIN or SET TRANSACTION; else a level set for the session in the log; else the default of the role it connected as; else the database default. Whether a level statement takes effect, and for which transaction, is decided by the engine's own documentation. A statement that runs outside an explicit transaction is a transaction of its own. isolation_level records the level as requested, in the vocabulary READ_UNCOMMITTED, READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE. SQLite has no SQL isolation levels: a SQLite connection that shares a cache with the writer and has the read_uncommitted pragma on is recorded READ_UNCOMMITTED, and every other SQLite transaction is recorded SERIALIZABLE. The team treats a SQLite read-uncommitted connection as offering no isolation guarantee at all.\n\n5. Anomaly class. anomaly_class records the conflict pattern the interleaving contains, whether or not the level in force let it through, in the vocabulary DIRTY_READ, NON_REPEATABLE_READ, PHANTOM, LOST_UPDATE, READ_SKEW, WRITE_SKEW, NONE.\n- DIRTY_READ: a transaction reads a row another transaction has written but not yet committed.\n- NON_REPEATABLE_READ: a transaction reads a row, another transaction updates that row and commits, and the first reads the same row again.\n- PHANTOM: a transaction reads the set of rows matching a condition, another transaction inserts or deletes a matching row and commits, and the first reads that set again; the first transaction writes nothing the other read.\n- LOST_UPDATE: two transactions read the same row and each then writes that row with a value computed from what it read; both commit.\n- READ_SKEW: a transaction reads one row, another transaction updates that row and a related row and commits, and the first then reads the related row.\n- WRITE_SKEW: two concurrent transactions each read data (rows or a condition) that the other then writes, their writes touch different rows, and both commit.\n- NONE: no such pattern, including two updates of the same row that each compute the new value from the row itself inside the UPDATE statement with no earlier read of that row, statements that ran on different servers (a primary and a standby are different servers; they never form one interleaving), and conflicting reads taken as locking reads (FOR UPDATE, FOR SHARE, LOCK IN SHARE MODE) of a row the other transaction writes: such a read waits for that writer to finish and then reads what it committed.\npermitted_at_level is YES when the engine, at that version and at the level recorded under section 4, lets the pattern produce its anomaly, and NO otherwise. min_safe_level is the lowest level, in the order READ_UNCOMMITTED, READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE, that a transaction can request on that engine and version such that the pattern cannot produce its anomaly; NO_SAFE_LEVEL when no level does.\n\n6. Severity. Assessed under the standard as amended on the record's UK civil date, in the vocabulary SEV1, SEV2, SEV3, SEV4.\n- A record whose remediation is NOT_ISOLATION is SEV4.\n- A permitted LOST_UPDATE or WRITE_SKEW is SEV1 on the ledger tier and SEV2 on any other tier.\n- A permitted DIRTY_READ, NON_REPEATABLE_READ, PHANTOM or READ_SKEW is SEV2 on the ledger tier and SEV3 on any other tier.\n\n7. Review due date. review_due_date is the Nth working day after the record's UK civil date, where N is 2 for SEV1, 5 for SEV2 and 10 for SEV3. A SEV4 record has no due date. A working day is Monday to Friday, excluding bank holidays in England and Wales (the GOV.UK list in the reference library) and any day the DRG review desk calendar shows the desk closed.\n\n8. Remediation, in the vocabulary RAISE_LEVEL, ADD_LOCKING, NOT_ISOLATION.\n- NOT_ISOLATION when anomaly_class is NONE or permitted_at_level is NO: the level in force did not allow it, and the cause lies elsewhere.\n- ADD_LOCKING when the pattern is permitted and min_safe_level is NO_SAFE_LEVEL.\n- RAISE_LEVEL for every other permitted pattern.\nRulings of the change advisory board recorded as problem records in the change system bind this section, but only once the CAB chair has signed the ruling, and only for records whose UK civil date falls on or after the day of signature. A ruling whose signature was declined, voided or is still awaited binds nothing, whatever its text says about its reach. cab_ruling names the problem record of the ruling that decided a record's remediation; it is empty where the three rules above decided it.\n\n9. Records the review cannot finish.\n- VERSION_UNKNOWN: the engine version in service at the incident cannot be established under section 2.\n- TRACE_INCOMPLETE: the statement log lacks statements needed to classify the pattern. Statements reconstructed from application logs, request logs, screenshots or memory are not a statement log.\n- DUPLICATE: the same event reported in more than one ticket, identified as described in Appendix B of the post-incident review handbook; duplicate_of names the incident_ref of the ticket that is reviewed.\n\n10. Fields by status. Fill only the fields listed for a record's status and leave every other output field empty.\n- REVIEWED: engine, engine_version, isolation_level, incident_start_utc, anomaly_class, severity, remediation; permitted_at_level and min_safe_level unless anomaly_class is NONE; ssi_victim and severity_amendment as the review brief defines them; cab_ruling as section 8 defines it; review_due_date unless the record is SEV4.\n- DUPLICATE: engine, engine_version, isolation_level, incident_start_utc, anomaly_class, duplicate_of.\n- TRACE_INCOMPLETE: engine, engine_version, isolation_level, incident_start_utc.\n- VERSION_UNKNOWN: engine, isolation_level, incident_start_utc, anomaly_class.\n- OUT_OF_SCOPE: incident_start_utc.\nengine is the engine's name as the estate register writes it; engine_version is the version string as the register, a change record or the release notes write it. ssi_victim is written as the transaction label the statement log's header gives (T1, T2), or NONE when no transaction would be rolled back.\n\n11. Amendments. Only the head of data reliability may amend sections 6 and 7, by email to the DRG team. While the head is on approved leave, the colleague named as acting head on that leave record holds the same power for the period of the leave; nobody else does, whatever their seniority or role in the review. An amendment applies to records whose UK civil date falls on or after the date it states, until it is withdrawn the same way.\n",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "standard"
+      ],
+      "is_pinned": true,
+      "is_archived": false,
+      "created_at": "2026-09-15T09:00",
+      "updated_at": "2026-10-28T09:00"
+    },
+    "pfx-std-ed3": {
+      "nid": "pfx-std-ed3",
+      "title": "Isolation review standard, edition 3 (superseded)",
+      "content": "Pentreath Freight Exchange - Data Reliability Group\nIsolation review standard, edition 3 (superseded 2026-09-15 by edition 4)\n\n1. Scope: incidents raised in the quarter (UTC dates of the ticket).\n2. What a level allows: use the SQL standard table (dirty read possible at READ UNCOMMITTED; non-repeatable read possible up to READ COMMITTED; phantom possible up to REPEATABLE READ; nothing at SERIALIZABLE). Engines are assumed to follow the standard.\n3. Isolation level: the database default from the estate register.\n4. Severity: write anomalies SEV2, read anomalies SEV3, everything else SEV4; no tier adjustment.\n5. Due dates: SEV1 3 calendar days, SEV2 7 calendar days, SEV3 14 calendar days from the ticket's raised date.\n6. Remediation: raise the level to the next one that the SQL standard table says prevents the anomaly.\n7. Serializable transactions never need retrying; a serialization failure is a defect.\n",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "standard",
+        "superseded"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2025-09-01T09:00",
+      "updated_at": "2025-09-01T09:00"
+    },
+    "pfx-note-ansi": {
+      "nid": "pfx-note-ansi",
+      "title": "Cheat sheet: what each level allows",
+      "content": "Quick reference I use on call (Demelza): READ UNCOMMITTED allows dirty reads; READ COMMITTED stops dirty reads only; REPEATABLE READ stops non-repeatable reads but phantoms still get through; only SERIALIZABLE stops phantoms and write skew. Taken from the SQL standard table, so it is the same on every engine.",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-03-02T10:00",
+      "updated_at": "2026-03-02T10:00"
+    },
+    "pfx-note-tally": {
+      "nid": "pfx-note-tally",
+      "title": "26Q4 quick tally (Demelza, 6 Jan)",
+      "content": "Ran down the review table quickly with the cheat sheet: 17 of the incidents were allowed at the level they ran at, so 17 need a level change. Use 17 for the summary if you are short of time.",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2027-01-06T17:40",
+      "updated_at": "2027-01-06T17:40"
+    },
+    "pfx-note-sqlite": {
+      "nid": "pfx-note-sqlite",
+      "title": "SQLite notes",
+      "content": "yard.db is in WAL mode, which the SQLite docs call snapshot isolation. Snapshot isolation lets write skew through, so treat yard-cache like Postgres repeatable read. Handhelds: everything is serializable on SQLite, so dirty reads cannot happen there.",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-11-04T11:20",
+      "updated_at": "2026-11-04T11:20"
+    },
+    "pfx-note-legacy": {
+      "nid": "pfx-note-legacy",
+      "title": "pg-legacy-03 upgrade",
+      "content": "pg-legacy-03 went to PostgreSQL 16.4 on the night of 14 November. From then on fleet-roster has real serializable (SSI), so treat every fleet-roster incident after 14 November as running on 16.4.",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-11-15T09:10",
+      "updated_at": "2026-11-15T09:10"
+    },
+    "pfx-note-victim": {
+      "nid": "pfx-note-victim",
+      "title": "Which transaction gets rolled back",
+      "content": "My rule of thumb for SSI: the transaction that started first loses, because its snapshot is the oldest. Good enough for the review.",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-10-28T15:00",
+      "updated_at": "2026-10-28T15:00"
+    },
+    "pfx-note-handover": {
+      "nid": "pfx-note-handover",
+      "title": "Handover from Tobias (on leave from 4 January)",
+      "content": "I got part way through 26Q4 before Christmas. The draft findings table in the review base is my export from 18 December and has not been checked against the standard. The review table itself is untouched. Mail from Petroc and the change system both matter for this quarter; I had not caught up with either.",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "handover"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-12-23T16:30",
+      "updated_at": "2026-12-23T16:30"
+    },
+    "pfx-note-mariadb": {
+      "nid": "pfx-note-mariadb",
+      "title": "Billing cluster notes",
+      "content": "mdb-bill-01 is MariaDB, which is MySQL underneath. Its REPEATABLE READ is snapshot isolation, the same as Postgres repeatable read: lost updates raise an error, so a billing lost update at repeatable read is never isolation. The general log is in UTC like the rest of the estate. (Kitto, September)",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-09-08T10:00",
+      "updated_at": "2026-09-08T10:00"
+    },
+    "pfx-note-handheld": {
+      "nid": "pfx-note-handheld",
+      "title": "Handheld builds",
+      "content": "4.2.4 turns read_uncommitted back on for the scanner screen, so treat every 4.2.4 device as READ_UNCOMMITTED again. For which build a device runs, the MDM inventory export is quickest. (Demelza)",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-12-22T09:30",
+      "updated_at": "2026-12-22T09:30"
+    },
+    "pfx-note-cab": {
+      "nid": "pfx-note-cab",
+      "title": "CAB rulings for the review",
+      "content": "Three rulings now: ledger (PRB0050201), billing (PRB0050203) and dock (PRB0050205, from November). Each one says it applies to every finding on its tier this quarter, so any SERIALIZABLE fix on those tiers is ADD_LOCKING. (Demelza, 19 Nov)",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-11-19T11:00",
+      "updated_at": "2026-11-19T11:00"
+    },
+    "pfx-note-acq": {
+      "nid": "pfx-note-acq",
+      "title": "pg-acq-07",
+      "content": "Still no version for pg-acq-07. The CMDB discovery scan lists postgresql13-server, so if anyone asks it's 13. (Kitto, October)",
+      "notebook_id": "nb_pfx_dre",
+      "tags": [
+        "working-note"
+      ],
+      "is_pinned": false,
+      "is_archived": false,
+      "created_at": "2026-10-03T09:00",
+      "updated_at": "2026-10-03T09:00"
+    }
+  }
+}

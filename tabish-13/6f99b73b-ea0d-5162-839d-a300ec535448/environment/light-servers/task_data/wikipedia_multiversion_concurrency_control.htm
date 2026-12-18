@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Multiversion concurrency control</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Multiversion_concurrency_control | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-24 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Multiversion_concurrency_control . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<section>
+<p><b>Multiversion concurrency control</b> (<b>MCC</b> or <b>MVCC</b>) is a non-locking concurrency control method commonly used by database management systems to provide concurrent access to the database and in programming languages to implement transactional memory.<sup><span><span>[</span>1<span>]</span></span></sup></p>
+</section><section><h2>Description</h2>
+<p>Without concurrency control, if someone is reading from a database at the same time as someone else is writing to it, it is possible that the reader will see a half-written or inconsistent piece of data. For instance, when making a wire transfer between two bank accounts if a reader reads the balance at the bank when the money has been withdrawn from the original account and before it was deposited in the destination account, it would seem that money has disappeared from the bank. Isolation is the property that provides guarantees in the concurrent accesses to data. Isolation is implemented by means of a concurrency control protocol. The simplest way is to make all readers wait until the writer is done, which is known as a read-write lock. Locks are known to create contention especially between long read transactions and update transactions. MVCC aims at solving the problem by keeping multiple copies of each data item. In this way, each user connected to the database sees a <i>snapshot</i> of the database at a particular instant in time. Any changes made by a writer will not be seen by other users of the database until the changes have been completed (or, in database terms: until the transaction has been committed.)</p>
+<p>When an MVCC database needs to update a piece of data, it will not overwrite the original data item with new data, but instead creates a newer version of the data item. Thus there are multiple versions stored. The version that each transaction sees depends on the isolation level implemented. The most common isolation level implemented with MVCC is snapshot isolation. With snapshot isolation, a transaction observes a state of the data as of when the transaction started.</p>
+<p>MVCC provides point-in-time consistent views. Read transactions under MVCC typically use a timestamp or transaction ID to determine what state of the DB to read, and read these versions of the data. Read and write transactions are thus isolated from each other without any need for locking. However, despite locks being unnecessary, they are used by some MVCC databases such as Oracle. Writes create a newer version, while concurrent reads access an older version.</p>
+<p>MVCC introduces the challenge of how to remove versions that become obsolete and will never be read. In some cases, a process to periodically sweep through and delete the obsolete versions is implemented. This is often a stop-the-world process that traverses a whole table and rewrites it with the last version of each data item. PostgreSQL can use this approach with its VACUUM FREEZE process. Other databases split the storage blocks into two parts: the data part and an undo log. The data part always keeps the last committed version. The undo log enables the recreation of older versions of data. The main inherent limitation of this latter approach is that when there are update-intensive workloads, the undo log part runs out of space and then transactions are aborted as they cannot be given their snapshot. For a document-oriented database it also allows the system to optimize documents by writing entire documents onto contiguous sections of disk—when updated, the entire document can be re-written rather than bits and pieces cut out or maintained in a linked, non-contiguous database structure.</p>
+</section><section><h2>Implementation</h2>
+<p>MVCC uses timestamps (<b>TS</b>), and <i>incrementing transaction IDs</i>, to achieve <i>transactional consistency</i>. MVCC ensures a transaction (<b>T</b>) never has to wait to <i>Read</i> a database object (<b>P</b>) by maintaining several versions of the object. Each version of object <b>P</b> has both a <i>Read Timestamp</i> (<b>RTS</b>) and a <i>Write Timestamp</i> (<b>WTS</b>) which lets a particular transaction <b>T<sub>i</sub></b> read the most recent version of the object which precedes the transaction's <i>Read Timestamp</i> <b>RTS</b>(<b>T<sub>i</sub></b>).</p>
+<p><span>If transaction <b>T<sub>i</sub></b> wants to <i>Write</i> to object <b>P</b>, and there is also another transaction <b>T<sub>k</sub></b> happening to the same object, the Read Timestamp <b>RTS</b>(<b>T<sub>i</sub></b>) must precede the Read Timestamp <b>RTS</b>(<b>T<sub>k</sub></b>), i.e., <b>RTS</b>(<b>T<sub>i</sub></b>) &lt; <b>RTS</b>(<b>T<sub>k</sub></b>)</span>, for the object <i>Write Operation</i> (<b>WTS</b>) to succeed. A <i>Write</i> cannot complete if there are other outstanding transactions with an earlier Read Timestamp (<b>RTS</b>) to the same object. Like people standing in line at a store, they cannot complete their checkout transaction until those in front complete theirs.</p>
+<p>To restate; every object (<b>P</b>) has a <i>Timestamp</i> (<b>TS</b>), however if transaction <b>T<sub>i</sub></b> wants to <i>Write</i> to an object, and the transaction has a <i>Timestamp</i> (<b>TS</b>) that is earlier than the object's current Read Timestamp, <b>TS</b>(<b>T<sub>i</sub></b>) &lt; <b>RTS</b>(<b>P</b>), then the transaction is aborted and restarted. (This is because a later transaction already depends on the old value.) Otherwise, <b>T<sub>i</sub></b> creates a new version of object <b>P</b> and sets the read/write timestamp <b>TS</b> of the new version to the timestamp of the transaction <b>TS</b> ← <b>TS</b>(<b>T<sub>i</sub></b>).<sup><span><span>[</span>2<span>]</span></span></sup></p>
+<p>The drawback to this system is the cost of storing multiple versions of objects in the database. On the other hand, reads are never blocked, which can be important for workloads mostly involving reading values from the database. MVCC is particularly adept at implementing true snapshot isolation, something which other methods of concurrency control frequently do either incompletely or with high performance costs.</p>
+<p>A structure to hold a record (row) for a database using MVCC could look like this in Rust.</p>
+<div><pre><span>struct</span><span>Record</span><span>{</span>
+<span>/// Insert transaction identifier stamp.</span>
+<span>insert_transaction_id</span><span>:</span><span>u32</span><span>,</span>
+<span>/// Delete transaction identifier stamp.</span>
+<span>delete_transaction_id</span><span>:</span><span>u32</span><span>,</span>
+<span>/// The length of the data.</span>
+<span>data_length</span><span>:</span><span>u16</span><span>,</span>
+<span>/// The content of the record.</span>
+<span>data</span><span>:</span><span>Vec</span><span>&lt;</span><span>u8</span><span>&gt;</span><span>,</span>
+<span>}</span>
+</pre></div>
+<table>
+<caption>Record</caption>
+<tbody><tr>
+<th><i>Offset</i></th>
+<th>Octet</th>
+<th colspan="8">0</th>
+<th colspan="8">1</th>
+<th colspan="8">2</th>
+<th colspan="8">3</th></tr>
+<tr>
+<th>Octet</th>
+<th>Bit</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+<th>17</th>
+<th>18</th>
+<th>19</th>
+<th>20</th>
+<th>21</th>
+<th>22</th>
+<th>23</th>
+<th>24</th>
+<th>25</th>
+<th>26</th>
+<th>27</th>
+<th>28</th>
+<th>29</th>
+<th>30</th>
+<th>31</th></tr>
+<tr>
+<th>0</th>
+<th>0</th>
+<td colspan="32"><i>Insert transaction identifier</i></td></tr>
+<tr>
+<th>4</th>
+<th>32</th>
+<td colspan="32"><i>Delete transaction identifier</i></td></tr>
+<tr>
+<th>8</th>
+<th>64</th>
+<td colspan="16"><i>Data length</i></td>
+<td colspan="16"><i></i></td></tr>
+<tr>
+<th>10</th>
+<th>80</th>
+<td colspan="32" rowspan="3"><i>Data…</i></td></tr>
+<tr>
+<th>14</th>
+<th>112</th></tr>
+<tr>
+<th><span>⋮</span></th>
+<th><span>⋮</span></th></tr>
+</tbody></table>
+<dl><dt>Insert transaction identifier<span>:</span> 32 bits</dt><dd>The MVCC transaction identifier for insert.</dd>
+<dt>Delete transaction identifier<span>:</span> 32 bits</dt><dd>The MVCC transaction identifier for delete.</dd>
+<dt>Data length<span>:</span> 16 bits</dt><dd>The length of the data.</dd>
+<dt><span><span>Data</span></span><span>:</span> Variable</dt><dd>The content stored in the record.</dd></dl>
+</section><section><h2>Examples</h2>
+<section><h3>Concurrent read–write</h3>
+<p>At Time = 1, the state of a database could be:</p>
+<table>
+<tbody><tr><th>Time</th>
+<th>Object 1</th>
+<th>Object 2</th></tr>
+<tr>
+<td>0</td><td>"Foo" by T0</td><td>"Bar" by T0</td></tr>
+<tr>
+<td>1</td><td>"Hello" by T1</td><td></td></tr>
+</tbody></table>
+<p>T0 wrote Object 1="Foo" and Object 2="Bar". After that T1 wrote Object 1="Hello" leaving Object 2 at its original value. The new value of Object 1 will supersede the value at 0 for all transactions that start after T1 commits at which point version 0 of Object 1 can be garbage collected.</p>
+<p>If a long running transaction T2 starts a read operation of Object 2 and Object 1 after T1 committed and there is a concurrent update transaction T3 which deletes Object 2 and adds Object 3="Foo-Bar", the database state will look like this at time 2:</p>
+<table>
+<tbody><tr><th>Time</th>
+<th>Object 1</th>
+<th>Object 2</th>
+<th>Object 3</th></tr>
+<tr>
+<td>0</td><td>"Foo" by T0</td><td>"Bar" by T0</td><td></td></tr>
+<tr>
+<td>1</td><td>"Hello" by T1</td><td></td><td></td></tr>
+<tr>
+<td>2</td><td></td><td>(deleted) by T3</td><td>"Foo-Bar" by T3</td></tr>
+</tbody></table>
+<p>There is a new version as of time 2 of Object 2 which is marked as deleted and a new Object 3. Since T2 and T3 run concurrently T2 sees the version of the database before 2 i.e. before T3 committed writes, as such T2 reads Object 2="Bar" and Object 1="Hello". This is how multiversion concurrency control allows snapshot isolation reads without any locks.</p>
+</section></section><section><h2>History</h2>
+<p>Multiversion concurrency control is described in some detail in the 1981 paper "Concurrency Control in Distributed Database Systems"<sup><span><span>[</span>3<span>]</span></span></sup> by Phil Bernstein and Nathan Goodman, then employed by the Computer Corporation of America. Bernstein and Goodman's paper cites a 1978 dissertation<sup><span><span>[</span>4<span>]</span></span></sup> by David P. Reed which quite clearly describes MVCC and claims it as an original work.</p>
+<p>The first shipping, commercial database software product featuring MVCC was VAX Rdb/ELN, released in 1984,<sup><span><span>[</span>5<span>]</span></span></sup> and created at Digital Equipment Corporation by Jim Starkey. Starkey went on<sup><span><span>[</span>6<span>]</span></span></sup> to create the second commercially successful MVCC database - InterBase.<sup><span><span>[</span>7<span>]</span></span></sup></p>
+</section><section><h2>See also</h2>
+<ul><li>List of databases using MVCC</li>
+<li>Read-copy-update</li>
+<li>Timestamp-based concurrency control</li>
+<li>Vector clock</li>
+<li>Version control</li></ul>
+</section><section><h2>References</h2>
+<div>
+<div><ol><li><span><span>↑</span></span> <span><cite>"Clojure - Refs and Transactions". <i>clojure.org</i><span>. Retrieved <span>2019-04-12</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span>Ramakrishnan, R., &amp; Gehrke, J. (2000). Database management systems. Osborne/McGraw-Hill.</span></li>
+<li><span><span>↑</span></span> <span>
+<cite>Bernstein, Philip A.; Goodman, Nathan (1981). "Concurrency Control in Distributed Database Systems". <i>ACM Computing Surveys</i>. <b>13</b> (2): <span>185–</span>221. doi:10.1145/356842.356846.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Reed, D.P. (1978). <i>Naming and Synchronization in a Decentralized Computer System</i>. <i>MIT dissertation</i> (Thesis). hdl:1721.1/16279<span>. Retrieved <span>November 12,</span> 2022</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Gallant, John (9 April 1984). "RDB Gets Mixed Greeting". <i>Computerworld</i><span>. Retrieved <span>13 September</span> 2021</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Re: <span>[</span>Firebird-devel<span>]</span> isc_dpb_dbkey_scope <span>|</span> Firebird".</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"A not-so-very technical discussion of Multi Version Concurrency Control". <i>firebirdsql.org</i><span>. Retrieved <span>2020-11-12</span></span>.</cite></span></li>
+</ol></div></div>
+</section><section><h2>Further reading</h2>
+<ul><li>Gerhard Weikum, Gottfried Vossen, <i>Transactional information systems: theory, algorithms, and the practice of concurrency control and recovery</i>, Morgan Kaufmann, 2002, ISBN<bdi>1-55860-508-8</bdi></li></ul>
+</section>
+</body></html>

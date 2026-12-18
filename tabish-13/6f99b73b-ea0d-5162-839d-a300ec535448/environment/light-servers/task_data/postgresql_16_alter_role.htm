@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PostgreSQL: Documentation: 16: ALTER ROLE</title></head><body>
+<!-- source: https://www.postgresql.org/docs/16/sql-alterrole.html | licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/) | retrieved 2026-10-24 -->
+<p><em>Source: https://www.postgresql.org/docs/16/sql-alterrole.html . Licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+
+<div>
+<div>
+<h2><span>ALTER ROLE</span></h2>
+<p>ALTER ROLE — change a database role</p>
+</div>
+<div>
+<h2>Synopsis</h2>
+<pre>
+ALTER ROLE <em><code>role_specification</code></em> [ WITH ] <em><code>option</code></em> [ ... ]
+<span>where <em><code>option</code></em> can be:</span>
+      SUPERUSER | NOSUPERUSER
+    | CREATEDB | NOCREATEDB
+    | CREATEROLE | NOCREATEROLE
+    | INHERIT | NOINHERIT
+    | LOGIN | NOLOGIN
+    | REPLICATION | NOREPLICATION
+    | BYPASSRLS | NOBYPASSRLS
+    | CONNECTION LIMIT <em><code>connlimit</code></em>
+    | [ ENCRYPTED ] PASSWORD '<em><code>password</code></em>' | PASSWORD NULL
+    | VALID UNTIL '<em><code>timestamp</code></em>'
+ALTER ROLE <em><code>name</code></em> RENAME TO <em><code>new_name</code></em>
+ALTER ROLE { <em><code>role_specification</code></em> | ALL } [ IN DATABASE <em><code>database_name</code></em> ] SET <em><code>configuration_parameter</code></em> { TO | = } { <em><code>value</code></em> | DEFAULT }
+ALTER ROLE { <em><code>role_specification</code></em> | ALL } [ IN DATABASE <em><code>database_name</code></em> ] SET <em><code>configuration_parameter</code></em> FROM CURRENT
+ALTER ROLE { <em><code>role_specification</code></em> | ALL } [ IN DATABASE <em><code>database_name</code></em> ] RESET <em><code>configuration_parameter</code></em>
+ALTER ROLE { <em><code>role_specification</code></em> | ALL } [ IN DATABASE <em><code>database_name</code></em> ] RESET ALL
+<span>where <em><code>role_specification</code></em> can be:</span>
+    <em><code>role_name</code></em>
+  | CURRENT_ROLE
+  | CURRENT_USER
+  | SESSION_USER
+</pre>
+</div>
+<div>
+<h2>Description</h2>
+<p><code>ALTER ROLE</code> changes the attributes of a <span>PostgreSQL</span> role.</p>
+<p>The first variant of this command listed in the synopsis can change many of the role attributes that can be specified in <code>CREATE ROLE</code>. (All the possible attributes are covered, except that there are no options for adding or removing memberships; use <code>GRANT</code> and <code>REVOKE</code> for that.) Attributes not mentioned in the command retain their previous settings. Database superusers can change any of these settings for any role. Non-superuser roles having <code>CREATEROLE</code> privilege can change most of these properties, but only for non-superuser and non-replication roles for which they have been granted <code>ADMIN OPTION</code>. Non-superusers cannot change the <code>SUPERUSER</code> property and can change the <code>CREATEDB</code>, <code>REPLICATION</code>, and <code>BYPASSRLS</code> properties only if they possess the corresponding property themselves. Ordinary roles can only change their own password.</p>
+<p>The second variant changes the name of the role. Database superusers can rename any role. Roles having <code>CREATEROLE</code> privilege can rename non-superuser roles for which they have been granted <code>ADMIN OPTION</code>. The current session user cannot be renamed. (Connect as a different user if you need to do that.) Because <code>MD5</code>-encrypted passwords use the role name as cryptographic salt, renaming a role clears its password if the password is <code>MD5</code>-encrypted.</p>
+<p>The remaining variants change a role's session default for a configuration variable, either for all databases or, when the <code>IN DATABASE</code> clause is specified, only for sessions in the named database. If <code>ALL</code> is specified instead of a role name, this changes the setting for all roles. Using <code>ALL</code> with <code>IN DATABASE</code> is effectively the same as using the command <code>ALTER DATABASE ... SET ...</code>.</p>
+<p>Whenever the role subsequently starts a new session, the specified value becomes the session default, overriding whatever setting is present in <code>postgresql.conf</code> or has been received from the <code>postgres</code> command line. This only happens at login time; executing <code>SET ROLE</code> or <code>SET SESSION AUTHORIZATION</code> does not cause new configuration values to be set. Settings set for all databases are overridden by database-specific settings attached to a role. Settings for specific databases or specific roles override settings for all roles.</p>
+<p>Superusers can change anyone's session defaults. Roles having <code>CREATEROLE</code> privilege can change defaults for non-superuser roles for which they have been granted <code>ADMIN OPTION</code>. Ordinary roles can only set defaults for themselves. Certain configuration variables cannot be set this way, or can only be set if a superuser issues the command. Only superusers can change a setting for all roles in all databases.</p>
+</div>
+<div>
+<h2>Parameters</h2>
+<div>
+<dl>
+<dt><span><em><code>name</code></em></span> #</dt>
+<dd>
+<p>The name of the role whose attributes are to be altered.</p>
+</dd>
+<dt><span><code>CURRENT_ROLE</code><br/></span><span><code>CURRENT_USER</code></span> #</dt>
+<dd>
+<p>Alter the current user instead of an explicitly identified role.</p>
+</dd>
+<dt><span><code>SESSION_USER</code></span> #</dt>
+<dd>
+<p>Alter the current session user instead of an explicitly identified role.</p>
+</dd>
+<dt><span><code>SUPERUSER</code><br/></span><span><code>NOSUPERUSER</code><br/></span><span><code>CREATEDB</code><br/></span><span><code>NOCREATEDB</code><br/></span><span><code>CREATEROLE</code><br/></span><span><code>NOCREATEROLE</code><br/></span><span><code>INHERIT</code><br/></span><span><code>NOINHERIT</code><br/></span><span><code>LOGIN</code><br/></span><span><code>NOLOGIN</code><br/></span><span><code>REPLICATION</code><br/></span><span><code>NOREPLICATION</code><br/></span><span><code>BYPASSRLS</code><br/></span><span><code>NOBYPASSRLS</code><br/></span><span><code>CONNECTION LIMIT</code> <em><code>connlimit</code></em><br/></span><span>[ <code>ENCRYPTED</code> ] <code>PASSWORD</code> '<em><code>password</code></em>'<br/></span><span><code>PASSWORD NULL</code><br/></span><span><code>VALID UNTIL</code> '<em><code>timestamp</code></em>'</span> #</dt>
+<dd>
+<p>These clauses alter attributes originally set by <code>CREATE ROLE</code>. For more information, see the <code>CREATE ROLE</code> reference page.</p>
+</dd>
+<dt><span><em><code>new_name</code></em></span> #</dt>
+<dd>
+<p>The new name of the role.</p>
+</dd>
+<dt><span><em><code>database_name</code></em></span> #</dt>
+<dd>
+<p>The name of the database the configuration variable should be set in.</p>
+</dd>
+<dt><span><em><code>configuration_parameter</code></em><br/></span><span><em><code>value</code></em></span> #</dt>
+<dd>
+<p>Set this role's session default for the specified configuration parameter to the given value. If <em><code>value</code></em> is <code>DEFAULT</code> or, equivalently, <code>RESET</code> is used, the role-specific variable setting is removed, so the role will inherit the system-wide default setting in new sessions. Use <code>RESET ALL</code> to clear all role-specific settings. <code>SET FROM CURRENT</code> saves the session's current value of the parameter as the role-specific value. If <code>IN DATABASE</code> is specified, the configuration parameter is set or removed for the given role and database only.</p>
+<p>Role-specific variable settings take effect only at login; <code>SET ROLE</code> and <code>SET SESSION AUTHORIZATION</code> do not process role-specific variable settings.</p>
+<p>See <span>SET</span> and Chapter 20 for more information about allowed parameter names and values.</p>
+</dd>
+</dl>
+</div>
+</div>
+<div>
+<h2>Notes</h2>
+<p>Use <code>CREATE ROLE</code> to add new roles, and <code>DROP ROLE</code> to remove a role.</p>
+<p><code>ALTER ROLE</code> cannot change a role's memberships. Use <code>GRANT</code> and <code>REVOKE</code> to do that.</p>
+<p>Caution must be exercised when specifying an unencrypted password with this command. The password will be transmitted to the server in cleartext, and it might also be logged in the client's command history or the server log. <span><span>psql</span></span> contains a command <code>\password</code> that can be used to change a role's password without exposing the cleartext password.</p>
+<p>It is also possible to tie a session default to a specific database rather than to a role; see <span>ALTER DATABASE</span>. If there is a conflict, database-role-specific settings override role-specific ones, which in turn override database-specific ones.</p>
+</div>
+<div>
+<h2>Examples</h2>
+<p>Change a role's password:</p>
+<pre>
+ALTER ROLE davide WITH PASSWORD 'hu8jmn3';
+</pre>
+<p>Remove a role's password:</p>
+<pre>
+ALTER ROLE davide WITH PASSWORD NULL;
+</pre>
+<p>Change a password expiration date, specifying that the password should expire at midday on 4th May 2015 using the time zone which is one hour ahead of <acronym>UTC</acronym>:</p>
+<pre>
+ALTER ROLE chris VALID UNTIL 'May 4 12:00:00 2015 +1';
+</pre>
+<p>Make a password valid forever:</p>
+<pre>
+ALTER ROLE fred VALID UNTIL 'infinity';
+</pre>
+<p>Give a role the ability to manage other roles and create new databases:</p>
+<pre>
+ALTER ROLE miriam CREATEROLE CREATEDB;
+</pre>
+<p>Give a role a non-default setting of the maintenance_work_mem parameter:</p>
+<pre>
+ALTER ROLE worker_bee SET maintenance_work_mem = 100000;
+</pre>
+<p>Give a role a non-default, database-specific setting of the client_min_messages parameter:</p>
+<pre>
+ALTER ROLE fred IN DATABASE devel SET client_min_messages = DEBUG;
+</pre>
+</div>
+<div>
+<h2>Compatibility</h2>
+<p>The <code>ALTER ROLE</code> statement is a <span>PostgreSQL</span> extension.</p>
+</div>
+<div>
+<h2>See Also</h2><span><span>CREATE ROLE</span>, <span>DROP ROLE</span>, <span>ALTER DATABASE</span>, <span>SET</span></span>
+</div>
+</div>
+
+</body></html>

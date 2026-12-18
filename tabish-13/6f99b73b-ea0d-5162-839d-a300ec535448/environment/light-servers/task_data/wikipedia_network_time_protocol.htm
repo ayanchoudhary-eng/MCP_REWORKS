@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Network Time Protocol</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Network_Time_Protocol | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-26 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Network_Time_Protocol . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-26. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<div class="mw-content-ltr mw-parser-output" data-mw-html-version="2.8.0" data-mw-parsoid-version="0.24.0.0-alpha27" dir="ltr" lang="en"><section>
+
+<p>The <b>Network Time Protocol</b> (<b>NTP</b>) is a <a href="https://en.wikipedia.org/wiki/Networking_protocol">networking protocol</a> for <a href="https://en.wikipedia.org/wiki/Clock_synchronization">clock synchronization</a> between computer systems over <a href="https://en.wikipedia.org/wiki/Packet-switched">packet-switched</a>, variable-<a href="https://en.wikipedia.org/wiki/Network_latency">latency</a> data networks. In operation since before 1985, NTP is one of the oldest Internet protocols in current use. NTP was designed by <a href="https://en.wikipedia.org/wiki/David_L._Mills">David L. Mills</a> of the <a href="https://en.wikipedia.org/wiki/University_of_Delaware">University of Delaware</a>.</p>
+<p>NTP is intended to <a href="https://en.wikipedia.org/wiki/Synchronize">synchronize</a> participating computers to within a few <a href="https://en.wikipedia.org/wiki/Millisecond">milliseconds</a> of <a href="https://en.wikipedia.org/wiki/Coordinated_Universal_Time">Coordinated Universal Time</a> (UTC). It uses the <a href="https://en.wikipedia.org/wiki/Intersection_algorithm">intersection algorithm</a>, a modified version of <a href="https://en.wikipedia.org/wiki/Marzullo's_algorithm">Marzullo's algorithm</a>, to select accurate <a href="https://en.wikipedia.org/wiki/Time_server">time servers</a> and is designed to mitigate the effects of variable <a href="https://en.wikipedia.org/wiki/Network_latency">network latency</a>. NTP can usually maintain time to within tens of milliseconds over the public <a href="https://en.wikipedia.org/wiki/Internet">Internet</a>, and can achieve better than one millisecond accuracy in <a href="https://en.wikipedia.org/wiki/Local_area_network">local area networks</a> under ideal conditions. Asymmetric <a href="https://en.wikipedia.org/wiki/Routing">routes</a> and <a href="https://en.wikipedia.org/wiki/Network_congestion">network congestion</a> can cause errors of 100<span> </span>ms or more.</p>
+<p>The protocol is usually described in terms of a <a href="https://en.wikipedia.org/wiki/Client–server_model">client–server model</a>, but can as easily be used in <a href="https://en.wikipedia.org/wiki/Peer-to-peer">peer-to-peer</a> relationships where both peers consider the other to be a potential time source. Implementations send and receive <a href="https://en.wikipedia.org/wiki/Timestamp">timestamps</a> using the <a href="https://en.wikipedia.org/wiki/User_Datagram_Protocol">User Datagram Protocol</a> (UDP); the service is normally on <a href="https://en.wikipedia.org/wiki/Port_number">port number</a> 123, and in some modes both sides use this port number. They can also use <a href="https://en.wikipedia.org/wiki/Broadcasting_(networking)">broadcasting</a> or <a href="https://en.wikipedia.org/wiki/Multicasting">multicasting</a>, where clients passively listen to time updates after an initial round-trip calibrating exchange. NTP supplies a warning of any impending <a href="https://en.wikipedia.org/wiki/Leap_second">leap second</a> adjustment, but no information about local <a href="https://en.wikipedia.org/wiki/Time_zone">time zones</a> or <a href="https://en.wikipedia.org/wiki/Daylight_saving_time">daylight saving time</a> is transmitted.</p>
+<p>The current protocol is version 4 (NTPv4), which is <a href="https://en.wikipedia.org/wiki/Backward_compatible">backward compatible</a> with version 3.</p>
+</section><section><div><h2>Clock synchronization algorithm</h2></div>
+
+<p>A typical NTP client regularly <a href="https://en.wikipedia.org/wiki/Polling_(computer_science)">polls</a> one or more NTP servers. The client must compute its time offset and <a href="https://en.wikipedia.org/wiki/Round-trip_delay">round-trip delay</a>. Time offset <i>θ</i> is the positive or negative (client time &gt; server time) difference in absolute time between the two clocks. It is defined by</p>
+<p><span></span>
+and the round-trip delay <i>δ</i> by
+<span></span>
+where</p>
+<ul><li><i>t</i><sub>0</sub> is the client's timestamp of the request packet transmission,</li>
+<li><i>t</i><sub>1</sub> is the server's timestamp of the request packet reception,</li>
+<li><i>t</i><sub>2</sub> is the server's timestamp of the response packet transmission and</li>
+<li><i>t</i><sub>3</sub> is the client's timestamp of the response packet reception.</li></ul>
+<p>To derive the expression for the offset, note that for the request packet,
+<span></span>
+and for the response packet,
+<span></span>
+Solving for <i>θ</i> yields the definition of the time offset.</p>
+<p>The values for <i>θ</i> and <i>δ</i> are passed through filters and subjected to statistical analysis ("mitigation"). <a href="https://en.wikipedia.org/wiki/Outlier">Outliers</a> are discarded and an estimate of time offset is derived from the best three remaining candidates. The clock frequency is then adjusted to reduce the offset gradually ("discipline"), creating a <a href="https://en.wikipedia.org/wiki/Feedback_loop">feedback loop</a>.</p>
+<p>Accurate synchronization is achieved when both the incoming and outgoing routes between the client and the server have symmetrical nominal delay. If the routes do not have a common nominal delay, a <a href="https://en.wikipedia.org/wiki/Systematic_bias">systematic bias</a> exists of half the difference between the forward and backward travel times. A number of approaches have been proposed to measure asymmetry, but among practical implementations only chrony seems to have one included.</p>
+</section><section><div><h2>History</h2></div>
+
+<table><tbody><tr><td colspan="3"><div><a href="https://en.wikipedia.org/wiki/Request_for_Comments">RFC</a> evolution for NTP</div></td></tr><tr><td><div><span>1980<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>1985<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>1990<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>1995<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>2000<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>2005<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>2010<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>2015<span> </span><span>—</span></span></div><div><span><span>–</span></span></div><div><span>2020<span> </span><span>—</span></span></div><div><span><span>–</span></span></div></td><td><div><div><span>v0, RFC<span> </span>958</span></div></div><div><div><span>v1, RFC<span> </span>1059</span></div></div><div><div><span>v2, RFC<span> </span>1119</span></div></div><div><div><span>v3, RFC<span> </span>1305</span></div></div><div><div><span>v4, RFC<span> </span>5905</span></div></div><div><div><span>v3, RFC<span> </span>1361</span></div></div><div><div><span>v3, RFC<span> </span>1769</span></div></div><div><div><span>v4, RFC<span> </span>2030</span></div></div><div><div><span>v4, RFC<span> </span>4330</span></div></div></td><td><table><tbody><tr><td><span><span>←</span></span></td><td><div>DCNET Internet Clock Service</div></td></tr></tbody></table><table><tbody><tr><td><span><span>←</span></span></td><td><div>SNTP</div></td></tr></tbody></table><table><tbody><tr><td><span><span>←</span></span></td><td><div>SNTP merged</div></td></tr></tbody></table><table><tbody><tr><td><span><span>←</span></span></td><td><div>Ext. fields</div></td></tr></tbody></table><table><tbody><tr><td><span><span>←</span></span></td><td><div><a href="https://en.wikipedia.org/wiki/Message_authentication_code">MAC</a> change</div></td></tr></tbody></table><table><tbody><tr><td><span><span>←</span></span></td><td><div>Port randomization</div></td></tr></tbody></table></td></tr><tr><td colspan="3"><div></div></td></tr></tbody></table>
+<p>In 1979, network <a href="https://en.wikipedia.org/wiki/Time_synchronization">time synchronization</a> technology was used in what was possibly the first public demonstration of <a href="https://en.wikipedia.org/wiki/Internet">Internet</a> services running over a trans-Atlantic satellite network, at the <a href="https://en.wikipedia.org/wiki/National_Computer_Conference">National Computer Conference</a> in New York. The technology was later described in the 1981 Internet Engineering Note (IEN) 173 and a public protocol was developed from it that was documented in <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc778">778</a>. The technology was first deployed in a local area network as part of the Hello routing protocol and implemented in the <a href="https://en.wikipedia.org/wiki/Fuzzball_router">Fuzzball router</a>, an experimental operating system used in network prototyping, where it ran for many years.</p>
+<p>Other related network tools were available both then and now. They include the <a href="https://en.wikipedia.org/wiki/Daytime_Protocol">Daytime</a> and <a href="https://en.wikipedia.org/wiki/Time_Protocol">Time</a> protocols for recording the time of events, as well as the <a href="https://en.wikipedia.org/wiki/ICMP_Timestamp">ICMP Timestamp</a> messages and IP Timestamp option (<a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc781">781</a>). More complete synchronization systems, although lacking NTP's data analysis and clock disciplining algorithms, include the <a href="https://en.wikipedia.org/wiki/Unix">Unix</a> daemon <i><a href="https://en.wikipedia.org/wiki/Timed">timed</a></i>, which uses an election algorithm to appoint a server for all the clients; and the <b>Digital Time Synchronization Service</b> (DTSS), which uses a hierarchy of servers similar to the NTP stratum model.</p>
+<p>In 1985, NTP version 0 (NTPv0) was implemented in both Fuzzball and Unix, and the NTP packet header and <a href="https://en.wikipedia.org/wiki/Round-trip_delay">round-trip delay</a> and offset calculations, which have persisted into NTPv4, were documented in <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc958">958</a>. Despite the relatively slow computers and networks available at the time, accuracy of better than 100 <a href="https://en.wikipedia.org/wiki/Millisecond">milliseconds</a> was usually obtained on Atlantic spanning links, with accuracy of tens of milliseconds on <a href="https://en.wikipedia.org/wiki/Ethernet">Ethernet</a> networks.</p>
+<p>In 1988, a much more complete specification of the NTPv1 protocol, with associated algorithms, was published in <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc1059">1059</a>. It drew on the experimental results and clock filter algorithm documented in <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc956">956</a> and was the first version to describe the <a href="https://en.wikipedia.org/wiki/Client–server">client–server</a> and <a href="https://en.wikipedia.org/wiki/Peer-to-peer">peer-to-peer</a> modes. In 1991, the NTPv1 architecture, protocol and algorithms were brought to the attention of a wider engineering community with the publication of an article by <a href="https://en.wikipedia.org/wiki/David_L._Mills">David L. Mills</a> in the <i><a href="https://en.wikipedia.org/wiki/IEEE_Transactions_on_Communications">IEEE Transactions on Communications</a></i>.</p>
+<p>In 1989, <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc1119">1119</a> was published defining NTPv2 by means of a <a href="https://en.wikipedia.org/wiki/State_machine">state machine</a>, with <a href="https://en.wikipedia.org/wiki/Pseudocode">pseudocode</a> to describe its operation. It introduced a management protocol and <a href="https://en.wikipedia.org/wiki/Digital_signature">cryptographic authentication</a> scheme which have both survived into NTPv4, along with the bulk of the algorithm. However the design of NTPv2 was criticized for lacking <a href="https://en.wikipedia.org/wiki/Correctness_(computer_science)">formal correctness</a> by the DTSS community, and the clock selection procedure was modified to incorporate <a href="https://en.wikipedia.org/wiki/Marzullo's_algorithm">Marzullo's algorithm</a> for NTPv3 onwards.</p>
+<p>In 1992, <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc1305">1305</a> defined NTPv3. The RFC included an analysis of all sources of error, from the <a href="https://en.wikipedia.org/wiki/Master_clock">reference clock</a> down to the final client, which enabled the calculation of a <a href="https://en.wikipedia.org/wiki/Software_metric">metric</a> that helps choose the best server where several candidates appear to disagree. Broadcast mode was introduced.</p>
+<p>In subsequent years, as new features were added and algorithm improvements were made, it became apparent that a new protocol version was required. In 2010, <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc5905">5905</a> was published containing a proposed specification for NTPv4. Following the retirement of Mills from the <a href="https://en.wikipedia.org/wiki/University_of_Delaware">University of Delaware</a>, the reference implementation is currently maintained as an <a href="https://en.wikipedia.org/wiki/Open_source">open source</a> project led by Harlan Stenn. On the <a href="https://en.wikipedia.org/wiki/IANA">IANA</a> side, an ntp (Network Time <i>Protocols</i>) work group is in charge of reviewing proposed drafts.</p>
+<p>The protocol has significantly progressed since NTPv4. <span>As of 2022</span><span></span>, three RFC documents describing updates to the protocol have been published, not counting the numerous peripheral standards such as Network Time Security. Mills had mentioned plans for a "NTPv5" on his page, but one was never published. An unrelated draft termed "NTPv5" by M. Lichvar of <a href="https://en.wikipedia.org/wiki/Chrony">chrony</a> was initiated in 2020 and includes security, accuracy, and scaling changes.</p>
+</section><section><div><h2>SNTP</h2></div>
+<table>
+<caption>NTP vs. SNTP</caption>
+<tbody><tr><th>Feature</th>
+<th>Full NTP</th>
+<th>SNTP</th>
+<th>Notes</th></tr>
+<tr>
+<th>Mitigation algorithms</th>
+<td>Mandatory</td>
+<td>Optional</td>
+<td>SNTP may be designed to bypass these entirely.</td></tr>
+<tr>
+<th>Header processing</th>
+<td>Mandatory</td>
+<td>Optional</td>
+<td>SNTP can use a subset; some implementations only read the <i>Transmit Timestamp</i>.</td></tr>
+<tr>
+<th>Redundancy</th>
+<td>Mandatory</td>
+<td>Optional</td>
+<td>SNTP is intended for a single upstream server with no failover logic.</td></tr>
+<tr>
+<th>State tracking</th>
+<td>Mandatory</td>
+<td>Optional</td>
+<td>SNTP can operate in a stateless "Remote Procedure Call" (RPC) mode.</td></tr>
+<tr>
+<th>Root distance and dispersion</th>
+<td>Mandatory</td>
+<td>Optional</td>
+<td>SNTP often ignores these fields or uses "canned" (pre-set) values.</td></tr>
+<tr>
+<th>Clock discipline</th>
+<td>Mandatory</td>
+<td>Optional</td>
+<td>SNTP usually just forces the clock to match the server's time (stepping).</td></tr>
+<tr>
+<th>NTP network protocol</th>
+<td>Mandatory</td>
+<td>Mandatory</td>
+<td>SNTP uses the same on-wire protocol</td></tr>
+</tbody></table>
+<p>As NTP replaced the old <a href="https://en.wikipedia.org/wiki/Time_Protocol">Time Protocol</a>, some use cases nevertheless found the full protocol too complicated. In 1992, <b>Simple Network Time Protocol</b> (<b>SNTP</b>) was defined to fill this niche. The SNTPv3 standard describes a way to use NTPv3 such that no storage of <a href="https://en.wikipedia.org/wiki/State_(computer_science)">state</a> over an extended period is needed. The topology becomes essentially the same as with the Time Protocol, as only one server is used. In 1996, SNTP was updated to SNTPv4, with some features of the then-in-development NTPv4. SNTPv4 was merged into the main NTPv4 standard in 2010.</p>
+<p>SNTP is fully interoperable with NTP since it does not define a new protocol, as it utilizes the same packet format and port as NTP, ensuring compatibility with NTP servers. However, client/server will lack the complex algorithms required to filter network <a href="https://en.wikipedia.org/wiki/Jitter">jitter</a>, analyze <a href="https://en.wikipedia.org/wiki/Clock_drift">clock drift</a>, or cross-reference multiple time sources. This makes it suitable for <a href="https://en.wikipedia.org/wiki/IoT">IoT</a> devices and basic hardware that require "good enough" time without the overhead of a full NTP application stack.</p>
+<p>An SNTP client typically operates by querying a single server and applying the received time directly to the local clock. However, the simple algorithms provide times of reduced accuracy and thus it is inadvisable to sync time from an SNTP source. However, RFC 5905 notes that because the additional complexity of the full on-wire protocol is minimal, full implementation is encouraged even for simple clients.</p>
+</section><section><div><h2>Clock strata</h2></div>
+
+<p>NTP uses a hierarchical, semi-layered system of time sources. Each level of this hierarchy is termed a <i>stratum</i> and is assigned a number starting with zero for the reference clock at the top. A server synchronized to a stratum <i>n</i> server runs at stratum <i>n</i> + 1. The number represents the distance from the reference clock and is used to prevent cyclical dependencies in the hierarchy. Stratum is not always an indication of quality or reliability; it is common to find stratum 3 time sources that are higher quality than some stratum 2 time sources. Brief descriptions of strata 0, 1, 2 and 3 are provided below.</p>
+<dl><dt>Stratum 0</dt>
+<dd>These are high-precision timekeeping devices such as <a href="https://en.wikipedia.org/wiki/Atomic_clock">atomic clocks</a>, <a href="https://en.wikipedia.org/wiki/GNSS">GNSS</a> (including <a href="https://en.wikipedia.org/wiki/GPS">GPS</a>) or other <a href="https://en.wikipedia.org/wiki/Radio_clock">radio clocks</a>, or <a href="https://en.wikipedia.org/wiki/Precision_Time_Protocol">PTP</a>-synchronized clocks. They generate a very accurate <a href="https://en.wikipedia.org/wiki/Pulse_per_second">pulse per second</a> signal that triggers an <a href="https://en.wikipedia.org/wiki/Interrupt">interrupt</a> and timestamp on a connected computer. Stratum 0 devices are also known as <i>reference clocks</i>. NTP servers cannot advertise themselves as stratum 0; a stratum field set to 0 in an NTP message indicates an unspecified stratum.</dd>
+<dt>Stratum 1</dt>
+<dd>These are computers whose <a href="https://en.wikipedia.org/wiki/System_time">system time</a> is synchronized to within a few microseconds of their attached stratum 0 devices. Stratum 1 servers may peer with other stratum 1 servers for <a href="https://en.wikipedia.org/wiki/Sanity_check">sanity check</a> and backup. They are also referred to as primary time servers.</dd>
+<dt>Stratum 2</dt>
+<dd>These are computers that are synchronized over a network to stratum 1 servers. Often a stratum 2 computer queries several stratum 1 servers. Stratum 2 computers may also peer with other stratum 2 computers to provide more stable and robust time for all devices in the peer group.</dd>
+<dt>Stratum 3</dt>
+<dd>These are computers that are synchronized to stratum 2 servers. They employ the same algorithms for peering and data sampling as stratum 2, and can themselves act as servers for stratum 4 computers, and so on.</dd></dl>
+<p>The upper limit for stratum is 15; stratum 16 is used to indicate that a device is unsynchronized. The NTP algorithms on each computer interact to construct a <a href="https://en.wikipedia.org/wiki/Bellman–Ford">Bellman–Ford</a> shortest-path <a href="https://en.wikipedia.org/wiki/Spanning_tree">spanning tree</a>, to minimize the accumulated round-trip delay to the stratum 1 servers for all the clients.</p>
+<p>In addition to stratum, the protocol is able to identify the synchronization source for each server in terms of a reference identifier (refid).</p>
+<table>
+<caption>Common time reference identifiers (refid) codes</caption>
+<tbody><tr>
+<th>Refid</th><th>Clock Source</th></tr>
+<tr>
+<td>GOES</td><td><a href="https://en.wikipedia.org/wiki/Geostationary_Operational_Environmental_Satellite">Geostationary Operational Environmental Satellite</a> (described as "Geosynchronous Orbit Environment Satellite" in RFC 5905)</td></tr>
+<tr>
+<td>GPS</td><td><a href="https://en.wikipedia.org/wiki/Global_Positioning_System">Global Positioning System</a></td></tr>
+<tr>
+<td>GAL</td><td><a href="https://en.wikipedia.org/wiki/Galileo_(satellite_navigation)">Galileo</a> Positioning System</td></tr>
+<tr>
+<td>PPS</td><td>Generic pulse-per-second</td></tr>
+<tr>
+<td>IRIG</td><td>Inter-Range Instrumentation Group</td></tr>
+<tr>
+<td>WWVB</td><td>LF Radio <a href="https://en.wikipedia.org/wiki/WWVB">WWVB</a> Fort Collins, Colorado 60<span> </span>kHz</td></tr>
+<tr>
+<td>DCF/PZF</td><td>LF Radio <a href="https://en.wikipedia.org/wiki/DCF77">DCF77</a> Mainflingen, DE 77.5<span> </span>kHz</td></tr>
+<tr>
+<td>HBG</td><td>LF Radio <a href="https://en.wikipedia.org/wiki/HBG_(time_signal)">HBG</a> Prangins, HB 75<span> </span>kHz (ceased operation)</td></tr>
+<tr>
+<td>MSF</td><td>LF Radio <a href="https://en.wikipedia.org/wiki/Time_from_NPL_(MSF)">MSF</a> Anthorn, UK 60<span> </span>kHz</td></tr>
+<tr>
+<td>JJY</td><td>LF Radio <a href="https://en.wikipedia.org/wiki/JJY">JJY</a> Fukushima, JP 40<span> </span>kHz, Saga, JP 60<span> </span>kHz</td></tr>
+<tr>
+<td>LORC</td><td>MF Radio <a href="https://en.wikipedia.org/wiki/Loran-C">Loran-C</a> station, 100<span> </span>kHz</td></tr>
+<tr>
+<td>TDF</td><td><a href="https://en.wikipedia.org/wiki/TDF_time_signal">MF Radio Allouis, FR 162 kHz</a></td></tr>
+<tr>
+<td>CHU</td><td>HF Radio <a href="https://en.wikipedia.org/wiki/CHU_(radio_station)">CHU</a> Ottawa, Ontario</td></tr>
+<tr>
+<td>WWV</td><td>HF Radio <a href="https://en.wikipedia.org/wiki/WWV_(radio_station)">WWV</a> Fort Collins, Colorado</td></tr>
+<tr>
+<td>WWVH</td><td>HF Radio <a href="https://en.wikipedia.org/wiki/WWVH">WWVH</a> Kauai, Hawaii</td></tr>
+<tr>
+<td>NIST</td><td><a href="https://en.wikipedia.org/wiki/NIST">NIST</a> telephone modem</td></tr>
+<tr>
+<td>ACTS</td><td>NIST telephone modem</td></tr>
+<tr>
+<td>USNO</td><td>USNO telephone modem</td></tr>
+<tr>
+<td>PTB</td><td>German PTB time standard telephone modem</td></tr>
+<tr>
+<td>MRS</td><td>(Informal) Multi Reference Sources</td></tr>
+<tr>
+<td>GOOG</td><td>(Unofficial) Google Refid used by Google NTP servers as time4.google.com </td></tr>
+</tbody></table>
+<p>For servers on stratum 2 and below, the refid is an encoded form of the upstream time server's IP address. For IPv4, this is simply the 32-bit address; for IPv6, it would be the first 32 bits of the MD5 hash of the source address. Refids serve to detect and prevent timing loops to the first degree.</p>
+<p>The refid field is filled with status words in the case of kiss-o'-death (KoD) packets, which tell the client to stop sending requests so that the server can rest. Some examples are INIT (initialization), STEP (step time change), and RATE (client requesting too fast). The program output may additionally use codes not transmitted in the packet to indicate error, such as XFAC to indicate a network disconnection.</p>
+<p>The IANA maintains a registry for refid source names and KoD codes. Informal assignments can still appear.</p>
+</section><section><div><h2>Software implementations</h2></div>
+
+<section><div><h3>Reference implementation</h3></div>
+<p>The NTP <a href="https://en.wikipedia.org/wiki/Reference_implementation">reference implementation</a>, along with the protocol, has been continuously developed for over 20 years. Backwards compatibility has been maintained as new features have been added. It contains several sensitive algorithms, especially to discipline the clock, that can misbehave when synchronized to servers that use different algorithms. The software has been <a href="https://en.wikipedia.org/wiki/Ported">ported</a> to almost every computing platform, including personal computers. It runs as a <a href="https://en.wikipedia.org/wiki/Daemon_(computing)">daemon</a> called <a href="https://en.wikipedia.org/wiki/Ntpd">ntpd</a> under Unix or as a <a href="https://en.wikipedia.org/wiki/Windows_service">service</a> under Windows. Reference clocks are supported and their offsets are filtered and analysed in the same way as remote servers, although they are usually polled more frequently. This implementation was audited in 2017, finding 14 potential security issues.</p>
+</section><section><div><h3>Windows Time</h3></div>
+<p>All <a href="https://en.wikipedia.org/wiki/Microsoft_Windows">Microsoft Windows</a> versions since <a href="https://en.wikipedia.org/wiki/Windows_2000">Windows 2000</a> include the Windows Time service (W32Time), which has the ability to synchronize the computer clock to an NTP server.</p>
+<p>W32Time was originally implemented for the purpose of the <a href="https://en.wikipedia.org/wiki/Kerberos_(protocol)">Kerberos</a> version 5 authentication protocol, which required time to be within 5 minutes of the correct value to prevent <a href="https://en.wikipedia.org/wiki/Replay_attack">replay attacks</a>. The network time server in Windows 2000 Server (and Windows XP) does not implement NTP disciplined synchronization, only locally disciplined synchronization with NTP/SNTP correction.</p>
+<p>Beginning with <a href="https://en.wikipedia.org/wiki/Windows_Server_2003">Windows Server 2003</a> and <a href="https://en.wikipedia.org/wiki/Windows_Vista">Windows Vista</a>, the NTP provider for W32Time became compatible with a significant subset of NTPv3. Microsoft states that W32Time cannot reliably maintain time synchronization with one second accuracy. If higher accuracy is desired, Microsoft recommends using a newer version of Windows or different NTP implementation.</p>
+<p>Beginning with <a href="https://en.wikipedia.org/wiki/Windows_10">Windows 10</a> version 1607 and <a href="https://en.wikipedia.org/wiki/Windows_Server_2016">Windows Server 2016</a>, W32Time can be configured to reach time accuracy of 1 s, 50 ms or 1<span> </span>ms under certain specified operating conditions.</p>
+</section><section><div><h3>OpenNTPD</h3></div>
+<p>In 2004, Henning Brauer of <a href="https://en.wikipedia.org/wiki/OpenBSD">OpenBSD</a> presented <a href="https://en.wikipedia.org/wiki/OpenNTPD">OpenNTPD</a>, an NTPv3/SNTPv4 implementation with a focus on security and encompassing a privilege-separated design. Whilst it is aimed more closely at the simpler generic needs of OpenBSD users, it also includes some protocol security improvements while still being compatible with existing NTP servers. The simpler code base sacrifices accuracy, deemed unnecessary in this use case. A portable version is available in Linux package repositories.</p>
+</section><section><div><h3>NTPsec</h3></div>
+<p>NTPsec is a <a href="https://en.wikipedia.org/wiki/Fork_(software_development)">fork</a> of the reference implementation that has been systematically <a href="https://en.wikipedia.org/wiki/Hardening_(computing)">security-hardened</a>. The fork point was in June 2015 and was in response to a series of compromises in 2014. The first production release shipped in October 2017. Between removal of unsafe features, removal of support for obsolete hardware, and removal of support for obsolete Unix variants, NTPsec has been able to pare away 75% of the original codebase, making the remainder easier to <a href="https://en.wikipedia.org/wiki/Software_quality_assurance">audit</a>. A 2017 audit of the code showed eight security issues, including two that were not present in the original reference implementation, but NTPsec did not suffer from eight other issues that remained in the reference implementation.</p>
+</section><section><div><h3>chrony</h3></div>
+
+<p><a href="https://en.wikipedia.org/wiki/Chrony">chrony</a> is an independent NTP implementation mainly sponsored by <a href="https://en.wikipedia.org/wiki/Red_Hat">Red Hat</a>, who uses it as the default time program in their distributions. Being written from scratch, <span>chrony</span> has a simpler codebase allowing for better security and lower resource consumption. It does not however, compromise on accuracy, instead syncing faster and better than the reference ntpd in many circumstances. It is versatile enough for ordinary computers, which are unstable, go into sleep mode or have intermittent connection to the Internet. It is also designed for virtual machines, a more unstable environment.</p>
+<p><span>chrony</span> has been evaluated as "trustworthy", with only a few incidents. It is able to achieve improved precision on LAN connections, using hardware timestamping on the network adapter. Support for Network Time Security (NTS) was added on version 4.0. <span>chrony</span> is available under <a href="https://en.wikipedia.org/wiki/GNU_General_Public_License_version_2">GNU General Public License version 2</a>, was created by <a href="https://en.wikipedia.org/wiki/Richard_Curnow?action=edit&amp;redlink=1">Richard Curnow</a> in 1997 and is currently maintained by <a href="https://en.wikipedia.org/wiki/Miroslav_Lichvar?action=edit&amp;redlink=1">Miroslav Lichvar</a>.</p>
+</section><section><div><h3>ntpd-rs</h3></div>
+
+<p>ntpd-rs is a security-focused implementation of the NTP protocol, founded by the <a href="https://en.wikipedia.org/wiki/Internet_Security_Research_Group">Internet Security Research Group</a> as part of their Prossimo initiative for the creation of memory-safe Internet infrastructure. ntpd-rs is implemented in <a href="https://en.wikipedia.org/wiki/Rust_programming_language">Rust programming language</a> which offers <a href="https://en.wikipedia.org/wiki/Memory_safety">memory safety</a> guarantees in addition to the <a href="https://en.wikipedia.org/wiki/Real-time_computing">real-time computing</a> capabilities which are required for an NTP implementation. ntpd-rs is used in security-sensitive environments such as the <a href="https://en.wikipedia.org/wiki/Let's_Encrypt">Let's Encrypt</a> non-profit Certificate Authority. Support for NTS is available. ntpd-rs is part of the "Pendulum" project which also includes a <a href="https://en.wikipedia.org/wiki/Precision_Time_Protocol">Precision Time Protocol</a> implementation "statime". Both projects are available under <a href="https://en.wikipedia.org/wiki/Apache_License">Apache</a> and <a href="https://en.wikipedia.org/wiki/MIT_License">MIT</a> software licenses.</p>
+</section><section><div><h3>Others</h3></div>
+<ul><li><span><span></span><span>Ntimed</span></span> was started by <a href="https://en.wikipedia.org/wiki/Poul-Henning_Kamp">Poul-Henning Kamp</a> of <a href="https://en.wikipedia.org/wiki/FreeBSD">FreeBSD</a> in 2014 and abandoned in 2015. The implementation was sponsored by the <a href="https://en.wikipedia.org/wiki/Linux_Foundation">Linux Foundation</a>.</li>
+<li><span><span></span><span>systemd-timesyncd</span></span> is the SNTP client built into <a href="https://en.wikipedia.org/wiki/Systemd">systemd</a>. It is used by <a href="https://en.wikipedia.org/wiki/Debian">Debian</a> since version "bookworm" and the downstream Ubuntu.</li>
+<li><span><span></span><span>ntpdate</span></span> was started by Stenn and deprecated in 2012. The implementation was sponsored by the <a href="https://en.wikipedia.org/wiki/Network_Time_Foundation">Network Time Foundation</a>.</li></ul>
+</section></section><section><div><h2>Leap seconds</h2></div>
+<p>On the day of a <a href="https://en.wikipedia.org/wiki/Leap_second">leap second</a> event, ntpd receives notification from either a <a href="https://en.wikipedia.org/wiki/Configuration_file">configuration file</a>, an attached reference clock, or a remote server. Although the NTP clock is actually halted during the event, because of the requirement that time must appear to be <a href="https://en.wikipedia.org/wiki/Monotonic_function">strictly increasing</a>, any <a href="https://en.wikipedia.org/wiki/Process_(computing)">processes</a> that query the system time cause it to increase by a tiny amount, preserving the order of events. If a negative leap second should ever become necessary, it would be deleted with the sequence 23:59:58, 00:00:00, skipping 23:59:59.</p>
+<p>An alternative implementation, called leap smearing, consists in introducing the leap second incrementally during a period of 24 hours, from noon to noon in UTC time. This implementation is used by Google (both internally and on their public NTP servers), Amazon AWS, and Facebook. <span>chrony</span> supports leap smear in <span>smoothtime</span> and <span>leapsecmode</span> configurations, but such use is not to be mixed with a public NTP pool as leap smear is non-standard and will throw off client calculation in a mix.</p>
+</section><section><div><h2>Security concerns</h2></div>
+
+<p>Because adjusting system time is generally a privileged operation, part or all of NTP code has to be run with some privileges in order to support its core functionality. Only a few other security problems have been identified in the reference implementation of the NTP codebase, but those that appeared in 2009, such as <a href="https://en.wikipedia.org/wiki/Arbitrary_code_execution">arbitrary code execution</a> and <a href="https://en.wikipedia.org/wiki/Denial-of-service_attack">denial-of-service attacks</a>, were cause for significant concern. The protocol has been undergoing revision and review throughout its history. The codebase for the reference implementation has undergone security audits from several sources for several years.</p>
+<p>A <a href="https://en.wikipedia.org/wiki/Stack_buffer_overflow">stack buffer overflow</a> exploit was discovered and patched in 2014. <a href="https://en.wikipedia.org/wiki/Apple_Inc.">Apple</a> was concerned enough about this vulnerability that it used its auto-update capability for the first time. On systems using the reference implementation, which is running with root user's credential, this could allow unlimited access. Some other implementations, such as <a href="https://en.wikipedia.org/wiki/OpenNTPD">OpenNTPD</a>, have smaller code base and adopted other mitigation measures like privilege separation, are not subject to this flaw.</p>
+<p>A 2017 security audit of three NTP implementations, conducted on behalf of the Linux Foundation's Core Infrastructure Initiative, suggested that both NTP and NTPsec were more problematic than chrony from a security standpoint.</p>
+<p>NTP servers can be susceptible to <a href="https://en.wikipedia.org/wiki/Man-in-the-middle_attack">man-in-the-middle attacks</a> unless packets are cryptographically signed for authentication. The computational overhead involved can make this impractical on busy servers, particularly during <a href="https://en.wikipedia.org/wiki/Denial_of_service">denial of service</a> attacks. NTP message <a href="https://en.wikipedia.org/wiki/Spoofing_attack">spoofing</a> from a man-in-the-middle attack can be used to alter clocks on client computers and allow a number of attacks based on bypassing of cryptographic key expiration. Some of the services affected by fake NTP messages identified are <a href="https://en.wikipedia.org/wiki/Transport_Layer_Security">TLS</a>, <a href="https://en.wikipedia.org/wiki/DNSSEC">DNSSEC</a>, various caching schemes (such as DNS cache), <a href="https://en.wikipedia.org/wiki/Border_Gateway_Protocol">Border Gateway Protocol</a> (BGP), Bitcoin and a number of persistent login schemes.</p>
+<p>NTP has been used in <a href="https://en.wikipedia.org/wiki/Distributed_denial_of_service_attack">distributed denial of service attacks</a>. A small query is sent to an NTP server with the return <a href="https://en.wikipedia.org/wiki/IP_address_spoofing">IP address spoofed</a> to be the target address. Similar to the <a href="https://en.wikipedia.org/wiki/DNS_amplification_attack">DNS amplification attack</a>, the server responds with a much larger reply that allows an attacker to substantially increase the amount of data being sent to the target. To avoid participating in an attack, NTP server software can be upgraded or servers can be configured to ignore external queries.</p>
+<section><div><h3>Secure extensions</h3></div>
+<p>NTP itself includes support for authenticating servers to clients. NTPv3 supports a <a href="https://en.wikipedia.org/wiki/Symmetric_key">symmetric key</a> mode, which is not useful against MITM. The <a href="https://en.wikipedia.org/wiki/Public_key">public key</a> system known as "autokey" in NTPv4 adapted from <a href="https://en.wikipedia.org/wiki/IPSec">IPSec</a> offers useful authentication, but is not practical for a busy server. Autokey was also later found to suffer from several design flaws, with no correction published, save for a change in the <a href="https://en.wikipedia.org/wiki/Message_authentication_code">message authentication code</a>.  Autokey should no longer be used.</p>
+<p><b>Network Time Security</b> (NTS) is a secure version of NTPv4 with <a href="https://en.wikipedia.org/wiki/Transport_Layer_Security">TLS</a> and <a href="https://en.wikipedia.org/wiki/AEAD">AEAD</a>. The main improvement over previous attempts is that a separate "key establishment" server handles the heavy asymmetric cryptography, which needs to be done only once. If the server goes down, previous users would still be able to fetch time without fear of MITM. NTS is supported by several NTP servers including <a href="https://en.wikipedia.org/wiki/Cloudflare">Cloudflare</a> and <a href="https://en.wikipedia.org/wiki/Netnod">Netnod</a>. It can be enabled on <span>chrony</span>, NTPsec, and ntpd-rs.</p>
+<p>Microsoft also has an approach to authenticate NTPv3/SNTPv4 packets using a <a href="https://en.wikipedia.org/wiki/Windows_domain">Windows domain</a> identity, known as MS-SNTP. This system is implemented in the reference ntpd and chrony, using <a href="https://en.wikipedia.org/wiki/Samba_(software)">samba</a> for the domain connection.</p>
+</section></section><section><div><h2>NTP packet header format</h2></div>
+<table>
+<caption>NTP packet header format</caption>
+<tbody><tr>
+<th><i>Offset</i></th>
+<th><a href="https://en.wikipedia.org/wiki/Octet_(computing)">Octet</a></th>
+<th colspan="8">0</th>
+<th colspan="8">1</th>
+<th colspan="8">2</th>
+<th colspan="8">3</th></tr>
+<tr>
+<th>Octet</th>
+<th><a href="https://en.wikipedia.org/wiki/Bit">Bit</a></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+<th>17</th>
+<th>18</th>
+<th>19</th>
+<th>20</th>
+<th>21</th>
+<th>22</th>
+<th>23</th>
+<th>24</th>
+<th>25</th>
+<th>26</th>
+<th>27</th>
+<th>28</th>
+<th>29</th>
+<th>30</th>
+<th>31
+
+</th></tr>
+<tr>
+<th>0</th>
+<th>0</th>
+<td colspan="2"><i>LI</i></td>
+<td colspan="3"><i>VN</i></td>
+<td colspan="3"><i>Mode</i></td>
+<td colspan="8"><i>Stratum</i></td>
+<td colspan="8"><i>Poll</i></td>
+<td colspan="8"><i>Precision</i>
+</td></tr>
+<tr>
+<th>4</th>
+<th>32</th>
+<td colspan="32"><i>Root Delay</i></td></tr>
+<tr>
+<th>8</th>
+<th>64</th>
+<td colspan="32"><i>Root Dispersion</i></td></tr>
+<tr>
+<th>12</th>
+<th>96</th>
+<td colspan="32"><i>Reference ID</i>
+</td></tr>
+<tr>
+<th>16</th>
+<th>128</th>
+<td colspan="32" rowspan="2"><i>Reference Timestamp (64-bits)</i></td></tr>
+<tr>
+<th>20</th>
+<th>160</th></tr>
+<tr>
+<th>24</th>
+<th>192</th>
+<td colspan="32" rowspan="2"><i>Origin Timestamp (64-bits)</i></td></tr>
+<tr>
+<th>28</th>
+<th>224</th></tr>
+<tr>
+<th>32</th>
+<th>256</th>
+<td colspan="32" rowspan="2"><i>Receive Timestamp (64-bits)</i></td></tr>
+<tr>
+<th>36</th>
+<th>288</th></tr>
+<tr>
+<th>40</th>
+<th>320</th>
+<td colspan="32" rowspan="2"><i>Transmit Timestamp (64-bits)</i></td></tr>
+<tr>
+<th>44</th>
+<th>352
+
+</th></tr>
+<tr>
+<th>48</th>
+<th>384</th>
+<td colspan="32"><i>Optional: Extension Field(s) (n * 32 bits)</i>
+</td></tr>
+<tr>
+<th>52</th>
+<th>416</th>
+<td colspan="32"><i>Optional: Key Identifier (If a MAC is present)</i></td></tr>
+<tr>
+<th>56</th>
+<th>448</th>
+<td colspan="32" rowspan="4"><i>Optional: Message Digest (dgst) (If a MAC is present)</i></td></tr>
+<tr>
+<th>60</th>
+<th>480
+    </th></tr><tr>
+<th>64</th>
+<th>512
+    </th></tr><tr>
+<th>68</th>
+<th>544</th></tr>
+</tbody></table>
+<dl><dt>LI (Leap Indicator)<span>:</span> 2 bits</dt>
+<dd>Warning of leap second insertion or deletion:</dd></dl><ul><li>0 = no warning</li>
+<li>1 = last minute has 61 seconds</li>
+<li>2 = last minute has 59 seconds</li>
+<li>3 = unknown (clock unsynchronized)</li></ul>
+<dl><dt>VN (Version Number)<span>:</span> 3 bits</dt><span>
+</span><dd>NTP version number, typically 4.</dd></dl>
+<dl><dt>Mode<span>:</span> 3 bits</dt>
+<dd>Association mode:</dd></dl><ul><li>0 = reserved</li>
+<li>1 = symmetric active</li>
+<li>2 = symmetric passive</li>
+<li>3 = client</li>
+<li>4 = server</li>
+<li>5 = broadcast</li>
+<li>6 = control</li>
+<li>7 = private</li></ul>
+<dl><dt>Stratum<span>:</span> 8 bits</dt>
+<dd>Indicates the distance from the reference clock.</dd></dl><ul><li>0 = invalid</li>
+<li>1 = primary server</li>
+<li>2–15 = secondary</li>
+<li>16 = unsynchronized</li></ul>
+<dl><dt>Poll<span>:</span> 8 bits</dt><span>
+</span><dd>Maximum interval between successive messages, in log₂(seconds). Typical range is 6 to 10.</dd>
+<dt>Precision<span>:</span> 8 bits</dt><span>
+</span><dd>Signed log₂(seconds) of system clock precision (e.g., –18 ≈ 1 microsecond).</dd>
+<dt>Root Delay<span>:</span> 32 bits</dt><span>
+</span><dd>Total round-trip delay to the reference clock, in NTP short format.</dd>
+<dt>Root Dispersion<span>:</span> 32 bits</dt><span>
+</span><dd>Total dispersion to the reference clock, in NTP short format.</dd>
+<dt>Reference ID<span>:</span> 32 bits</dt><span>
+</span><dd>Identifies the specific server or reference clock; interpretation depends on Stratum.</dd>
+<dt>Reference Timestamp<span>:</span> 64 bits</dt><span>
+</span><dd>Time when the system clock was last set or corrected, in NTP timestamp format.</dd>
+<dt>Origin Timestamp (org)<span>:</span> 64 bits</dt><span>
+</span><dd>Time at the client when the request departed, in NTP timestamp format.</dd>
+<dt>Receive Timestamp (rec)<span>:</span> 64 bits</dt><span>
+</span><dd>The local time, in timestamp format, when the latest NTP message arrived.</dd>
+<dt>Transmit Timestamp (xmt)<span>:</span> 64 bits</dt><span>
+</span><dd>Time at the server when the response left, in NTP timestamp format.</dd>
+<dt>Extension Field<span>:</span> variable</dt><span>
+</span><dd>Optional field(s) for NTP extensions (see , Section 7.5).</dd>
+<dt>Key Identifier<span>:</span> 32 bits</dt><span>
+</span><dd>Unsigned integer designating an MD5 key shared by the client and server.</dd>
+<dt>Message Digest (MD5)<span>:</span> 128 bits</dt><span>
+</span><dd>MD5 hash covering the packet header and extension fields, used for authentication.</dd></dl>
+<section><div><h3>Timestamps</h3></div>
+<p>The 64-bit <a href="https://en.wikipedia.org/wiki/Fixed-point_arithmetic">binary fixed-point</a> timestamps used by NTP consist of a 32-bit part for seconds and a 32-bit part for fractional second, giving a time scale that <a href="https://en.wikipedia.org/wiki/Integer_overflow">rolls over</a> every 2<sup>32</sup> seconds (136 years) and a theoretical resolution of 2<sup>−32</sup> seconds (233 picoseconds). NTP uses an <a href="https://en.wikipedia.org/wiki/Epoch_(computing)">epoch</a> of 1 January 1900. Therefore, the first rollover occurs on 7 February 2036.</p>
+<p>NTPv4 introduces a 128-bit date format: 64 bits for the second and 64 bits for the fractional-second. However, the 128-bit format is never transmitted as the standard states that eras "cannot be produced by NTP directly, nor is there need to do so." The most-significant 32 bits of this format is the <i>Era Number</i> which would resolve rollover ambiguity in most cases. According to Mills, "The 64-bit value for the fraction is enough to resolve the amount of time it takes a photon to pass an electron at the speed of light. The 64-bit second value is enough to provide unambiguous time representation until the universe goes dim."</p>
+</section></section><section><div><h2>NTP and Timezone configuration via DHCP</h2></div>
+<p><a href="https://en.wikipedia.org/wiki/DHCPv4">DHCPv4</a> allows clients to automatically obtain time sources as part of initial network configuration. It is commonly used in managed networks to ensure dynamic time synchronisation without manual configuration.</p>
+<section><div><h3>NTP server discovery</h3></div>
+<p>RFC 2132 defines a dedicated DHCPv4 option for distributing NTP server addresses to clients.</p>
+<p>The <i>Network Time Protocol Servers</i> option carries a list of IPv4 addresses identifying NTP servers available to the client. Servers should be listed in order of preference, allowing the client to select the most appropriate source.  </p>
+<table>
+<caption><i>Network Time Protocol Servers</i></caption>
+<tbody><tr><th>Code</th>
+<th>Length</th>
+<th>Address 1</th>
+<th>Address 1</th></tr>
+<tr>
+<td>42</td>
+<td>n</td>
+<td>a1.a2.a3.a4</td>
+<td>b1.b2.b3.b4</td></tr>
+</tbody></table>
+<ul><li>Option code: 42</li>
+<li>Minimum length: 4 octets</li>
+<li>Length: must be a multiple of 4</li>
+<li>Content: a sequence of 32-bit IPv4 addresses, each address represents one NTP server</li>
+<li>Examples:  <code>42|2|192.0.2.1|192.0.2.2</code></li></ul>
+</section><section><div><h3>Time zone configuration via DHCP</h3></div>
+<p>While the Network Time Protocol (NTP) is responsible for synchronising system clocks to Coordinated Universal Time (UTC), it does not distribute local <a href="https://en.wikipedia.org/wiki/Time_zone">time zone</a> information. Time zone configuration is handled separately at the operating system level.</p>
+<p>This is especially useful for networks where devices are moving in and out, such as <a href="https://en.wikipedia.org/wiki/Cellular_network">cellular networks</a>.</p>
+<p>These options are defined in RFC 4833  and apply to both <a href="https://en.wikipedia.org/wiki/DHCP">DHCP</a> for <a href="https://en.wikipedia.org/wiki/IPv4">IPv4</a> (<a href="https://en.wikipedia.org/wiki/DHCPv4">DHCPv4</a>) and <a href="https://en.wikipedia.org/wiki/IPv6">IPv6</a> (<a href="https://en.wikipedia.org/wiki/DHCPv6">DHCPv6</a>).</p>
+<section><div><h4>DHCPv4 time zone options</h4></div>
+<p>The following DHCPv4 options are defined:</p>
+<table>
+<tbody><tr><th>Option code</th>
+<th>Description</th></tr>
+<tr>
+<td>100</td>
+<td>POSIX time zone string</td></tr>
+<tr>
+<td>101</td>
+<td>IANA time zone database (tzdb) name</td></tr>
+</tbody></table>
+<p>Both options contain a variable-length string and are not null-terminated.</p>
+<section><div><h5><span></span>POSIX time zone string (option 100)</h5></div>
+<p>This option carries a time zone definition using the POSIX <code>TZ</code> environment variable format (as specified in IEEE 1003.1), except that the string must not begin with a colon (<code>:</code>).</p>
+<table>
+<caption><i>POSIX</i> <i>Timezone</i></caption>
+<tbody><tr><th>Code</th>
+<th>Length</th>
+<th>Content</th></tr>
+<tr>
+<td>100</td>
+<td>n</td>
+<td>(POSIX time zone string)</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code>EST5EDT4,M3.2.0/02:00,M11.1.0/02:00</code></pre>
+<p>This describes:</p>
+<ul><li>Standard time: EST (UTC−5)</li>
+<li><a href="https://en.wikipedia.org/wiki/Daylight_saving_time">Daylight saving time</a>: EDT (UTC−4)</li>
+<li>DST starts: second Sunday in March at 02:00</li>
+<li>DST ends: first Sunday in November at 02:00</li></ul>
+</section><section><div><h5><span></span>Time zone database name (option 101)</h5></div>
+<p>For this option to be useful, the client must already have a local copy of the time zone database. If the client recognizes the provided name, it should prefer this option over the POSIX string. If the name is unknown, the option must be ignored.</p>
+<p>This option contains the name of a zone from the <a href="https://en.wikipedia.org/wiki/Tz_database">IANA Time Zone Database</a>, such as:</p>
+<table>
+<caption><i>IANA Time Zone Database</i></caption>
+<tbody><tr><th>Code</th>
+<th>Length</th>
+<th>Content</th></tr>
+<tr>
+<td>101</td>
+<td>n</td>
+<td>(<i>IANA Time Zone Database</i> string)</td></tr>
+</tbody></table>
+<pre><code>Europe/</code><code>Oslo</code></pre>
+</section></section><section><div><h4>DHCPv6 time zone options</h4></div>
+<p>RFC 4833 defines equivalent options for DHCPv6 with different option codes:</p>
+<table>
+<tbody><tr><th>Option code</th>
+<th>Description</th></tr>
+<tr>
+<td>41</td>
+<td>POSIX time zone string</td></tr>
+<tr>
+<td>42</td>
+<td>Time zone database name</td></tr>
+</tbody></table>
+<p>The semantics and string formats are identical to those used in DHCPv4; only the binary encoding differs due to protocol differences between DHCPv4 and DHCPv6.</p>
+</section><section><div><h4>Relationship to NTP</h4></div>
+<p>NTP distributes only absolute time (<a href="https://en.wikipedia.org/wiki/UTC">UTC</a>) and does not include any information about local time zones or daylight saving rules. DHCP time zone options complement NTP by allowing clients to automatically configure their local time representation after their clocks have been synchronised.</p>
+<p>In typical deployments:</p>
+<ul><li>DHCP provides IP configuration and time zone information.</li>
+<li>NTP synchronises the system clock to UTC.</li>
+<li>The operating system applies the configured time zone to present local time to users and applications.</li></ul>
+<p>This separation keeps NTP simple and avoids embedding region-specific political and legal time rules into the time synchronisation protocol.</p>
+</section></section></section><section><div><h2>See also</h2></div>
+<ul><li><a href="https://en.wikipedia.org/wiki/Allan_variance">Allan variance</a><span> </span><span>– Measure of frequency stability in clocks and oscillators</span></li>
+<li><a href="https://en.wikipedia.org/wiki/Clock_network">Clock network</a><span> </span><span>– Set of clocks that synchronized to same time</span></li>
+<li><a href="https://en.wikipedia.org/wiki/International_Atomic_Time">International Atomic Time</a><span> </span><span>– Time standard based on atomic clocks</span></li>
+<li><a href="https://en.wikipedia.org/wiki/IRIG_timecode">IRIG timecode</a><span> </span><span>– Standard formats for transferring time information</span></li>
+<li><a href="https://en.wikipedia.org/wiki/NITZ">NITZ</a><span> </span><span>– Mechanism for time synchronisation on mobile devices</span></li>
+<li><a href="https://en.wikipedia.org/wiki/NTP_pool">NTP pool</a><span> </span><span>– Networked computers providing time synchronization</span></li>
+<li><a href="https://en.wikipedia.org/wiki/Precision_Time_Protocol">Precision Time Protocol</a><span> </span><span>– Network time synchronization protocol</span></li></ul>
+</section><section><div><h2>Notes</h2></div>
+<div>
+<div></div></div>
+</section><section><div><h2>References</h2></div>
+<div>
+<div></div></div>
+</section><section><div><h2>Further reading</h2></div>
+<ul><li><cite><a href="https://www.rfc-editor.org/rfc/rfc5907"><i>Definitions of Managed Objects for Network Time Protocol Version 4 (NTPv4)</i></a>. <a href="https://en.wikipedia.org/wiki/Internet_Engineering_Task_Force">IETF</a>. <a href="https://en.wikipedia.org/wiki/Doi_(identifier)">doi</a>:<span><a href="https://doi.org/10.17487%2FRFC5907">10.17487/RFC5907</a></span>. <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc5907">5907</a>.</cite><span></span></li>
+<li><cite><a href="https://www.rfc-editor.org/rfc/rfc5908"><i>Network Time Protocol (NTP) Server Option for DHCPv6</i></a>. <a href="https://en.wikipedia.org/wiki/Internet_Engineering_Task_Force">IETF</a>. <a href="https://en.wikipedia.org/wiki/Doi_(identifier)">doi</a>:<span><a href="https://doi.org/10.17487%2FRFC5908">10.17487/RFC5908</a></span>. <a href="https://en.wikipedia.org/wiki/RFC_(identifier)">RFC</a><span> </span><a href="https://www.rfc-editor.org/rfc/rfc5908">5908</a>.</cite><span></span></li>
+<li><a href="https://datatracker.ietf.org/doc/html/draft-ietf-ntp-data-minimization">draft-ietf-ntp-data-minimization NTP Client Data Minimization I-D</a></li></ul>
+</section><section><div><h2>External links</h2></div>
+<ul><li><span><span><a href="https://www.ntp.org/">Official website</a></span></span><span> </span><span><a href="https://www.wikidata.org/wiki/Q217491#P856"></a></span></li>
+<li><a href="http://support.ntp.org/bin/view/Servers/StratumOneTimeServers">Official Stratum One Time Servers list</a></li>
+<li><a href="https://datatracker.ietf.org/wg/ntp/charter/">IETF NTP working group</a></li>
+<li><a href="https://docs.microsoft.com/en-us/windows-server/networking/windows-time-service/accurate-time">Microsoft Windows accurate time guide</a> and <a href="https://docs.microsoft.com/en-us/windows-server/networking/windows-time-service/configuring-systems-for-high-accuracy?tabs=MinPollInterval">more</a></li>
+<li><a href="https://www.ijs.si/time/">Time and NTP paper</a></li>
+<li><a href="https://web.archive.org/web/20190504164134/http://ntpsurvey.arauc.br/">NTP Survey 2005</a></li>
+<li><a href="https://www.ietf.org/timezones/data/leap-seconds.list">Current NIST leap seconds file compatible with ntpd</a></li>
+<li><cite>David L. Mills, <a href="https://www.eecis.udel.edu/~mills/database/papers/history.pdf"><i>A Brief History of NTP Time: Confessions of an Internet Timekeeper</i></a> <span>(PDF)</span><span>, retrieved <span>7 February</span> 2021</span></cite><span></span></li></ul>
+
+</section>
+
+</div>
+</body></html>

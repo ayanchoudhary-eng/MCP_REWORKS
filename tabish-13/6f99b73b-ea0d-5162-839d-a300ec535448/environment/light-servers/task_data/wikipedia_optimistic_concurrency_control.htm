@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Optimistic concurrency control</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Optimistic_concurrency_control | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-24 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Optimistic_concurrency_control . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<section>
+<p><b>Optimistic concurrency control</b> (<b>OCC</b>), also known as <b>optimistic locking</b>, is a non-locking concurrency control method applied to transactional systems such as relational database management systems and software transactional memory. OCC assumes that multiple transactions can frequently complete without interfering with each other. While running, transactions use data resources without acquiring locks on those resources. Before committing, each transaction verifies that no other transaction has modified the data it has read. If the check reveals conflicting modifications, the committing transaction rolls back and can be restarted.<sup><span><span>[</span>1<span>]</span></span></sup> Optimistic concurrency control was first proposed in 1979 by H. T. Kung and John T. Robinson.<sup><span><span>[</span>2<span>]</span></span></sup></p>
+<p>OCC is generally used in environments with low data contention. When conflicts are rare, transactions can complete without the expense of managing locks and without having transactions wait for other transactions' locks to clear, leading to higher throughput than other concurrency control methods. However, if contention for data resources is frequent, the cost of repeatedly restarting transactions hurts performance significantly, in which case other concurrency control methods may be better suited. However, locking-based ("pessimistic") methods also can deliver poor performance because locking can drastically limit effective concurrency even when deadlocks are avoided.</p>
+</section><section><h2>Phases of optimistic concurrency control</h2>
+<p>Optimistic concurrency control transactions involve these phases:<sup><span><span>[</span>2<span>]</span></span></sup></p>
+<ul><li><b>Begin</b>: Record a timestamp marking the transaction's beginning.</li>
+<li><b>Modify</b>: Read database values, and tentatively write changes.</li>
+<li><b>Validate</b>: Check whether other transactions have modified data that this transaction has used (read or written). This includes transactions that completed after this transaction's start time, and optionally, transactions that are still active at validation time.</li>
+<li><b>Commit/Rollback</b>: If there is no conflict, make all changes take effect. If there is a conflict, resolve it, typically by aborting the transaction, although other resolution schemes are possible.  Care must be taken to avoid a time-of-check to time-of-use bug, particularly if this phase and the previous one are not performed as a single atomic operation.</li></ul>
+</section><section><h2>Web usage</h2>
+<p>The stateless nature of HTTP makes locking infeasible for web user interfaces. It is common for a user to start editing a record, then leave without following a "cancel" or "logout" link. If locking is used, other users who attempt to edit the same record must wait until the first user's lock times out.</p>
+<p>HTTP does provide a form of built-in OCC. The response to an initial GET request can include an ETag for subsequent PUT requests to use in the If-Match header. Any PUT requests with an out-of-date ETag in the If-Match header can then be rejected.<sup><span><span>[</span>3<span>]</span></span></sup></p>
+<p>Some database management systems offer OCC natively, without requiring special application code. For others, the application can implement an OCC layer outside of the database, and avoid waiting or silently overwriting records. In such cases, the form may include a hidden field with the record's original content, a timestamp, a sequence number, or an opaque token. On submit, this is compared against the database. If it differs, the conflict resolution algorithm is invoked.</p>
+<section><h3>Examples</h3>
+<ul><li>MediaWiki's edit pages use OCC.<sup><span><span>[</span>4<span>]</span></span></sup></li>
+<li>Bugzilla uses OCC; edit conflicts are called "mid-air collisions".<sup><span><span>[</span>5<span>]</span></span></sup></li>
+<li>The Ruby on Rails framework has an API for OCC.<sup><span><span>[</span>6<span>]</span></span></sup></li>
+<li>The Grails framework uses OCC in its default conventions.<sup><span><span>[</span>7<span>]</span></span></sup></li>
+<li>The GT.M database engine uses OCC for managing transactions<sup><span><span>[</span>8<span>]</span></span></sup> (even single updates are treated as mini-transactions).</li>
+<li>Microsoft's Entity Framework (including Code-First) has built-in support for OCC based on a binary timestamp value.<sup><span><span>[</span>9<span>]</span></span></sup></li>
+<li>Most revision control systems support the "merge" model for concurrency, which is OCC.</li>
+<li>Mimer SQL is a DBMS that only implements optimistic concurrency control.<sup><span><span>[</span>10<span>]</span></span></sup></li>
+<li>Google App Engine data store uses OCC.<sup><span><span>[</span>11<span>]</span></span></sup></li>
+<li>The Apache Solr search engine supports OCC via the <span>_version_</span> field.<sup><span><span>[</span>12<span>]</span></span></sup></li>
+<li>The Elasticsearch search engine updates its documents via OCC. Each version of a document is assigned a sequence number, and newer versions receive higher sequence numbers. As changes to a document arrive asynchronously, the software can use the sequence number to avoid overriding a newer version with an old one.<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>CouchDB implements OCC through document revisions.<sup><span><span>[</span>14<span>]</span></span></sup></li>
+<li>The MonetDB column-oriented database management system's transaction management scheme is based on OCC.<sup><span><span>[</span>15<span>]</span></span></sup></li>
+<li>Most implementations of software transactional memory use OCC.</li>
+<li>Redis provides OCC through WATCH command.<sup><span><span>[</span>16<span>]</span></span></sup></li>
+<li>Firebird uses Multi-generational architecture as an implementation of OCC for data management.</li>
+<li>DynamoDB uses conditional update as an implementation of OCC.<sup><span><span>[</span>17<span>]</span></span></sup></li>
+<li>Kubernetes uses OCC when updating resources.<sup><span><span>[</span>18<span>]</span></span></sup></li>
+<li>YugabyteDB is a cloud-native database that primarily uses OCC.<sup><span><span>[</span>19<span>]</span></span></sup></li>
+<li>Firestore is a NoSQL database by Firebase that uses OCC in its transactions.</li>
+<li>Apache Iceberg uses OCC to update tables and run maintenance operations on them.</li></ul>
+</section></section><section><h2>See also</h2>
+<ul><li>Server Message Block#Opportunistic locking</li></ul>
+</section><section><h2>References</h2>
+<div>
+<div><ol><li><span><span>↑</span></span> <span><cite>Johnson, Rohit (2003). "Common Data Access Issues". <i>Expert One-on-One J2EE Design and Development</i>. Wrox Press. ISBN<bdi>978-0-7645-4385-2</bdi>. Archived from the original on 8 October 2011.</cite></span></li>
+<li><span><span>1</span> <span>2</span></span> <span><cite>H. T. Kung, J. T. Robinson (1981). "On Optimistic Methods for Concurrency Control" <span>(PDF)</span>. ACM Transactions on Database Systems. Archived <span>(PDF)</span> from the original on August 31, 2019.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Editing the Web - Detecting the Lost Update Problem Using Unreserved Checkout". <i>W3C Note</i>. 10 May 1999.</cite></span></li>
+<li><span><span>↑</span></span> <span>Help:Edit conflict</span></li>
+<li><span><span>↑</span></span> <span><cite>"Bugzilla: FAQ: Administrative Questions". <i>MozillaWiki</i>. 11 April 2012.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Module ActiveRecord::Locking". <i>Rails Framework Documentation</i>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Object Relational Mapping (GORM)". <i>Grails Framework Documentation</i>. Archived from the original on 2014-08-15.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Transaction Processing". <i>GT.M Programmers Guide UNIX Edition</i>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Handling Concurrency Conflicts". <i>Entity Framework documentation hub</i>. 5 July 2023.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Transaction Concurrency - Optimistic Concurrency Control". <i>Mimer Developers - Features</i><span>. Retrieved <span>22 Dec</span> 2023</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"The Datastore". <i>What Is Google App Engine?</i>. 27 August 2010.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Updating Parts of Documents"<span>. Retrieved <span>2018-06-28</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Optimistic concurrency control". <i>Elastic</i><span>. Retrieved <span>2024-02-05</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Technical Overview". <i>Apache CouchDB Documentation</i><span>. Retrieved <span>2024-02-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Transactions - MonetDB". 16 January 2013.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Transactions in Redis".</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Working with Items and Attributes - Conditional Writes"<span>. Retrieved <span>2 November</span> 2020</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"API Overview - Resource Operations"<span>. Retrieved <span>3 November</span> 2020</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Yugabyte, Team. "Explicit locking | YugabyteDB Docs". <i>docs.yugabyte.com</i>. Archived from the original on 2022-01-04<span>. Retrieved <span>2022-01-04</span></span>.</cite></span></li>
+</ol></div></div>
+</section><section><h2>External links</h2>
+<ul><li><cite>Kung, H. T.; John T. Robinson (June 1981). "On optimistic methods for concurrency control". <i>ACM Transactions on Database Systems</i>. <b>6</b> (2): <span>213–</span>226. CiteSeerX<span>10.1.1.101.8988</span>. doi:10.1145/319566.319567. S2CID61600099.</cite><span><code>{{cite journal}}</code>: </span><span>Cite uses deprecated parameter <code><span>|</span>citeseerx=</code> (help)</span></li>
+<li>Enterprise JavaBeans, 3.0, By Bill Burke, Richard Monson-Haefel, Chapter 16. Transactions, Section 16.3.5. Optimistic Locking, Publisher: O'Reilly, Pub Date: May 16, 2006, Print ISBN<bdi>0-596-00978-X</bdi>,</li>
+<li><cite>Hollmann, Andreas (May 2009). "Multi-Isolation: Virtues and Limitations" <span>(PDF)</span>. <i>Multi-Isolation (what is between pessimistic and optimistic locking)</i>. 01069 Gutzkovstr. 30/F301.2, Dresden: Happy-Guys Software GbR. p.8<span>. Retrieved <span>2013-05-16</span></span>.</cite><span><code>{{cite conference}}</code>:  CS1 maint: location (link)</span></li></ul>
+</section>
+</body></html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Write–write conflict</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Write%E2%80%93write_conflict | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-25 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Write%E2%80%93write_conflict . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-25. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<div class="mw-content-ltr mw-parser-output" data-mw-html-version="2.8.0" data-mw-parsoid-version="0.24.0.0-alpha24" dir="ltr" lang="en"><section>
+
+
+<p>In <a href="https://en.wikipedia.org/wiki/Computer_science">computer science</a>, in the field of <a href="https://en.wikipedia.org/wiki/Database">databases</a>, <b>write–write conflict</b>, also known as <b>overwriting <a href="https://en.wikipedia.org/wiki/Commit_(data_management)">uncommitted</a> data</b> is a computational anomaly associated with interleaved execution of <a href="https://en.wikipedia.org/wiki/Database_transaction">transactions</a>. Specifically, a <b>write–write conflict</b> occurs when "transaction requests to write an entity for which an unclosed transaction has already made a write request."</p>
+<p>Given a <a href="https://en.wikipedia.org/wiki/Database_transaction_schedule">schedule</a> S</p>
+<p><span><span><math>
+<semantics>
+<mrow>
+<mstyle>
+<mi>S</mi>
+<mo>=</mo>
+<mrow>
+<mrow>
+<mo>[</mo>
+<mtable>
+<mtr>
+<mtd>
+<mi>T</mi>
+<mn>1</mn>
+</mtd>
+<mtd>
+<mi>T</mi>
+<mn>2</mn>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>W</mi>
+<mo>(</mo>
+<mi>A</mi>
+<mo>)</mo>
+</mtd>
+<mtd></mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd>
+<mi>W</mi>
+<mo>(</mo>
+<mi>B</mi>
+<mo>)</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>W</mi>
+<mo>(</mo>
+<mi>B</mi>
+<mo>)</mo>
+</mtd>
+<mtd></mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>C</mi>
+<mi>o</mi>
+<mi>m</mi>
+<mo>.</mo>
+</mtd>
+<mtd></mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd>
+<mi>W</mi>
+<mo>(</mo>
+<mi>A</mi>
+<mo>)</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd>
+<mi>C</mi>
+<mi>o</mi>
+<mi>m</mi>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+<mo>]</mo>
+</mrow>
+</mrow>
+</mstyle>
+</mrow>
+<annotation>{\displaystyle S={\begin{bmatrix}T1&amp;T2\\W(A)&amp;\\&amp;W(B)\\W(B)&amp;\\Com.&amp;\\&amp;W(A)\\&amp;Com.\end{bmatrix}}}</annotation>
+</semantics>
+</math></span></span></p>
+<p>note that there is no read in this schedule. The writes are called <i><a href="https://en.wikipedia.org/wiki/Blind_write">blind writes</a></i>.</p>
+<p>We have a <i><b>dirty write</b></i>.  Any attempts to make this schedule serial would give off two different results (either T1's version of A and B is shown, or T2's version of A and B is shown), and would not be the same as the above schedule.  This schedule would not be <a href="https://en.wikipedia.org/wiki/Serializability">serializable</a>.</p>
+<p><a href="https://en.wikipedia.org/wiki/Strict_two-phase_locking">Strict 2PL</a> overcomes this inconsistency by locking T1 out from B.  Unfortunately, <a href="https://en.wikipedia.org/wiki/Deadlock_(computer_science)">deadlocks</a> are something Strict 2PL does not overcome all the time.</p>
+</section><section><div><h2>See also</h2></div>
+<ul><li><a href="https://en.wikipedia.org/wiki/Concurrency_control">Concurrency control</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Read–write_conflict">Read–write conflict</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Write–read_conflict">Write–read conflict</a></li></ul>
+</section><section><div><h2>References</h2></div>
+<div></div>
+<span></span>
+
+</section>
+<!-- 
+NewPP limit report
+Parsed by mw‐web.eqiad.main‐597bd9c9c‐57gf9
+Cached time: 20260930174813
+Cache expiry: 2592000
+Cache expiry source: Module:Citation/CS1 (os.date(%Y))
+Reduced expiry: false
+Complications: [vary‐revision‐sha1, use‐parsoid]
+CPU time usage: 0.258 seconds
+Real time usage: 0.367 seconds
+Preprocessor visited node count: 488/1000000
+Revision size: 2371/2097152 bytes
+Post‐expand include size: 16875/2097152 bytes
+Template argument size: 1028/2097152 bytes
+Highest expansion depth: 12/100
+Expensive parser function count: 4/500
+Unstrip recursion depth: 0/20
+Unstrip post‐expand size: 6181/5000000 bytes
+Lua time usage: 0.077/10.000 seconds
+Lua memory usage: 4270064/52428800 bytes
+Number of Wikibase entities loaded: 0/500
+-->
+<!--
+Transclusion expansion time report (%,ms,calls,template)
+100.00%  309.259      1 -total
+ 19.02%   58.827      1 Template:Short_description
+ 15.59%   48.208      1 Template:Cite_web
+ 14.84%   45.897      1 Template:More_citations_needed
+ 13.89%   42.956      1 Template:Ambox
+ 10.69%   33.064      2 Template:Pagetype
+  7.23%   22.363      1 Template:Use_British_English
+  5.90%   18.239      2 Template:DMCA
+  5.04%   15.600      4 Template:Main_other
+  4.55%   14.084      1 Template:Find_sources_mainspace
+-->
+<!-- Render ID 1b87795c-bcf7-11f1-a246-23c2ab5eceb4 -->
+<!-- Saved in parser cache with key enwiki:parsoid-pcache:217748:|#|:idhash:useParsoid=1 and timestamp 20260930174813 and revision id 1329375776. Rendering was triggered because: page_view
+ -->
+<!-- Parsoid 0.24.0.0-alpha24 -->
+</div>
+</body></html>

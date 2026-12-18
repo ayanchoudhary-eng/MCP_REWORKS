@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PostgreSQL: Documentation: 9.0: Explicit Locking</title></head><body>
+<!-- source: https://www.postgresql.org/docs/9.0/explicit-locking.html | licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/) | retrieved 2026-10-24 -->
+<p><em>Source: https://www.postgresql.org/docs/9.0/explicit-locking.html . Licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+
+<div>
+<table>
+<tr>
+<th colspan="5">PostgreSQL 9.0.23 Documentation</th>
+</tr>
+<tr>
+<td>Prev</td>
+<td>Up</td>
+<td>Chapter 13.
+      Concurrency Control</td>
+<td>Next</td>
+</tr>
+</table>
+<hr/>
+</div>
+<div>
+<h1>13.3. Explicit Locking</h1>
+<p><span>PostgreSQL</span> provides various
+  lock modes to control concurrent access to data in tables. These
+  modes can be used for application-controlled locking in
+  situations where <acronym>MVCC</acronym> does not
+  give the desired behavior. Also, most <span>PostgreSQL</span> commands automatically acquire
+  locks of appropriate modes to ensure that referenced tables are
+  not dropped or modified in incompatible ways while the command
+  executes. (For example, <tt>ALTER TABLE</tt>
+  cannot safely be executed concurrently with other operations on
+  the same table, so it obtains an exclusive lock on the table to
+  enforce that.)</p>
+<p>To examine a list of the currently outstanding locks in a
+  database server, use the <tt>pg_locks</tt> system view. For more information
+  on monitoring the status of the lock manager subsystem, refer to
+  Chapter 27.</p>
+<div>
+<h2>13.3.1. Table-Level Locks</h2>
+<p>The list below shows the available lock modes and the
+    contexts in which they are used automatically by <span>PostgreSQL</span>. You can also acquire any of
+    these locks explicitly with the command LOCK. Remember that all of these lock modes
+    are table-level locks, even if the name contains the word
+    <span>"row"</span>; the names of the lock modes
+    are historical. To some extent the names reflect the typical
+    usage of each lock mode — but the semantics are all the same.
+    The only real difference between one lock mode and another is
+    the set of lock modes with which each conflicts (see Table
+    13-2). Two transactions cannot hold locks of conflicting
+    modes on the same table at the same time. (However, a
+    transaction never conflicts with itself. For example, it might
+    acquire <tt>ACCESS EXCLUSIVE</tt> lock and
+    later acquire <tt>ACCESS SHARE</tt> lock on the
+    same table.) Non-conflicting lock modes can be held
+    concurrently by many transactions. Notice in particular that
+    some lock modes are self-conflicting (for example, an
+    <tt>ACCESS EXCLUSIVE</tt> lock cannot be held
+    by more than one transaction at a time) while others are not
+    self-conflicting (for example, an <tt>ACCESS
+    SHARE</tt> lock can be held by multiple transactions).</p>
+<div>
+<p>Table-level lock modes</p>
+<dl>
+<dt><tt>ACCESS SHARE</tt></dt>
+<dd>
+<p>Conflicts with the <tt>ACCESS
+          EXCLUSIVE</tt> lock mode only.</p>
+<p>The <tt>SELECT</tt> command acquires a
+          lock of this mode on referenced tables. In general, any
+          query that only <span>reads</span> a table and does not
+          modify it will acquire this lock mode.</p>
+</dd>
+<dt><tt>ROW SHARE</tt></dt>
+<dd>
+<p>Conflicts with the <tt>EXCLUSIVE</tt>
+          and <tt>ACCESS EXCLUSIVE</tt> lock
+          modes.</p>
+<p>The <tt>SELECT FOR UPDATE</tt> and
+          <tt>SELECT FOR SHARE</tt> commands
+          acquire a lock of this mode on the target table(s) (in
+          addition to <tt>ACCESS SHARE</tt> locks
+          on any other tables that are referenced but not selected
+          <tt>FOR UPDATE/FOR SHARE</tt>).</p>
+</dd>
+<dt><tt>ROW EXCLUSIVE</tt></dt>
+<dd>
+<p>Conflicts with the <tt>SHARE</tt>,
+          <tt>SHARE ROW EXCLUSIVE</tt>, <tt>EXCLUSIVE</tt>, and <tt>ACCESS
+          EXCLUSIVE</tt> lock modes.</p>
+<p>The commands <tt>UPDATE</tt>,
+          <tt>DELETE</tt>, and <tt>INSERT</tt> acquire this lock mode on the
+          target table (in addition to <tt>ACCESS
+          SHARE</tt> locks on any other referenced tables). In
+          general, this lock mode will be acquired by any command
+          that <span>modifies
+          data</span> in a table.</p>
+</dd>
+<dt><tt>SHARE UPDATE EXCLUSIVE</tt></dt>
+<dd>
+<p>Conflicts with the <tt>SHARE UPDATE
+          EXCLUSIVE</tt>, <tt>SHARE</tt>,
+          <tt>SHARE ROW EXCLUSIVE</tt>, <tt>EXCLUSIVE</tt>, and <tt>ACCESS
+          EXCLUSIVE</tt> lock modes. This mode protects a table
+          against concurrent schema changes and <tt>VACUUM</tt> runs.</p>
+<p>Acquired by <tt>VACUUM</tt> (without
+          <tt>FULL</tt>), <tt>ANALYZE</tt>, and <tt>CREATE
+          INDEX CONCURRENTLY</tt>.</p>
+</dd>
+<dt><tt>SHARE</tt></dt>
+<dd>
+<p>Conflicts with the <tt>ROW
+          EXCLUSIVE</tt>, <tt>SHARE UPDATE
+          EXCLUSIVE</tt>, <tt>SHARE ROW
+          EXCLUSIVE</tt>, <tt>EXCLUSIVE</tt>, and
+          <tt>ACCESS EXCLUSIVE</tt> lock modes.
+          This mode protects a table against concurrent data
+          changes.</p>
+<p>Acquired by <tt>CREATE INDEX</tt>
+          (without <tt>CONCURRENTLY</tt>).</p>
+</dd>
+<dt><tt>SHARE ROW EXCLUSIVE</tt></dt>
+<dd>
+<p>Conflicts with the <tt>ROW
+          EXCLUSIVE</tt>, <tt>SHARE UPDATE
+          EXCLUSIVE</tt>, <tt>SHARE</tt>,
+          <tt>SHARE ROW EXCLUSIVE</tt>, <tt>EXCLUSIVE</tt>, and <tt>ACCESS
+          EXCLUSIVE</tt> lock modes.</p>
+<p>This lock mode is not automatically acquired by any
+          <span>PostgreSQL</span> command.</p>
+</dd>
+<dt><tt>EXCLUSIVE</tt></dt>
+<dd>
+<p>Conflicts with the <tt>ROW SHARE</tt>,
+          <tt>ROW EXCLUSIVE</tt>, <tt>SHARE UPDATE EXCLUSIVE</tt>, <tt>SHARE</tt>, <tt>SHARE ROW
+          EXCLUSIVE</tt>, <tt>EXCLUSIVE</tt>, and
+          <tt>ACCESS EXCLUSIVE</tt> lock modes.
+          This mode allows only concurrent <tt>ACCESS SHARE</tt> locks, i.e., only reads from
+          the table can proceed in parallel with a transaction
+          holding this lock mode.</p>
+<p>This lock mode is not automatically acquired on user
+          tables by any <span>PostgreSQL</span>
+          command. However it is acquired on certain system
+          catalogs in some operations.</p>
+</dd>
+<dt><tt>ACCESS EXCLUSIVE</tt></dt>
+<dd>
+<p>Conflicts with locks of all modes (<tt>ACCESS SHARE</tt>, <tt>ROW
+          SHARE</tt>, <tt>ROW EXCLUSIVE</tt>,
+          <tt>SHARE UPDATE EXCLUSIVE</tt>,
+          <tt>SHARE</tt>, <tt>SHARE
+          ROW EXCLUSIVE</tt>, <tt>EXCLUSIVE</tt>,
+          and <tt>ACCESS EXCLUSIVE</tt>). This mode
+          guarantees that the holder is the only transaction
+          accessing the table in any way.</p>
+<p>Acquired by the <tt>ALTER TABLE</tt>,
+          <tt>DROP TABLE</tt>, <tt>TRUNCATE</tt>, <tt>REINDEX</tt>, <tt>CLUSTER</tt>,
+          and <tt>VACUUM FULL</tt> commands. This
+          is also the default lock mode for <tt>LOCK TABLE</tt> statements that do not specify
+          a mode explicitly.</p>
+</dd>
+</dl>
+</div>
+<div>
+<blockquote>
+<p><b>Tip:</b> Only an <tt>ACCESS
+        EXCLUSIVE</tt> lock blocks a <tt>SELECT</tt> (without <tt>FOR
+        UPDATE/SHARE</tt>) statement.</p>
+</blockquote>
+</div>
+<p>Once acquired, a lock is normally held till end of
+    transaction. But if a lock is acquired after establishing a
+    savepoint, the lock is released immediately if the savepoint is
+    rolled back to. This is consistent with the principle that
+    <tt>ROLLBACK</tt> cancels all effects of the
+    commands since the savepoint. The same holds for locks acquired
+    within a <span>PL/pgSQL</span> exception
+    block: an error escape from the block releases locks acquired
+    within it.</p>
+<div>
+<p>Table 13-2. Conflicting lock modes</p>
+<table>
+<col/>
+<col/>
+<col/>
+<col/>
+<col/>
+<col/>
+<col/>
+<col/>
+<col/>
+<thead>
+<tr>
+<th rowspan="2">Requested Lock Mode</th>
+<th colspan="8">Current Lock Mode</th>
+</tr>
+<tr>
+<th>ACCESS SHARE</th>
+<th>ROW SHARE</th>
+<th>ROW EXCLUSIVE</th>
+<th>SHARE UPDATE EXCLUSIVE</th>
+<th>SHARE</th>
+<th>SHARE ROW EXCLUSIVE</th>
+<th>EXCLUSIVE</th>
+<th>ACCESS EXCLUSIVE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACCESS SHARE</td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td>X</td>
+</tr>
+<tr>
+<td>ROW SHARE</td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>ROW EXCLUSIVE</td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>SHARE UPDATE EXCLUSIVE</td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>SHARE</td>
+<td> </td>
+<td> </td>
+<td>X</td>
+<td>X</td>
+<td> </td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>SHARE ROW EXCLUSIVE</td>
+<td> </td>
+<td> </td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>EXCLUSIVE</td>
+<td> </td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>ACCESS EXCLUSIVE</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div>
+<h2>13.3.2. Row-Level Locks</h2>
+<p>In addition to table-level locks, there are row-level locks,
+    which can be exclusive or shared locks. An exclusive row-level
+    lock on a specific row is automatically acquired when the row
+    is updated or deleted. The lock is held until the transaction
+    commits or rolls back, just like table-level locks. Row-level
+    locks do not affect data querying; they block only <span>writers to the same row</span>.</p>
+<p>To acquire an exclusive row-level lock on a row without
+    actually modifying the row, select the row with <tt>SELECT FOR UPDATE</tt>. Note that once the row-level
+    lock is acquired, the transaction can update the row multiple
+    times without fear of conflicts.</p>
+<p>To acquire a shared row-level lock on a row, select the row
+    with <tt>SELECT FOR SHARE</tt>. A shared lock
+    does not prevent other transactions from acquiring the same
+    shared lock. However, no transaction is allowed to update,
+    delete, or exclusively lock a row on which any other
+    transaction holds a shared lock. Any attempt to do so will
+    block until the shared lock(s) have been released.</p>
+<p><span>PostgreSQL</span> doesn't remember
+    any information about modified rows in memory, so there is no
+    limit on the number of rows locked at one time. However,
+    locking a row might cause a disk write, e.g., <tt>SELECT FOR UPDATE</tt> modifies selected rows to mark
+    them locked, and so will result in disk writes.</p>
+<p>In addition to table and row locks, page-level
+    share/exclusive locks are used to control read/write access to
+    table pages in the shared buffer pool. These locks are released
+    immediately after a row is fetched or updated. Application
+    developers normally need not be concerned with page-level
+    locks, but they are mentioned here for completeness.</p>
+</div>
+<div>
+<h2>13.3.3. Deadlocks</h2>
+<p>The use of explicit locking can increase the likelihood of
+    <i>deadlocks</i>, wherein two (or more)
+    transactions each hold locks that the other wants. For example,
+    if transaction 1 acquires an exclusive lock on table A and then
+    tries to acquire an exclusive lock on table B, while
+    transaction 2 has already exclusive-locked table B and now
+    wants an exclusive lock on table A, then neither one can
+    proceed. <span>PostgreSQL</span>
+    automatically detects deadlock situations and resolves them by
+    aborting one of the transactions involved, allowing the
+    other(s) to complete. (Exactly which transaction will be
+    aborted is difficult to predict and should not be relied
+    upon.)</p>
+<p>Note that deadlocks can also occur as the result of
+    row-level locks (and thus, they can occur even if explicit
+    locking is not used). Consider the case in which two concurrent
+    transactions modify a table. The first transaction
+    executes:</p>
+<pre>
+UPDATE accounts SET balance = balance + 100.00 WHERE acctnum = 11111;
+</pre>
+<p>This acquires a row-level lock on the row with the specified
+    account number. Then, the second transaction executes:</p>
+<pre>
+UPDATE accounts SET balance = balance + 100.00 WHERE acctnum = 22222;
+UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 11111;
+</pre>
+<p>The first <tt>UPDATE</tt> statement
+    successfully acquires a row-level lock on the specified row, so
+    it succeeds in updating that row. However, the second
+    <tt>UPDATE</tt> statement finds that the row it
+    is attempting to update has already been locked, so it waits
+    for the transaction that acquired the lock to complete.
+    Transaction two is now waiting on transaction one to complete
+    before it continues execution. Now, transaction one
+    executes:</p>
+<pre>
+UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 22222;
+</pre>
+<p>Transaction one attempts to acquire a row-level lock on the
+    specified row, but it cannot: transaction two already holds
+    such a lock. So it waits for transaction two to complete. Thus,
+    transaction one is blocked on transaction two, and transaction
+    two is blocked on transaction one: a deadlock condition.
+    <span>PostgreSQL</span> will detect this
+    situation and abort one of the transactions.</p>
+<p>The best defense against deadlocks is generally to avoid
+    them by being certain that all applications using a database
+    acquire locks on multiple objects in a consistent order. In the
+    example above, if both transactions had updated the rows in the
+    same order, no deadlock would have occurred. One should also
+    ensure that the first lock acquired on an object in a
+    transaction is the most restrictive mode that will be needed
+    for that object. If it is not feasible to verify this in
+    advance, then deadlocks can be handled on-the-fly by retrying
+    transactions that abort due to deadlocks.</p>
+<p>So long as no deadlock situation is detected, a transaction
+    seeking either a table-level or row-level lock will wait
+    indefinitely for conflicting locks to be released. This means
+    it is a bad idea for applications to hold transactions open for
+    long periods of time (e.g., while waiting for user input).</p>
+</div>
+<div>
+<h2>13.3.4. Advisory Locks</h2>
+<p><span>PostgreSQL</span> provides a means
+    for creating locks that have application-defined meanings.
+    These are called <i>advisory locks</i>,
+    because the system does not enforce their use — it is up to the
+    application to use them correctly. Advisory locks can be useful
+    for locking strategies that are an awkward fit for the MVCC
+    model. Once acquired, an advisory lock is held until explicitly
+    released or the session ends. Unlike standard locks, advisory
+    locks do not honor transaction semantics: a lock acquired
+    during a transaction that is later rolled back will still be
+    held following the rollback, and likewise an unlock is
+    effective even if the calling transaction fails later. The same
+    lock can be acquired multiple times by its owning process: for
+    each lock request there must be a corresponding unlock request
+    before the lock is actually released. (If a session already
+    holds a given lock, additional requests will always succeed,
+    even if other sessions are awaiting the lock.) Like all locks
+    in <span>PostgreSQL</span>, a complete list
+    of advisory locks currently held by any session can be found in
+    the <tt>pg_locks</tt> system view.</p>
+<p>Advisory locks are allocated out of a shared memory pool
+    whose size is defined by the configuration variables max_locks_per_transaction
+    and max_connections.
+    Care must be taken not to exhaust this memory or the server
+    will be unable to grant any locks at all. This imposes an upper
+    limit on the number of advisory locks grantable by the server,
+    typically in the tens to hundreds of thousands depending on how
+    the server is configured.</p>
+<p>A common use of advisory locks is to emulate pessimistic
+    locking strategies typical of so called <span>"flat file"</span> data management systems. While a
+    flag stored in a table could be used for the same purpose,
+    advisory locks are faster, avoid MVCC bloat, and are
+    automatically cleaned up by the server at the end of the
+    session. In certain cases using this advisory locking method,
+    especially in queries involving explicit ordering and
+    <tt>LIMIT</tt> clauses, care must be taken to
+    control the locks acquired because of the order in which SQL
+    expressions are evaluated. For example:</p>
+<pre>
+SELECT pg_advisory_lock(id) FROM foo WHERE id = 12345; -- ok
+SELECT pg_advisory_lock(id) FROM foo WHERE id &gt; 12345 LIMIT 100; -- danger!
+SELECT pg_advisory_lock(q.id) FROM
+(
+  SELECT id FROM foo WHERE id &gt; 12345 LIMIT 100
+) q; -- ok
+</pre>
+<p>In the above queries, the second form is dangerous because
+    the <tt>LIMIT</tt> is not guaranteed to be
+    applied before the locking function is executed. This might
+    cause some locks to be acquired that the application was not
+    expecting, and hence would fail to release (until it ends the
+    session). From the point of view of the application, such locks
+    would be dangling, although still viewable in <tt>pg_locks</tt>.</p>
+<p>The functions provided to manipulate advisory locks are
+    described in Table
+    9-62.</p>
+</div>
+</div>
+<div>
+<hr/>
+<table>
+<tr>
+<td>Prev</td>
+<td>Home</td>
+<td>Next</td>
+</tr>
+<tr>
+<td>Transaction
+      Isolation</td>
+<td>Up</td>
+<td>Data Consistency
+      Checks at the Application Level</td>
+</tr>
+</table>
+</div>
+
+</body></html>

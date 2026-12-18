@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SQLite</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/SQLite | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-24 -->
+<p><em>Source: https://en.wikipedia.org/wiki/SQLite . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<section>
+<table><tbody><tr><th colspan="2">SQLite</th></tr><tr><td colspan="2"></td></tr><tr><td colspan="2"><div>Screenshot of <code>sqlite3</code> command-line shell program</div></td></tr><tr><th>Developer</th><td>D. Richard Hipp</td></tr><tr><th>Release</th><td>17August 2000<span>(<span>2000-08-17</span>)</span></td></tr><tr><td colspan="2"></td></tr><tr><th>Stable release</th><td>3.54.1<sup><span><span>[</span>1<span>]</span></span></sup> (16 October 2026<span>(<span>16 October 2026</span>)</span>)</td></tr><tr><td colspan="2">
+</td></tr><tr><th>Written in</th><td>C</td></tr><tr><th>Operating system</th><td>Cross-platform</td></tr><tr><th>Size</th><td>699KiB</td></tr><tr><th>Type</th><td>RDBMS (embedded)</td></tr><tr><th>License</th><td>Public domain<sup><span><span>[</span>2<span>]</span></span></sup></td></tr><tr><th>Website</th><td><span><span>sqlite<wbr/>.org</span></span> </td></tr><tr><th>Repository</th><td><div><ul><li><span>sqlite<wbr/>.org<wbr/>/src</span> </li></ul>
+</div></td></tr></tbody></table>
+<table><tbody><tr><th colspan="2">SQLite Database File Format</th></tr><tr><th>Filename extension</th><td><div>
+.sqlite, .sqlite3, .db, .db3, .s3db, .sl3</div></td></tr><tr><th>Internet mediatype</th><td><code>application/vnd.sqlite3</code><sup><span><span>[</span>3<span>]</span></span></sup></td></tr><tr><th>Magic number</th><td><code>53 51 4c 69 74 65 20 66 6f 72 6d 61 74 20 33 00</code> (zero-terminated ASCII "SQLite format 3")</td></tr><tr><th>Initial release</th><td>2004-06-18</td></tr><tr><th><span>Open format?</span></th><td>yes (Public Domain)</td></tr><tr><th>Website</th><td><span>sqlite<wbr/>.org<wbr/>/fileformat<wbr/>.html</span></td></tr></tbody></table>
+<p><b>SQLite</b> (<span><span>/<span><span>ˌ</span><span>ɛ</span><span>s</span><span>ˌ</span><span>k</span><span>juː</span><span>ˌ</span><span>ɛ</span><span>l</span><span>ˈ</span><span>aɪ</span><span>t</span></span>/</span></span> "S-Q-L-ite",<sup><span><span>[</span>4<span>]</span></span></sup><sup><span><span>[</span>5<span>]</span></span></sup> <span><span>/<span><span>ˈ</span><span>s</span><span>iː</span><span>k</span><span>w</span><span>ə</span><span>ˌ</span><span>l</span><span>aɪ</span><span>t</span></span>/</span></span> "sequel-ite"<sup><span><span>[</span>6<span>]</span></span></sup>) is a free and open-source relational database engine written in the C programming language. It is not a standalone application; rather, it is a library that software developers embed in their applications. As such, it belongs to the family of embedded databases. According to its developers, SQLite is the most widely deployed database engine, as it is used by several of the top web browsers, operating systems, mobile phones, and other embedded systems.<sup><span><span>[</span>7<span>]</span></span></sup></p>
+<p>Many programming languages have bindings to the SQLite library. It generally follows PostgreSQL syntax, but does not enforce type checking by default.<sup><span><span>[</span>8<span>]</span></span></sup><sup><span><span>[</span>9<span>]</span></span></sup> This means that one can, for example, insert a string into a column defined as an integer. Although it is a lightweight embedded database, SQLite implements most of the SQL standard and the relational model, including transactions and ACID guarantees.<sup><span><span>[</span>10<span>]</span></span></sup> However, it omits many features implemented by other databases, such as materialized views and complete support for triggers and ALTER TABLE statements.<sup><span><span>[</span>11<span>]</span></span></sup></p>
+</section><section><h2>History</h2>
+<p>D. Richard Hipp designed SQLite in the spring of 2000 while working for General Dynamics on contract with the United States Navy.<sup><span><span>[</span>12<span>]</span></span></sup> Hipp was designing software used for a damage-control system aboard guided-missile destroyers; the damage-control system originally used HP-UX with an Informix database back-end. SQLite began as a Tcl extension.<sup><span><span>[</span>13<span>]</span></span></sup></p>
+<p>In August 2000, version 1.0 of SQLite was released, with storage based on gdbm (GNU Database Manager). In September 2001, SQLite 2.0 replaced gdbm with a custom B-tree implementation,<sup><span><span>[</span>a<span>]</span></span></sup> adding transaction capability. In June 2004, SQLite 3.0 added internationalization, manifest typing, and other major improvements, partially funded by America Online. In 2011, Hipp announced his plans to add a NoSQL interface to SQLite, as well as announcing UnQL, a functional superset of SQL designed for document-oriented databases.<sup><span><span>[</span>15<span>]</span></span></sup></p>
+<p>SQLite is one of four formats recommended for long-term storage of datasets approved for use by the United States Library of Congress.<sup><span><span>[</span>16<span>]</span></span></sup><sup><span><span>[</span>17<span>]</span></span></sup><sup><span><span>[</span>18<span>]</span></span></sup></p>
+</section><section><h2>Design</h2>
+<p>SQLite was designed to allow the program to be operated without installing a database management system or requiring a database administrator. Unlike client–server database management systems, the SQLite engine has no standalone processes with which the application program communicates. Instead, a linker integrates the SQLite library<span>—</span>statically or dynamically<span>—</span>into an application program which uses SQLite's functionality through simple function calls, reducing latency in database operations; for simple queries with little concurrency, SQLite performance profits from avoiding the overhead of inter-process communication.</p>
+<p>Due to the serverless design, SQLite applications require less configuration than client–server databases. SQLite is called <i>zero-configuration</i><sup><span><span>[</span>19<span>]</span></span></sup> because configuration tasks such as service management, startup scripts, and password- or GRANT-based access control are unnecessary. Access control is handled through the file-system permissions of the database file.<sup><span><span>[</span>20<span>]</span></span></sup> Databases in client–server systems use file-system permissions that give access to the database files only to the daemon process, which handles its locks internally, allowing concurrent writes from several processes.</p>
+<p>SQLite stores the entire database, consisting of definitions, tables, indices, and data, as a single cross-platform file, allowing several processes or threads to access the same database concurrently. It implements this simple design by locking the database file during writing.<sup><span><span>[</span>20<span>]</span></span></sup> Write access may fail with an error code, or it can be retried until a configurable timeout expires. SQLite read operations can be multitasked, though due to the serverless design, writes can only be performed sequentially. This concurrent access restriction does not apply to temporary tables, and it is relaxed in version 3.7 as write-ahead logging (WAL) enables concurrent reads and writes.<sup><span><span>[</span>21<span>]</span></span></sup> Since SQLite has to rely on file-system locks, it is not the preferred choice for write-intensive deployments.<sup><span><span>[</span>22<span>]</span></span></sup></p>
+<p>SQLite uses PostgreSQL as a reference platform. "What would PostgreSQL do" is used to make sense of the SQL standard.<sup><span><span>[</span>23<span>]</span></span></sup><sup><span><span>[</span>24<span>]</span></span></sup> One major deviation is that, with the exception of primary keys, SQLite does not enforce type checking; the type of a value is dynamic and not strictly constrained by the schema (although the schema will trigger a conversion when storing, if such a conversion is potentially reversible). SQLite strives to follow Postel's rule.<sup><span><span>[</span>25<span>]</span></span></sup></p>
+</section><section><h2>Features</h2>
+<p>SQLite implements most of the SQL-92 standard for SQL, but lacks some features. For example, it only partially provides triggers and cannot write to views (however, it provides INSTEAD OF triggers that provide this functionality). Its support of ALTER TABLE statements is limited.<sup><span><span>[</span>26<span>]</span></span></sup></p>
+<p>SQLite uses an unusual type system for an SQL-compatible DBMS: instead of assigning a type to a column as in most SQL database systems, types are assigned to individual values; in language terms it is <i>dynamically typed</i>. Moreover, it is <i>weakly typed</i> in some of the same ways that Perl is: one can insert a string into an integer column (although SQLite will try to convert the string to an integer first, if the column's preferred type is integer). This adds flexibility to columns, especially when bound to a dynamically typed scripting language. However, the technique is not portable to other SQL products. A common criticism is that SQLite's type system lacks the data integrity mechanism provided by statically typed columns, although it can be emulated with constraints like <code><span>CHECK</span><span>(</span><span>typeof</span><span>(</span><span>x</span><span>)</span><span>=</span><span>'integer'</span><span>)</span></code>.<sup><span><span>[</span>12<span>]</span></span></sup> In 2021, support for static typing was added through STRICT tables, which enforce datatype constraints for columns.<sup><span><span>[</span>27<span>]</span></span></sup></p>
+<p>Tables normally include a hidden <i>rowid</i> index column, which provides faster access.<sup><span><span>[</span>28<span>]</span></span></sup> If a table includes an INTEGER PRIMARY KEY column, SQLite will typically optimize it by treating it as an alias for the <i>rowid</i>, causing the contents to be stored as a strictly typed 64-bit signed integer and changing its behavior to be somewhat like an auto-incrementing column. SQLite includes an option to create a table without a rowid column, which can save disk space and improve lookup speed. WITHOUT ROWID tables are required to have a primary key.<sup><span><span>[</span>29<span>]</span></span></sup></p>
+<p>SQLite supports foreign key constraints,<sup><span><span>[</span>30<span>]</span></span></sup><sup><span><span>[</span>31<span>]</span></span></sup> although they are disabled by default and must be manually enabled with a PRAGMA statement.<sup><span><span>[</span>32<span>]</span></span></sup></p>
+<p>Stored procedures are not supported; this is an explicit choice by the developers to favor simplicity, as the typical use case of SQLite is to be embedded inside a host application that can define its own procedures around the database.<sup><span><span>[</span>33<span>]</span></span></sup></p>
+<p>SQLite does not have full Unicode support by default for backwards compatibility and due to the size of the Unicode tables, which are larger than the SQLite library.<sup><span><span>[</span>34<span>]</span></span></sup> Full support for Unicode case-conversions can be enabled through an optional extension.<sup><span><span>[</span>35<span>]</span></span></sup></p>
+<p>SQLite supports full-text search through its FTS5 loadable extension, which allows users to efficiently search for a keyword in a large number of documents similar to how search engines search webpages.<sup><span><span>[</span>36<span>]</span></span></sup></p>
+<p>SQLite includes support for working with JSON through its <i>json1</i> extension, which is enabled by default since 2021. SQLite's JSON functions can handle JSON5 syntax since 2023. In 2024, SQLite added support for JSONB, a binary serialization of SQLite's internal representation of JSON. Using JSONB allows applications to avoid having to parse the JSON text each time it is processed and saves a small amount of disk space.<sup><span><span>[</span>37<span>]</span></span></sup></p>
+<p>In May 2025, the 25th‑anniversary release SQLite 3.50.0 introduced additional features, including new Unicode functions (<code>unistr()</code> and <code>unistr_quote()</code>), a new API (<code>sqlite3_setlk_timeout()</code>) for setting lock timeouts, improved command‑line tools and rsync utility enhancements, and optimized JSONB.<sup><span><span>[</span>38<span>]</span></span></sup></p>
+<p>The maximum supported size for an SQLite database file is 281 terabytes.<sup><span><span>[</span>39<span>]</span></span></sup></p>
+<p>SQLite normally stores every table and index in a SQLite database in a single ordinary disk file. Alternatively, SQLite can be told to keep a SQL database entirely in memory as an in-memory database with the <code>:memory:</code> connection string.<sup><span><span>[</span>40<span>]</span></span></sup></p>
+</section><section><h2>Development and distribution</h2>
+<p>SQLite's code is hosted with Fossil, a distributed version control system that uses SQLite as a local cache for its non-relational database format, and SQLite's SQL as an implementation language.<sup><span><span>[</span>41<span>]</span></span></sup><sup><span><span>[</span>42<span>]</span></span></sup></p>
+<p>SQLite is public domain, but not "open-contribution", with the website stating "the project does not accept patches from people who have not submitted an affidavit dedicating their contribution into the public domain."<sup><span><span>[</span>43<span>]</span></span></sup> Instead of a code of conduct, the founders have adopted a code of ethics based on chapter 4 of the Rule of St. Benedict.<sup><span><span>[</span>44<span>]</span></span></sup></p>
+<p>A standalone command-line shell program called <i>sqlite3</i><sup><span><span>[</span>45<span>]</span></span></sup> is provided in SQLite's distribution. It can be used to create a database, define tables, insert and change rows, run queries and manage an SQLite database file. It also serves as an example for writing applications that use the SQLite library.</p>
+<p>SQLite uses automated regression testing prior to each release. Over 2 million tests are run as part of a release's verification. The SQLite library has 156,000 lines of source code, while all the test suites combined add up to 92 million lines of test code. SQLite's tests simulate a number of exceptional scenarios, such as power loss and I/O errors, in addition to testing the library's functionality. Starting with the August 10, 2009 release of SQLite 3.6.17, SQLite releases have 100% branch test coverage, one of the components of code coverage. SQLite has four different test harnesses: the original public-domain TCL tests, the proprietary C-language TH3 test suite, the SQL Logic Tests, which check SQLite against other SQL databases, and the dbsqlfuzz proprietary fuzzing engine.<sup><span><span>[</span>46<span>]</span></span></sup></p>
+</section><section><h2>Notable uses</h2>
+<section><h3>Operating systems</h3>
+<p>SQLite is included by default in:</p>
+<ul><li>Android<sup><span><span>[</span>14<span>]</span></span></sup><sup><span><span>[</span>47<span>]</span></span></sup></li>
+<li>BlackBerry Tablet OS<sup><span><span>[</span>48<span>]</span></span></sup></li>
+<li>iOS<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Mac OS X 10.4 onwards (Apple adopted it as an option in macOS's Core Data API from the original implementation)<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>NetBSD<sup><span><span>[</span>49<span>]</span></span></sup></li>
+<li>NixOS where it is used by the Nix core package management system<sup><span><span>[</span>50<span>]</span></span></sup></li>
+<li>RPM based Linux distributions (including Red Hat Enterprise Linux and its derivative Fedora Linux), where it is used by the core package management system<sup><span><span>[</span>51<span>]</span></span></sup></li>
+<li>Windows 10 onwards<sup><span><span>[</span>52<span>]</span></span></sup></li></ul>
+</section><section><h3>Middleware</h3>
+<ul><li>ADO.NET adapter, initially developed by Robert Simpson, is maintained jointly with the SQLite developers since April 2010.<sup><span><span>[</span>53<span>]</span></span></sup></li>
+<li>ODBC driver has been developed and is maintained separately by Christian Werner.<sup><span><span>[</span>54<span>]</span></span></sup> Werner's ODBC driver is the recommended connection method for accessing SQLite from OpenOffice.org.<sup><span><span>[</span>55<span>]</span></span></sup></li>
+<li>COM (ActiveX) wrapper making SQLite accessible on Windows to scripted languages such as JScript and VBScript. This adds SQLite database capabilities to HTML Applications (HTA).<sup><span><span>[</span>56<span>]</span></span></sup></li>
+<li>DB Browser for SQLite (sqlitebrowser.org) offers a GUI front end.</li></ul>
+</section><section><h3>Web browsers</h3>
+<ul><li>The browsers Google Chrome, Opera, Safari and the Android Browser all allow for storing information in, and retrieving it from, an SQLite database within the browser, using the official SQLite Wasm (WebAssembly) build,<sup><span><span>[</span>57<span>]</span></span></sup> or using the Web SQL Database technology, although the latter is becoming deprecated (namely superseded by SQLite Wasm or by IndexedDB). Internally, Chromium based browsers use SQLite databases for storing configuration data like site visit history, cookies, download history etc.<sup><span><span>[</span>58<span>]</span></span></sup></li>
+<li>Mozilla Firefox and Mozilla Thunderbird store a variety of configuration data (bookmarks, cookies, contacts etc.) in internally managed SQLite databases. Until Firefox version 57 ("Firefox Quantum"), there was a third-party add-on that used the API supporting this functionality to provide a user interface for managing arbitrary SQLite databases.<sup><span><span>[</span>59<span>]</span></span></sup></li>
+<li>Several third-party add-ons can make use of JavaScript APIs to manage SQLite databases.<sup><span><span>[</span>60<span>]</span></span></sup><sup><span><span>[</span>61<span>]</span></span></sup></li></ul>
+</section><section><h3>Web application frameworks</h3>
+<ul><li>Symfony</li>
+<li>Laravel</li>
+<li>Bugzilla</li>
+<li>Django's default database management system</li>
+<li>Drupal</li>
+<li>Trac</li>
+<li>Ruby on Rails's default database management system</li>
+<li>web2py</li></ul>
+</section><section><h3>Others</h3>
+<ul><li>Adobe Systems uses SQLite as its file format in Adobe Lightroom, a standard database in Adobe AIR, and internally within Adobe Acrobat Reader.<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Apple Photos uses SQLite internally.<sup><span><span>[</span>62<span>]</span></span></sup></li>
+<li>Audacity uses SQLite as its file format, as of version 3.0.0.<sup><span><span>[</span>63<span>]</span></span></sup></li>
+<li>Evernote uses SQLite to store its local database repository in Windows.</li>
+<li>Skype<sup><span><span>[</span>64<span>]</span></span></sup></li>
+<li>WhatsApp<sup><span><span>[</span>65<span>]</span></span></sup></li>
+<li>The Service Management Facility, used for service management within the Solaris and OpenSolaris operating systems</li>
+<li>Dropbox client software<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Intuit uses SQLite in QuickBooks and TurboTax<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>McAfee Antivirus<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Flame (malware)</li>
+<li>BMW iDrive satellite navigation system</li>
+<li>TomTom GPS systems, for the NDS map data</li>
+<li>Proxmox VE - <i>Proxmox Cluster File System</i> (pmxcfs)</li>
+<li>Bentley Systems MicroStation<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Bosch car multimedia systems<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Airbus A350 flight systems<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Quicken Essentials and later versions of Quicken for Mac<sup><span><span>[</span>66<span>]</span></span></sup></li>
+<li>Python standard library<sup><span><span>[</span>67<span>]</span></span></sup></li>
+<li>Xojo IDE<sup><span><span>[</span>13<span>]</span></span></sup></li>
+<li>Wine<sup><span><span>[</span>68<span>]</span></span></sup></li></ul>
+</section></section><section><h2>See also</h2>
+<ul><li>Ordered key–value store</li>
+<li>Comparison of relational database management systems</li>
+<li>List of public domain projects</li>
+<li>List of relational database management systems</li>
+<li>MySQL</li>
+<li>SpatiaLite</li></ul>
+</section><section><h2>Notes</h2>
+<div>
+<div><ol><li><span><span>↑</span></span> <span>SQLite's B-tree implementation was originally adapted from The Art of Computer Programming.<sup><span><span>[</span>14<span>]</span></span></sup></span></li>
+</ol></div></div>
+</section><section><h2>References</h2>
+<section><h3>Citations</h3>
+<div><ol><li><span><span>↑</span></span> <span><cite>"SQLite Release 3.54.1 On 2026-10-16"<span>. Retrieved <span>17 October</span> 2026</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Copyright". sqlite.org<span>. Retrieved <span>May 17,</span> 2010</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite database file format media type at IANA". <i>Internet Assigned Numbers Authority</i>. IANA<span>. Retrieved <span>2019-03-08</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Why SQLite succeeded as a database — Richard Hipp, creator of SQLite". <i>The Changelog</i>. Episode 201.  Event occurs at 00:16:00. Archived from the original on 2022-07-07<span>. Retrieved <span>2025-04-11</span></span>. <q>How do I pronounce the name of the product? I say S-Q-L-ite, like a mineral.</q></cite></span></li>
+<li><span><span>↑</span></span> <span><cite>D. Richard Hipp (presenter) (May 31, 2006). <i>An Introduction to SQLite</i> <span>(video)</span>. Google Inc.  Event occurs at 00:01:14<span>. Retrieved <span>March 23,</span> 2010</span>. <q><span>[ˌɛsˌkjuˌwəlˈaɪt̚]</span></q></cite></span></li>
+<li><span><span>↑</span></span> <span><cite>D. Richard Hipp (presenter) (May 31, 2006). <i>An Introduction to SQLite</i>. Google Inc.  Event occurs at 00:48:15<span>. Retrieved <span>March 23,</span> 2010</span>. <q><span>[ˈsikwəˌlaɪt̚]</span></q></cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Most Widely Deployed SQL Database Estimates". SQLite.org<span>. Retrieved <span>May 11,</span> 2011</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Owens, Michael (2006). "Chapter 4: SQL". In Gilmore, Jason; Thomas, Keir (eds.). <i>The Definitive Guide to SQLite</i>. D. Richard Hipp (foreword), Preston Hagar (technical reviewer). Apress. p.133. ISBN<bdi>978-1-59059-673-9</bdi>. Archived from the original on 24 November 2020<span>. Retrieved <span>30 December</span> 2014</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"STRICT Tables". Archived from the original on 2022-08-07<span>. Retrieved <span>2022-08-11</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Full-Featured SQL". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQL Features That SQLite Does Not Implement". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>1</span> <span>2</span></span> <span><cite>Owens, Michael (2006). "Introducing SQLite". <i>The Definitive Guide to SQLite</i>. Apress. pp.<span>1–</span>16. doi:10.1007/978-1-4302-0172-4_1. ISBN<bdi>978-1-59059-673-9</bdi>.</cite></span></li>
+<li><span><span>1</span> <span>2</span> <span>3</span> <span>4</span> <span>5</span> <span>6</span> <span>7</span> <span>8</span> <span>9</span> <span>10</span> <span>11</span></span> <span><cite>"Well-Known Users Of SQLite". SQLite. Archived from the original on July 11, 2015<span>. Retrieved <span>August 5,</span> 2015</span>.</cite></span></li>
+<li><span><span>1</span> <span>2</span></span> <span><cite>Bell, Adam. "The Untold Story of SQLite". <i>Corecursive</i><span>. Retrieved <span>16 November</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Interview: Richard Hipp on UnQL, a New Query Language for Document Databases". InfoQ. August 4, 2011. Archived from the original on April 8, 2014<span>. Retrieved <span>October 5,</span> 2011</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"LoC Recommended Storage Format". <i>sqlite.org</i>. Archived from the original on 2020-04-23<span>. Retrieved <span>2020-04-09</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite, Version 3". <i>www.loc.gov</i>. 2017-03-28. Archived from the original on 2020-05-11<span>. Retrieved <span>2020-04-09</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Recommended Formats Statement – datasets/databases". Library of Congress. Archived from the original on 2018-08-22<span>. Retrieved <span>2020-04-09</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Is A Zero-Configuration Database". SQLite.org. Archived from the original on May 2, 2024<span>. Retrieved <span>August 3,</span> 2015</span>.</cite></span></li>
+<li><span><span>1</span> <span>2</span></span> <span><cite>"SQLite". <i>ClickHouse Docs</i><span>. Retrieved <span>January 25,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Write Ahead Logging in SQLite 3.7". SQLite.org. Archived from the original on May 2, 2024<span>. Retrieved <span>September 3,</span> 2011</span>. <q>WAL provides more concurrency as readers do not block writers and a writer does not block readers. Reading and writing can proceed concurrently.</q></cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Appropriate Uses For SQLite". SQLite.org. Archived from the original on 2024-05-02<span>. Retrieved <span>2015-09-03</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Berkus, Josh (4 June 2014). "PGCon 2014: Clustering and VODKA". <i>Lwn.net</i>. Archived from the original on 2015-06-29<span>. Retrieved <span>2017-01-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"PGCon2014: SQLite: Protégé of PostgreSQL". <i>Pgcon.org</i>. 20 September 2015. Archived from the original on 2014-12-30<span>. Retrieved <span>2017-01-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite: StrictMode". <i>Sqlite.org</i>. Archived from the original on March 4, 2016<span>. Retrieved <span>September 3,</span> 2015</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Release History of SQLite". Archived from the original on 2021-03-16<span>. Retrieved <span>2021-03-22</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"STRICT Tables". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQL As Understood By SQLite". <i>SQLite</i>. Archived from the original on 21 May 2018<span>. Retrieved <span>21 May</span> 2018</span>. <q>Searching for a record with a specific rowid, or for all records with rowids within a specified range is around twice as fast as a similar search made by specifying any other PRIMARY KEY or indexed value.</q></cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Clustered Indexes and the WITHOUT ROWID Optimization". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Karwin, Bill (May 2010). Carter, Jacquelyn (ed.). <i>SQL Antipatterns: Avoiding the Pitfalls of Database Programming</i>. The Pragmatic Bookshelf. p.70. ISBN<bdi>978-1-934356-55-5</bdi>. <q>Sometimes you're forced to use a database brand that doesn't support foreign key constraints (for example MySQL's MyISAM storage engine or SQLite prior to version 3.6.19).</q></cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Release 3.6.19 On 2009-10-14". <i>sqlite.org</i>. Archived from the original on 2020-10-29<span>. Retrieved <span>2020-10-15</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Foreign Key Support". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span>Source: developers' comments on SQLite forum Archived<span> 2023-04-01 at the </span>Wayback Machine</span></li>
+<li><span><span>↑</span></span> <span><cite>"Quirks, Caveats, and Gotchas In SQLite". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Case-insensitive matching of Unicode characters does not work". <i>SQLite Frequently Asked Questions</i>. Archived from the original on 2015-09-05<span>. Retrieved <span>2015-09-03</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite FTS5 Extension". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"JSON Functions And Operators". <i>SQLite</i><span>. Retrieved <span>January 24,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Release 3.50.0 On 2025-05-29". <i>SQLite</i><span>. Retrieved <span>November 3,</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Limits In SQLite". <i>SQLite.org</i>. Archived from the original on 2021-11-07<span>. Retrieved <span>2022-09-19</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span>
+<cite>"In-Memory Databases". <i>www.sqlite.org</i>.</cite>
+</span></li>
+<li><span><span>↑</span></span> <span><cite>"Thoughts On The Design Of The Fossil DVCS". Fossil-scm.org. July 12, 2017. Archived from the original on October 13, 2022<span>. Retrieved <span>October 14,</span> 2022</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Fossil: Fossil Performance". Fossil-scm.org. August 23, 2009. Archived from the original on October 9, 2009<span>. Retrieved <span>September 12,</span> 2009</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Copyright". <i>sqlite.org</i>. Archived from the original on 2024-03-15<span>. Retrieved <span>2024-03-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Code Of Ethics". <i>sqlite.org</i>. Archived from the original on 2024-02-19<span>. Retrieved <span>2024-03-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Command Line Shell For SQLite". Sqlite.org. Archived from the original on October 6, 2022<span>. Retrieved <span>October 14,</span> 2022</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"How SQLite Is Tested". SQLite.org. Archived from the original on October 6, 2009<span>. Retrieved <span>September 12,</span> 2009</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"android.database.sqlite". <i>Android Developers</i><span>. Retrieved <span>23 April</span> 2026</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Open Source Components for the Native SDK for BlackBerry Tablet OS". Archived from the original on 2013-01-27<span>. Retrieved <span>2017-09-19</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"sqlite3(1) - NetBSD Manual Pages". <i>man.netbsd.org</i>. NetBSD<span>. Retrieved <span>23 April</span> 2026</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Prerequisites". <i>nix.dev</i>. NixOS<span>. Retrieved <span>23 April</span> 2026</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"RPM Database Recovery". <i>rpm.org</i><span>. Retrieved <span>23 April</span> 2026</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"To use the version of SQLite that is installed with Windows". 20 October 2022. Archived from the original on 31 March 2022<span>. Retrieved <span>31 March</span> 2022</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Home". <i>System.Data.SQLite</i>. 2016-12-30. Archived from the original on 2014-07-13<span>. Retrieved <span>2017-01-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite ODBC Driver". <i>Ch-werner.de</i>. 2016-12-01. Archived from the original on 2014-06-26<span>. Retrieved <span>2017-01-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Using SQLite Database with OpenOffice.org: Version 2.0" <span>(PDF)</span>. <i>Documentation.openoffice.org</i>. Archived <span>(PDF)</span> from the original on 2011-09-28<span>. Retrieved <span>2017-01-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"sqlite— Sqlite Wrappers". SQLite.org. February 7, 2009. Archived from the original on February 5, 2009<span>. Retrieved <span>February 7,</span> 2009</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"sqlite3 WebAssembly &amp; JavaScript Documentation Index". <i>SQLite</i>. Archived from the original on 2024-05-02<span>. Retrieved <span>2023-05-08</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Location of Google Chrome history". <i>www.foxtonforensics.com</i>. 2020-10-06. Archived from the original on 2023-02-28<span>. Retrieved <span>2020-10-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Manager:: Add-ons for Firefox". <i>Addons.mozilla.org</i>. 2015-02-28. Archived from the original on 2017-01-02<span>. Retrieved <span>2017-01-06</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Manager – Get this Extension for 🦊 Firefox (en-US)". <i>Addons.mozilla.org</i>. 2018-07-24. Archived from the original on 2018-10-05<span>. Retrieved <span>2018-10-05</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"SQLite Reader – Get this Extension for 🦊 Firefox (en-US)". <i>Addons.mozilla.org</i>. 2018-09-01. Archived from the original on 2018-10-05<span>. Retrieved <span>2018-10-05</span></span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Using SQL to find my best photo of a pelican according to Apple Photo". <i>Simon Willison’s Weblog</i>. Archived from the original on May 22, 2020<span>. Retrieved <span>May 23,</span> 2020</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Audacity 3.0.0 Released". 17 March 2021. Archived from the original on 14 August 2023<span>. Retrieved <span>March 17,</span> 2021</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>Hinegardner, Jeremy (August 28, 2007). "Skype client using SQLite?". <i>sqlite-users</i> (Mailing list). Archived from the original on 2007-11-17<span>. Retrieved <span>June 14,</span> 2010</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"WhatsApp in Plain Sight: Where and How You Can Collect Forensic Artifacts". <i>www.group-ib.com</i>. 7 November 2019<span>. Retrieved <span>29 September</span> 2025</span>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Addendum: Project Years of Expenses With Quicken for Mac". <i>The Frugal Vagabond</i>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"sqlite3 — DB-API 2.0 interface for SQLite databases". <i>The Python Standard Library Documentation</i>.</cite></span></li>
+<li><span><span>↑</span></span> <span><cite>"Wine 11.9 Released". <i>WineHQ</i>. 15 May 2026<span>. Retrieved <span>19 May</span> 2026</span>.</cite></span></li>
+</ol></div>
+</section><section><h3>Sources</h3>
+<div>
+<ul><li><cite>Allen, Grant; Owens, Mike (November 5, 2010). <i>The Definitive Guide to SQLite</i> (2nded.). Apress. p.368. ISBN<bdi>978-1-4302-3225-4</bdi>. Archived from the original on December 30, 2010<span>. Retrieved <span>December 23,</span> 2010</span>.</cite></li>
+<li><cite>Kreibich, Jay A. (August 17, 2010). <i>Using SQLite</i> (1sted.). O'Reilly Media. p.528. ISBN<bdi>978-0-596-52118-9</bdi>. Archived from the original on December 25, 2010<span>. Retrieved <span>December 23,</span> 2010</span>.</cite></li>
+<li><cite>Newman, Chris (November 9, 2004). <i>SQLite (Developer's Library)</i> (1sted.). Sams. p.336. ISBN<bdi>0-672-32685-X</bdi>. Archived from the original on January 14, 2012<span>. Retrieved <span>May 12,</span> 2010</span>.</cite></li></ul>
+</div>
+</section></section><section><h2>Further reading</h2>
+<ul><li><cite>Gaffney, Kevin P; Prammer, Martin; Brasfield, Larry; Hipp, D Richard; Kennedy, Dan; Patel, Jignesh M (2022-08-01). <span>"SQLite: past, present, and future"</span>. <i>Proceedings of the VLDB Endowment</i>. <b>15</b> (12): <span>3535–</span>3547. doi:10.14778/3554821.3554842.</cite></li></ul>
+</section><section><h2>External links</h2>
+<div>
+<div>
+<div>Wikimedia Commons has media related to <span>SQLite</span>.</div></div>
+</div>
+<ul><li><span><span>Official website</span></span></li>
+<li><cite>"The Untold Story of SQLite". CoRecursive.</cite></li></ul>
+</section>
+</body></html>

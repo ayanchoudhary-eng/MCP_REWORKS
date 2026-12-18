@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PostgreSQL: Documentation: 16: 20.8. Error Reporting and Logging</title></head><body>
+<!-- source: https://www.postgresql.org/docs/16/runtime-config-logging.html | licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/) | retrieved 2026-10-24 -->
+<p><em>Source: https://www.postgresql.org/docs/16/runtime-config-logging.html . Licence: PostgreSQL Licence (https://www.postgresql.org/about/licence/). Retrieved 2026-10-24. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+
+<div>
+<div>
+<div>
+<div>
+<h2>20.8. Error Reporting and Logging #</h2>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<h3>20.8.1. Where to Log #</h3>
+</div>
+</div>
+</div>
+<div>
+<dl>
+<dt><span><code>log_destination</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p><span>PostgreSQL</span> supports several methods for logging server messages, including <span>stderr</span>, <span>csvlog</span>, <span>jsonlog</span>, and <span>syslog</span>. On Windows, <span>eventlog</span> is also supported. Set this parameter to a list of desired log destinations separated by commas. The default is to log to <span>stderr</span> only. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+<p>If <span>csvlog</span> is included in <code>log_destination</code>, log entries are output in <span>“<span>comma separated value</span>”</span> (<acronym>CSV</acronym>) format, which is convenient for loading logs into programs. See Section 20.8.4 for details. logging_collector must be enabled to generate CSV-format log output.</p>
+<p>If <span>jsonlog</span> is included in <code>log_destination</code>, log entries are output in <acronym>JSON</acronym> format, which is convenient for loading logs into programs. See Section 20.8.5 for details. logging_collector must be enabled to generate JSON-format log output.</p>
+<p>When either <span>stderr</span>, <span>csvlog</span> or <span>jsonlog</span> are included, the file <code>current_logfiles</code> is created to record the location of the log file(s) currently in use by the logging collector and the associated logging destination. This provides a convenient way to find the logs currently in use by the instance. Here is an example of this file's content:</p>
+<pre>
+stderr log/postgresql.log
+csvlog log/postgresql.csv
+jsonlog log/postgresql.json
+</pre>
+<p><code>current_logfiles</code> is recreated when a new log file is created as an effect of rotation, and when <code>log_destination</code> is reloaded. It is removed when none of <span>stderr</span>, <span>csvlog</span> or <span>jsonlog</span> are included in <code>log_destination</code>, and when the logging collector is disabled.</p>
+<div>
+<h3>Note</h3>
+<p>On most Unix systems, you will need to alter the configuration of your system's <span>syslog</span> daemon in order to make use of the <span>syslog</span> option for <code>log_destination</code>. <span>PostgreSQL</span> can log to <span>syslog</span> facilities <code>LOCAL0</code> through <code>LOCAL7</code> (see syslog_facility), but the default <span>syslog</span> configuration on most platforms will discard all such messages. You will need to add something like:</p>
+<pre>
+local0.*    /var/log/postgresql
+</pre>
+<p>to the <span>syslog</span> daemon's configuration file to make it work.</p>
+<p>On Windows, when you use the <code>eventlog</code> option for <code>log_destination</code>, you should register an event source and its library with the operating system so that the Windows Event Viewer can display event log messages cleanly. See Section 19.12 for details.</p>
+</div>
+</dd>
+<dt><span><code>logging_collector</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>This parameter enables the <em>logging collector</em>, which is a background process that captures log messages sent to <span>stderr</span> and redirects them into log files. This approach is often more useful than logging to <span>syslog</span>, since some types of messages might not appear in <span>syslog</span> output. (One common example is dynamic-linker failure messages; another is error messages produced by scripts such as <code>archive_command</code>.) This parameter can only be set at server start.</p>
+<div>
+<h3>Note</h3>
+<p>It is possible to log to <span>stderr</span> without using the logging collector; the log messages will just go to wherever the server's <span>stderr</span> is directed. However, that method is only suitable for low log volumes, since it provides no convenient way to rotate log files. Also, on some platforms not using the logging collector can result in lost or garbled log output, because multiple processes writing concurrently to the same log file can overwrite each other's output.</p>
+</div>
+<div>
+<h3>Note</h3>
+<p>The logging collector is designed to never lose messages. This means that in case of extremely high load, server processes could be blocked while trying to send additional log messages when the collector has fallen behind. In contrast, <span>syslog</span> prefers to drop messages if it cannot write them, which means it may fail to log some messages in such cases but it will not block the rest of the system.</p>
+</div>
+</dd>
+<dt><span><code>log_directory</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>When <code>logging_collector</code> is enabled, this parameter determines the directory in which log files will be created. It can be specified as an absolute path, or relative to the cluster data directory. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line. The default is <code>log</code>.</p>
+</dd>
+<dt><span><code>log_filename</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>When <code>logging_collector</code> is enabled, this parameter sets the file names of the created log files. The value is treated as a <code>strftime</code> pattern, so <code>%</code>-escapes can be used to specify time-varying file names. (Note that if there are any time-zone-dependent <code>%</code>-escapes, the computation is done in the zone specified by log_timezone.) The supported <code>%</code>-escapes are similar to those listed in the Open Group's strftime specification. Note that the system's <code>strftime</code> is not used directly, so platform-specific (nonstandard) extensions do not work. The default is <code>postgresql-%Y-%m-%d_%H%M%S.log</code>.</p>
+<p>If you specify a file name without escapes, you should plan to use a log rotation utility to avoid eventually filling the entire disk. In releases prior to 8.4, if no <code>%</code> escapes were present, <span>PostgreSQL</span> would append the epoch of the new log file's creation time, but this is no longer the case.</p>
+<p>If CSV-format output is enabled in <code>log_destination</code>, <code>.csv</code> will be appended to the timestamped log file name to create the file name for CSV-format output. (If <code>log_filename</code> ends in <code>.log</code>, the suffix is replaced instead.)</p>
+<p>If JSON-format output is enabled in <code>log_destination</code>, <code>.json</code> will be appended to the timestamped log file name to create the file name for JSON-format output. (If <code>log_filename</code> ends in <code>.log</code>, the suffix is replaced instead.)</p>
+<p>This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>log_file_mode</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>On Unix systems this parameter sets the permissions for log files when <code>logging_collector</code> is enabled. (On Microsoft Windows this parameter is ignored.) The parameter value is expected to be a numeric mode specified in the format accepted by the <code>chmod</code> and <code>umask</code> system calls. (To use the customary octal format the number must start with a <code>0</code> (zero).)</p>
+<p>The default permissions are <code>0600</code>, meaning only the server owner can read or write the log files. The other commonly useful setting is <code>0640</code>, allowing members of the owner's group to read the files. Note however that to make use of such a setting, you'll need to alter log_directory to store the files somewhere outside the cluster data directory. In any case, it's unwise to make the log files world-readable, since they might contain sensitive data.</p>
+<p>This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>log_rotation_age</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>When <code>logging_collector</code> is enabled, this parameter determines the maximum amount of time to use an individual log file, after which a new log file will be created. If this value is specified without units, it is taken as minutes. The default is 24 hours. Set to zero to disable time-based creation of new log files. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>log_rotation_size</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>When <code>logging_collector</code> is enabled, this parameter determines the maximum size of an individual log file. After this amount of data has been emitted into a log file, a new log file will be created. If this value is specified without units, it is taken as kilobytes. The default is 10 megabytes. Set to zero to disable size-based creation of new log files. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>log_truncate_on_rotation</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>When <code>logging_collector</code> is enabled, this parameter will cause <span>PostgreSQL</span> to truncate (overwrite), rather than append to, any existing log file of the same name. However, truncation will occur only when a new file is being opened due to time-based rotation, not during server startup or size-based rotation. When off, pre-existing files will be appended to in all cases. For example, using this setting in combination with a <code>log_filename</code> like <code>postgresql-%H.log</code> would result in generating twenty-four hourly log files and then cyclically overwriting them. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+<p>Example: To keep 7 days of logs, one log file per day named <code>server_log.Mon</code>, <code>server_log.Tue</code>, etc., and automatically overwrite last week's log with this week's log, set <code>log_filename</code> to <code>server_log.%a</code>, <code>log_truncate_on_rotation</code> to <code>on</code>, and <code>log_rotation_age</code> to <code>1440</code>.</p>
+<p>Example: To keep 24 hours of logs, one log file per hour, but also rotate sooner if the log file size exceeds 1GB, set <code>log_filename</code> to <code>server_log.%H%M</code>, <code>log_truncate_on_rotation</code> to <code>on</code>, <code>log_rotation_age</code> to <code>60</code>, and <code>log_rotation_size</code> to <code>1000000</code>. Including <code>%M</code> in <code>log_filename</code> allows any size-driven rotations that might occur to select a file name different from the hour's initial file name.</p>
+</dd>
+<dt><span><code>syslog_facility</code> (<code>enum</code>) </span> #</dt>
+<dd>
+<p>When logging to <span>syslog</span> is enabled, this parameter determines the <span>syslog</span> <span>“<span>facility</span>”</span> to be used. You can choose from <code>LOCAL0</code>, <code>LOCAL1</code>, <code>LOCAL2</code>, <code>LOCAL3</code>, <code>LOCAL4</code>, <code>LOCAL5</code>, <code>LOCAL6</code>, <code>LOCAL7</code>; the default is <code>LOCAL0</code>. See also the documentation of your system's <span>syslog</span> daemon. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>syslog_ident</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>When logging to <span>syslog</span> is enabled, this parameter determines the program name used to identify <span>PostgreSQL</span> messages in <span>syslog</span> logs. The default is <code>postgres</code>. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>syslog_sequence_numbers</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>When logging to <span>syslog</span> and this is on (the default), then each message will be prefixed by an increasing sequence number (such as <code>[2]</code>). This circumvents the <span>“<span>--- last message repeated N times ---</span>”</span> suppression that many syslog implementations perform by default. In more modern syslog implementations, repeated message suppression can be configured (for example, <code>$RepeatedMsgReduction</code> in <span>rsyslog</span>), so this might not be necessary. Also, you could turn this off if you actually want to suppress repeated messages.</p>
+<p>This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>syslog_split_messages</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>When logging to <span>syslog</span> is enabled, this parameter determines how messages are delivered to syslog. When on (the default), messages are split by lines, and long lines are split so that they will fit into 1024 bytes, which is a typical size limit for traditional syslog implementations. When off, PostgreSQL server log messages are delivered to the syslog service as is, and it is up to the syslog service to cope with the potentially bulky messages.</p>
+<p>If syslog is ultimately logging to a text file, then the effect will be the same either way, and it is best to leave the setting on, since most syslog implementations either cannot handle large messages or would need to be specially configured to handle them. But if syslog is ultimately writing into some other medium, it might be necessary or more useful to keep messages logically together.</p>
+<p>This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>event_source</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>When logging to <span>event log</span> is enabled, this parameter determines the program name used to identify <span>PostgreSQL</span> messages in the log. The default is <code>PostgreSQL</code>. This parameter can only be set at server start.</p>
+</dd>
+</dl>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<h3>20.8.2. When to Log #</h3>
+</div>
+</div>
+</div>
+<div>
+<dl>
+<dt><span><code>log_min_messages</code> (<code>enum</code>) </span> #</dt>
+<dd>
+<p>Controls which message levels are written to the server log. Valid values are <code>DEBUG5</code>, <code>DEBUG4</code>, <code>DEBUG3</code>, <code>DEBUG2</code>, <code>DEBUG1</code>, <code>INFO</code>, <code>NOTICE</code>, <code>WARNING</code>, <code>ERROR</code>, <code>LOG</code>, <code>FATAL</code>, and <code>PANIC</code>. Each level includes all the levels that follow it. The later the level, the fewer messages are sent to the log. The default is <code>WARNING</code>. Note that <code>LOG</code> has a different rank here than in client_min_messages. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+<dt><span><code>log_min_error_statement</code> (<code>enum</code>) </span> #</dt>
+<dd>
+<p>Controls which SQL statements that cause an error condition are recorded in the server log. The current SQL statement is included in the log entry for any message of the specified severity or higher. Valid values are <code>DEBUG5</code>, <code>DEBUG4</code>, <code>DEBUG3</code>, <code>DEBUG2</code>, <code>DEBUG1</code>, <code>INFO</code>, <code>NOTICE</code>, <code>WARNING</code>, <code>ERROR</code>, <code>LOG</code>, <code>FATAL</code>, and <code>PANIC</code>. The default is <code>ERROR</code>, which means statements causing errors, log messages, fatal errors, or panics will be logged. To effectively turn off logging of failing statements, set this parameter to <code>PANIC</code>. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+<dt><span><code>log_min_duration_statement</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>Causes the duration of each completed statement to be logged if the statement ran for at least the specified amount of time. For example, if you set it to <code>250ms</code> then all SQL statements that run 250ms or longer will be logged. Enabling this parameter can be helpful in tracking down unoptimized queries in your applications. If this value is specified without units, it is taken as milliseconds. Setting this to zero prints all statement durations. <code>-1</code> (the default) disables logging statement durations. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+<p>This overrides log_min_duration_sample, meaning that queries with duration exceeding this setting are not subject to sampling and are always logged.</p>
+<p>For clients using extended query protocol, durations of the Parse, Bind, and Execute steps are logged independently.</p>
+<div>
+<h3>Note</h3>
+<p>When using this option together with log_statement, the text of statements that are logged because of <code>log_statement</code> will not be repeated in the duration log message. If you are not using <span>syslog</span>, it is recommended that you log the PID or session ID using log_line_prefix so that you can link the statement message to the later duration message using the process ID or session ID.</p>
+</div>
+</dd>
+<dt><span><code>log_min_duration_sample</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>Allows sampling the duration of completed statements that ran for at least the specified amount of time. This produces the same kind of log entries as log_min_duration_statement, but only for a subset of the executed statements, with sample rate controlled by log_statement_sample_rate. For example, if you set it to <code>100ms</code> then all SQL statements that run 100ms or longer will be considered for sampling. Enabling this parameter can be helpful when the traffic is too high to log all queries. If this value is specified without units, it is taken as milliseconds. Setting this to zero samples all statement durations. <code>-1</code> (the default) disables sampling statement durations. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+<p>This setting has lower priority than <code>log_min_duration_statement</code>, meaning that statements with durations exceeding <code>log_min_duration_statement</code> are not subject to sampling and are always logged.</p>
+<p>Other notes for <code>log_min_duration_statement</code> apply also to this setting.</p>
+</dd>
+<dt><span><code>log_statement_sample_rate</code> (<code>floating point</code>) </span> #</dt>
+<dd>
+<p>Determines the fraction of statements with duration exceeding log_min_duration_sample that will be logged. Sampling is stochastic, for example <code>0.5</code> means there is statistically one chance in two that any given statement will be logged. The default is <code>1.0</code>, meaning to log all sampled statements. Setting this to zero disables sampled statement-duration logging, the same as setting <code>log_min_duration_sample</code> to <code>-1</code>. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+<dt><span><code>log_transaction_sample_rate</code> (<code>floating point</code>) </span> #</dt>
+<dd>
+<p>Sets the fraction of transactions whose statements are all logged, in addition to statements logged for other reasons. It applies to each new transaction regardless of its statements' durations. Sampling is stochastic, for example <code>0.1</code> means there is statistically one chance in ten that any given transaction will be logged. <code>log_transaction_sample_rate</code> can be helpful to construct a sample of transactions. The default is <code>0</code>, meaning not to log statements from any additional transactions. Setting this to <code>1</code> logs all statements of all transactions. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+<div>
+<h3>Note</h3>
+<p>Like all statement-logging options, this option can add significant overhead.</p>
+</div>
+</dd>
+<dt><span><code>log_startup_progress_interval</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>Sets the amount of time after which the startup process will log a message about a long-running operation that is still in progress, as well as the interval between further progress messages for that operation. The default is 10 seconds. A setting of <code>0</code> disables the feature. If this value is specified without units, it is taken as milliseconds. This setting is applied separately to each operation. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+<p>For example, if syncing the data directory takes 25 seconds and thereafter resetting unlogged relations takes 8 seconds, and if this setting has the default value of 10 seconds, then a messages will be logged for syncing the data directory after it has been in progress for 10 seconds and again after it has been in progress for 20 seconds, but nothing will be logged for resetting unlogged relations.</p>
+</dd>
+</dl>
+</div>
+<p>Table 20.2 explains the message severity levels used by <span>PostgreSQL</span>. If logging output is sent to <span>syslog</span> or Windows' <span>eventlog</span>, the severity levels are translated as shown in the table.</p>
+<div>
+<p><strong>Table 20.2. Message Severity Levels</strong></p>
+<div>
+<table>
+<colgroup>
+<col/>
+<col/>
+<col/>
+<col/>
+</colgroup>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Usage</th>
+<th><span>syslog</span></th>
+<th><span>eventlog</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DEBUG1 .. DEBUG5</code></td>
+<td>Provides successively-more-detailed information for use by developers.</td>
+<td><code>DEBUG</code></td>
+<td><code>INFORMATION</code></td>
+</tr>
+<tr>
+<td><code>INFO</code></td>
+<td>Provides information implicitly requested by the user, e.g., output from <code>VACUUM VERBOSE</code>.</td>
+<td><code>INFO</code></td>
+<td><code>INFORMATION</code></td>
+</tr>
+<tr>
+<td><code>NOTICE</code></td>
+<td>Provides information that might be helpful to users, e.g., notice of truncation of long identifiers.</td>
+<td><code>NOTICE</code></td>
+<td><code>INFORMATION</code></td>
+</tr>
+<tr>
+<td><code>WARNING</code></td>
+<td>Provides warnings of likely problems, e.g., <code>COMMIT</code> outside a transaction block.</td>
+<td><code>NOTICE</code></td>
+<td><code>WARNING</code></td>
+</tr>
+<tr>
+<td><code>ERROR</code></td>
+<td>Reports an error that caused the current command to abort.</td>
+<td><code>WARNING</code></td>
+<td><code>ERROR</code></td>
+</tr>
+<tr>
+<td><code>LOG</code></td>
+<td>Reports information of interest to administrators, e.g., checkpoint activity.</td>
+<td><code>INFO</code></td>
+<td><code>INFORMATION</code></td>
+</tr>
+<tr>
+<td><code>FATAL</code></td>
+<td>Reports an error that caused the current session to abort.</td>
+<td><code>ERR</code></td>
+<td><code>ERROR</code></td>
+</tr>
+<tr>
+<td><code>PANIC</code></td>
+<td>Reports an error that caused all database sessions to abort.</td>
+<td><code>CRIT</code></td>
+<td><code>ERROR</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><br/>
+</div>
+<div>
+<div>
+<div>
+<div>
+<h3>20.8.3. What to Log #</h3>
+</div>
+</div>
+</div>
+<div>
+<h3>Note</h3>
+<p>What you choose to log can have security implications; see Section 25.3.</p>
+</div>
+<div>
+<dl>
+<dt><span><code>application_name</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>The <code>application_name</code> can be any string of less than <code>NAMEDATALEN</code> characters (64 characters in a standard build). It is typically set by an application upon connection to the server. The name will be displayed in the <code>pg_stat_activity</code> view and included in CSV log entries. It can also be included in regular log entries via the log_line_prefix parameter. Only printable ASCII characters may be used in the <code>application_name</code> value. Other characters are replaced with C-style hexadecimal escapes.</p>
+</dd>
+<dt><span><code>debug_print_parse</code> (<code>boolean</code>) <br/></span> <span><code>debug_print_rewritten</code> (<code>boolean</code>) <br/></span> <span><code>debug_print_plan</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>These parameters enable various debugging output to be emitted. When set, they print the resulting parse tree, the query rewriter output, or the execution plan for each executed query. These messages are emitted at <code>LOG</code> message level, so by default they will appear in the server log but will not be sent to the client. You can change that by adjusting client_min_messages and/or log_min_messages. These parameters are off by default.</p>
+</dd>
+<dt><span><code>debug_pretty_print</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>When set, <code>debug_pretty_print</code> indents the messages produced by <code>debug_print_parse</code>, <code>debug_print_rewritten</code>, or <code>debug_print_plan</code>. This results in more readable but much longer output than the <span>“<span>compact</span>”</span> format used when it is off. It is on by default.</p>
+</dd>
+<dt><span><code>log_autovacuum_min_duration</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>Causes each action executed by autovacuum to be logged if it ran for at least the specified amount of time. Setting this to zero logs all autovacuum actions. <code>-1</code> disables logging autovacuum actions. If this value is specified without units, it is taken as milliseconds. For example, if you set this to <code>250ms</code> then all automatic vacuums and analyzes that run 250ms or longer will be logged. In addition, when this parameter is set to any value other than <code>-1</code>, a message will be logged if an autovacuum action is skipped due to a conflicting lock or a concurrently dropped relation. The default is <code>10min</code>. Enabling this parameter can be helpful in tracking autovacuum activity. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line; but the setting can be overridden for individual tables by changing table storage parameters.</p>
+</dd>
+<dt><span><code>log_checkpoints</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Causes checkpoints and restartpoints to be logged in the server log. Some statistics are included in the log messages, including the number of buffers written and the time spent writing them. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line. The default is on.</p>
+</dd>
+<dt><span><code>log_connections</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Causes each attempted connection to the server to be logged, as well as successful completion of both client authentication (if necessary) and authorization. Only superusers and users with the appropriate <code>SET</code> privilege can change this parameter at session start, and it cannot be changed at all within a session. The default is <code>off</code>.</p>
+<div>
+<h3>Note</h3>
+<p>Some client programs, like <span>psql</span>, attempt to connect twice while determining if a password is required, so duplicate <span>“<span>connection received</span>”</span> messages do not necessarily indicate a problem.</p>
+</div>
+</dd>
+<dt><span><code>log_disconnections</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Causes session terminations to be logged. The log output provides information similar to <code>log_connections</code>, plus the duration of the session. Only superusers and users with the appropriate <code>SET</code> privilege can change this parameter at session start, and it cannot be changed at all within a session. The default is <code>off</code>.</p>
+</dd>
+<dt><span><code>log_duration</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Causes the duration of every completed statement to be logged. The default is <code>off</code>. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+<p>For clients using extended query protocol, durations of the Parse, Bind, and Execute steps are logged independently.</p>
+<div>
+<h3>Note</h3>
+<p>The difference between enabling <code>log_duration</code> and setting log_min_duration_statement to zero is that exceeding <code>log_min_duration_statement</code> forces the text of the query to be logged, but this option doesn't. Thus, if <code>log_duration</code> is <code>on</code> and <code>log_min_duration_statement</code> has a positive value, all durations are logged but the query text is included only for statements exceeding the threshold. This behavior can be useful for gathering statistics in high-load installations.</p>
+</div>
+</dd>
+<dt><span><code>log_error_verbosity</code> (<code>enum</code>) </span> #</dt>
+<dd>
+<p>Controls the amount of detail written in the server log for each message that is logged. Valid values are <code>TERSE</code>, <code>DEFAULT</code>, and <code>VERBOSE</code>, each adding more fields to displayed messages. <code>TERSE</code> excludes the logging of <code>DETAIL</code>, <code>HINT</code>, <code>QUERY</code>, and <code>CONTEXT</code> error information. <code>VERBOSE</code> output includes the <code>SQLSTATE</code> error code (see also Appendix A) and the source code file name, function name, and line number that generated the error. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+<dt><span><code>log_hostname</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>By default, connection log messages only show the IP address of the connecting host. Turning this parameter on causes logging of the host name as well. Note that depending on your host name resolution setup this might impose a non-negligible performance penalty. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>log_line_prefix</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>This is a <code>printf</code>-style string that is output at the beginning of each log line. <code>%</code> characters begin <span>“<span>escape sequences</span>”</span> that are replaced with status information as outlined below. Unrecognized escapes are ignored. Other characters are copied straight to the log line. Some escapes are only recognized by session processes, and will be treated as empty by background processes such as the main server process. Status information may be aligned either left or right by specifying a numeric literal after the % and before the option. A negative value will cause the status information to be padded on the right with spaces to give it a minimum width, whereas a positive value will pad on the left. Padding can be useful to aid human readability in log files.</p>
+<p>This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line. The default is <code>'%m [%p] '</code> which logs a time stamp and the process ID.</p>
+<div>
+<table>
+<colgroup>
+<col/>
+<col/>
+<col/>
+</colgroup>
+<thead>
+<tr>
+<th>Escape</th>
+<th>Effect</th>
+<th>Session only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%a</code></td>
+<td>Application name</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>%u</code></td>
+<td>User name</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>%d</code></td>
+<td>Database name</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>%r</code></td>
+<td>Remote host name or IP address, and remote port</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>%h</code></td>
+<td>Remote host name or IP address</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>%b</code></td>
+<td>Backend type</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%p</code></td>
+<td>Process ID</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%P</code></td>
+<td>Process ID of the parallel group leader, if this process is a parallel query worker</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%t</code></td>
+<td>Time stamp without milliseconds</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%m</code></td>
+<td>Time stamp with milliseconds</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%n</code></td>
+<td>Time stamp with milliseconds (as a Unix epoch)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%i</code></td>
+<td>Command tag: type of session's current command</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>%e</code></td>
+<td>SQLSTATE error code</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%c</code></td>
+<td>Session ID: see below</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%l</code></td>
+<td>Number of the log line for each session or process, starting at 1</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%s</code></td>
+<td>Process start time stamp</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%v</code></td>
+<td>Virtual transaction ID (backendID/localXID); see Section 74.1</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%x</code></td>
+<td>Transaction ID (0 if none is assigned); see Section 74.1</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%q</code></td>
+<td>Produces no output, but tells non-session processes to stop at this point in the string; ignored by session processes</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>%Q</code></td>
+<td>Query identifier of the current query. Query identifiers are not computed by default, so this field will be zero unless compute_query_id parameter is enabled or a third-party module that computes query identifiers is configured.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>%%</code></td>
+<td>Literal <code>%</code></td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The backend type corresponds to the column <code>backend_type</code> in the view <code>pg_stat_activity</code>, but additional types can appear in the log that don't show in that view.</p>
+<p>The <code>%c</code> escape prints a quasi-unique session identifier, consisting of two 4-byte hexadecimal numbers (without leading zeros) separated by a dot. The numbers are the process start time and the process ID, so <code>%c</code> can also be used as a space saving way of printing those items. For example, to generate the session identifier from <code>pg_stat_activity</code>, use this query:</p>
+<pre>
+SELECT to_hex(trunc(EXTRACT(EPOCH FROM backend_start))::integer) || '.' ||
+       to_hex(pid)
+FROM pg_stat_activity;
+</pre>
+<div>
+<h3>Tip</h3>
+<p>If you set a nonempty value for <code>log_line_prefix</code>, you should usually make its last character be a space, to provide visual separation from the rest of the log line. A punctuation character can be used too.</p>
+</div>
+<div>
+<h3>Tip</h3>
+<p><span>Syslog</span> produces its own time stamp and process ID information, so you probably do not want to include those escapes if you are logging to <span>syslog</span>.</p>
+</div>
+<div>
+<h3>Tip</h3>
+<p>The <code>%q</code> escape is useful when including information that is only available in session (backend) context like user or database name. For example:</p>
+<pre>
+log_line_prefix = '%m [%p] %q%u@%d/%a '
+</pre>
+</div>
+<div>
+<h3>Note</h3>
+<p>The <code>%Q</code> escape always reports a zero identifier for lines output by log_statement because <code>log_statement</code> generates output before an identifier can be calculated, including invalid statements for which an identifier cannot be calculated.</p>
+</div>
+</dd>
+<dt><span><code>log_lock_waits</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Controls whether a log message is produced when a session waits longer than deadlock_timeout to acquire a lock. This is useful in determining if lock waits are causing poor performance. The default is <code>off</code>. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+<dt><span><code>log_recovery_conflict_waits</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Controls whether a log message is produced when the startup process waits longer than <code>deadlock_timeout</code> for recovery conflicts. This is useful in determining if recovery conflicts prevent the recovery from applying WAL.</p>
+<p>The default is <code>off</code>. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+<dt><span><code>log_parameter_max_length</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>If greater than zero, each bind parameter value logged with a non-error statement-logging message is trimmed to this many bytes. Zero disables logging of bind parameters for non-error statement logs. <code>-1</code> (the default) allows bind parameters to be logged in full. If this value is specified without units, it is taken as bytes. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+<p>This setting only affects log messages printed as a result of log_statement, log_min_duration_statement, and related settings. Non-zero values of this setting add some overhead, particularly if parameters are sent in binary form, since then conversion to text is required.</p>
+</dd>
+<dt><span><code>log_parameter_max_length_on_error</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>If greater than zero, each bind parameter value reported in error messages is trimmed to this many bytes. Zero (the default) disables including bind parameters in error messages. <code>-1</code> allows bind parameters to be printed in full. If this value is specified without units, it is taken as bytes.</p>
+<p>Non-zero values of this setting add overhead, as <span>PostgreSQL</span> will need to store textual representations of parameter values in memory at the start of each statement, whether or not an error eventually occurs. The overhead is greater when bind parameters are sent in binary form than when they are sent as text, since the former case requires data conversion while the latter only requires copying the string.</p>
+</dd>
+<dt><span><code>log_statement</code> (<code>enum</code>) </span> #</dt>
+<dd>
+<p>Controls which SQL statements are logged. Valid values are <code>none</code> (off), <code>ddl</code>, <code>mod</code>, and <code>all</code> (all statements). <code>ddl</code> logs all data definition statements, such as <code>CREATE</code>, <code>ALTER</code>, and <code>DROP</code> statements. <code>mod</code> logs all <code>ddl</code> statements, plus data-modifying statements such as <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>TRUNCATE</code>, and <code>COPY FROM</code>. <code>PREPARE</code>, <code>EXECUTE</code>, and <code>EXPLAIN ANALYZE</code> statements are also logged if their contained command is of an appropriate type. For clients using extended query protocol, logging occurs when an Execute message is received, and values of the Bind parameters are included (with any embedded single-quote marks doubled).</p>
+<p>The default is <code>none</code>. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+<div>
+<h3>Note</h3>
+<p>Statements that contain simple syntax errors are not logged even by the <code>log_statement</code> = <code>all</code> setting, because the log message is emitted only after basic parsing has been done to determine the statement type. In the case of extended query protocol, this setting likewise does not log statements that fail before the Execute phase (i.e., during parse analysis or planning). Set <code>log_min_error_statement</code> to <code>ERROR</code> (or lower) to log such statements.</p>
+<p>Logged statements might reveal sensitive data and even contain plaintext passwords.</p>
+</div>
+</dd>
+<dt><span><code>log_replication_commands</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Causes each replication command to be logged in the server log. See Section 55.4 for more information about replication command. The default value is <code>off</code>. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+<dt><span><code>log_temp_files</code> (<code>integer</code>) </span> #</dt>
+<dd>
+<p>Controls logging of temporary file names and sizes. Temporary files can be created for sorts, hashes, and temporary query results. If enabled by this setting, a log entry is emitted for each temporary file, with the file size specified in bytes, when it is deleted. A value of zero logs all temporary file information, while positive values log only files whose size is greater than or equal to the specified amount of data. If this value is specified without units, it is taken as kilobytes. The default setting is -1, which disables such logging. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+<dt><span><code>log_timezone</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>Sets the time zone used for timestamps written in the server log. Unlike TimeZone, this value is cluster-wide, so that all sessions will report timestamps consistently. The built-in default is <code>GMT</code>, but that is typically overridden in <code>postgresql.conf</code>; <span>initdb</span> will install a setting there corresponding to its system environment. See Section 8.5.3 for more information. This parameter can only be set in the <code>postgresql.conf</code> file or on the server command line.</p>
+</dd>
+</dl>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<h3>20.8.4. Using CSV-Format Log Output #</h3>
+</div>
+</div>
+</div>
+<p>Including <code>csvlog</code> in the <code>log_destination</code> list provides a convenient way to import log files into a database table. This option emits log lines in comma-separated-values (<acronym>CSV</acronym>) format, with these columns: time stamp with milliseconds, user name, database name, process ID, client host:port number, session ID, per-session line number, command tag, session start time, virtual transaction ID, regular transaction ID, error severity, SQLSTATE code, error message, error message detail, hint, internal query that led to the error (if any), character count of the error position therein, error context, user query that led to the error (if any and enabled by <code>log_min_error_statement</code>), character count of the error position therein, location of the error in the PostgreSQL source code (if <code>log_error_verbosity</code> is set to <code>verbose</code>), application name, backend type, process ID of parallel group leader, and query id. Here is a sample table definition for storing CSV-format log output:</p>
+<pre>
+CREATE TABLE postgres_log
+(
+  log_time timestamp(3) with time zone,
+  user_name text,
+  database_name text,
+  process_id integer,
+  connection_from text,
+  session_id text,
+  session_line_num bigint,
+  command_tag text,
+  session_start_time timestamp with time zone,
+  virtual_transaction_id text,
+  transaction_id bigint,
+  error_severity text,
+  sql_state_code text,
+  message text,
+  detail text,
+  hint text,
+  internal_query text,
+  internal_query_pos integer,
+  context text,
+  query text,
+  query_pos integer,
+  location text,
+  application_name text,
+  backend_type text,
+  leader_pid integer,
+  query_id bigint,
+  PRIMARY KEY (session_id, session_line_num)
+);
+</pre>
+<p>To import a log file into this table, use the <code>COPY FROM</code> command:</p>
+<pre>
+COPY postgres_log FROM '/full/path/to/logfile.csv' WITH csv;
+</pre>
+<p>It is also possible to access the file as a foreign table, using the supplied file_fdw module.</p>
+<p>There are a few things you need to do to simplify importing CSV log files:</p>
+<div>
+<ol>
+<li>
+<p>Set <code>log_filename</code> and <code>log_rotation_age</code> to provide a consistent, predictable naming scheme for your log files. This lets you predict what the file name will be and know when an individual log file is complete and therefore ready to be imported.</p>
+</li>
+<li>
+<p>Set <code>log_rotation_size</code> to 0 to disable size-based log rotation, as it makes the log file name difficult to predict.</p>
+</li>
+<li>
+<p>Set <code>log_truncate_on_rotation</code> to <code>on</code> so that old log data isn't mixed with the new in the same file.</p>
+</li>
+<li>
+<p>The table definition above includes a primary key specification. This is useful to protect against accidentally importing the same information twice. The <code>COPY</code> command commits all of the data it imports at one time, so any error will cause the entire import to fail. If you import a partial log file and later import the file again when it is complete, the primary key violation will cause the import to fail. Wait until the log is complete and closed before importing. This procedure will also protect against accidentally importing a partial line that hasn't been completely written, which would also cause <code>COPY</code> to fail.</p>
+</li>
+</ol>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<h3>20.8.5. Using JSON-Format Log Output #</h3>
+</div>
+</div>
+</div>
+<p>Including <code>jsonlog</code> in the <code>log_destination</code> list provides a convenient way to import log files into many different programs. This option emits log lines in <acronym>JSON</acronym> format.</p>
+<p>String fields with null values are excluded from output. Additional fields may be added in the future. User applications that process <code>jsonlog</code> output should ignore unknown fields.</p>
+<p>Each log line is serialized as a JSON object with the set of keys and their associated values shown in Table 20.3.</p>
+<div>
+<p><strong>Table 20.3. Keys and Values of JSON Log Entries</strong></p>
+<div>
+<table>
+<colgroup>
+<col/>
+<col/>
+<col/>
+</colgroup>
+<thead>
+<tr>
+<th>Key name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timestamp</code></td>
+<td>string</td>
+<td>Time stamp with milliseconds</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>string</td>
+<td>User name</td>
+</tr>
+<tr>
+<td><code>dbname</code></td>
+<td>string</td>
+<td>Database name</td>
+</tr>
+<tr>
+<td><code>pid</code></td>
+<td>number</td>
+<td>Process ID</td>
+</tr>
+<tr>
+<td><code>remote_host</code></td>
+<td>string</td>
+<td>Client host</td>
+</tr>
+<tr>
+<td><code>remote_port</code></td>
+<td>number</td>
+<td>Client port</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>string</td>
+<td>Session ID</td>
+</tr>
+<tr>
+<td><code>line_num</code></td>
+<td>number</td>
+<td>Per-session line number</td>
+</tr>
+<tr>
+<td><code>ps</code></td>
+<td>string</td>
+<td>Current ps display</td>
+</tr>
+<tr>
+<td><code>session_start</code></td>
+<td>string</td>
+<td>Session start time</td>
+</tr>
+<tr>
+<td><code>vxid</code></td>
+<td>string</td>
+<td>Virtual transaction ID</td>
+</tr>
+<tr>
+<td><code>txid</code></td>
+<td>string</td>
+<td>Regular transaction ID</td>
+</tr>
+<tr>
+<td><code>error_severity</code></td>
+<td>string</td>
+<td>Error severity</td>
+</tr>
+<tr>
+<td><code>state_code</code></td>
+<td>string</td>
+<td>SQLSTATE code</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>string</td>
+<td>Error message</td>
+</tr>
+<tr>
+<td><code>detail</code></td>
+<td>string</td>
+<td>Error message detail</td>
+</tr>
+<tr>
+<td><code>hint</code></td>
+<td>string</td>
+<td>Error message hint</td>
+</tr>
+<tr>
+<td><code>internal_query</code></td>
+<td>string</td>
+<td>Internal query that led to the error</td>
+</tr>
+<tr>
+<td><code>internal_position</code></td>
+<td>number</td>
+<td>Cursor index into internal query</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>string</td>
+<td>Error context</td>
+</tr>
+<tr>
+<td><code>statement</code></td>
+<td>string</td>
+<td>Client-supplied query string</td>
+</tr>
+<tr>
+<td><code>cursor_position</code></td>
+<td>number</td>
+<td>Cursor index into query string</td>
+</tr>
+<tr>
+<td><code>func_name</code></td>
+<td>string</td>
+<td>Error location function name</td>
+</tr>
+<tr>
+<td><code>file_name</code></td>
+<td>string</td>
+<td>File name of error location</td>
+</tr>
+<tr>
+<td><code>file_line_num</code></td>
+<td>number</td>
+<td>File line number of the error location</td>
+</tr>
+<tr>
+<td><code>application_name</code></td>
+<td>string</td>
+<td>Client application name</td>
+</tr>
+<tr>
+<td><code>backend_type</code></td>
+<td>string</td>
+<td>Type of backend</td>
+</tr>
+<tr>
+<td><code>leader_pid</code></td>
+<td>number</td>
+<td>Process ID of leader for active parallel workers</td>
+</tr>
+<tr>
+<td><code>query_id</code></td>
+<td>number</td>
+<td>Query ID</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><br/>
+</div>
+<div>
+<div>
+<div>
+<div>
+<h3>20.8.6. Process Title #</h3>
+</div>
+</div>
+</div>
+<p>These settings control how process titles of server processes are modified. Process titles are typically viewed using programs like <span>ps</span> or, on Windows, <span>Process Explorer</span>. See Section 28.1 for details.</p>
+<div>
+<dl>
+<dt><span><code>cluster_name</code> (<code>string</code>) </span> #</dt>
+<dd>
+<p>Sets a name that identifies this database cluster (instance) for various purposes. The cluster name appears in the process title for all server processes in this cluster. Moreover, it is the default application name for a standby connection (see synchronous_standby_names).</p>
+<p>The name can be any string of less than <code>NAMEDATALEN</code> characters (64 characters in a standard build). Only printable ASCII characters may be used in the <code>cluster_name</code> value. Other characters are replaced with C-style hexadecimal escapes. No name is shown if this parameter is set to the empty string <code>''</code> (which is the default). This parameter can only be set at server start.</p>
+</dd>
+<dt><span><code>update_process_title</code> (<code>boolean</code>) </span> #</dt>
+<dd>
+<p>Enables updating of the process title every time a new SQL command is received by the server. This setting defaults to <code>on</code> on most platforms, but it defaults to <code>off</code> on Windows due to that platform's larger overhead for updating the process title. Only superusers and users with the appropriate <code>SET</code> privilege can change this setting.</p>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+
+</body></html>

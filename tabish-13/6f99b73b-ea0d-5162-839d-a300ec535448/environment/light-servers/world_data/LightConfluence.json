@@ -1,0 +1,98 @@
+{
+  "spaces": [
+    {
+      "id": 98001,
+      "key": "DRG",
+      "name": "Data Reliability Group",
+      "type": "global",
+      "status": "current",
+      "description": "DRG team space: estate register, log shipper notes, drafts"
+    }
+  ],
+  "pages": [
+    {
+      "id": "pfx-cf-2001",
+      "type": "page",
+      "status": "current",
+      "title": "DRG team home",
+      "space_key": "DRG",
+      "parent_id": null,
+      "version": 6,
+      "body": "Data Reliability Group space. The isolation review standard lives in the DRG review notebook; the estate register is below. Quarterly reviews are written into the review base.",
+      "created_by": "Petroc Lanyon",
+      "created_at": "2026-01-12T09:00:00Z"
+    },
+    {
+      "id": "pfx-cf-2002",
+      "type": "page",
+      "status": "current",
+      "title": "Estate register",
+      "space_key": "DRG",
+      "parent_id": "pfx-cf-2001",
+      "version": 15,
+      "body": "DRG estate register - as at 2026-09-01\nOwner of record: Data Reliability Group. Changes after 2026-09-01 are recorded only in the change system.\n\nservice | owner | cluster or host | engine | version | tier | log_timezone | database default isolation\nconsignment-ledger | DRG | pg-ledger-01 | PostgreSQL | 16.4 | ledger | UTC | read committed\ndock-slots | DRG | pg-dock-02 | PostgreSQL | 16.4 | dock | Europe/London | read committed\ndock-slots-reporting | DRG | pg-dock-02-standby | PostgreSQL | 16.4 | dock | Europe/London | read committed\nfleet-roster | DRG | pg-legacy-03 | PostgreSQL | 9.0.23 | yard | Europe/London | read committed\ncustoms-holds | DRG | pg-ledger-01 | PostgreSQL | 16.4 | ledger | UTC | read committed\nhandheld-sync | DRG | depot handhelds | SQLite | bundled with the handheld app (see the app release notes) | depot | UTC | see section 4 of the standard\nyard-cache | DRG | yard-gw-01 | SQLite | 3.46.1 | yard | UTC | see section 4 of the standard\ndepot-telemetry | DRG | pg-acq-07 | PostgreSQL | not established (acquired with Harbrook Haulage; version audit outstanding) | depot | UTC | read committed\ndock-slots-archive | DRG | pg-dock-12 | PostgreSQL | decommissioned 2026-08-14 | dock | Europe/London | read committed\nhaulier-billing | DRG | mdb-bill-01 | MariaDB | 10.11.9 | billing | Europe/London | repeatable read\ncustoms-bridge | Platform Integration | mysql-cb-01 | MySQL | 8.0.36 | integration | UTC | repeatable read\n\nNotes\n- dock-slots-reporting reads from pg-dock-02-standby, an asynchronous streaming standby of pg-dock-02 (hot standby).\n- customs-bridge moved to Platform Integration on 2026-08-03 and is no longer reviewed by DRG.\n- handheld-sync runs SQLite inside the depot handheld app; both the sync and the scanner screen open their own connection in the same process.\n- yard.db on yard-gw-01 runs with journal_mode=WAL.\n- mdb-bill-01 writes a MariaDB general query log in the server's local time; MariaDB has no role-level isolation defaults.\n- dock-slots keeps a physical standby, pg-dock-02b, at the Bodmin DR site for failover.\n- Role-level defaults are not listed here; see the role settings export in the reference library.\n",
+      "created_by": "Petroc Lanyon",
+      "created_at": "2026-09-01T08:00:00Z"
+    },
+    {
+      "id": "pfx-cf-2003",
+      "type": "page",
+      "status": "current",
+      "title": "Isolation levels at a glance",
+      "space_key": "DRG",
+      "parent_id": "pfx-cf-2001",
+      "version": 3,
+      "body": "One-page summary for new joiners, based on the SQL standard. Read uncommitted: dirty, non-repeatable and phantom reads possible. Read committed: non-repeatable and phantom reads possible. Repeatable read: phantom reads possible. Serializable: none. Lost updates and write skew are prevented from repeatable read upwards.",
+      "created_by": "Kitto Rowse",
+      "created_at": "2025-04-02T10:00:00Z"
+    },
+    {
+      "id": "pfx-cf-2004",
+      "type": "page",
+      "status": "current",
+      "title": "Proposal: lift the ledger SERIALIZABLE embargo from 1 December",
+      "space_key": "DRG",
+      "parent_id": "pfx-cf-2001",
+      "version": 2,
+      "body": "Proposal (Kitto Rowse, 2026-11-23): the pooler retry patch is in test, so ledger-tier fixes could go straight to SERIALIZABLE from 1 December. Status: for discussion at CAB. Not adopted.",
+      "created_by": "Kitto Rowse",
+      "created_at": "2026-11-23T14:00:00Z"
+    },
+    {
+      "id": "pfx-cf-2005",
+      "type": "page",
+      "status": "current",
+      "title": "Log shipper",
+      "space_key": "DRG",
+      "parent_id": "pfx-cf-2001",
+      "version": 4,
+      "body": "The log shipper copies each primary's statement log to central storage, re-stamping every line in UTC. When it replays a backlog it raises its own alerts, so an event can reach the review table twice: once from the server log and once from the replay.",
+      "created_by": "Demelza Craze",
+      "created_at": "2026-06-10T11:00:00Z"
+    },
+    {
+      "id": "pfx-cf-2006",
+      "type": "page",
+      "status": "current",
+      "title": "Isolation review standard, edition 5 (DRAFT)",
+      "space_key": "DRG",
+      "parent_id": "pfx-cf-2001",
+      "version": 1,
+      "body": "DRAFT - not approved - do not use for reviews.\nIsolation review standard, edition 5 (working draft, Kitto Rowse)\nProposed changes: SEV2 due in 3 working days instead of 5; desk closures no longer excluded from working days; SQLite WAL databases to be treated as snapshot isolation (write skew possible); dock-tier phantoms SEV2.\nStatus: circulated for comment 2026-11-20; approval envelope not completed.\n",
+      "created_by": "Kitto Rowse",
+      "created_at": "2026-11-20T16:00:00Z"
+    },
+    {
+      "id": "pfx-cf-2007",
+      "type": "page",
+      "status": "current",
+      "title": "Billing cluster upgrade plan",
+      "space_key": "DRG",
+      "parent_id": "pfx-cf-2001",
+      "version": 3,
+      "body": "Plan (Tamsin Vellanoweth, Billing Systems): move mdb-bill-01 from MariaDB 10.11 to the 11.8 long-term release in late November. The option file is carried over unchanged. Nothing about isolation changes for the billing applications; 11.8 is a drop-in upgrade. Status: approved for the November window.",
+      "created_by": "Tamsin Vellanoweth",
+      "created_at": "2026-10-19T10:00:00Z"
+    }
+  ]
+}

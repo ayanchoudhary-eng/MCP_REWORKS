@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Snapshot isolation</title></head><body>
+<!-- source: https://en.wikipedia.org/wiki/Snapshot_isolation | licence: CC BY-SA 4.0 (Wikipedia text) | retrieved 2026-10-25 -->
+<p><em>Source: https://en.wikipedia.org/wiki/Snapshot_isolation . Licence: CC BY-SA 4.0 (Wikipedia text). Retrieved 2026-10-25. Navigation, scripts, styles and images stripped; text, headings and tables unchanged.</em></p>
+<div class="mw-content-ltr mw-parser-output" data-mw-html-version="2.8.0" data-mw-parsoid-version="0.24.0.0-alpha25" dir="ltr" lang="en"><section>
+<p>In <a href="https://en.wikipedia.org/wiki/Database">databases</a>, and <a href="https://en.wikipedia.org/wiki/Transaction_processing">transaction processing</a> (transaction management), <b>snapshot isolation</b> is a guarantee that all reads made in a <a href="https://en.wikipedia.org/wiki/Database_transaction">transaction</a> will see a consistent snapshot of the database (in practice it reads the last committed values that existed at the time it started), and the transaction itself will successfully commit only if no updates it has made conflict with any concurrent updates made since that snapshot.</p>
+<p>Snapshot isolation has been adopted by several major <a href="https://en.wikipedia.org/wiki/Database_management_system">database management systems</a>, such as <a href="https://en.wikipedia.org/wiki/InterBase">InterBase</a>, <a href="https://en.wikipedia.org/wiki/Firebird_(database_server)">Firebird</a>, <a href="https://en.wikipedia.org/wiki/Oracle_database">Oracle</a>, <a href="https://en.wikipedia.org/wiki/MySQL">MySQL</a>, <a href="https://en.wikipedia.org/wiki/PostgreSQL">PostgreSQL</a>, <a href="https://en.wikipedia.org/wiki/Sql_anywhere">SQL Anywhere</a>, <a href="https://en.wikipedia.org/wiki/MongoDB">MongoDB</a> and <a href="https://en.wikipedia.org/wiki/Microsoft_SQL_Server">Microsoft SQL Server</a> (2005 and later). The main reason for its adoption is that it allows better performance than <a href="https://en.wikipedia.org/wiki/Serializability">serializability</a>, yet still avoids most of the concurrency anomalies that serializability avoids (but not all). In practice snapshot isolation is implemented within <a href="https://en.wikipedia.org/wiki/Multiversion_concurrency_control">multiversion concurrency control</a> (MVCC), where generational values of each data item (versions) are maintained: MVCC is a common way to increase concurrency and performance by generating a new version of a <a href="https://en.wikipedia.org/wiki/Database_object">database object</a> each time the object is written, and allowing transactions' read operations of several last relevant versions (of each object).  Snapshot isolation has been used to criticize the <a href="https://en.wikipedia.org/wiki/ANSI">ANSI</a> <a href="https://en.wikipedia.org/wiki/SQL">SQL</a>-92 standard's definition of <a href="https://en.wikipedia.org/wiki/Isolation_(database_systems)">isolation</a> levels, as it exhibits none of the "anomalies" that the SQL standard prohibited, yet is not serializable (the anomaly-free isolation level defined by ANSI).</p>
+<p>In spite of its distinction from serializability, snapshot isolation is sometimes referred to as <i>serializable</i> by Oracle.</p>
+</section><section><div><h2>Definition</h2></div>
+<p>A transaction executing under snapshot isolation appears to operate on a personal <i>snapshot</i> of the database, taken at the start of the transaction. When the transaction concludes, it will successfully commit only if the values updated by the transaction have not been changed externally since the snapshot was taken. Such a <a href="https://en.wikipedia.org/wiki/Write–write_conflict">write–write conflict</a> will cause the transaction to abort.</p>
+<p>In a <i>write skew</i> anomaly, two transactions (T1 and T2) concurrently read an overlapping data set (e.g. values V1 and V2), concurrently make disjoint updates (e.g. T1 updates V1, T2 updates V2), and finally concurrently commit, neither having seen the update performed by the other. Were the system serializable, such an anomaly would be impossible, as either T1 or T2 would have to occur "first", and be visible to the other. In contrast, snapshot isolation permits write skew anomalies.</p>
+<p>As a concrete example, imagine V1 and V2 are two balances held by a single person, Phil. The bank will allow either V1 or V2 to run a deficit, provided the total held in both is never negative (i.e. V1 + V2 ≥ 0). Both balances are currently $100. Phil initiates two transactions concurrently, T1 withdrawing $200 from V1, and T2 withdrawing $200 from V2.</p>
+<p>If the database guaranteed serializable transactions, the simplest way of coding T1 is to deduct $200 from V1, and then verify that V1 + V2 ≥ 0 still holds, aborting if not. T2 similarly deducts $200 from V2 and then verifies V1 + V2 ≥ 0. Since the transactions must serialize, either T1 happens first, leaving V1 = −$100, V2 = $100, and preventing T2 from succeeding (since V1 + (V2 − $200) is now −$200), or T2 happens first and similarly prevents T1 from committing.</p>
+<p>If the database is under snapshot isolation(MVCC), however, T1 and T2 operate on private snapshots of the database: each deducts $200 from an account, and then verifies that the new total is zero, using the other account value that held when the snapshot was taken. Since neither <i>update</i> conflicts, both commit successfully, leaving V1 = V2 = −$100, and V1 + V2 = −$200.</p>
+<p>Some systems built using <a href="https://en.wikipedia.org/wiki/Multiversion_concurrency_control">multiversion concurrency control</a> (MVCC) may support (only) snapshot isolation to allow transactions to proceed without worrying about concurrent operations, and more importantly without needing to re-verify all read operations when the transaction finally commits. This is convenient because MVCC maintains a series of recent history consistent states. The only information that must be stored during the transaction is a list of updates made, which can be scanned for conflicts fairly easily before being committed. However, MVCC systems (such as MarkLogic) will use locks to serialize writes together with MVCC to obtain some of the performance gains and still support the stronger "serializability" level of isolation.</p>
+</section><section><div><h2>Workarounds</h2></div>
+<p>Potential inconsistency problems arising from write skew anomalies can be fixed by adding (otherwise unnecessary) updates to the transactions in order to enforce the <a href="https://en.wikipedia.org/wiki/Serializability">serializability</a> property.</p>
+<dl><dt>Materialize the conflict</dt><dd>Add a special conflict table, which both transactions update in order to create a direct write–write conflict.</dd>
+<dt>Promotion</dt><dd>Have one transaction "update" a read-only location (replacing a value with the same value) in order to create a direct write–write conflict (or use an equivalent promotion, e.g. Oracle's SELECT FOR UPDATE).</dd></dl>
+<p>In the example above, we can materialize the conflict by adding a new table which makes the hidden constraint explicit, mapping each person to their <i>total balance</i>. Phil would start off with a total balance of $200, and each transaction would attempt to subtract $200 from this, creating a write–write conflict that would prevent the two from succeeding concurrently. However, this approach violates the <a href="https://en.wikipedia.org/wiki/Database_normalization">normal form</a>.</p>
+<p>Alternatively, we can promote one of the transaction's reads to a write. For instance, T2 could set V1 = V1, creating an artificial write–write conflict with T1 and, again, preventing the two from succeeding concurrently. This solution may not always be possible.</p>
+<p>In general, therefore, snapshot isolation puts some of the problem of maintaining non-trivial constraints onto the user, who may not appreciate either the potential pitfalls or the possible solutions. The upside to this transfer is better performance.</p>
+</section><section><div><h2>Terminology</h2></div>
+<p>Snapshot isolation is called "serializable" mode in <a href="https://en.wikipedia.org/wiki/Oracle_database">Oracle</a> and <a href="https://en.wikipedia.org/wiki/PostgreSQL">PostgreSQL</a> versions prior to 9.1, which may cause confusion with the "real <a href="https://en.wikipedia.org/wiki/Serializability">serializability</a>" mode. There are arguments both for and against this decision; what is clear is that users must be aware of the distinction to avoid possible undesired anomalous behavior in their database system logic.</p>
+</section><section><div><h2>History</h2></div>
+<p>Snapshot isolation arose from work on <a href="https://en.wikipedia.org/wiki/Multiversion_concurrency_control">multiversion concurrency control</a> databases, where multiple versions of the database are maintained concurrently to allow readers to execute without colliding with writers. Such a system allows a natural definition and implementation of such an isolation level. <a href="https://en.wikipedia.org/wiki/InterBase">InterBase</a>, later owned by <a href="https://en.wikipedia.org/wiki/Borland">Borland</a>, was acknowledged to provide SI rather than full serializability in version 4, and likely permitted write-skew anomalies since its first release in 1985.</p>
+<p>Unfortunately, the ANSI <a href="https://en.wikipedia.org/wiki/SQL-92">SQL-92</a> standard was written with a <a href="https://en.wikipedia.org/wiki/Database_lock">lock</a>-based database in mind, and hence is rather vague when applied to MVCC systems. Berenson <i>et al.</i> wrote a paper in 1995 critiquing the SQL standard, and cited snapshot isolation as an example of an isolation level that did not exhibit the standard anomalies described in the ANSI SQL-92 standard, yet still had anomalous behaviour when compared with <a href="https://en.wikipedia.org/wiki/Serializability">serializable</a> transactions.</p>
+<p>In 2008, Cahill <i>et al.</i> showed that write-skew anomalies could be prevented by detecting and aborting "dangerous" triplets of concurrent transactions.  This implementation of serializability is well-suited to <a href="https://en.wikipedia.org/wiki/Multiversion_concurrency_control">multiversion concurrency control</a> databases, and has been adopted in PostgreSQL 9.1, 
+where it is known as Serializable Snapshot Isolation (SSI). When used consistently, this eliminates the need for the above workarounds. The downside over snapshot isolation is an increase in aborted transactions. This can perform better or worse than snapshot isolation with the above workarounds, depending on workload.</p>
+</section><section><div><h2>References</h2></div>
+<div></div>
+</section><section><div><h2>Further reading</h2></div>
+<ul><li>Bettina Kemme, Gustavo Alonso, <a href="http://doi.acm.org/10.1145/363951.363955">A new approach to developing and implementing eager database replication protocols</a>, ACM Transactions on Database Systems (TODS), v.25 n.3, p.<span> </span>333-379, Sept. 2000.</li>
+<li>Gerhard Weikum, Gottfried Vossen, <i>Transactional information systems: theory, algorithms, and the practice of concurrency control and recovery</i>, Morgan Kaufmann, 2002, <a href="https://en.wikipedia.org/wiki/ISBN_(identifier)">ISBN</a><span> </span><a href="https://en.wikipedia.org/wiki/Special:BookSources/1-55860-508-8"><bdi>1-55860-508-8</bdi></a></li>
+<li>Yi Lin, Bettina Kemme, Marta Patiño-Martínez, Ricardo Jiménez-Peris. <a href="https://doi.org/10.1145/1066157.1066205">Middleware based data replication providing snapshot isolation</a>. Proceedings of the 2005 ACM SIGMOD international Conf., 2005.</li>
+<li>Marta Patiño-Martinez, Ricardo Jiménez-Peris, Bettina Kemme, Gustavo Alonso. <a href="https://doi.org/10.1145/1113574.1113576">MIDDLE-R: Consistent database replication at the middleware level</a>. ACM Transactions on Computer Systems (TOCS). Volume 23 Issue 4. Pages 375-423.</li>
+<li>Khuzaima Daudjee, Kenneth Salem, <i>Lazy Database Replication with Snapshot Isolation</i>, VLDB 2006: pages 715-726</li></ul>
+<span></span>
+
+
+</section>
+<!-- 
+NewPP limit report
+Parsed by mw‐web.eqiad.main‐75d67bc6d9‐9htvv
+Cached time: 20261004050800
+Cache expiry: 2592000
+Cache expiry source: Module:Citation/CS1 (os.date(%Y))
+Reduced expiry: false
+Complications: [vary‐revision‐sha1, show‐toc, use‐parsoid]
+CPU time usage: 0.337 seconds
+Real time usage: 0.393 seconds
+Preprocessor visited node count: 424/1000000
+Revision size: 14315/2097152 bytes
+Post‐expand include size: 16187/2097152 bytes
+Template argument size: 372/2097152 bytes
+Highest expansion depth: 8/100
+Expensive parser function count: 1/500
+Unstrip recursion depth: 0/20
+Unstrip post‐expand size: 20484/5000000 bytes
+Lua time usage: 0.081/10.000 seconds
+Lua memory usage: 4349419/52428800 bytes
+Number of Wikibase entities loaded: 0/500
+-->
+<!--
+Transclusion expansion time report (%,ms,calls,template)
+100.00%  270.263      1 -total
+ 27.55%   74.447      1 Template:Short_description
+ 20.41%   55.169      2 Template:Cite_web
+ 14.95%   40.413      2 Template:Pagetype
+  7.75%   20.946      2 Template:Main_other
+  6.98%   18.868      1 Template:SDcat
+  4.92%   13.302      2 Template:Citation
+  3.29%    8.903      4 Template:ISBN
+  2.02%    5.469      1 Template:Cite_journal
+  0.86%    2.333      1 Template:Short_description/lowercasecheck
+-->
+<!-- Render ID 91b7077e-bfb1-11f1-99da-c9b112cc1636 -->
+<!-- Saved in parser cache with key enwiki:parsoid-pcache:4615965:|#|:idhash:useParsoid=1 and timestamp 20261004050800 and revision id 1265461945. Rendering was triggered because: page_view
+ -->
+<!-- Parsoid 0.24.0.0-alpha25 -->
+</div>
+</body></html>
