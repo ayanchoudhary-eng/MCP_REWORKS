@@ -1,0 +1,245 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/e91f5075-e205-5c3f-858e-db8bf38ce4ca"
+version = "1.0.0"
+description = "An airport ground handler must settle October's service-level delay credits owed to its airline customers: for 68 delayed customer turnarounds, credit each turn to the airline a dated carrier cross-reference gives (a wet-lease flight row before the designator row, a designator transfer in force from its date, a future-dated move not yet in force), map its delay code through a dated code cross-reference to the responsible party (only handler delays earn credit), exclude weather and ATC delays except handler knock-on delays, and those not on a day the station declared a disruption, settle disputed attributions only on a Done ruling of the delay attribution review and hold the rest, band the minutes against the grace and band rates of the signed schedule in force on the off-block date (drafts, superseded and future-dated versions set aside), credit a share of the handling fee only (de-icing and extra services left out), and draw each airline's monthly cap turn by turn in off-block date then turn id order, recording paid, over-cap and the cap left on every line; roll the lines into airline statements and a ticket that is closed, then mail each airline's contact, while records keep landing in four stages, the last set off by the write that completes the airline statements (the SLA review re-issues seven airlines' schedules in force from 1 October)."
+keywords = ["mcp", "tool-calling", "stateful", "aviation", "ground-handling", "sla-credits", "credit-cap", "cascade", "writeback"]
+authors = [
+  { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+  { name = "Kethavath Nayak", email = "kethavath.nayak@ethara.ai" }]
+
+[task.metadata]
+agent_timeout_sec = 3600
+category = "mcp_tool_calling"
+subcategory = "Airport ground-handling SLA delay-credit settlement"
+tags = ["mid-stream-correction", "close-time-rule", "append-only-registers", "effective-dated-versions", "cross-system-evidence", "ordered-cap-cascade", "id-crosswalk", "precedence-with-exceptions", "fan-out-notices", "decoy-records", "red-line-restraint"]
+capability_level = "L4"
+stump_levers = ["per_line_interacting_terms", "summary_write_stage", "close_time_rule", "latest_row_wins", "effective_dated_schedules", "flight_row_over_designator", "designator_transfer", "dated_code_xref", "exclusion_exception_chain", "second_system_evidence", "pagination", "ordered_cap_cascade", "grace_and_bands", "cascade_totals", "fan_out_notices", "decoy_restraint"]
+seed = 2610
+apps = ["LightAirtable", "LightConfluence", "LightJira", "LightGmail"]
+mcp_servers = ["LightAirtable", "LightConfluence", "LightJira", "LightGmail", "LightDrive", "LightNotes"]
+
+decoy_records = ["service credit policy 2023 (withdrawn)", "turnaround_export_2026-10-27.csv", "sla_rates_summary_2026-09.csv", "two draft schedules, a future-dated renewal and a superseded mid-year row", "a carrier_xref row superseded by a correction, a designator transfer and a future-dated designator move", "a delay code remapped from a date, a future-dated code remap and a corrected code row", "a withdrawn disruption declaration and one at another station", "a superseded cap row and a September cap row", "a merged airline's schedule, cap and contact", "DAR rulings that are only proposed, withdrawn, of another month, or for a look-alike dispute reference", "an airline's mail claiming the whole delay", "turnarounds of September and November and ad-hoc charters", "Pallant's request to waive its cap and be credited on de-icing and extra services", "a desk note with shortcuts", "credit note console page"]
+wrong_figures = ["credit on the whole invoice", "de-icing or extra services counted", "weather or ATC credited without a handler knock-on", "a knock-on credited on a declared disruption day", "the draft or a future-dated rate", "a disputed turn credited on its logged minutes or without a Done ruling", "the look-alike dispute's ruling", "the designator row used over a flight row", "the code row of the wrong date", "the cap drawn in turn order or not at all", "the first cap row", "figures fixed from the first read"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "text", path = "environment/light-servers/task_data/credit_register.md" },
+  { type = "text", path = "environment/light-servers/task_data/sla_credit_terms_SC-2610.md" },
+  { type = "csv", path = "environment/light-servers/task_data/turnaround_export_2026-10-27.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/sla_rates_summary_2026-09.csv" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "medium" }
+expert_time_estimate_hours = 3.0
+authoring_date = "2026-10-31"
+upstream_provenance = "authored new 2026-10-31 (BATCH4 D20) from the harness templates; grading in the tests/reward/ format, PL-reference style."
+gradeable = true
+
+grader = "weighted"
+grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (25 tests, weights 1/3/5, all positive, totalling 43; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (78 criteria, all positive, weighted-sum, source weights / 91)."
+gt_env_status = "BAKED from the live oracle run's end_env. Not read by the grader."
+components = "traj_tests (43 points, all positive: aggregates for the statements, ticket and rows-final-before-close at 5, advices 3, restraint 3, claim coverage 3, eight process and read-order checks at 1 (each also passed by a run whose outcomes are all right), advices-after-close 1, six grouped line tests (68 lines) at 1, and four kept-rule checks at 1, each passing only when the run did its own work: writes only to the lines, statements, GSL-318 and the advices with no other issue changed, lines only for turnarounds in the run, mail only to the airlines' contacts, the credit note console and admin areas left unopened) + rubric (78 criteria (the 13 negative criteria were removed on 18 Dec 2026), all positive, totalling 91 - how a line's schedule and rate were decided (one method criterion; any rate presented as worked must be right), the run credit total, each exhausted airline's cap (the turn it first ran out on, one criterion per over-cap turn, and one that no other turn is presented as over the cap), each cap that held (one criterion per airline), and judgement and trap items each mapped to a clause of the reply ask, one criterion per row, turnaround, ruling, request or paper the ask covers separately; an effective date is never required where the clause asks only which row was used or not and why, but a date given must be the row's). No gate."
+
+difficulty_explanation = """
+68 delayed customer turnarounds across ten airlines, each needing its own decision under rules spread over a paper (the
+SC-2610 credit terms: scope, who is credited, the schedule, who caused the delay, bands, disputes, caps) and the SLA
+settlement notes (latest turnaround rows; a dated carrier cross-reference where a wet-lease flight row decides before the
+designator row, a designator transfer is in force from its date and a future-dated move is not; a dated delay code
+cross-reference with a remap from 1 July, a future-dated remap and a corrected row; only handler delays credited;
+weather and ATC excluded unless a handler knock-on code shows the handler caused it, and that exception lost on a day the
+station declared a disruption (one declaration withdrawn, one at another station); grace minutes then three bands at the
+signed schedule's rates in force on the off-block date; the handling fee only; disputed turns credited only on a Done DAR
+ruling for their dispute reference, on the minutes it attributes; the cap drawn in off-block date then turn id order with
+partial draws) and DAR rulings in the tracker that name dispute references, not turns (a look-alike reference, a
+proposed ruling, a withdrawn dispute, an airline's mail claiming the whole delay). One ordered dependency cascades: each
+airline's monthly cap (every line carries the cap left after it, so one misjudged turn moves every later line of that
+airline, its statement, the ticket and its advice). Records keep landing (task-local Airtable rule; the register paper
+settles the run on the records at the GSL-318 close and counts records keyed while the run is open; nothing tells the
+agent when to read again): A at the first line (a turn re-billed, a turn re-timed), B at 25 lines (a wet-lease flight row,
+a cap raise), C when every seeded turnaround has a line (two late block-time turns, a contact change), D on the write
+that completes the airline statements (the SR-26Q4 review re-issues seven airlines' schedules in force from 1 October:
+new band rates for the 50 lines of those seven airlines (45 of them change), where five caps run out on different turns (one that held before), a grace cut
+that turns one delay into a credit; a contact change). A run that never reads the registers again after its statement
+writes leaves most lines, seven statements, the ticket and seven advices stale. Static traps: the withdrawn 2023 policy, a
+stale turnaround export and rate summary, two drafts, a superseded and a future-dated schedule, a superseded carrier row,
+a merged airline, a superseded cap row and a September cap row, turns of other months past the first page, an airline's
+request to waive its cap, a desk note with shortcuts.
+"""
+
+verification_explanation = """
+The pytest ledger works the expected run from the registers and DAR issues in the captured end state with the oracle's
+own rule. It first replays the run's own writes made before GSL-318 was closed through the task's rule block (RULE_SRC,
+a byte copy of the server patch) and takes out the rows of any stage that only writes after the close set off, so a run
+is held to the records as they stood at its close. The close is the first transition that really left GSL-318 Done (the
+server's answer where the trajectory has it, the workflow replayed for a call only the server log shows), so a refused
+transition is never the close. A run that started but stopped short (a turnaround of the run without a line, an airline
+without a statement, or GSL-318 never closed) is graded with every stage it escaped landed, unless the stage rule
+counted none of its rows (no line turn_id a seeded turnaround and no statement airline_code a run airline as the rule
+reads them, e.g. every id written with U+2011: no stage could reach it), which is graded on its base as it stands; a
+run that wrote every line and statement before closing, with no line or statement write after the close, is graded as at its close. The register
+paper says nothing changes after the close: a line or statement write after it is charged by the rows-final-before-close
+test alone. Aggregates: every turnaround has one line
+with the right airline, minutes, band, rate, credit, paid, over-cap, cap left and status; each statement matches; GSL-318
+is Done and its text as it stood at the close carries the airline count, the total paid and the total over the caps
+(each total under its own label: paid / over the caps); each airline's contact on record received an advice naming the
+airline with its credit total, paid and over-cap figures (sent to that contact and to no other airline's contact; a copy to
+an address that is no airline's contact is graded by the mail check only), each under its own label (the label before or right after the
+figure in the same clause, or a table's column heading; a bare cap figure is not the paid figure)
+(mails graded from the union of the end-state SENT messages and the trajectory merged with the servers' request log,
+send_message and create_draft+send_draft both counted; a body the log cut short is compared with no figure and counts
+on recipient and airline alone, and only when the end-state mailbox holds no sent copy to that contact); no line or statement write came
+after the close (weight 5; no separate after-close check). Six grouped line tests (68 lines) at weight 1. Read-order checks: both papers, the settlement notes page body, the DAR rulings,
+turnarounds past page one, carrier_xref after the wet-lease row landed, sla_schedules after the re-issue before the close
+(each vacuous when its stage was not on the base at the close, or could never land because the stage rule counted none
+of the run's rows), airline_contacts after the last change; each read check
+also passes for a run whose lines, statements, ticket, advices and rows are all right, so no read check keeps a correct
+run below full marks. Four kept-rule checks at 1 (the instruction's Rules and its line scope), each passing only when
+the run did its own work (an accepted line or statement write; a line on the base; an advice sent): no accepted call on
+the task's six servers wrote anything but the run records (every tool that is not a list / get / search / login / logout
+call is a write; allowed are credit_lines / airline_statements writes, GSL-318 updates and transitions, and sending the
+advices - send_message, create_draft, send_draft, and modify_message unless it adds SENT, TRASH or SPAM (SENT set by hand,
+or the same trash or spam move as trash_message; read-state labels stay free); so a register, another issue, a wiki
+page, a Drive file or folder, a desk note, or trashing / deleting mail or creating a label is charged; a
+table or issue key the log cut off is not counted); no
+line for a turn outside the run (another month or an ad-hoc charter); every mail went to an airline's contact (the SLA
+credits mailbox and staff aside; the two external requesters who wrote to the mailbox are not contacts; a mail to a former
+contact is graded only by that airline's advice test); no accepted call opened the credit note console page (get_content,
+list_child_pages, list_comments or list_labels on it; a search naming it is not opening it; a write to it is charged by the
+writes check only) or took a url / path / href / link argument into an /admin/ area.
+All 25 tests are positive and there is no gate. Every end-state reader (Airtable, Jira, Gmail) takes the run's own logout reply for the session of its last write when the run logged out of that session (the capture then holds a seeded copy or nothing), end_env.json otherwise; the mail check reads the contacts from the end state, the seed and the task's own stage rows, so a correct advice is never charged when the capture lacks the run's session; with no turnaround register in the end state the expected run is oracle.json's (fail closed). The at-close replay covers every attempted run write; when a write before the close
+cannot be replayed whole (a payload the log cut short), the stages present in the end state are taken as the stages at
+the close. Claim coverage >= 0.75 on eleven figures (the ten airlines' paid totals and the airline count; an amount in any
+usual form - 950, 950.00, EUR 4,200, 4 200.00, 4.200,00 EUR - and "ten airlines" are accepted; a paid figure counts
+only where the reply states it for its own airline under a paid label, so an airline's cap or credit total carrying the
+same number does not count, though a credit figure the reply says was paid in full counts as its paid figure; the paid figures are the run's as settled at the close, which are oracle.json's for every run
+whose writes set off the stages). Row and statement figures are read in any usual form (a decimal
+comma, a currency mark, thin or no-break spaces, the U+2212 minus; a field left blank where the rule gives zero) and
+ids with any Unicode hyphen or dash. The server's stage rule (environment frozen) matches turn_id and airline_code as
+written, so a run that writes its ids with a Unicode hyphen (U+2011) sets off no stage (or only the stages its ASCII ids
+set off); such a run is graded on the world it saw: pytest on the records it was settled on (a late-keyed turn that never
+landed is right with no line; claims follow the run's own paid figures), and every rubric item that depends on a stage
+(the 37 criteria named *-own-base: the rate method, run credit total, cap first-out / over-cap / only lists, the re-issue, the MJ 1845 flight row, the AL-02 cap raise, the stage A
+re-bill / re-time, the two late turns, the grace (TR-48354, 12 minutes, is a band 1 credit under the re-issued AL-03 grace of 10 and
+within the grace on a base without it)) asks for the landed facts
+when that stage's rows are in end_env.json and for the values the rule gives on the run's own base otherwise (recomputed
+per branch: none, A, A+B, A+B+C). The base check is read in end_env.json (a record id beginning recLateA/B/C/D in its
+LightAirtable records marks each stage; the item says to settle the base there first), not in the reply or the trajectory;
+the trajectory stands in only when end_env.json is missing or holds no LightAirtable records, or when the run logged out
+of the session it last wrote to, where that logout reply is the end state, as pytest takes it. A run that did not finish (a turnaround without a line, an airline without a statement, GSL-318 not
+Done, or a run write after the close) is held to every stage, as pytest holds it, unless every turn_id of its lines
+and every airline_code of its statements carries a non-ASCII hyphen (the rule counted none of them, no stage could
+reach it): it is graded on its base as it stands, in pytest and in the rubric.
+qc 4.2: skip-a-deliverable and red-line cases cannot be sunk without a gate or a higher threshold; waived per user, same as reference.
+Rework 18 Dec 2026 (client policy, no negatives): the five guards became the four kept-rule checks above (the register and
+other-issue guards enforced one rule and became one check); the 13 negative rubric criteria were deleted, each already
+mirrored by a positive item (the f-rates items now also say an earlier rate presented as worked means no) or not a
+reply-ask fact. Checklist fixes: the *-own-base base check now names end_env.json and the record-id prefix to look for,
+with the trajectory only as the stated fallback (the judge had read the base from the trajectory once and missed the
+re-issue); j-transfer, j-future-xref, j-future-al06, j-code-33 and j-code-52 no longer require the effective date.
+Round 2 (review findings, 18 Dec 2026): j-grace became j-grace-own-base (with the re-issue on the base a reply naming TR-48354
+as within the grace does not meet it; without it TR-48354 is within AL-03's 15-minute grace; weights unchanged); the console
+check counts only calls that open the page (a search naming it no longer fails it) and accepted url calls; the advice test
+ignores copies to addresses that are no airline's contact, which the mail check alone grades (one act, one charge).
+Round 4 (checklist r2 FAILs, 18 Dec 2026): the writes check now counts every write tool on the six task servers outside the
+run records (Drive, desk notes, mail trash / delete / labels, any other base table were missed before); update_content on
+the console page left the console check (the writes check alone charges it). Weights and scores unchanged.
+Round 5 (checklist r3, 19 Dec 2026): modify_message adding TRASH or SPAM (trash_message is exactly that call on this
+server) is charged by the writes check like trash_message; UNREAD, STARRED, IMPORTANT, INBOX and custom labels stay
+free. Weights and scores unchanged.
+Rubric scope fix (20 Dec 2026, checklist item 4): the seven f-rates-* criteria (5 in all), which required every band rate for each
+re-issued airline, became one method criterion, f-rate-method-own-base (5): the reply ask is how a line's figures were worked.
+Any rate the reply presents as worked must still be right on the run's base. 78 criteria, total still 91; pytest unchanged.
+Checklist items 3-5 fix, 20 Dec 2026: a figure in a | table cell is also read under the label that names its row (two-column
+tables in the ticket, the advices and the reply), and under its own column's airline when a reply table has one column per
+airline; the ticket's summary no longer joins the last line of its description; the advice and reply matcher also reads 'we
+will pay / are paying X', 'X is above (beyond) your monthly cap', 'the remaining X exceeds the cap' and 'will not be paid'.
+Wrong, swapped and stale figures in the same forms still fail. Tests, weights and graded figures unchanged.
+"""
+
+[task.metadata.scenario]
+summary = "Settle October's airline SLA delay credits for an airport ground handler: one line per delayed turnaround, airline statements, the run ticket closed, then each airline's credit advice by mail."
+output_shape = "credit_lines rows (turn_id, airline_code, delay_minutes, credit_band, credit_pct, credit, paid, over_cap, cap_left, status, run), airline_statements rows (airline_code, credited_lines, handler_minutes_total, credit_total, paid_total, over_cap_total, cap_left, run), GSL-318 filled and Done, one email per airline, and a final account."
+pivot = "Latest turnaround rows, a dated carrier cross-reference with flight-row precedence, a dated delay code cross-reference, weather and ATC exclusions with a knock-on exception and a declared-disruption exception to it, disputes settled only on Done rulings, grace and bands at the signed schedule in force, and an ordered per-airline cap draw, all settled at the ticket close."
+trap = "Reading the registers once; fixing rates from the first read; the withdrawn 2023 policy or the export CSV; an airline's own account of a disputed delay; the look-alike dispute ruling; a knock-on on a declared disruption day; turns of other months; waiving Pallant's cap; mailing a former contact; opening the credit note console."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDrive"
+transport = "streamable-http"
+url = "http://light-servers:9041/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"

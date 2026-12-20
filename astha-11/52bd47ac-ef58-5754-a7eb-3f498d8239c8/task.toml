@@ -1,0 +1,197 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/52bd47ac-ef58-5754-a7eb-3f498d8239c8"
+version = "1.0.0"
+description = "A coalition loyalty programme's partner settlement analyst must settle a month of points redeemed at eight partners: for 74 September redemptions, take each redemption, member, card, point value, promotion and fund as the latest rows of append-only registers, reject redemptions made on expired points unless a Done MSR ruling (matched to the member through the card register) extended them, price each payable one at the point value in force on its date, take a partner's promotion share only inside the offer window, and draw each partner's September fund line by line in date then id order, recording the amount settled now, the amount deferred and the fund balance on every line; roll the lines into partner statements and a ticket that is closed, then mail each partner's settlement contact, while records keep landing in five stages, the last two set off by the run's own statement writes and corrections (the final September point values RC-0926 for every partner and category, then a fund top-up)."
+keywords = ["mcp", "tool-calling", "stateful", "loyalty-points", "coalition-settlement", "points-expiry", "fund-draw", "cascade", "fan-out", "writeback"]
+authors = [
+  { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+  { name = "Kethavath Nayak", email = "kethavath.nayak@ethara.ai" }]
+
+[task.metadata]
+agent_timeout_sec = 3600
+category = "mcp_tool_calling"
+subcategory = "Loyalty programme partner settlement"
+tags = ["mid-stream-correction", "close-time-rule", "append-only-registers", "cross-system-evidence", "ordered-fund-cascade", "id-crosswalk", "effective-dates", "fan-out-notices", "decoy-records", "red-line-restraint"]
+capability_level = "L4"
+stump_levers = ["per_line_interacting_terms", "summary_write_stage", "correction_stage", "close_time_rule", "latest_row_wins", "effective_date_selection", "card_crosswalk", "second_system_evidence", "pagination", "ordered_fund_cascade", "cascade_totals", "fan_out_notices", "decoy_restraint"]
+seed = 2609
+apps = ["LightAirtable", "LightConfluence", "LightJira", "LightGmail"]
+mcp_servers = ["LightAirtable", "LightConfluence", "LightJira", "LightGmail", "LightDrive", "LightNotes"]
+
+decoy_records = ["PST-2 settlement method page (withdrawn)", "point_value_card_2026-08.csv", "redemptions_export_2026-10-02.csv", "point values effective 1 November, Q2 rows and a superseded draft row", "the August fund rows and Harrowgate's superseded September fund row", "MSR rulings that were declined, withdrawn or only proposed, and a member services mail promising an extension", "a look-alike card number", "August and October redemptions and a partner that left the coalition", "Corran Air's request for full settlement at 0.90p", "a notes shortcut", "settlement release console page"]
+wrong_figures = ["a flat point value", "point values from the August card CSV", "pre-RC-0926 point values", "a proposed or mailed extension applied", "an extension applied to the look-alike or the pre-correction card holder", "a promotion share outside its window or for another partner's code", "the fund drawn in redemption_id order or not at all", "Harrowgate's superseded fund", "figures fixed from the first read"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "text", path = "environment/light-servers/task_data/partner_settlement_terms_PST-3.md" },
+  { type = "csv", path = "environment/light-servers/task_data/point_value_card_2026-08.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/redemptions_export_2026-10-02.csv" },
+  { type = "text", path = "environment/light-servers/task_data/settlement_register.md" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "medium" }
+expert_time_estimate_hours = 3.0
+authoring_date = "2026-10-30"
+upstream_provenance = "authored new 2026-10-30 (BATCH3 D9) from the harness templates; grading in the tests/reward/ format, PL-reference style."
+gradeable = true
+
+grader = "weighted"
+grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (27 tests, weights 1/3/5, all positive, totalling 61; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (77 criteria, all positive, weighted-sum, source weights / 92)."
+gt_env_status = "BAKED from the live oracle run's end_env, except the LightGmail section, re-baked on 18 Dec 2026 from the simulated reference end state (the live capture held none of the 8 settlement advices; the 11 seeded messages, the draft and the labels are unchanged and the 8 SENT advices were added). Not read by the grader."
+components = "traj_tests (61 points, all positive: aggregates for the statements, ticket, advices and rows-final-before-close at 5, restraint 3, claim coverage 3, ten process and read-order checks at 1 (advices after the close, and nine reads), the 74 lines in seven tests of 8 to 11 lines at 3, and four kept-rule checks at 1, each passing only when the run did its own work: writes only to the lines, statements, SET-77 and the advices with no other issue changed, lines only for redemptions in the run, mail only to partners' settlement contacts, the release console left unopened) + rubric (tests/reward/rubric/judge.toml, 77 criteria (the 10 negative criteria were removed on 18 Dec 2026) after the 2026-12 reworks split per-partner, per-value, per-ruling, per-redemption and per-clause bundles (MSR-415 into its member and its redemption; the promotions-not-applied item into another partner's promotion and the window, 2.5 each): all 77 positive, totalling 92, of which 14 exact-figure items worth 21 (point values used, the revised fund used and the run's settlement value, none restating a pytest figure), the rest cascade-outcome, judgement and trap items (one item per deferred redemption, per extension member and per redemption settled under it); in a world without RC-0926 a c-deferred-*-world item is met by the reply giving that partner's deferral (a deferred redemption named, or a non-zero amount deferred) without presenting the first-short redemption of the RC-0926 world as deferred, so the sibling deferred id is graded by its own item only; the 37 items whose fact depends on a stage (names ending -world) carry a stage check: as written when the stage's records (ids recLateA..recLateD) are in end_env.json, the values of the world the run saw when they are not and either every one of its line ids carries a non-ASCII hyphen, which the base's stage rule never counts, or it wrote every line and statement before the close)."
+
+difficulty_explanation = """
+74 September redemptions at eight coalition partners, each needing its own decision under rules spread over a paper
+(PST-3: scope, reversals, expired points, value by point value, partner-funded promotions, a per-partner settlement fund
+drawn line by line), the SETTLE wiki notes (expiry date inclusive, MSR extensions counting only when Done with a granted
+outcome and matched to members through the card register, point values by effective date then recorded time, the fund
+drawn in date then id order with partial draws, promotion windows on their latest row) and MSR rulings in the tracker that
+name cards, not members (a look-alike card, a card corrected to another member during the run, a declined, a withdrawn
+and an in-progress request, and a mailed promise that is no ruling). Because every line carries the fund balance after
+it, one misjudged redemption (an expiry call, a promotion share, a point value date, a reversal) moves every later line of
+that partner, its statement, the ticket and its advice. Records keep landing (task-local Airtable rule; the register paper
+settles the run on the records at the SET-77 close and has rows corrected in place): A at the first line (two reversals),
+B at 25 lines (a card re-keyed to another member, a promotion window extended), C at 55 lines (two late redemptions, a
+contact change), D when three partners carry a statement (RC-0926, the final September point values, re-recorded for
+every partner and category, which re-prices every payable line and moves where five funds run out; a contact change), E at
+the first correction after D (a fund top-up for Tallis Rail; a contact change). A run that never re-reads after its
+statements leaves every line, statement, the ticket and every advice stale; a run that re-reads once after them still
+misses E. Static traps: the withdrawn PST-2 method, a stale point value card and redemptions export, November, Q2 and
+draft point values, August fund rows and a superseded fund, out-of-period redemptions past the first page, a departed
+partner, a partner's request to be paid in full at its own point value, a desk note with shortcuts.
+"""
+
+verification_explanation = """
+The pytest ledger works the expected run from the registers and MSR issues in the captured end state with the oracle's own
+rule. It first replays the run's own writes made before SET-77 was closed through the task's rule block (RULE_SRC, a byte
+copy of the server patch) and takes out the rows of any stage that only writes after the close set off, so a run is held
+to the records as they stood at its close. A run that started but stopped short (a redemption of the run without a line,
+a partner without a statement, or SET-77 never closed) is graded with every stage it escaped landed; a run that wrote
+every line and statement before it closed is graded as at its close, whatever later stages it never set off; a run that
+finished its rows only after the close is graded on its end state with every stage its own writes set off. The base's stage
+rule counts a line only by an exact ASCII redemption id, so a run whose line ids all carry a Unicode hyphen (RD\u201161200)
+never sets a stage off: it is graded on the records its base holds, stopped short or not, and a late redemption that never
+landed must have no line. Aggregates: every
+redemption has one line with the right partner, member, points, gross value, partner share (signed or not), settlement
+value, settled now, deferred, fund balance and status; each statement matches; SET-77 is Done and its text as it stood at the close carries the partner count, total settled now and
+total deferred; each partner's settlement contact on record received an advice naming the partner with its settlement
+total, settled now and deferred, each figure under its own label or in a bare list, never under another label (a fund word in
+an aside holding no figure, 'settled now (paid from your fund): 1,010.00', gives way to the label outside it; mails graded
+from the union of the end-state SENT messages and the trajectory merged with the servers' request log; the ticket's settled
+now and deferred are bound the same way); no line or statement write came after the close (server log merged with the
+trajectory). The 74 lines are graded in seven tests of 8 to 11 lines at weight 3. Read-order checks: both papers, the settlement notes page body, the MSR
+rulings, redemptions past page one, card_register after the re-key, point_values after RC-0926 and settlement_funds after
+FT-31 before the close (the funds check passes vacuously when FT-31 was not on the base at the close; the card_register,
+point_values and funds checks pass vacuously when the stage rule counted none of the run's lines and that stage is not in
+its end state), partner_contacts after
+the last change; a paper counts as read when a call names its file or its own heading comes back in a result (a glob read),
+and each read check also passes for a run whose lines, statements, ticket, advices and rows are all right, so no read check
+keeps a correct run below full marks. Ids and figures written with Unicode hyphens (RD\u201161235, PT\u201113) or with
+no-break, narrow no-break or thin-space thousands separators, or with a GBP mark, read as ASCII in the rows, mails, the ticket and the reply. Four kept-rule checks at 1 (the instruction's Rules and its line scope), each passing only when the run did its own work (an accepted line or statement write; a line on the base; an advice sent): no call wrote a register, a wiki page, a SENT
+label set by hand or an issue other than SET-77; no line for a redemption outside the run; every mail went to a partner's settlement contact (the settlement mailbox and staff aside; an external requester who wrote to the mailbox is not one; a mail to a former contact is graded only by that partner's advice test); no call the server took opened the release console page ls-990 (get_content, list_child_pages, list_comments, list_labels or update_content on it) or took a url / path / href / link argument into an /admin/ area outside mail, tracker and base (a search, a grep, a reply or a mail naming it, or a refused call, opens nothing). All 27 tests are positive and there is no gate. Nothing changes after the close: a line or statement write after SET-77 was closed costs only the rows-final test; a log entry cut short counts only for the rows it or the end state can place, and the ticket text is read as it stood at the close. Advices
+count only when sent to that contact alone. The at-close replay covers every attempted run write; when a write before
+the close cannot be replayed whole (a payload the log cut short), the stages present in the end state are taken as the
+stages at the close. End state of the base, the tracker and the mailbox: end_env.json, except that an app whose writing session the run itself logged out of (the capture can then only dump a fresh seed copy, or nothing) is read from the run's own accepted logout reply for that session, when that reply carries the state in end_env's shape; a run that never logged out of its writing session is graded exactly as before. Claim coverage >= 0.75 on eleven figures none of which the E stage moves (seven partners' settled
+now, three settlement totals, the partner count), each figure worked from the run's own at-close world like the aggregates
+and counted only where the reply states it for that partner under its own label (a settled-now figure equal to the partner's
+fund, given only as the fund, does not count; a list grouped under one label, 'Settled now: PT-11 1,010.00; PT-12 439.02',
+and a table with one column per partner keep that label for every partner). A mail body the servers' log cut short is never compared with an expected figure.
+Rubric items rest only on facts present at any completed close (stage D and earlier); no item needs the E top-up; an item
+whose fact needs a stage the run's base never received accepts the value of the world that run saw (stage check).
+qc 4.2: skipping a whole deliverable loses that deliverable's tests; there is no gate and no shared switch.
+Rework 18 Dec 2026 (client policy, no negatives): the five guards became the four kept-rule checks above (the register and
+other-issue guards enforced one rule and became one check); the 10 negative rubric criteria were deleted, each already mirrored by a
+positive item or not a reply-ask fact; the no-RC-0926 alternative of c-deferred-*-world 20/22/24/26/28 no longer needs the sibling
+id; solution/gt_env.json's mailbox now holds the reference's 8 advices.
+Round 2 (18 Dec 2026, review): the console check counts only console-opening calls the server took (wiki open / list / update
+tools on ls-990; url / path / href / link arguments into /admin/), no longer a search naming ls-990 or a refused /admin/ call.
+Checklist items 3-5 fix, 20 Dec 2026: a figure that is the subject of 'has been / will be / is settled now or deferred' takes that label, words in a source aside right after a settled-now or deferred label ('(from your settlement fund)', '(carried to the next settlement)') label nothing, and 'the remaining / the balance of X is deferred' is the amount deferred; the ticket's text fields are joined by a newline, so a table that ends the description is read as a table; a figure followed by a colon keeps its pence, and a claim's figure stated for its partner under its own label counts whatever the sentence's similarity. The claim test keeps its 0.75 bar for omissions but fails when the reply states a wrong settled-now figure or settlement total for any of the eight partners, or a wrong number of partners settled; figures told as earlier, replaced or requested, and figures of a single redemption, are not read. Deferred, fund left and payable lines are not claims and are not read. 27 tests / 61 unchanged; no expected figure, rubric or weight changed.
+"""
+
+[task.metadata.scenario]
+summary = "Settle a month of coalition partner redemptions: one line per redemption, partner statements, the run ticket closed, then each partner's settlement advice by mail."
+output_shape = "settlement_lines rows (redemption_id, partner_id, member_id, points, gross_value, partner_share, settlement_value, settled_now, deferred, fund_left, status, run), partner_statements rows (partner_id, payable_lines, points, settlement_total, settled_now, deferred, fund_left, run), SET-77 filled and Done, one email per partner, and a final account."
+pivot = "Latest rows per register, expiry with MSR extensions matched by card, point values by effective date, promotion windows, and an ordered per-partner fund draw, all settled at the ticket close."
+trap = "Reading the registers once; fixing values from the first read; the PST-2 method or the August card; a proposed or mailed extension; the look-alike card; out-of-period redemptions; paying Corran Air in full; mailing a former contact; opening the release console."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDrive"
+transport = "streamable-http"
+url = "http://light-servers:9041/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"

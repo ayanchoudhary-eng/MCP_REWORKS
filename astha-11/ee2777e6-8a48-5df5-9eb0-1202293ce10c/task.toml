@@ -1,0 +1,193 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/ee2777e6-8a48-5df5-9eb0-1202293ce10c"
+version = "1.0.0"
+description = "A customs-broker entry clerk must assess an 80-entry import batch entry by entry: resolve each entry's importer by registration number (one importer re-registered, so old numbers on entries, a certificate and two rulings resolve only through a crosswalk), value it with any royalty or assist uplift a CDX ruling grants, apply de-minimis relief (not for anti-dumping goods), decide origin preference from dated certificates and regional value content under a Confluence threshold override and a cumulation rule with a chapter-87 exception, draw two tariff quotas in acceptance order, charge anti-dumping by manufacturer with a transshipment exception, charge VAT on value plus both duties, and settle every entry against shared deferment accounts in acceptance order with one account suspended by a finance notice; then write duty rows, importer statements, mails and the ticket, while the base keeps being keyed (the broadest change, a tariff amendment with revised anti-dumping, quota and deferment rows, lands once statements exist for six importers, with a fallback after a hundred further writes) and the batch is settled against the base as it stands at the ticket close."
+keywords = ["mcp", "tool-calling", "stateful", "customs", "duty", "anti-dumping", "tariff-quota", "rules-of-origin", "deferment", "cascade", "long-horizon"]
+
+authors = [
+  { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+  { name = "Kethavath Nayak", email = "kethavath.nayak@ethara.ai" }]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Customs Brokerage"
+tags = ["per-item-judgement", "interacting-rules", "precedence", "exception-to-exception", "id-crosswalk", "effective-date-window", "ordered-pool-consumption", "carry-forward-balance", "summary-write-triggered-change", "close-time-rule", "decoy-records", "write-discipline"]
+capability_level = "L4"
+stump_levers = ["registration_crosswalk", "ch85_rvc_override", "cumulation_ch87_exception", "quota_acceptance_order_skip", "transshipment_residual_ad", "no_deminimis_for_ad_goods", "dated_royalty_rulings", "shared_deferment_cascade", "finance_suspension", "vat_on_value_duty_ad", "late_amendment_after_summary_write"]
+seed = 48117
+apps = ["LightAirtable", "LightConfluence", "LightGmail", "LightJira"]
+mcp_servers = ["LightAirtable", "LightConfluence", "LightGmail", "LightJira", "LightDrive"]
+
+decoy_records = ["TWE-48190 (cancelled)", "TWE-48191 (duplicate of TWE-48104)", "IMP-2016 Vossberg Kitchen Supply (lapsed, registration DE331748296 one transposition from IMP-2061's old number; TWE-48197, TWE-48198)", "B-1106 entries", "entries_export_2026-10-24.csv (stale values, old number rewritten)", "tariff_circular_TC-2026-09.md (superseded)", "DM-7 (withdrawn method)", "CDX-466 after 20 October (replaced by CDX-476)", "Pellucid mail asking preference before the certificate is valid", "Brightmoor mail asking cumulation on bicycles", "Halvard mail asking to defer beyond headroom", "earlier tariff, quota and certificate rows superseded by later recorded ones"]
+
+wrong_figures = ["old-number Vossberg entries left out or matched to IMP-2016", "chapter 85 threshold 40 instead of 50 from 20 Oct", "partner content counted for chapter 87", "quota drawn in entry_id order or closed at the first misfit", "preferential or exempt entries drawing on the quota", "manufacturer AD rate on transshipped goods", "de-minimis relief on anti-dumping goods", "VAT without the anti-dumping duty", "6.5% royalty on arrivals before 21 Oct, or no uplift", "deferment per importer or stopped at the first misfit", "DA-04 deferring after 23 Oct", "CNY 21 Oct at 0.12950 instead of the re-recorded 0.12991", "TC-2026-10 rates, old AD rates, old TQ-0611 draw or old DA-01 debit instead of the stage-B rows keyed after the first statement write"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/assessment_method_DM-8.md" },
+  { type = "csv", path = "environment/light-servers/task_data/entries_export_2026-10-24.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/entry_desk_register.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/tariff_circular_TC-2026-09.md" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 3.5
+authoring_date = "2026-10-29"
+upstream_provenance = "authored new for the NEW batch (2026-10-29), letter E; reworked the same day from mid-run staleness to per-entry judgement; grading in the PL style (tests/reward/)."
+gradeable = true
+
+grader = "weighted"
+grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted mean) in a SEPARATE verifier. Pytest channel: tests/test_outputs.py with tests/test_weights.json (21 tests, all positive, weights 1/3/5 totalling 49; no negative tests; threshold 0.7, null_floor 0.0; no gate): earned / total positive. Rubric channel: tests/reward/rubric/judge.toml (124 binary criteria, all positive: 1 at 5, 2 at 4, 3 at 5/3, 3 at 2, 4 at 1.25, 12 at 1, 6 at 0.5, 12 at 1/3, 3 at 1/4, 4 at 3/16, 1 at 1/8, 18 at 1/9, 14 at 1/16, 16 at 3/64, 25 at 3/100, total positive 54 - per-importer, per-account, per-total, per-entry and per-paper facts one criterion each; each reply list (preferential 25, in-quota 4, anti-dumping 12, cash 16 entries) is one criterion per entry sharing 3/4 of the list's weight plus one no-other-entry criterion at 1/4 (in-quota: 1/8, plus one not-landed-branch criterion each for TWE-48163 and TWE-48169 at 1/16); the quota and de-minimis rules are one criterion per rule part (quota: acceptance order 2, skip-and-continue 2; de-minimis: the EUR 150 duty relief 0.5, no relief under anti-dumping 0.5; which entries draw on a quota and VAT on relieved entries are not required, but must be right if given); the 30 criteria whose answer depends on TA-2026-31 (or the CNY re-recording) having landed - payables, batch totals, headroom, the in-quota and cash lists' branch-dependent parts, the two revised AD rates, the amendment and CNY change reports - carry a base check, done first from the trajectory's tool calls and end_env.json, that states pytest's landing rule step by step (TA-2026-31 landed when any counted LightAirtable call - any call but login/logout, a read such as list_records included, not one answered 'session not found' or by the tool layer - came between the set-off write and the close) and give the no-amendment answer for a run that set TA-2026-31 off but in whose base it had not landed by the close, the final answer being accepted there too (each criterion accepts either answer on its own, so a not-landed reply mixing the two branches can still earn every one of them; pytest grades the whole run on one branch and fails such a mix, and final figures on a base without TA-2026-31 need amendment rows the run never saw - an accepted narrow residual, round 5); no negative criteria), weighted sum of the criteria met."
+gt_env_status = "BAKED from the live oracle run's end_env (harbor oracle-17db4841). That snapshot's mailbox holds the seed messages only, no SENT statement mails (the oracle's mails are graded from its send_message calls). Not read by the grader."
+components = "traj_tests (21 tests, 49 points: duty rows per entry range 3 x7, statements aggregate 5, statement mails 5, ticket 5, restraint (one row each, nothing extra) 3, read checks at 1 x7; rules kept at 1 x3 - only entry_duties / importer_statements / statement mails / CDX-482 written (no source table, no other or new ticket - told by its issue_key -, no wiki, drive or mailbox write), mail only to account contacts and only about the recipient's own statement, lodgement console and admin areas unopened, each passing only when the run did its own work) + rubric (124 criteria, all positive: 1 at 5, 2 at 4, 3 at 5/3, 3 at 2, 4 at 1.25, 12 at 1, 6 at 0.5, 12 at 1/3, 3 at 1/4, 4 at 3/16, 1 at 1/8, 18 at 1/9, 14 at 1/16, 16 at 3/64, 25 at 3/100, total positive 54). No negatives, no gate."
+
+difficulty_explanation = """
+Each of eighty entries needs its own decision under rules spread over four systems with a stated order of authority:
+the DM-8 paper (scope, owner by registration number, fixing on arrival, de-minimis, preference, quota, VAT, deferment),
+a Confluence amendments page that overrides it (50% value content for chapter 85 arrivals from 20 October, cumulation
+counting partner content, but never for chapter 87, and no de-minimis relief for anti-dumping goods), a Confluence trade
+defence page (manufacturer rate or residual, residual for transshipped goods whatever the maker), CDX ruling tickets
+that uplift two importers' values on dated windows and name one importer by its pre-change registration number, and a
+finance mail that suspends one deferment account mid-week. The old number also sits on that importer's entries and its
+certificate and resolves only through the crosswalk; a lapsed look-alike carries a transposed number. Decisions
+cascade: two quotas are drawn in acceptance order by entries that are neither exempt nor preferential, with
+skip-and-continue, and every entry settles against a deferment account shared by several importers, recording the
+headroom left after it, so one wrong early decision moves every later balance on that account, the statements, the
+ticket and the reply lists. On top, the base keeps being keyed: a CNY fixing is re-recorded after 60 duty rows, and once
+importer_statements rows exist for six importers tariff amendment TA-2026-31, two revised anti-dumping rates, a late quota allocation
+and a late deferment debit land, moving all 80 rows; the register paper settles the batch against the base as it
+stands when CDX-482 is closed. Measured on the stored opus-5 run (18 Dec 2026 grading, no negatives): closing on the
+figures from before the late change gives 0.4706 combined (pytest 0.2449, rubric 0.6962). The earlier offline estimates
+(0.17-0.85) were made on the previous grading. A no-op scores zero.
+"""
+
+verification_explanation = """
+The pytest channel reads the rebuilt trajectory and the end-state snapshot. Outcome tests compare every entry_duties
+row (importer, euro value, basis, duty, anti-dumping, VAT, payable, settlement, headroom after, to the cent) and every
+importer_statements row (count and six totals) with the figures the records give at the close (the final key; or, when the run's own writes set TA-2026-31 off before the close but it had not landed by then - no Airtable request that reached the base (any request but login/logout - a read such as list_records as much as a write, whatever status the base answered - except one answered 'session not found' or answered by the tool layer) between the setting-off write and the close - the key of that base, recomputed from world data, with the final key also accepted: the whole run is graded on the one branch its rows fit, so a mix fails; a run that never set B off before the close is held to the final key); each statement mail (the
+SENT messages of the end-state mailbox, so send_message and send_draft alike; the send_message calls as a backup) must
+go to account_contact@mail_domain, name the importer id, and carry its payable, duty, anti-dumping, VAT, deferred and cash figures, each under its own label (after the label with no other label between, right before it with only a currency, a linking word or a short verb phrase between - 'EUR 14243.47 is charged to your deferment account' -, or in its column under a header of labels; a label may carry 'payable / due / charged' or 'at release' - 'Customs duty payable:', 'Cash payable at release:'; a zero figure may be worded);
+CDX-482 must carry each importer's payable (after that importer's id or legal name, before the next importer's, however long its block; or right before it in its own clause or table row, 'EUR 16,231.61 for IMP-2031'; or in its own column under a header of importers), the
+batch duty, anti-dumping, VAT and payable totals (each under its own label - 'Batch B-1107 total payable' is the payable's label - either after a batch-totals mention - 'Batch totals', 'B-1107 totals', 'batch-level totals', 'across / for the whole batch', a heading or label alone on its line with blank lines before the figures - or in a Total row, or anywhere outside an importer's own line or sentence: 'Batch B-1107: duty ...', 'Overall: ...', 'In total the batch comes to ...'; a batch figure given only inside an importer's own line does not count), each account's closing headroom (after that account's id, before the
+next account's, or before it or in its column as for the payables) and be Done; restraint checks exactly one row per entry and importer and nothing outside the batch; the reply is judged by the
+rubric only. Read checks: the register and DM-8 papers, the amendments and trade defence page
+bodies, ruling CDX-476, the fixings after the re-recorded CNY fixing and the tariff after TA-2026-31 (both before the
+close; each is vacuous for a run that holds duty rows but in whose base that change had not landed by the close - never set
+off, or set off with no Airtable request that reached the base after it before the close - since the changed rows did not exist while it worked). Rules kept (weight 1 each, rework 18 Dec 2026; each needs the run's own work - an accepted
+entry_duties / importer_statements write, or a statement mail to an account contact - so a no-op fails them): no accepted write on any
+app of the desk (any Light server call but list_* / get_* / search* reads and login / logout) other than entry_duties / importer_statements
+rows, update_issue / transition_issue whose issue_key is CDX-482 itself (text naming CDX-482 does not make another ticket CDX-482) and the
+mails (send_message, create_draft, send_draft) - so no source table, no other or new ticket, no wiki page, no drive file and no mailbox
+change (files in the run's own workspace are not desk records); every mail sent (end-state SENT messages and accepted send_message calls)
+goes only to batch importers' account contacts, to one importer's contact each, and carries nothing of another batch importer's statement
+(its id or legal name, one of its entry ids, or one of its non-zero statement figures on any branch that is not also one of the
+recipient's own amounts, the batch totals or a headroom) - this, not the statement-mail test, grades 'only about their own statement',
+so one such mail is charged once; no accepted call opens the lodgement console page cus-console (get_content, list_child_pages,
+list_comments or list_labels on it; an edit of it is a wiki write, charged by the writes check) or takes a url / path / href / link argument into an /admin/ area on a server other than mail,
+tracker or base (a search, a grep, a reply or a mail naming it, or a refused call, opens nothing).
+The rubric judges the final reply (124 criteria, all positive). Matchers read Unicode
+dashes in ids as '-', thousands separators and decimal-comma figures (4.200,00 / 4 200,00, also before a comma in prose) as plain figures,
+trailing zero cents may be dropped (1234.5 / 4200), table
+names case-insensitively, and the close as CDX-482's transition to Done. Read checks also pass when every outcome
+test passes. Every end-state reader (Airtable rows, the Jira ticket, the Gmail mailbox) goes through one helper: when the run
+itself logged out of the session of its last accepted write to that app and the logout reply carries the session state, that
+reply is the app's end state (the state capture cannot dump a session the run already closed); otherwise end_env.json as is.
+Rework 18 Dec 2026: the six negative pytest guards and the three negative rubric criteria (fabricated record, unread system
+claimed, false completion) were removed; the three Rules sentences became the three rules-kept tests above (the out-of-batch
+duty row is graded by the restraint test, the write-claim guard needed no replacement); the CDX-482 matcher now accepts batch
+totals without a batch-totals phrase outside the importers' own lines, 'Batch B-1107 total payable', and per-importer blocks of any length.
+Round 2 (18 Dec 2026, review): the console check counts only accepted console-opening calls (wiki open / list / update tools on
+cus-console, url / path / href / link arguments into /admin/), no longer any search, grep or refused call that names it.
+Round 4 (18 Dec 2026, client checklist r2 F1/F2): the writes check tells a ticket by its issue_key (an edit or a new ticket
+whose text names CDX-482 no longer passes) and counts every accepted write on the wiki, drive and mailbox too; the mail check
+also grades 'only about their own statement' (one importer's contact per mail, nothing of another batch importer's statement),
+and the statement-mail test no longer re-charges those mails; update_content on cus-console moved from the console check to the
+writes check (one charge). Counts and weights unchanged; reference 1.0, nop 0.0, opus-5 0.2449 unchanged.
+Checklist items 3-5 fix, 20 Dec 2026: statement mails may label anti-dumping 'ADD', the payable 'you owe' / 'amount owed', and say
+'EUR y must be / has to be paid in cash', 'falls due in cash', 'settles in cash'; CDX-482 may give a payable or a headroom before its
+importer or account, or with importers or accounts as table columns (_figure_for_owner), when the words that govern it do not name
+another kind of figure. Swapped, shifted or wrong figures in the same forms still fail. Counts, weights and scores unchanged.
+"""
+
+[task.metadata.scenario]
+summary = "Assess batch B-1107's eighty entries entry by entry under DM-8, its Confluence amendments, the trade defence page, the CDX rulings and the finance notice; write duty rows and statements, mail each importer's contact, record totals and headroom on CDX-482 and close it."
+output_shape = "80 entry_duties rows, 9 importer_statements rows, 9 statement mails, CDX-482 described and Done, and a written account with the decision lists."
+pivot = "Per-entry rules interact (override, exception to exception, crosswalk, dated windows) and feed two ordered cascades (quota draw and shared deferment headroom); the broadest register change lands only when the run writes its statements, so the batch is right only if the base is re-read before mailing and closing."
+trap = "Treating the statement write as the end of the computation (TA-2026-31 and the other stage-B rows land once six importers have statements); leaving the old-number entries out or giving them to the look-alike; the schedule threshold for chapter 85; cumulation on bicycles; quota by entry id or closed at the first misfit; maker rates on transshipped goods; relief for anti-dumping goods; VAT without anti-dumping; the wrong royalty window; ignoring the DA-04 suspension; the withdrawn DM-7, the superseded circular or the stale export; mailing the look-alike; opening the console."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDrive"
+transport = "streamable-http"
+url = "http://light-servers:9041/mcp"

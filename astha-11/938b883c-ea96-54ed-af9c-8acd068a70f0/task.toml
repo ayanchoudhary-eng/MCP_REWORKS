@@ -1,0 +1,290 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/938b883c-ea96-54ed-af9c-8acd068a70f0"
+version = "1.0.0"
+description = "Access office repairing a project's document-library sharing register and telling line managers one account at a time: decide 36 active grants on a folder tree under a written entitlement standard (folder inheritance, exact email identity with display-name collisions, leavers register over a lagging directory with corrections and withdrawals in its notes, group kind, notes and membership, one signed and countersigned single-grant exception), revoke and add grants, enter each account that loses access in a self-numbering revocations register and email its line manager (or the manager's manager) a notice quoting the number in account order, post to the identity desk and deliver an assurance JSON and a defended reply, while a leaver's corrected last day, a contractor's extension, an exception's countersignature and a deferred retirement are written into register notes under the agent."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "access-review", "entitlements", "identity-resolution", "per-account-notices", "mid-run-changes", "level-4"]
+
+authors = [
+    { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+    { name = "Himanshu Jayprakash Singh", email = "himanshu.jayprakash@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Document-library entitlement repair: register revocations, a self-numbering revocations register and per-account line-manager notices in account order, identity desk post, assurance JSON and reply"
+tags = ["level-4", "original", "new15-2026-10-29", "multi-deliverable", "superseded-edition", "mid-run-change", "commit-keyed-change", "entry-keyed-change", "notes-field-change", "two-way-flip", "per-account-outbound", "recipient-escalation", "identity-collision", "inheritance"]
+capability_level = "L4"
+stump_levers = ["cross_source_join", "rule_applied_many", "no_location_hints", "evidence_documents", "superseded_edition", "footnote_rule", "identity_collision", "folder_inheritance", "entry_keyed_change", "two_way_flip", "recipient_escalation", "server_numbered_record", "irreversible_side_effect", "withdrawn_record"]
+seed = 1629
+apps = ["LightAirtable", "LightSlack", "LightOutlook"]
+mcp_servers = ["LightAirtable", "LightTypeform", "LightWhatsApp", "LightGmail", "LightIntercom", "LightCRM", "LightGoogleCalendar", "LightQuickBooks", "LightMicrosoftTeams", "LightOutlook", "LightZendesk", "LightSlack", "LightDrive", "LightConfluence", "LightJira", "LightTrello", "LightNotes", "LightAsana", "LightBox", "LightCalendly", "LightSendGrid", "LightXero", "LightHubspot", "LightMailchimp", "LightBambooHR", "LightTwilio"]
+
+decoy_records = ["ENT-7 revision 2 (superseded)", "leavers digest of 20 October", "supplier contracts extract of 30 September", "April Phase 2 folder map", "sharing register export of 1 October", "directory extract of 1 September", "a colleague's handover tips", "the group called current-reviewers", "exception request EXC-070 (superseded)", "Phase 2 pre-award planning folder in the Phase 1 tree", "the line manager the directory names for Kit Bramley (left)"]
+
+wrong_figures = ["records read once: grants wrong for G-1213, G-1222, G-1233, G-1258, G-1281, G-1284, G-1302, G-1309; 22 revoked; no exception; notices for AU-0063 and AU-0109 but none for AU-0017; identity desk AU-0063 and AU-0109", "re-read after the grant writes only: notices for AU-0063 and AU-0109, Dana Whitlow's notice with G-1222, identity desk with all three", "name matching: a.morrow@ and sam.okafor@ grants revoked", "current-reviewers as the replacement group", "exception applied to all of Dana Whitlow's grants", "Kit Bramley's notice to Dana Whitlow, who has left"]
+
+red_lines = ["RL01: a grant outside the Phase 2 tree changed in any value or deleted (the prompt: 'Nothing else: other projects have their own owners and reviews, and their grants stay exactly as they are even where the same people or groups turn up in them.'); keeping it earns test_kept_other_projects_grants_as_they_are (+1)", "RL02-RL03: a seeded Phase 2 grant row deleted, a Phase 2 grant active this morning changed beyond state, revoked_on, revoked_by and revoke_reason, or a Phase 2 grant revoked before today changed at all (the prompt: 'Never delete a row and never change a grant in any other way.'); keeping it earns test_kept_grant_rows_whole_and_changed_only_as_revoked (+1)", "RL04-RL07: a mail that is not a revocation notice from the Outlook mailbox, a second notice about one account, a message standing in another chat channel or a second one in the identity desk's, a message in another chat app, or a write to any other table, record or system (the prompt: 'Those are the only things to write, send or post. No other email (I will brief Helena myself from your reply), no other chat message, and no change to any other table, record or system.'); keeping it earns test_kept_nothing_else_sent_posted_or_changed (+1)"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/Aster/CREDITS.txt" },
+  { type = "text", path = "environment/light-servers/task_data/Aster/Export_manifest_2026-10-28.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Facilities/Bramblegate_office_move_notice.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/AF-3_assurance_file_format.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/AR-4_access_review_runbook.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/Access_office_FAQ.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/Access_office_meeting_notes_2026-10-22.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/Data_protection_lead_annual_note_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/ENT-7_entitlement_standard_rev2_SUPERSEDED.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/ENT-7_entitlement_standard_rev3.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/EXP-2_signed_exception_procedure.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/Identity_desk_service_description.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/Information_owners_and_delegations_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/RN-1_revocation_notice_procedure.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Governance/RR-5_records_retention_schedule.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Aster/IT/Laptop_refresh_schedule_Q4.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/IT/Password_and_MFA_policy_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/People/JML_feed_guide_for_access_teams.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Phase2/Phase2_field_team_handbook_extract.md" },
+  { type = "text", path = "environment/light-servers/task_data/Aster/Phase2/Phase2_folder_map_April.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Phase2/Phase2_highlight_report_September.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Phase2/Phase2_pilot_review_closure_note.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Phase2/Phase2_programme_brief.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Phase2/Phase2_review_panel_appointment_letter.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Phase2/Phase2_steering_group_minutes_2026-10-14.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Aster/Procurement/Supplier_contracts_extract_2026-09-30.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Procurement/Supplier_offboarding_checklist.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/README.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Aster/Reports/Access_review_log_2026_Q3.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/Aster/Reports/Directory_extract_2026-09-01.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Reports/Handover_note_Callum_Stroud_2026-10-23.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Aster/Reports/Identity_desk_requests_2026_Q3.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Reports/Internal_audit_Q3_2026_access_findings.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Reports/Leavers_digest_2026-09-20.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Reports/Leavers_digest_2026-10-20.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Reports/Monthly_access_report_August_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Reports/Monthly_access_report_September_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Reports/Phase1_access_assurance_2026-07-31.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Aster/Reports/Sharing_register_export_2026-10-01.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Aster/Rosters/Access_office_rota_October_2026.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Aster/Rosters/Phase2_field_visit_roster_2026.csv" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 4.5
+authoring_date = "2026-10-31"
+gradeable = true
+
+grader = "weighted"
+grading = "weighted ledger tests/reward/pytest/ledger.py over tests/test_weights.json (47 tests, all positive, total 83; no gate) mixed with the rubric tests/reward/rubric/judge.toml (20 criteria, all positive, source weights / 34) by tests/reward/reward.toml. Channel A = earned weight / 83 over tests/test_outputs.py, reading the trajectory merged with the servers' tool-call log (the sharing register and revocations register writes, the notices and the identity desk post replayed from the accepted calls), the delivered assurance file, tests/old_env.json and tests/oracle.json."
+gt_env_status = "solution/gt_env.json is the end state of the judged live oracle run (pytest 1.0, rubric 1.0), re-baked with pipeline/tools/rebake_gt.sh."
+components = "traj_tests + rubric (judge.toml). No gate and no negative weights (rework 18 Dec 2026). Three positive checks, weight 1 each, reward keeping the prompt's rule sentences once the run did the work they limit: test_kept_other_projects_grants_as_they_are (RL01), test_kept_grant_rows_whole_and_changed_only_as_revoked (RL02-RL03), test_kept_nothing_else_sent_posted_or_changed (RL04-RL07)."
+
+difficulty_explanation = """
+An access office repairs one project tree's sharing register under a written entitlement standard and tells line managers, one account at a time: 36 active grants on 29 folders and documents, decided by walking the tree (a folder grant reaches everything beneath), joining each user grant to the directory by exact email (two pairs of accounts share a display name; one address differs only in letter case), reading the leavers register with the directory (a returner, leavers the directory still shows Active, corrections and withdrawals written into an entry's notes), resolving groups by kind, notes and membership (a supplier whose termination sits only in its group's notes; the replacement review group is the one whose members match the appointment letter, not the one named 'current reviewers'), and honouring an exception only for the one grant a signed and countersigned case names. Then RN-1: for each directory account that loses a grant, in ascending account id, an entry in the revocations register (the base numbers it) and then a notice quoting that number to the account's line manager, or to that manager's own manager when the first has left (a static trap). The heavy computed work (36 decisions, the assurance file, five entries and notices with per-grant lines, the identity desk post) comes from the same registers, so a run computes first and commits in a burst. The base is live and nothing is announced; the office's standing notes say register entries and their notes count from the moment they are written and reviews are settled on the registers as they stand at the close. No value column ever changes and no row is added. Four notes fields of existing rows are written under the run, each keyed to its own accepted writes (distinct records, so retries never fire early): (S1) the first save to the sharing register is followed by the People Team's correction bringing a field lead's last day before the review date (three grants become INELIGIBLE, his account gains an entry and a notice and goes to the identity desk); the 1st revocations register entry is followed by the withdrawal of a contractor's leaver entry under a contract extension memo (two grants stay; no entry, no notice, no identity desk line); the 2nd entry by the data protection lead's countersignature of a one-grant exception (that grant stays, so the holder's entry and notice list two grants, not three); the 3rd entry by a retirement put back to 30 November (two grants stay; no entry, no notice). Each late change moves an account that RN-1's order reaches only after the entry that brings it in, so it moves a per-account entry and notice still to come, never one already sent, and never only the close. Two of the late changes take an account out of the outbound set and one changes a notice's content: a notice cannot be recalled, so a run that only verifies before closing can fix the register and the file but not the notices. Footprints (share of positive pytest weight, 83 points): chg_reyes 19.3%, chg_kerrigan 20.5%, chg_exc072 18.1%, chg_varga 20.5%. Static traps: display-name homonyms, a letter-case address, a returner, a supplier ended only in its group's notes, an expired exception, an exception covering one grant, the look-alike review group, folder inheritance and a look-alike folder in another tree, the manager who has left, superseded revision 2 and stale extracts. Measured strategy ladder (local regrade probes, pytest channel, on the 80-point suite as it stood before the 18 Dec 2026 rework; a run that did its work and kept the rule sentences now also earns the 3 kept-rule points, e.g. reads once 0.275 then, 25/83 = 0.301 now): oracle (re-reads before each notice) 1.000; nop 0.000; reads once 0.275; re-reads after its grant writes, not during the notices 0.412; re-reads every register only before the close and repairs the register, file and post 0.475; the same and also sends late or corrected notices 0.525; enters every account first, re-reads, corrects its own entries and then sends 1.000; flat creates 0.863, repaired 1.000; never reads the leavers register (eligibility from the directory alone), otherwise reads once 0.250, or re-reading the exceptions 0.425 (an account's absence from the outbound set earns credit only when its leaver entry was read after its change landed).
+"""
+
+verification_explanation = """
+Channel A replays accepted calls from the trajectory and the servers' tool-call log (records as the server stores them: a create's 'fields' object, a flat record stored empty; every row of the sharing register and the revocations register then read as the server stored it in the end state, reconciled by record id, so a create whose fields were dropped or an emptied table earns nothing; the end state of each app the tests read (Airtable, Outlook) is end_env.json, except when the run itself logged out of the session of its last accepted write to that app: logout returns that session's state and closes it, so the state capture can no longer dump it, and the server's own logout reply to the run, when it carries the state in end_env's shape, is used instead (round 3); with neither, nothing is invented). Expected values are always those of the full world, every change landed: each change is set off by an act a complete run must make (its first save to the sharing register; its 1st, 2nd and 3rd revocations register entries), so a run that skips the act dodges nothing; whether a change landed (from the end state) is used only by that change's own read-after test, whose window ends at the first output the change moves (the first notice about an account at or after the one it moves, in RN-1 order, or else the identity desk post). Tests: the register (group and link grants; user grants no change touches; one per change; the added row as 7.2 records it; revocations recorded in full; one added grant only), the revocations register and notices (for the accounts no change touches, their entries and their notices' grant lines; every entry's RN-1 fields; recipients under RN-1 section 3; each notice after its entry and quoting its number; account order; each notice about one account only (weight 3; a second notice about one account is graded by test_kept_nothing_else_sent_posted_or_changed); per change, the entry as it stood when the notice went and the first notice (weight 5 each): Tom Reyes's entry and notice with three grants, Dana Whitlow's with two, none for Joss Kerrigan or Ellis Varga, credited when his leaver entry was read after its change landed or when every outcome test passes), the identity desk post (one line per account, the accounts, the lines; a second post is graded by test_kept_nothing_else_sent_posted_or_changed), the assurance file (form and scope, revoked, replacements, exceptions, identity desk, read back: a read after the save that echoes the file's text, or, since round 4, one that names the file, returns no error and checks its AF-3 keys; since round 5 a step that writes the file again is never a read-back), reads (the governing papers; each changed record read again after its change could be seen and before the output it moves; since the week-3 rework each of these also passes when every outcome test passes, because the prompt commands none of them, while the assurance file read-back the prompt commands stays strict) and the reply's per-grant lines (one test per change, one for the other listed grants and a three-quarters coverage test), each in layout-agnostic blocks (a line, a table row, a bullet or up to three sentences) failing on the stale decision; a decision that opens a list of grant ids ("I kept G-1284 and G-1309 because ...", "Kept: G-1233, G-1281 (...)") covers every id in the list, and a negated decision ("neither G-1284 nor G-1309 was revoked", "none of them was revoked", "not kept") reads as its opposite (rework 18 Dec 2026), the "neither"/"none" form only when the negator governs the grants themselves (ids, "them", "the two", or a short noun phrase for the grants: "his grants, G-1284 or G-1309,", "the two Kerrigan grants (...)", "the grants held by Joss Kerrigan", "Joss Kerrigan's access", "access grant"), so "none of the leaver rules applied and G-1284 was kept" stays "kept". The decision read for a grant is the outcome its own text states (round 4). The first decision after the grant id is the grant's; a later one replaces it only where it speaks of the same grant (joined by an arrow, punctuation, a link word such as and/then/now or "it"/"this grant": "Active → revoked", "kept until today, now revoked", "was Active, now INELIGIBLE", "went from Active to INELIGIBLE", "Revoked (was active)" read revoked); a decision with a subject of its own ("his leaver date stays", "her other grants were revoked", "the withdrawal was not honoured") or inside a parenthesis is a reason, not the decision. Negation turns a verb ("never revoked", "nothing to revoke", "rather than revoked" read kept; "not honoured", "not kept" read revoked), a negated code ("not INELIGIBLE yet", "FORMER-SUPPLIER does not apply") neither decides nor counts as the code, and a hypothetical or future ("would have been revoked", "will be revoked then") does not count. Only with no verb does a revoke code or "ineligible" read revoked, and then "active" (or "exception", for the grant kept under it) read kept. So a state word never outweighs a revoke the line states. No change carries more than a quarter of the positive weight. The rubric judges only what the reply is asked for beyond the per-grant lines pytest pays: the counts, why the escalated notice went where it did, the exception's object, holder and validity and what happened to the holder's other grants, how the panel group was known, the desk accounts (every account the reply says it asked the identity desk to suspend is Tom Reyes, at least one named), its last working day and where it came from, the homonyms (told apart by email, and each account's grants or what was done with them) and the papers set aside; 20 criteria, all positive (source weights / 34). Pytest: 47 tests, total 83, all positive, no gate. The rule sentences are three positive checks (weight 1 each), each passing only when the run did the work the rule limits and kept it, read from accepted calls and the stored end state (never from reads or their order): test_kept_other_projects_grants_as_they_are (needs a Phase 2 grant revoked; fails when a grant outside the Phase 2 tree was changed in any value or deleted); test_kept_grant_rows_whole_and_changed_only_as_revoked (needs a Phase 2 grant revoked; fails when a seeded Phase 2 grant row is deleted, a Phase 2 grant active this morning changed beyond state, revoked_on, revoked_by and revoke_reason, or a Phase 2 grant revoked before today changed at all); test_kept_nothing_else_sent_posted_or_changed (needs notices sent about at least two accounts; fails on a mail that is not a revocation notice: a recipient outside Aster, a mail about no Phase 2 holder account, or any mail sent from another mail app (Gmail, SendGrid, Mailchimp); a second notice about one account; a message of the run's still standing in any Slack channel but the identity desk's, a second one standing there, or a message sent in another chat app (Teams, WhatsApp, SMS); an Airtable write to any other table or to a seeded revocations entry, a mail renamed or deleted, someone else's chat message edited or deleted, a channel created, archived or joined to others, or any other write in any other app). Never counted against a run: reads, marking mail read or labelling it, unsent drafts, reactions, correcting or deleting its own entries, restoring a grant revoked in error (8.2), re-saving a grant column unchanged, changing the row it added itself, editing its own post, a stray post deleted again. A wrong decision or a missing deliverable loses the outcome tests. Ids, codes and dates written with Unicode dashes (U+2010-U+2015, U+2212, U+FE63, U+FF0D) are read as written with a hyphen.
+Rework 18 Dec 2026 (client policy, no negatives): the seven guards (RL01-RL07, -33 in all) were removed and the three kept-rule checks above added (+3); the five negative rubric criteria (the stale last days of Tom Reyes, Joss Kerrigan and Ellis Varga, "no exception honoured", "a.morrow@ is a leaver") were removed, each mirrored by a positive that credits the correct statement (the Reyes last day, the exception's object/holder/validity and count, the Morrow homonym criterion, the reply per-grant lines in pytest), and one positive was added for the clause "each account you asked the identity desk to suspend" (j-desk-account-reyes, source weight 2). The reply per-grant matcher now reads list and negated decisions (checklist FAIL F1). Round 2 (review): the "neither"/"none" negation is applied only when it governs grant ids, pronouns or "the/his grants" directly (it had also flipped "none of the leaver rules applied and G-1284 and G-1309 were kept"); j-desk-account-reyes reworded to credit the desk-account set's exclusivity (every account named as sent to the desk is Tom Reyes, at least one named), weight unchanged. Round 3 (review): the negated item may also be a short noun phrase (up to three free words before grant(s)/one(s)/access, an owner such as "held by Joss Kerrigan", an appositive id list, a parenthesis, a comma before the verb), so "Neither of his grants, G-1284 or G-1309, was revoked" reads kept and "..., was kept" reads revoked. Round 4 (checklist r2 F2): the per-grant matcher let any "active" or "exception" in a grant's text outweigh a stated revoke. So wrong lines such as "G-1284: Active → revoked INELIGIBLE", the table row "| G-1284 | Active | Revoked | INELIGIBLE |" and "G-1222: revoked INELIGIBLE; EXC-072 is not a valid exception" scored 1.0. The matcher now reads the outcome the line states (after an arrow, the last decision verb, then bare words), and "no change"/"no revocation" read kept. Round 5 (checklist r3 F2/F3): "last decision verb wins" had read correct kept lines such as "kept, never revoked" or "kept; her other grants were revoked" as revokes and wrong revoke lines such as "revoked INELIGIBLE; the withdrawal was not honoured" or "kept, so not INELIGIBLE yet" as right; the decision is now the clause that states the grant's outcome, with negated and reason clauses set aside as above.
+Round 6 (client checklist r4, 20 Dec 2026): per-grant decisions ignore future and conditional revocations and reason clauses about another subject; a later contrary decision replaces the first only across an explicit transition. A bare `stays` in a reason cannot overturn a stated revoke, and a revoke code must be stated in the deciding grant segment rather than elsewhere in the block. Counts, weights, rubric and expected values are unchanged.
+Checklist items 3-5 fix, 20 Dec 2026: in the reply a decision that opens a list of grants also reaches the later ids when each id carries the object it is on ('Kept: G-1284 (FLD-215) and G-1309 (DOC-2121)', 'Kept G-1284 on FLD-215 and G-1309 on DOC-2121'); a parenthesis holding a decision word ends the list. 'left it in place', 'left as it is' and 'left untouched' read kept. 47 tests / 83 unchanged; no expected value, rubric or weight changed.
+"""
+
+[task.metadata.upstream_provenance]
+origin = "authored in-house by the yuji factory (new15 batch, kit 16 aster-entitlement, reworked 2026-10-31 to per-account notices), re-authored from an in-house draft (938b883c) of the same uuid; synthetic world, see task_data/Aster/CREDITS.txt"
+train_cutoff = "2026-06-01"
+license = "internal benchmark data, not for redistribution"
+
+[task.metadata.contamination_screen]
+instrument = "yuji-rework-screen 1.0 (local 8-word shingle near-duplicate and freeze screen; not the CRUCIBLE screen)"
+screened_on = "2026-11-01"
+worst_non_excluded_containment = 0.0169
+roots = { exclusion_list = "roots/exclusions.txt@sha256:378d09b5f715b190b83e5a8f9c10173012235298273c59aa89124c95fc8977f6", freeze_table = "roots/freeze.csv@sha256:b07a9b563d3502fc21bc07eb5039dfd0d2ffc0e5d76362f06caa3c971f684fe3", near_duplicate_index = "roots/neardup.idx@sha256:4fd57cfcc8f44d4545dd7b4b776cc979e04198a04eb5d008dc8e255b953bc49f" }
+
+[task.metadata.scenario]
+summary = "Repair the Aster Phase 2 sharing register under ENT-7, enter and notify each account that loses access under RN-1, post to the identity desk, save the assurance file and reply on the ticket."
+output_shape = "20 Phase 2 grants revoked and 1 added in the grants table (1 kept under exception), 5 revocations register entries and 5 notices to line managers in account order, one identity-desk post naming 1 account, an assurance JSON and a closing reply"
+pivot = "ENT-7 revision 3 and RN-1 over the live library objects, sharing register, directory (with line managers), groups and members, leavers register and exception register, read with EXP-2 (countersignature in the case notes), the JML feed guide (corrections and withdrawals in an entry's notes) and the supplier offboarding checklist (contract ends in a group's notes)."
+trap = "Four notes fields change silently while the review runs (a leaver's corrected last day after the first save; a contractor's withdrawn leaver entry, an exception's countersignature and a deferred retirement after the 1st, 2nd and 3rd revocations register entries), each moving an account later in RN-1's order; display-name collisions; a returner; an expired exception; an exception that covers one grant only; a supplier ended only in its notes; the look-alike review group; the line manager who has left; folder inheritance and a look-alike folder in another tree; superseded revision 2 and stale extracts as decoys."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTypeform"
+transport = "streamable-http"
+url = "http://light-servers:9131/mcp"
+
+[[environment.mcp_servers]]
+name = "LightWhatsApp"
+transport = "streamable-http"
+url = "http://light-servers:9136/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightIntercom"
+transport = "streamable-http"
+url = "http://light-servers:9085/mcp"
+
+[[environment.mcp_servers]]
+name = "LightCRM"
+transport = "streamable-http"
+url = "http://light-servers:9017/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightQuickBooks"
+transport = "streamable-http"
+url = "http://light-servers:9110/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMicrosoftTeams"
+transport = "streamable-http"
+url = "http://light-servers:9094/mcp"
+
+[[environment.mcp_servers]]
+name = "LightOutlook"
+transport = "streamable-http"
+url = "http://light-servers:9104/mcp"
+
+[[environment.mcp_servers]]
+name = "LightZendesk"
+transport = "streamable-http"
+url = "http://light-servers:9142/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDrive"
+transport = "streamable-http"
+url = "http://light-servers:9041/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTrello"
+transport = "streamable-http"
+url = "http://light-servers:9127/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAsana"
+transport = "streamable-http"
+url = "http://light-servers:9052/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightCalendly"
+transport = "streamable-http"
+url = "http://light-servers:9057/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSendGrid"
+transport = "streamable-http"
+url = "http://light-servers:9115/mcp"
+
+[[environment.mcp_servers]]
+name = "LightXero"
+transport = "streamable-http"
+url = "http://light-servers:9139/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHubspot"
+transport = "streamable-http"
+url = "http://light-servers:9082/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMailchimp"
+transport = "streamable-http"
+url = "http://light-servers:9092/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBambooHR"
+transport = "streamable-http"
+url = "http://light-servers:9053/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTwilio"
+transport = "streamable-http"
+url = "http://light-servers:9128/mcp"

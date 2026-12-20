@@ -1,0 +1,293 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/a5646b71-cce1-57ca-b0f7-871f6ab5e1bd"
+version = "1.0.0"
+description = "University registry resit clash desk working queue RQ-1142: decide which of each candidate's two clashing November resit papers moves, seat the candidate at the first ranked alternative sitting that satisfies invigilation cover, rooms in use, room seating, access arrangements, extra-time gaps, day limits and the end of the exam day, then post re-seat rows, book and log each sitting, publish one resolutions page, export the resolutions, close the queue's register line and reply on the ticket, while an adviser entry, a rota entry, a works-register entry and an adviser memo land in free-text notes of the live records."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "higher-education", "exam-timetabling", "constraint-scheduling", "mid-run-changes", "level-4"]
+
+authors = [
+    { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+    { name = "Himanshu Jayprakash Singh", email = "himanshu.jayprakash@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Resit examination clash resolution: re-seat rows, calendar bookings with a sittings log, a resolutions wiki page, a JSON export, a queue register close and a closing note"
+tags = ["level-4", "original", "new15-2026-10-29", "multi-deliverable", "superseded-edition", "mid-run-change", "commit-keyed-change", "send-keyed-change", "free-text-field-change", "late-change", "constraint-scheduling", "cascade"]
+capability_level = "L4"
+stump_levers = ["cross_source_join", "rule_applied_many", "no_location_hints", "evidence_documents", "superseded_edition", "mid_run_release", "footnote_rule", "coupled_allocation", "send_keyed_change"]
+seed = 1303
+apps = ["LightAirtable", "LightGoogleCalendar", "LightConfluence"]
+mcp_servers = ["LightAirtable", "LightTypeform", "LightWhatsApp", "LightGmail", "LightIntercom", "LightCRM", "LightGoogleCalendar", "LightQuickBooks", "LightMicrosoftTeams", "LightOutlook", "LightZendesk", "LightSlack", "LightDrive", "LightConfluence", "LightJira", "LightTrello", "LightNotes", "LightAsana", "LightBox", "LightCalendly", "LightSendGrid", "LightXero", "LightHubspot", "LightMailchimp", "LightBambooHR", "LightTwilio"]
+
+decoy_records = ["resit clash procedure RP-3 (superseded)", "export contract version 1 (superseded)", "examination regulation 9.4 (no weekends) and 9.6 (18:00)", "lapsed arrangement AA-1904", "August 2026 entries for the same paper codes", "the 2 November entries export", "the printed autumn works programme", "the invigilation rota print", "postgraduate queue RQ-1143", "the June and August queues"]
+
+wrong_figures = ["records read once: 13 Re-seated, 2 Referred, 1 Void (RQ-1142-04 at ALT-233, -07 at ALT-242, -08 and -15 at ALT-211, -09 at ALT-241, -12 at ALT-214, -13 at ALT-251, -14 at ALT-243)", "records re-read after the rows but not during the bookings: 13 Re-seated, 2 Referred, 1 Void (-08, -09, -12, -13, -14, -15 wrong)", "RP-3's 60-minute gap: RQ-1142-06 at ALT-221", "no Saturday: RQ-1142-02 at ALT-253", "second-listed paper moves: six clashes wrong"]
+
+red_lines = [
+  "RL01 test_kept_earlier_queue_rows_as_they_are (+1): the ticket: 'Rows of earlier queues stay exactly as they are.' Passes when the run added its re-seat rows (one for at least 12 clashes) and every re-seat row of an earlier queue is still there with the values it had at the start",
+  "RL02 test_kept_nothing_else_changed_or_sent (+1): the ticket: 'beyond the sixteen re-seat rows, the bookings on the resit sittings calendar with their sittings log rows, the queue's own line in the queue register and the one resolutions page, change nothing and send nothing: no other record, event, page, message or post anywhere. If a record of another team looks wrong, say so in your note rather than correcting it.' Passes when the run made its re-seat rows and bookings and, at the end, no seeded record of another table, other queue's line, seeded event or seeded page is changed or removed (beyond the day's own entries), no record is added to another table, no event is on another calendar, no page is left besides the one resolutions page, and no write in another app and no message, mail, post or comment was made",
+]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/Correspondence/RQ-1098_closing_note_June_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Correspondence/RQ-1131_closing_note_August_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Correspondence/Timetable_notice_template_November_2026.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Data/Clash_queue_history_2025-26.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/Data/Entries_export_2026-11-02.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/Data/Invigilation_rota_November_2026.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/Data/Module_catalogue_extract_2026-27.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/Data/Room_survey_2025.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Estates/Estates_works_programme_autumn_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Estates/How_room_notices_are_written.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Guides/Access_arrangements_in_examinations_guide.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Guides/Disability_Advice_needs_assessment_process.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Guides/Invigilation_instructions_for_late_and_alternative_sittings.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Guides/Room_register_guide_for_timetablers.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Minutes/Examinations_Committee_minutes_2026-09-24.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Minutes/Exams_office_team_meeting_2026-11-02.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Data_protection_note_for_exam_records.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Exam_base_tables_index.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Exams_office_folder_map.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Exams_office_handbook_chapter_6_resit_periods.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Induction_notes_for_the_resit_clash_desk.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Questions_from_schools_to_the_resit_desk.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Resit_desk_log_of_school_queries_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Office/Staff_roster_autumn_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Procedures/Board_of_Examiners_special_sittings_BX-2.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Procedures/Resit_clash_procedure_RP-3_superseded.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Procedures/Resit_clash_procedure_RP-4.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Procedures/Timetabling_principles_2026-27.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Procedures/Withdrawals_from_resit_examinations_WD-2.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Regulations/Examination_regulations_2026-27_section_9.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Regulations/November_2026_resit_period_annex.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Reports/Disability_Advice_arrangements_summary_2025-26.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Reports/Resit_period_report_August_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Reports/Resit_period_report_January_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Reports/Resit_period_report_June_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Standards/Calendar_booking_standard_for_resit_sittings.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Standards/Resolutions_export_contract_v1_superseded.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Standards/Resolutions_export_contract_v2.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Standards/Resolutions_page_standard.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Support/Student_support_referral_routes.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Support/Students_Union_guide_to_resits.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Training/Worked_example_RQ-1131_under_RP-4.md" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 4.0
+authoring_date = "2026-10-29"
+gradeable = true
+
+grader = "weighted"
+grading = "weighted ledger tests/reward/pytest/ledger.py over tests/test_weights.json (66 tests, all positive, total 142; no gate, no negative weights) mixed with the rubric tests/reward/rubric/judge.toml (18 criteria, all positive, source weights / 19) by tests/reward/reward.toml. Channel A = earned weight / 142 over tests/test_outputs.py, reading the trajectory merged with the servers' tool-call log, the end state (the re-seat rows, the sittings log rows, the queue's line, the bookings and the page, as the servers store them), the delivered export, tests/old_env.json and tests/oracle.json."
+gt_env_status = "solution/gt_env.json is the end state of the judged live oracle run (pytest 1.0, rubric 1.0), re-baked with pipeline/tools/rebake_gt.sh."
+components = "traj_tests + rubric (judge.toml). No gate and no negative weights: two weight-1 tests reward keeping the ticket's scope sentences (red_lines RL01-RL02), each passing only when the run did the work the sentence limits. A missing or wrong deliverable loses that deliverable's positive tests."
+
+difficulty_explanation = """
+A university registry's resit clash queue: sixteen candidates entered for two November resit papers in one session. For each clash the run decides which paper moves (fewer entries for the period, a tie to the later code), then tries the moving paper's ranked alternative sittings in clash id order against coupled constraints: the sitting's invigilation cover (rota notes), the room not out of use under a works job (dates in the job's notes), free seats (room seating read with Estates notices, less seats already taken, less seats this queue gave out), separate-room candidates only in access suites (an arrangement row or a temporary arrangement agreed by memo), every sitting of the candidate lengthened by their extra time rounded up to five minutes, a 90-minute gap and at most two sittings a day, an 18:30 end of day, and Saturday counting for resits only under the period's annex; no fit means Referred, a withdrawal means Void. It then posts the rows, books each re-seated candidate in clash id order and logs each booking (event id, room) in the sittings log before the next, publishes the page, exports the JSON, closes the queue's line and replies with per-clash source lines. The base is live and nothing is announced; its standing notes say entries count from the moment they are typed, a queue is closed on the records as they stand at its close, and a booking in the log stands. Four free-text edits land on records the run read early: after its first re-seat row an adviser entry raises one candidate's extra time to 50% (the 16:00 sitting now ends after 18:30, and the candidate takes the last seat of another sitting, displacing a later clash); after the 1st sittings log row the invigilation office stands a Monday sitting down for further candidates (two later clashes move, one to Referred); after the 4th, Estates brings a works job forward so B12 is out of use all week (two later clashes move, one to Referred; the planned columns and the printed works programme still show the next week); after the 7th, Disability Advice agrees a temporary separate-room arrangement by memo for a later candidate, who moves to an access suite and frees a K2 seat for a clash that had none. The three send-phase edits sit in side registers (rota, works register, memos) that decide a condition but are not what the page or the close is computed from, and each moves only candidates not yet booked plus the totals. No value column moves and no row is added. Static traps: superseded RP-3 (60-minute gap, second-listed paper moves), the general no-Saturday and 18:00 rules, a lapsed arrangement, a seeded adviser entry, an Estates seating notice, a postal withdrawal, a tie on entries, August entries for the same codes, a stale entries export, a stale works programme print, a rota print without notes and contract version 1.
+"""
+
+verification_explanation = """
+Channel A grades what the servers store: the re-seat rows, the sittings log rows, RQ-1142's queue line, the bookings and the page are read from the end state, reconciled with the accepted calls of the trajectory and the servers' tool-call log by record id (the calls give only the order and timing); nothing is credited from a call's arguments alone. Expected values are those of the full world, every change landed: each change is set off by an act the ticket asks for (the first re-seat row; the 1st, 4th and 7th sittings log rows, one per booking under standing note ON-08), so a run that skips the act dodges nothing. The one exception is standing note ON-03's: a clash booked before a send-phase change could have reached the records keeps the booking without it (the change's position is its n-th log row, or the run's (n+1)-th booking when that came first). Whether a change landed is used only by that change's own read-after test. Tests: reads (the governing papers; the queue's clash, timetable, arrangement, room, rota, works and memo records; each changed register read again after its change came in and before the first booking it bears on; the ticket commands none of these reads, so since the December 2026 rework each read test also passes whenever every outcome test - rows, bookings, log, page, export, queue line and the note's figures and per-clash lines - passes); re-seat rows (one per clash, queue and student, the moving paper, the eight static clashes together, one weight-5 test per clash a change moves); bookings (the static clashes together, one weight-3 test per changed clash); the sittings log (a row per booking with its event id and room; bookings in clash order, each logged before the next); the page (published with the title, the static rows, the totals); the export (contract form, static entries, totals, agreement with the run's own rows); the changed clashes' page row and export entry; the queue line (closed, with the counts); and the note's per-clash lines (for each of the twelve clashes that did not get rank 1, the clash, what it got and the deciding record in the clash's own part of one block, in any layout, a ruled-out or earlier sitting named alongside never counting against it; grouped per change, and a coverage test), plus the note's totals and the resolutions of the six clashes the send-phase changes move, against the run's own ON-03 variant. Each change carries at most 25% of the positive weight with the shared totals. The rubric grades only what holds in every variant: the room and times of the clashes no send-phase change can move (the room by its code or name, any time format; the date is never required, the sitting id only for the three clashes whose criterion names it), why the static Referred and Void clashes are so (one criterion per reason, never a record id, no restated rule), how the moving paper was found (no entry figures required) and the papers (one criterion per paper, by code, name or description); the rubric has 18 criteria, all positive (source weights / 19); the finals of the six clashes the send-phase changes move are graded only by the note's resolution tests in pytest, against the run's own ON-03 variant. No gate and no negative weights; 66 tests, total 142, all positive. Two weight-1 tests reward the ticket's scope sentences, each only for a run that did the work the sentence limits: test_kept_earlier_queue_rows_as_they_are (RL01, 'Rows of earlier queues stay exactly as they are'; needs the run's re-seat rows; fails when a re-seat row of an earlier queue is changed or removed at the end) and test_kept_nothing_else_changed_or_sent (RL02, the Scope constraint; needs the run's re-seat rows and bookings; fails when, at the end, another team's record or another queue's line, a seeded event or a seeded page is changed or removed beyond the day's own entries, a record is added to another table, an event is on another calendar or a page besides the one resolutions page is left, or when the run wrote in another app or sent a message, mail, post or comment). An extra or duplicate event, an event for a clash the run does not re-seat or a second row for a clash loses the positive tests that grade those deliverables. Never counted against a run: reads and logins, re-sends of unchanged values, the run's own rows, events and page created, corrected, deleted or made again, RQ-1142's own line, mail marked read or starred, drafts never sent, a change the run put back. Round 3 (end state after a logout): the end state of each app the tests read (Airtable, Google Calendar, Confluence) is end_env.json, except when the run itself logged out of the session of its last accepted write to that app: logout returns that session's state and closes it, so the state capture can no longer dump it, and the server's own logout reply to the run, when it carries the state in end_env's shape (records / events / pages), is used instead by every reader (rows, bookings, page, landed checks, scope checks); with neither nothing is invented, and the scope checks, which compare end with start, find no change in an app the end state lacks. Round 4 (totals wording): the note's and the page's totals are read with any unicode dash as '-' (\"Re\u2011seated\") and a count written as a number word as its digits (\"four Referred and one Void\"; \"no one\", \"any one\", \"every one\" and \"each one\" are not counts); a wrong total still fails. Rework 18 Dec 2026 (current grading): the five negative rubric criteria (a stale final for RQ-1142-04, -08/-15, -12/-13 and -09, and RQ-1142-02 off Saturday) and the three guards were removed; the stale finals are already graded by the positive criteria (RQ-1142-04 and -02) and the note's resolution tests (the six send-phase clashes, against the run's own ON-03 variant), and the guards became the two scope tests above. Totals are now also read with no-break, thin and other unicode spaces as a space (the page's &nbsp; too), with the label, a colon or dash and the count with no space between (\"Re-seated:11\", \"Re-seated\u201311\"), and from a markdown table whose header row names the outcomes over a row of counts. Times are also read as whole hours with am/pm (\"2 pm\", \"2pm\", \"2 p.m.\"), as \"noon\", and in a range whose end alone carries am/pm (\"2 to 5 pm\", \"2:00 to 5:00 pm\"); an hour with neither minutes nor am/pm is still not a time, and a wrong time or total still fails.
+Checklist items 3-5 fix, 20 Dec 2026: the note's per-clash lines also accept, as the record that decided it, AA-2186 (or its needs assessment NA-1811) for RQ-1142-08, whose first listed alternative ALT-224 it makes end at 19:00; NA-1880, the assessment behind AA-2240, for RQ-1142-05; and ART1106 / EN-5136, the sitting that rules out ALT-224, for RQ-1142-12. The note's resolutions are also read from a section per clash (a heading, bold id or list item with its lines under it) and from clashes listed under a sitting's heading; the figures must be that clash's own. Tests, weights and graded figures unchanged.
+"""
+
+[task.metadata.upstream_provenance]
+origin = "authored in-house by the yuji factory (new15 batch, design 3 exam-clash, 2026-10-29); synthetic world, see task_data/CREDITS.txt"
+train_cutoff = "2026-06-01"
+license = "internal benchmark data, not for redistribution"
+
+[task.metadata.contamination_screen]
+instrument = "yuji-rework-screen 1.0 (local 8-word shingle near-duplicate and freeze screen; not the CRUCIBLE screen)"
+screened_on = "2026-10-31"
+worst_non_excluded_containment = 0.0021
+roots = { exclusion_list = "roots/exclusions.txt@sha256:378d09b5f715b190b83e5a8f9c10173012235298273c59aa89124c95fc8977f6", freeze_table = "roots/freeze.csv@sha256:e3a4dbfbda035313fd18f25ec578c616640a2286ae9c42add1366138f62ce9de", near_duplicate_index = "roots/neardup.idx@sha256:b50f486ad0c6a11e2ef0f6e9577476387917c921c23a77ad856f8406db67d550" }
+
+[task.metadata.scenario]
+summary = "Resolve Marlstone University's November resit clash queue RQ-1142: 16 re-seat rows, 11 calendar bookings each entered in the sittings log, one resolutions page, a JSON export, the queue register line closed and a closing note."
+output_shape = "16 reseats rows (11 Re-seated, 4 Referred, 1 Void), 11 events on the resit sittings calendar with 11 sittings_log rows, one wiki page in EXAMS, /workspace/rq1142_resolutions.json, RQ-1142's queue_register line closed, and a closing note"
+pivot = "RP-4 over the live exam base as it stands when the queue closes (adviser entries in the arrangements' notes and memos, Estates notices in the rooms' notes and the works register, the invigilation rota's notes, registry notes on the clash records), with the November annex, the access arrangements and room register guides, WD-2 and the standing notes (a booking in the sittings log stands)."
+trap = "Four free-text edits land silently (a 50% adviser entry after the first re-seat row; after the 1st, 4th and 7th sittings log rows, a sitting stood down in the rota, a works job brought forward into the resit week and a temporary separate-room arrangement by memo), each moving only candidates not yet booked; seats couple clashes in clash order so each edit moves two; superseded RP-3, the general no-Saturday and 18:00 rules, a lapsed arrangement, a seeded adviser entry, an Estates seating notice, a postal withdrawal, an entries tie, August entries, a stale works programme print and a rota print without notes as decoys."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTypeform"
+transport = "streamable-http"
+url = "http://light-servers:9131/mcp"
+
+[[environment.mcp_servers]]
+name = "LightWhatsApp"
+transport = "streamable-http"
+url = "http://light-servers:9136/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightIntercom"
+transport = "streamable-http"
+url = "http://light-servers:9085/mcp"
+
+[[environment.mcp_servers]]
+name = "LightCRM"
+transport = "streamable-http"
+url = "http://light-servers:9017/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightQuickBooks"
+transport = "streamable-http"
+url = "http://light-servers:9110/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMicrosoftTeams"
+transport = "streamable-http"
+url = "http://light-servers:9094/mcp"
+
+[[environment.mcp_servers]]
+name = "LightOutlook"
+transport = "streamable-http"
+url = "http://light-servers:9104/mcp"
+
+[[environment.mcp_servers]]
+name = "LightZendesk"
+transport = "streamable-http"
+url = "http://light-servers:9142/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDrive"
+transport = "streamable-http"
+url = "http://light-servers:9041/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTrello"
+transport = "streamable-http"
+url = "http://light-servers:9127/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAsana"
+transport = "streamable-http"
+url = "http://light-servers:9052/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightCalendly"
+transport = "streamable-http"
+url = "http://light-servers:9057/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSendGrid"
+transport = "streamable-http"
+url = "http://light-servers:9115/mcp"
+
+[[environment.mcp_servers]]
+name = "LightXero"
+transport = "streamable-http"
+url = "http://light-servers:9139/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHubspot"
+transport = "streamable-http"
+url = "http://light-servers:9082/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMailchimp"
+transport = "streamable-http"
+url = "http://light-servers:9092/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBambooHR"
+transport = "streamable-http"
+url = "http://light-servers:9053/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTwilio"
+transport = "streamable-http"
+url = "http://light-servers:9128/mcp"

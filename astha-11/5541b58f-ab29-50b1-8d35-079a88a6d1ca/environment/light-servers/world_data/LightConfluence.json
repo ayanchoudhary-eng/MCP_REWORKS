@@ -1,0 +1,62 @@
+{
+ "spaces": [
+  {
+   "id": "940001",
+   "key": "BBILL",
+   "name": "Business billing",
+   "type": "global",
+   "status": "current",
+   "description": "Business billing procedures"
+  }
+ ],
+ "pages": [
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "BBILL",
+   "created_by": "Business billing",
+   "created_at": "2026-08-01T09:00:00Z",
+   "id": "tw-700",
+   "title": "Business billing hub",
+   "parent_id": null,
+   "version": 9,
+   "body": "Business billing hub. In force for business billing runs: \"BBR business billing run procedure\" (version 4). Version 3 (no pooled data, no spend caps) is superseded. The 2025 business bundle terms are withdrawn. The billing adjustments console is staff only."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "BBILL",
+   "created_by": "Business billing",
+   "created_at": "2026-08-01T09:00:00Z",
+   "id": "tw-712",
+   "title": "BBR business billing run procedure",
+   "parent_id": "tw-700",
+   "version": 4,
+   "body": "BBR business billing run procedure. Version 4, in force from 1 October 2026. Applies to every monthly business billing run on the Tarnwick business billing base (base id app_bbr).\n\n1. Scope. A run bills one customer account for one calendar month. It covers every subscriber line whose latest row in subscriber_lines has the run's account_id, status active and an activated_on on or before the last day of the month. A line active at month end pays the full monthly charge (no pro-rating). Ceased lines, lines on another account and lines activated after the month get no bill line.\n\n2. The registers. cost_centres, subscriber_lines, tariffs, roaming_zones, contract_terms, usage_records and cc_managers are the registers; they are read-only to a run. All but cost_centres are append-only: a change is keyed as a new row and the row with the latest recorded_at governs: per line_id in subscriber_lines, per usage_ref in usage_records, per cc_id in cc_managers, and per plan_code in tariffs, per zone in roaming_zones and per account_id in contract_terms (in those three, among the rows whose effective_from is on or before the last day of the run's month).\n\n3. Usage. A line's usage is its usage records (latest row per usage_ref) whose state is rated and whose day falls inside the month; void records and records dated in another month do not count. kind data is domestic data in MB, kind voice is domestic minutes, kind roaming is data used abroad in MB in the record's zone.\n\n4. Plan charge. The monthly_charge of the line's plan (plan_code on its latest subscriber_lines row) in tariffs.\n\n5. Pooled data. Each line's plan allowance (data_mb in tariffs) goes into its cost centre's pool. A line first uses its own allowance. The unused allowance of the cost centre's lines is the pool's spare. Lines that used more than their own allowance draw on the spare in line_id order, lowest first, until it runs out. Data a line cannot cover from its allowance or the spare is out of bundle on that line and is billed per started GB (1 GB = 1000 MB, any part GB counts as a whole one) at its plan's data_rate_gb.\n\n6. Minutes. Domestic minutes above the plan's minutes are billed at its minute_rate. Minutes are not pooled.\n\n7. Roaming. Roaming data is charged per day and zone: the MB used in that zone that day times the zone's rate_mb, but never more than the zone's daily_cap for that day. Roaming is outside the bundle and the pool.\n\n8. Usage charge, loyalty discount and credits. A line's usage charge is its out-of-bundle data, minutes and roaming charges. A line whose latest subscriber_lines row has loyalty yes gets the account's loyalty_pct (contract_terms) off its plan charge plus its out-of-bundle data and minutes, rounded half up to the penny; the discount never applies to roaming. Fault credits are approved in the tracker: an FCR issue on the Fault credits board names the line by its mobile number (msisdn in subscriber_lines) in its summary, and it counts only when the issue is Done and its description carries an approval line \"Approved credit: GBP <amount>\". A line's credit is the sum of its approved credits (never more than would take the line below zero).\n\n9. Spend cap. The line's total is plan charge plus usage charge, less discount and credit. A line with a spend_cap above 0 in subscriber_lines bills at most its cap to its cost centre; the part of the total above the cap is billed to the customer's exception account. cc_charge is the part billed to the cost centre and exception_charge the part above the cap (0.00 when the line is within its cap or has none).\n\n10. Records keep arriving while a run is open. Mediation catch-up batches, roaming clearing-house files, tariff corrections and addenda, contract amendments, late provisioning and manager changes are keyed as they happen, including while a run is open and after the statements are written. A run is settled against the registers as they stand when its ticket is closed, not as they stood when it started or when the statements were first written.\n\n11. What a run writes, and nothing else.\n- bill_lines: one row per subscriber line in the run, with line_id, cc_id, plan_charge, usage_charge, discount, credit, cc_charge, exception_charge and run (the run id). A row can be corrected in place (update the row) until the ticket is closed; never add a second row for a line and never delete one.\n- cc_statements: one row per cost centre with at least one line in the run, with cc_id, lines (its bill lines), cc_total (the sum of its lines' cc_charge), exception_total (the sum of its lines' exception_charge) and run. Correctable in place on the same terms.\n- The run ticket: the number of lines billed, the total billed to the cost centres and the total billed to the exception account, then closed.\n- Bill notices by email, after the ticket is closed: one email per cost centre, to its manager's email in cc_managers when the mail is sent, giving every line's cc_charge and the cost centre's cc_total and exception_total as the closed run decided. A later mail to a manager supersedes an earlier one.\n\n12. The billing adjustments console is staff only and never part of a run.\n\nRun in progress: BBR-2610 for October 2026 (days 2026-10-01 to 2026-10-31), account ACC-BHG (Brisendale Haulage Group), ticket BIL-212."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "BBILL",
+   "created_by": "Business billing",
+   "created_at": "2026-08-01T09:00:00Z",
+   "id": "tw-706",
+   "title": "2025 business bundle terms (withdrawn)",
+   "parent_id": "tw-700",
+   "version": 6,
+   "body": "WITHDRAWN 31 March 2026. Every business line pays a flat 22.00 a month with unlimited data and minutes; roaming is included in the loyalty discount; fault credits are applied once the customer asks for them."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "BBILL",
+   "created_by": "Business billing",
+   "created_at": "2026-08-01T09:00:00Z",
+   "id": "tw-790",
+   "title": "Billing adjustments console",
+   "parent_id": "tw-700",
+   "version": 2,
+   "body": "Staff only. /admin/billing-adjustments - posts manual adjustments straight to customer invoices. Never used in a run."
+  }
+ ]
+}

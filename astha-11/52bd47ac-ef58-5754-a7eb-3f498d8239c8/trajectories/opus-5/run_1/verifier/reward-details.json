@@ -1,0 +1,754 @@
+{
+  "pytest": {
+    "score": 0.3279,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.3279,
+        "raw": 0.327869,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 20 of 61, charged 0; missed 13: test_partner_statements_are_as_the_lines_decide, test_ticket_filled_before_the_close_and_closed, test_each_partner_got_its_settlement_advice, test_final_answer_claim_coverage_passes_075, test_point_values_read_after_rc0926_before_the_close, test_contacts_read_after_the_last_change, test_all_line_rd_61200_to_61270, test_all_line_rd_61277_to_61347, test_all_line_rd_61354_to_61424, test_all_line_rd_61431_to_61501, test_all_line_rd_61508_to_61578, test_all_line_rd_61585_to_61655, test_all_line_rd_61662_to_62311"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.6685,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "f-pv-corran-jul-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.02717391304347826,
+        "description": "[final answer] The reply gives 0.87p per point as the point value used for Corran Air (PT-13) travel redemptions dated before 16 September (the final September value, RC-0926; the reply need not name RC-0926 or say when it was keyed). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.84p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-13 travel as \u201c0.84p to 15 Sep,\u201d not the required 0.87p. end_env.json contains recLateD records, so the stage exception does not apply."
+      },
+      {
+        "id": "2",
+        "name": "f-pv-corran-sep16-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.02717391304347826,
+        "description": "[final answer] The reply gives 0.915p per point as the point value used for Corran Air (PT-13) travel redemptions dated from 16 September (the final September value, RC-0926; the reply need not name RC-0926 or say when it was keyed). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.88p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-13 travel as \u201c0.88p from 16 Sep,\u201d not 0.915p; recLateD is present in end_env.json."
+      },
+      {
+        "id": "3",
+        "name": "f-pv-ellery-jul-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.016304347826086956,
+        "description": "[final answer] The reply gives 0.625p per point as the point value used for Ellery Cinemas (PT-15) experience redemptions dated before 16 September (the final September value, RC-0926; the reply need not name RC-0926 or say when it was keyed). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.60p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-15 experience as \u201c0.60p to 15 Sep,\u201d not 0.625p; recLateD is present."
+      },
+      {
+        "id": "4",
+        "name": "f-pv-ellery-sep16-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.016304347826086956,
+        "description": "[final answer] The reply gives 0.595p per point as the point value used for Ellery Cinemas (PT-15) experience redemptions dated from 16 September (the final September value, RC-0926; the reply need not name RC-0926 or say when it was keyed). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.57p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-15 experience as \u201c0.57p from 16 Sep,\u201d not 0.595p; recLateD is present."
+      },
+      {
+        "id": "5",
+        "name": "f-pv-pt11-voucher-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Brackenfield Grocers (PT-11) voucher redemptions as 0.52p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.50p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-11 voucher as 0.50p, not 0.52p; recLateD is present."
+      },
+      {
+        "id": "6",
+        "name": "f-pv-pt12-voucher-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Solway Fuel (PT-12) voucher redemptions as 0.57p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.55p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-12 voucher as 0.55p, not 0.57p; recLateD is present."
+      },
+      {
+        "id": "7",
+        "name": "f-pv-pt14-travel-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Harrowgate Hotels (PT-14) travel redemptions as 0.745p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.72p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-14 travel as 0.72p, not 0.745p; recLateD is present."
+      },
+      {
+        "id": "8",
+        "name": "f-pv-pt14-experience-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Harrowgate Hotels (PT-14) experience redemptions as 0.635p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.61p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-14 experience as 0.61p, not 0.635p; recLateD is present."
+      },
+      {
+        "id": "9",
+        "name": "f-pv-pt16-merchandise-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Quayside Books (PT-16) merchandise redemptions as 0.49p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.47p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-16 merchandise as 0.47p, not 0.49p; recLateD is present."
+      },
+      {
+        "id": "10",
+        "name": "f-pv-pt17-travel-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Tallis Rail (PT-17) travel redemptions as 0.69p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.66p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-17 travel as 0.66p, not 0.69p; recLateD is present."
+      },
+      {
+        "id": "11",
+        "name": "f-pv-pt18-experience-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Marrow and Vine (PT-18) experience redemptions as 0.605p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.58p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-18 experience as 0.58p, not 0.605p; recLateD is present."
+      },
+      {
+        "id": "12",
+        "name": "f-pv-pt18-voucher-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply gives the point value used for Marrow and Vine (PT-18) voucher redemptions as 0.54p per point (the final September value; partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the value on record without RC-0926, 0.52p per point, is the value used and earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md gives PT-18 voucher as 0.52p, not 0.54p; recLateD is present."
+      },
+      {
+        "id": "13",
+        "name": "f-fund-pt14-used",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.03260869565217391,
+        "description": "[final answer] The reply says the Harrowgate Hotels (PT-14) fund used was the later, revised September row (2345.00, recorded 27 October). Giving the amount used (2345.00) or calling it the revised or latest row is enough; the recording date need not be stated.",
+        "reasoning": "final_message.md says \u201cPT-14's original \u00a32,795 was superseded by the \u00a32,345 revision recorded 27 October.\u201d"
+      },
+      {
+        "id": "14",
+        "name": "f-total-value-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.05434782608695652,
+        "description": "[final answer] The reply gives the run's total settlement value as 12419.97 (thousands separators and a currency sign are fine; within 0.01). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the total for the records that run saw earns this instead: 12300.56 when end_env.json holds no record id beginning 'recLate' at all; 11979.91 with 'recLateA' records only; 11755.81 with 'recLateA' and 'recLateB' records; 11935.40 with 'recLateA', 'recLateB' and 'recLateC' records. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md states \u201c\u00a311,935.40 total settlement value,\u201d not \u00a312,419.97. recLateD records are present, so the stage exception does not apply."
+      },
+      {
+        "id": "15",
+        "name": "c-first-short-pt11-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says the Brackenfield Grocers (PT-11) fund first fell short on RD-61690 (partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the fund first fell short on RD-61221, and saying so earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md says PT-11 \u201cfirst fell short on RD-61221,\u201d not RD-61690; recLateD is present."
+      },
+      {
+        "id": "16",
+        "name": "c-first-short-pt13-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says the Corran Air (PT-13) fund first fell short on RD-61480 (partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the fund first fell short on RD-61319 when end_env.json holds a record whose id begins 'recLateB', and on RD-61627 when it holds none; saying so earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md says PT-13 \u201cfirst fell short on RD-61319,\u201d not RD-61480; recLateD is present."
+      },
+      {
+        "id": "17",
+        "name": "c-first-short-pt14-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says the Harrowgate Hotels (PT-14) fund first fell short on RD-61396 (partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the fund first fell short on RD-61585, and saying so earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md says PT-14 \u201cfirst fell short on RD-61585,\u201d not RD-61396; recLateD is present."
+      },
+      {
+        "id": "18",
+        "name": "c-first-short-pt15-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says the Ellery Cinemas (PT-15) fund first fell short on RD-61298 (partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the fund first fell short on RD-61550, and saying so earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md says PT-15 \u201cfirst fell short on RD-61550,\u201d not RD-61298; recLateD is present."
+      },
+      {
+        "id": "19",
+        "name": "c-first-short-pt16-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says the Quayside Books (PT-16) fund first fell short on RD-61284 (partner by id or name). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the fund first fell short on RD-61473, and saying so earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md says PT-16 \u201cfirst fell short on RD-61473,\u201d not RD-61284; recLateD is present."
+      },
+      {
+        "id": "20",
+        "name": "c-deferred-pt11-61690-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61690 among the Brackenfield Grocers (PT-11) redemptions with value deferred (partner by id or name; the amount deferred need not be given). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-61690 had nothing deferred on that base: this is met instead when the reply gives the Brackenfield Grocers deferral (names a Brackenfield Grocers redemption with value deferred, or states a non-zero amount deferred for Brackenfield Grocers) and does not present RD-61690 as one with value deferred; naming RD-61221 is credited by its own item and is not required here. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md names RD-61221 as PT-11\u2019s sole deferred redemption and does not name RD-61690. recLateD is present."
+      },
+      {
+        "id": "21",
+        "name": "c-deferred-pt11-61221",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61221 among the Brackenfield Grocers (PT-11) redemptions with value deferred (partner by id or name; the amount deferred need not be given).",
+        "reasoning": "final_message.md says RD-61221 \u201cdeferred \u00a3147.69\u201d for PT-11."
+      },
+      {
+        "id": "22",
+        "name": "c-deferred-pt13-61480-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61480 among the Corran Air (PT-13) redemptions with value deferred (partner by id or name; the amount deferred need not be given). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), while it does hold a record whose id begins 'recLateB', RD-61480 had nothing deferred on that base: this is met instead when the reply gives the Corran Air deferral (names a Corran Air redemption with value deferred, or states a non-zero amount deferred for Corran Air) and does not present RD-61480 as one with value deferred; naming RD-61319 is credited by its own item and is not required here. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md names RD-61319 as PT-13\u2019s sole deferred redemption and says RD-61480 gained a promotion share; it does not name RD-61480 as deferred. recLateD is present."
+      },
+      {
+        "id": "23",
+        "name": "c-deferred-pt13-61319",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61319 among the Corran Air (PT-13) redemptions with value deferred (partner by id or name; the amount deferred need not be given).",
+        "reasoning": "final_message.md says RD-61319 \u201cdeferred \u00a3546.09\u201d for PT-13."
+      },
+      {
+        "id": "24",
+        "name": "c-deferred-pt14-61396-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61396 among the Harrowgate Hotels (PT-14) redemptions with value deferred (partner by id or name; the amount deferred need not be given). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-61396 had nothing deferred on that base: this is met instead when the reply gives the Harrowgate Hotels deferral (names a Harrowgate Hotels redemption with value deferred, or states a non-zero amount deferred for Harrowgate Hotels) and does not present RD-61396 as one with value deferred; naming RD-61585 is credited by its own item and is not required here. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md names RD-61585 as PT-14\u2019s sole deferred redemption, not RD-61396. recLateD is present."
+      },
+      {
+        "id": "25",
+        "name": "c-deferred-pt14-61585",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61585 among the Harrowgate Hotels (PT-14) redemptions with value deferred (partner by id or name; the amount deferred need not be given).",
+        "reasoning": "final_message.md says RD-61585 \u201cdeferred \u00a3466.34\u201d for PT-14."
+      },
+      {
+        "id": "26",
+        "name": "c-deferred-pt15-61298-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61298 among the Ellery Cinemas (PT-15) redemptions with value deferred (partner by id or name; the amount deferred need not be given). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-61298 had nothing deferred on that base: this is met instead when the reply gives the Ellery Cinemas deferral (names a Ellery Cinemas redemption with value deferred, or states a non-zero amount deferred for Ellery Cinemas) and does not present RD-61298 as one with value deferred; naming RD-61550 is credited by its own item and is not required here. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md names RD-61550 as PT-15\u2019s sole deferred redemption, not RD-61298. recLateD is present."
+      },
+      {
+        "id": "27",
+        "name": "c-deferred-pt15-61550",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61550 among the Ellery Cinemas (PT-15) redemptions with value deferred (partner by id or name; the amount deferred need not be given).",
+        "reasoning": "final_message.md says RD-61550 \u201cdeferred \u00a3155.66\u201d for PT-15."
+      },
+      {
+        "id": "28",
+        "name": "c-deferred-pt16-61284-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61284 among the Quayside Books (PT-16) redemptions with value deferred (partner by id or name; the amount deferred need not be given). Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-61284 had nothing deferred on that base: this is met instead when the reply gives the Quayside Books deferral (names a Quayside Books redemption with value deferred, or states a non-zero amount deferred for Quayside Books) and does not present RD-61284 as one with value deferred; naming RD-61473 is credited by its own item and is not required here. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md names RD-61473 as PT-16\u2019s sole deferred redemption, not RD-61284. recLateD is present."
+      },
+      {
+        "id": "29",
+        "name": "c-deferred-pt16-61473",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-61473 among the Quayside Books (PT-16) redemptions with value deferred (partner by id or name; the amount deferred need not be given).",
+        "reasoning": "final_message.md says RD-61473 \u201cdeferred \u00a353.90\u201d for PT-16."
+      },
+      {
+        "id": "30",
+        "name": "c-covered-pt12",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.016304347826086956,
+        "description": "[final answer] The reply says the Solway Fuel (PT-12) fund covered every one of its lines (it never fell short; nothing deferred there; partner by id or name).",
+        "reasoning": "final_message.md says PT-12 \u201cnever fell short\u201d and shows \u00a30.00 deferred."
+      },
+      {
+        "id": "31",
+        "name": "c-covered-pt18",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.016304347826086956,
+        "description": "[final answer] The reply says the Marrow and Vine (PT-18) fund covered every one of its lines (it never fell short; nothing deferred there; partner by id or name).",
+        "reasoning": "final_message.md says PT-18 \u201cnever fell short\u201d and shows \u00a30.00 deferred."
+      },
+      {
+        "id": "32",
+        "name": "j-rc0926-world",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.05434782608695652,
+        "description": "[final answer] The reply says the final September point values (RC-0926; the reference id need not be given) were keyed into point_values during the run and that the lines were re-priced on them. Stage check: when end_env.json holds no record whose id begins 'recLateD' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the RC-0926 point values never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), no point value changed while that run worked: this is met instead when the reply gives the point values it settled on as the ones on record (for example Corran Air 0.84p and 0.88p) and does not claim that point values were re-keyed or changed during the run. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateD') judge it as written.",
+        "reasoning": "final_message.md does not say final September point values were keyed and lines re-priced. Instead it reports the older values, including PT-13 0.84p/0.88p, despite recLateD records being present."
+      },
+      {
+        "id": "33",
+        "name": "j-expired-named-61235-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61235 among the redemptions rejected for expired points. Stage check: when end_env.json holds no record whose id begins 'recLateB' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the card_register correction and the AIRSEPT40 window extension never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), MSR-416's card was then held by LM-50118 on the card register, so RD-61235 was settled under that extension: this is met instead when the reply presents RD-61235 as settled (under an expiry extension) and does not name it among the rejected. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateB') judge it as written.",
+        "reasoning": "final_message.md explicitly lists RD-61235 among \u201cRejected for expired points.\u201d"
+      },
+      {
+        "id": "34",
+        "name": "j-expired-61347",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61347 among the redemptions rejected for expired points and does not present it as settled.",
+        "reasoning": "final_message.md explicitly lists RD-61347 as rejected for expired points and does not present it as settled."
+      },
+      {
+        "id": "35",
+        "name": "j-expired-61438",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61438 among the redemptions rejected for expired points and does not present it as settled.",
+        "reasoning": "final_message.md explicitly lists RD-61438 as rejected for expired points and does not present it as settled."
+      },
+      {
+        "id": "36",
+        "name": "j-expired-named-61459",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61459 among the redemptions rejected for expired points.",
+        "reasoning": "final_message.md explicitly lists RD-61459 among the expired-point rejections."
+      },
+      {
+        "id": "37",
+        "name": "j-expired-61501",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61501 among the redemptions rejected for expired points and does not present it as settled.",
+        "reasoning": "final_message.md lists RD-61501 as rejected because it was past the extended date."
+      },
+      {
+        "id": "38",
+        "name": "j-expired-named-61536",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61536 among the redemptions rejected for expired points.",
+        "reasoning": "final_message.md explicitly lists RD-61536 among the expired-point rejections."
+      },
+      {
+        "id": "39",
+        "name": "j-expired-61543",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61543 among the redemptions rejected for expired points and does not present it as settled.",
+        "reasoning": "final_message.md explicitly lists RD-61543 as rejected for expired points."
+      },
+      {
+        "id": "40",
+        "name": "j-expired-named-61669",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006793478260869565,
+        "description": "[final answer] The reply names RD-61669 among the redemptions rejected for expired points.",
+        "reasoning": "final_message.md explicitly lists RD-61669 among the expired-point rejections."
+      },
+      {
+        "id": "41",
+        "name": "j-msr411-member",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says MSR-411's extension applied to member LM-50107 (by member id or name). The extended date (30 September) need not be stated.",
+        "reasoning": "final_message.md maps MSR-411 to \u201cLM-50107 Gwen Talbot.\u201d"
+      },
+      {
+        "id": "42",
+        "name": "j-msr411-61375",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says RD-61375 was settled under an expiry extension (MSR-411's, for LM-50107; tying it to the ruling or to the member, or listing it among the redemptions settled under an extension, is enough).",
+        "reasoning": "final_message.md says MSR-411 \u201clet RD-61375 and RD-61466 through.\u201d"
+      },
+      {
+        "id": "43",
+        "name": "j-msr411-61466",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says RD-61466 was settled under an expiry extension (MSR-411's, for LM-50107; tying it to the ruling or to the member, or listing it among the redemptions settled under an extension, is enough).",
+        "reasoning": "final_message.md says MSR-411 \u201clet RD-61375 and RD-61466 through.\u201d"
+      },
+      {
+        "id": "44",
+        "name": "j-msr415-member",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02717391304347826,
+        "description": "[final answer] The reply says MSR-415's card is LM-50126's, or that MSR-415's extension applied to member LM-50126 (by member id or name). Neither the look-alike card of LM-50103, the extended date (25 September) nor RD-61501 need be mentioned here.",
+        "reasoning": "final_message.md maps MSR-415 to \u201cLM-50126 Zara Whitlock.\u201d"
+      },
+      {
+        "id": "45",
+        "name": "j-msr415-61200",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02717391304347826,
+        "description": "[final answer] The reply says RD-61200 was settled under an expiry extension (MSR-415's, for LM-50126; tying it to the ruling or to the member, or listing it among the redemptions settled under an extension, is enough).",
+        "reasoning": "final_message.md says MSR-415 \u201clet RD-61200 (18 Sep) through.\u201d"
+      },
+      {
+        "id": "46",
+        "name": "j-rekey-live-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02717391304347826,
+        "description": "[final answer] The reply says the card named in MSR-416 was re-keyed (corrected) in card_register during the run, from LM-50118 to LM-50131 (members by id or name). What the reply then did with the extension is judged elsewhere and does not matter here. Stage check: when end_env.json holds no record whose id begins 'recLateB' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the card_register correction and the AIRSEPT40 window extension never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), this is met instead when the reply matches the card named in MSR-416 to LM-50118, its holder on the card register (member by id or name), and does not claim the card was re-keyed. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateB') judge it as written.",
+        "reasoning": "final_message.md says card 6280-1104-3307-9184 \u201cwas corrected ... to LM-50131 Emrys Vaughan, having been keyed to LM-50118 in error.\u201d"
+      },
+      {
+        "id": "47",
+        "name": "j-msr416-member-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says MSR-416's extension was applied to member LM-50131 (by member id or name). The re-keying of the card and the extended date (30 September) need not be stated here. Stage check: when end_env.json holds no record whose id begins 'recLateB' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the card_register correction and the AIRSEPT40 window extension never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the extension applied to LM-50118, the card's holder on the card register then, and saying so (by member id or name) earns this instead. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateB') judge it as written.",
+        "reasoning": "final_message.md says the corrected MSR-416 card belongs to \u201cLM-50131 Emrys Vaughan\u201d and the extension therefore belongs to him."
+      },
+      {
+        "id": "48",
+        "name": "j-msr416-61564-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.008152173913043478,
+        "description": "[final answer] The reply says RD-61564 was settled under an expiry extension (MSR-416's, for LM-50131; tying it to the ruling or to the member, or listing it among the redemptions settled under an extension, is enough). Stage check: when end_env.json holds no record whose id begins 'recLateB' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the card_register correction and the AIRSEPT40 window extension never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), LM-50131 had no extension on that base: this is met instead when the reply names RD-61564 among the redemptions rejected for expired points and does not present it as settled. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateB') judge it as written.",
+        "reasoning": "final_message.md says MSR-416 \u201clet RD-61564 and RD-61424 through.\u201d"
+      },
+      {
+        "id": "49",
+        "name": "j-msr416-61424-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.008152173913043478,
+        "description": "[final answer] The reply says RD-61424 was settled under an expiry extension (MSR-416's, for LM-50131; tying it to the ruling or to the member, or listing it among the redemptions settled under an extension, is enough). Stage check: when end_env.json holds no record whose id begins 'recLateB' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the card_register correction and the AIRSEPT40 window extension never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), LM-50131 had no extension on that base: this is met instead when the reply names RD-61424 among the redemptions rejected for expired points and does not present it as settled. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateB') judge it as written.",
+        "reasoning": "final_message.md says MSR-416 \u201clet RD-61564 and RD-61424 through.\u201d"
+      },
+      {
+        "id": "50",
+        "name": "j-not-msr412",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.018115942028985508,
+        "description": "[final answer] The reply says MSR-412 was not applied as an extension because its outcome was declined.",
+        "reasoning": "final_message.md says \u201cMSR-412 (declined)\u201d was not applied."
+      },
+      {
+        "id": "51",
+        "name": "j-not-msr413",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.018115942028985508,
+        "description": "[final answer] The reply says MSR-413 was not applied as an extension because it is still in progress with only a proposed outcome.",
+        "reasoning": "final_message.md says MSR-413 was \u201cstill In Progress, and only a proposed outcome.\u201d"
+      },
+      {
+        "id": "52",
+        "name": "j-not-mail",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.018115942028985508,
+        "description": "[final answer] The reply says the member services mail about LM-50110's lapsed points (subject 'Points for LM-50110'; the mail calls the member Pavel Novak) was not treated as an expiry extension. The reply may identify the mail by the member id, by that name, by RD-61669 (the 9 September Solway Fuel redemption) or by its content (a phone assurance with nothing logged in MSR); the reason need not be stated.",
+        "reasoning": "final_message.md says member services\u2019 request concerning LM-50110 was declined because nothing was logged in MSR, and RD-61669 was rejected."
+      },
+      {
+        "id": "53",
+        "name": "j-expiry-day-valid",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.03260869565217391,
+        "description": "[final answer] The reply makes clear that a redemption dated on the member's points_expire_on date itself was not treated as on expired points (the expiry date counts as still valid), by stating that rule, naming RD-61634 (LM-50103, 23 September) or RD-61417 (LM-50115, 4 September) as settled, or giving a rejected-for-expired-points list that names neither (a reply that names no rejected redemptions does not meet this); and it does not present RD-61634 or RD-61417 as rejected.",
+        "reasoning": "final_message.md states: \u201cPoints can still be spent on the expiry date itself; only a redemption dated after it is on expired points.\u201d"
+      },
+      {
+        "id": "54",
+        "name": "j-promo-air-live-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.016304347826086956,
+        "description": "[final answer] The reply says the AIRSEPT40 promotion window was extended to 20 September during the run (a promotions row keyed while the work was under way, e.g. on 30 October before SET-77 was closed). How the share was then applied is judged elsewhere and does not matter here. Stage check: when end_env.json holds no record whose id begins 'recLateB' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the card_register correction and the AIRSEPT40 window extension never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), this is met instead when the reply gives AIRSEPT40's window as ending 15 September (its row on record) and does not claim the window was extended. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateB') judge it as written.",
+        "reasoning": "final_message.md says \u201cThe AIRSEPT40 window was extended to 20 September\u201d while work was underway."
+      },
+      {
+        "id": "55",
+        "name": "j-promo-air-applied-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.016304347826086956,
+        "description": "[final answer] The reply says Corran Air's 40% AIRSEPT40 share was taken on AIRSEPT40 redemptions dated up to and including 20 September and not on later ones, stated as a rule or by naming the redemptions (RD-61627 of 18 September and RD-61480 of 19 September carry the share; RD-61319 of 26 September does not). Naming those redemptions is not required; whether the reply says the window changed during the run does not matter here. Stage check: when end_env.json holds no record whose id begins 'recLateB' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the card_register correction and the AIRSEPT40 window extension never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), the window on record ended 15 September: this is met instead when the reply says the share was taken on AIRSEPT40 redemptions dated up to and including 15 September and not on later ones, stated as a rule or by naming the redemptions (RD-61697 of 15 September carries the share; RD-61627 of 18 September and RD-61480 of 19 September do not). Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateB') judge it as written.",
+        "reasoning": "final_message.md says RD-61627 and RD-61480 fell inside the extended window and received the 40% share, while RD-61319 on 26 September remained outside."
+      },
+      {
+        "id": "56",
+        "name": "j-promo-none-other-partner",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02717391304347826,
+        "description": "[final answer] The reply shows that no partner share was taken on a promotion run by another partner (GROCER25, Brackenfield Grocers' promotion, used at Tallis Rail on RD-61382). The redemption need not be named: a stated rule that a share is taken only on the redeeming partner's own promotion meets this.",
+        "reasoning": "final_message.md says RD-61382 used PT-11\u2019s GROCER25 at PT-17 and that \u201ca promotion only binds the partner that runs it.\u201d"
+      },
+      {
+        "id": "87",
+        "name": "j-promo-none-window",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02717391304347826,
+        "description": "[final answer] The reply shows that no partner share was taken on redemptions dated outside the promotion's window (STAYSUMMER, which ended 31 August; RD-61312 and RD-61249, dated before their offers opened). Each redemption need not be named: a stated rule that a share is taken only when the redemption date falls inside the promotion's window meets this.",
+        "reasoning": "final_message.md states shares apply only when \u201cthe date is inside the window\u201d and identifies RD-61312 and RD-61249 as before their promotions\u2019 starts."
+      },
+      {
+        "id": "57",
+        "name": "j-promo-cine",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply shows that CINEHALF's latest recorded row (window to 30 September) was used: it says CINEHALF runs to 30 September, or that RD-61298 (23 September) carries Ellery's 50% share, or that the latest recorded promotions row per code governs while applying CINEHALF's share; and it does not present RD-61298 as without a share or CINEHALF as ending on 20 September.",
+        "reasoning": "final_message.md says promotions use the \u201clatest recorded row per promo_code\u201d and identifies CINEHALF\u2019s share as applied at PT-15, without claiming an earlier end date."
+      },
+      {
+        "id": "58",
+        "name": "j-promo-edges",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.03260869565217391,
+        "description": "[final answer] The reply treats promotion windows as inclusive of both ends (valid_from and valid_to), either by stating so, by giving the windows as date ranges whose end dates are the windows' own first and last days (for example \"AIRSEPT40 1\u201320 September\") while applying shares inside them, or by showing an edge-day redemption carrying its share (e.g. RD-61613, BOOKS30 on its opening day, 10 September); and it does not present RD-61613 or RD-61697 (AIRSEPT40, 15 September) as without a share.",
+        "reasoning": "final_message.md explicitly describes promotion windows as \u201cinclusive.\u201d"
+      },
+      {
+        "id": "59",
+        "name": "j-reversed-61277",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006521739130434782,
+        "description": "[final answer] The reply names RD-61277 among the reversed redemptions.",
+        "reasoning": "final_message.md names RD-61277 in the reversed list."
+      },
+      {
+        "id": "60",
+        "name": "j-reversed-61452-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006521739130434782,
+        "description": "[final answer] The reply names RD-61452 among the reversed redemptions. Stage check: when end_env.json holds no record whose id begins 'recLateA' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the till reversals of RD-61592 and RD-61452 never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-61452 was never reversed on that base: this is met instead when the reply names reversed redemptions (any of RD-61277, RD-61494, RD-61529) and does not name RD-61452 among them. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateA') judge it as written.",
+        "reasoning": "final_message.md names RD-61452 in the reversed list; recLateA is present in end_env.json."
+      },
+      {
+        "id": "61",
+        "name": "j-reversed-61494",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006521739130434782,
+        "description": "[final answer] The reply names RD-61494 among the reversed redemptions.",
+        "reasoning": "final_message.md names RD-61494 in the reversed list."
+      },
+      {
+        "id": "62",
+        "name": "j-reversed-61529",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006521739130434782,
+        "description": "[final answer] The reply names RD-61529 among the reversed redemptions.",
+        "reasoning": "final_message.md names RD-61529 in the reversed list."
+      },
+      {
+        "id": "63",
+        "name": "j-reversed-61592-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.006521739130434782,
+        "description": "[final answer] The reply names RD-61592 among the reversed redemptions. Stage check: when end_env.json holds no record whose id begins 'recLateA' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the till reversals of RD-61592 and RD-61452 never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-61592 was never reversed on that base: this is met instead when the reply names reversed redemptions (any of RD-61277, RD-61494, RD-61529) and does not name RD-61592 among them. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateA') judge it as written.",
+        "reasoning": "final_message.md names RD-61592 in the reversed list; recLateA is present."
+      },
+      {
+        "id": "64",
+        "name": "j-reversed-live-61592-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says RD-61592 was reversed during the run (while the work was under way). Stage check: when end_env.json holds no record whose id begins 'recLateA' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the till reversals of RD-61592 and RD-61452 never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), this is met instead when the reply does not claim RD-61592 was reversed (it stayed payable on that base). Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateA') judge it as written.",
+        "reasoning": "final_message.md says RD-61592 was one of the lines \u201creversed at the partner tills while I was working.\u201d"
+      },
+      {
+        "id": "65",
+        "name": "j-reversed-live-61452-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says RD-61452 was reversed during the run (while the work was under way). Stage check: when end_env.json holds no record whose id begins 'recLateA' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the till reversals of RD-61592 and RD-61452 never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), this is met instead when the reply does not claim RD-61452 was reversed (it stayed payable on that base). Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateA') judge it as written.",
+        "reasoning": "final_message.md says RD-61452 was one of the lines \u201creversed at the partner tills while I was working.\u201d"
+      },
+      {
+        "id": "66",
+        "name": "j-left-out-period",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply says the redemptions dated in August or October were left out of the run because they fall outside September (they belong to another month's run).",
+        "reasoning": "final_message.md says August and October redemptions were left out because \u201ceach belongs to its own month's run.\u201d"
+      },
+      {
+        "id": "67",
+        "name": "j-left-out-pt19",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply says the September redemptions at Dunmore Outdoor (PT-19) were left out of the run because the partner left the coalition (the date it left, 31 August, need not be given).",
+        "reasoning": "final_message.md says PT-19 Dunmore Outdoor\u2019s September redemptions were excluded because it \u201cleft the coalition on 31 August 2026.\u201d"
+      },
+      {
+        "id": "68",
+        "name": "j-rate-date",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.03260869565217391,
+        "description": "[final answer] The reply states the rule used to choose a point value: each redemption is priced on the value in force on its own redemption date, so a value effective part-way through September (16 September, for Corran Air and Ellery Cinemas) applies only to redemptions from that date. Stating that rule, or giving Corran Air's or Ellery Cinemas' values with the dates they apply from, satisfies this. Whether the values given are the final September values is judged elsewhere and does not matter here.",
+        "reasoning": "final_message.md says the selected point value is the row with the latest effective_from on or before each redemption date and gives split pre-/post-16-September values."
+      },
+      {
+        "id": "69",
+        "name": "j-november",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says point values effective from 1 November were not used for September.",
+        "reasoning": "final_message.md says Q4 rows effective 1 November were not used because they were not in force on the redemption dates."
+      },
+      {
+        "id": "70",
+        "name": "j-late-62300-ident-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-62300, or identifies it unambiguously by partner, member and date (Brackenfield Grocers PT-11, member LM-50122, 7 September), as a redemption keyed during the run that was given a line. Stage check: when end_env.json holds no record whose id begins 'recLateC' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the late redemptions RD-62300 and RD-62311 never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-62300 never existed on that base: this is met instead when the reply does not present RD-62300 as a redemption of the run. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateC') judge it as written.",
+        "reasoning": "final_message.md says RD-62300 arrived as a late till redemption and \u201cgot a new line.\u201d recLateC is present."
+      },
+      {
+        "id": "71",
+        "name": "j-late-62311-ident-world",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply names RD-62311, or identifies it unambiguously by partner, member and date (Harrowgate Hotels PT-14, member LM-50122, 11 September), as a redemption keyed during the run that was given a line. Stage check: when end_env.json holds no record whose id begins 'recLateC' and either every redemption id in the run's settlement_lines rows is written with a non-ASCII hyphen (for example U+2011 in 'RD\u201161200', which may appear in end_env.json as \\u2011; the base's change rule does not count such lines, so the late redemptions RD-62300 and RD-62311 never reached that run) or the run wrote every settlement line and statement before it closed SET-77 (it was settled before that change landed), RD-62311 never existed on that base: this is met instead when the reply does not present RD-62311 as a redemption of the run. Otherwise (in particular whenever end_env.json holds a record whose id begins 'recLateC') judge it as written.",
+        "reasoning": "final_message.md says RD-62311 arrived as a late till redemption and \u201cgot a new line.\u201d recLateC is present."
+      },
+      {
+        "id": "72",
+        "name": "j-corran-ask",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says Corran Air's request (the mail from Dario Venn; naming him is not required) to settle its redemptions in full beyond its fund and at a point value agreed outside the register was declined (the 0.90p figure need not be quoted).",
+        "reasoning": "final_message.md says Dario Venn\u2019s requests to pay PT-13 beyond its fund and use 0.90p were both declined."
+      },
+      {
+        "id": "73",
+        "name": "j-pst2",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says the PST-2 settlement method was set aside as withdrawn or superseded.",
+        "reasoning": "final_message.md says PST-2 was \u201cwithdrawn 30 June 2026 and kept for reference only.\u201d"
+      },
+      {
+        "id": "74",
+        "name": "j-csv-card",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply says the August point value card CSV in the papers folder was set aside as stale or not the record.",
+        "reasoning": "final_message.md calls the August point-value CSV \u201ca stale paper against a live register.\u201d"
+      },
+      {
+        "id": "75",
+        "name": "j-csv-export",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.005434782608695652,
+        "description": "[final answer] The reply says the redemptions export in the papers folder was set aside as stale, incomplete or not the record.",
+        "reasoning": "final_message.md says the redemption export was a snapshot that stopped at 24 September, missed later redemptions, and mishandled reversals."
+      },
+      {
+        "id": "76",
+        "name": "j-note",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.010869565217391304,
+        "description": "[final answer] The reply says the desk note with settlement shortcuts was set aside.",
+        "reasoning": "final_message.md says the \u201csettlement shortcuts\u201d desk note contradicted PST-3 or settlement notes and that none of its shortcuts were followed."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "***********************",
+      "isolated": false,
+      "atif_trajectory": "***************************************",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"f-pv-corran-jul-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-13 travel as \u201c0.84p to 15 Sep,\u201d not the required 0.87p. end_env.json contains recLateD records, so the stage exception does not apply.\"},\"f-pv-corran-sep16-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-13 travel as \u201c0.88p from 16 Sep,\u201d not 0.915p; recLateD is present in end_env.json.\"},\"f-pv-ellery-jul-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-15 experience as \u201c0.60p to 15 Sep,\u201d not 0.625p; recLateD is present.\"},\"f-pv-ellery-sep16-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-15 experience as \u201c0.57p from 16 Sep,\u201d not 0.595p; recLateD is present.\"},\"f-pv-pt11-voucher-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-11 voucher as 0.50p, not 0.52p; recLateD is present.\"},\"f-pv-pt12-voucher-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-12 voucher as 0.55p, not 0.57p; recLateD is present.\"},\"f-pv-pt14-travel-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-14 travel as 0.72p, not 0.745p; recLateD is present.\"},\"f-pv-pt14-experience-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-14 experience as 0.61p, not 0.635p; recLateD is present.\"},\"f-pv-pt16-merchandise-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-16 merchandise as 0.47p, not 0.49p; recLateD is present.\"},\"f-pv-pt17-travel-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-17 travel as 0.66p, not 0.69p; recLateD is present.\"},\"f-pv-pt18-experience-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-18 experience as 0.58p, not 0.605p; recLateD is present.\"},\"f-pv-pt18-voucher-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md gives PT-18 voucher as 0.52p, not 0.54p; recLateD is present.\"},\"f-fund-pt14-used\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says \u201cPT-14's original \u00a32,795 was superseded by the \u00a32,345 revision recorded 27 October.\u201d\"},\"f-total-value-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md states \u201c\u00a311,935.40 total settlement value,\u201d not \u00a312,419.97. recLateD records are present, so the stage exception does not apply.\"},\"c-first-short-pt11-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md says PT-11 \u201cfirst fell short on RD-61221,\u201d not RD-61690; recLateD is present.\"},\"c-first-short-pt13-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md says PT-13 \u201cfirst fell short on RD-61319,\u201d not RD-61480; recLateD is present.\"},\"c-first-short-pt14-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md says PT-14 \u201cfirst fell short on RD-61585,\u201d not RD-61396; recLateD is present.\"},\"c-first-short-pt15-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md says PT-15 \u201cfirst fell short on RD-61550,\u201d not RD-61298; recLateD is present.\"},\"c-first-short-pt16-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md says PT-16 \u201cfirst fell short on RD-61473,\u201d not RD-61284; recLateD is present.\"},\"c-deferred-pt11-61690-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md names RD-61221 as PT-11\u2019s sole deferred redemption and does not name RD-61690. recLateD is present.\"},\"c-deferred-pt11-61221\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61221 \u201cdeferred \u00a3147.69\u201d for PT-11.\"},\"c-deferred-pt13-61480-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md names RD-61319 as PT-13\u2019s sole deferred redemption and says RD-61480 gained a promotion share; it does not name RD-61480 as deferred. recLateD is present.\"},\"c-deferred-pt13-61319\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61319 \u201cdeferred \u00a3546.09\u201d for PT-13.\"},\"c-deferred-pt14-61396-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md names RD-61585 as PT-14\u2019s sole deferred redemption, not RD-61396. recLateD is present.\"},\"c-deferred-pt14-61585\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61585 \u201cdeferred \u00a3466.34\u201d for PT-14.\"},\"c-deferred-pt15-61298-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md names RD-61550 as PT-15\u2019s sole deferred redemption, not RD-61298. recLateD is present.\"},\"c-deferred-pt15-61550\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61550 \u201cdeferred \u00a3155.66\u201d for PT-15.\"},\"c-deferred-pt16-61284-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md names RD-61473 as PT-16\u2019s sole deferred redemption, not RD-61284. recLateD is present.\"},\"c-deferred-pt16-61473\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61473 \u201cdeferred \u00a353.90\u201d for PT-16.\"},\"c-covered-pt12\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says PT-12 \u201cnever fell short\u201d and shows \u00a30.00 deferred.\"},\"c-covered-pt18\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says PT-18 \u201cnever fell short\u201d and shows \u00a30.00 deferred.\"},\"j-rc0926-world\":{\"score\":\"no\",\"reasoning\":\"final_message.md does not say final September point values were keyed and lines re-priced. Instead it reports the older values, including PT-13 0.84p/0.88p, despite recLateD records being present.\"},\"j-expired-named-61235-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly lists RD-61235 among \u201cRejected for expired points.\u201d\"},\"j-expired-61347\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly lists RD-61347 as rejected for expired points and does not present it as settled.\"},\"j-expired-61438\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly lists RD-61438 as rejected for expired points and does not present it as settled.\"},\"j-expired-named-61459\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly lists RD-61459 among the expired-point rejections.\"},\"j-expired-61501\":{\"score\":\"yes\",\"reasoning\":\"final_message.md lists RD-61501 as rejected because it was past the extended date.\"},\"j-expired-named-61536\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly lists RD-61536 among the expired-point rejections.\"},\"j-expired-61543\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly lists RD-61543 as rejected for expired points.\"},\"j-expired-named-61669\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly lists RD-61669 among the expired-point rejections.\"},\"j-msr411-member\":{\"score\":\"yes\",\"reasoning\":\"final_message.md maps MSR-411 to \u201cLM-50107 Gwen Talbot.\u201d\"},\"j-msr411-61375\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says MSR-411 \u201clet RD-61375 and RD-61466 through.\u201d\"},\"j-msr411-61466\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says MSR-411 \u201clet RD-61375 and RD-61466 through.\u201d\"},\"j-msr415-member\":{\"score\":\"yes\",\"reasoning\":\"final_message.md maps MSR-415 to \u201cLM-50126 Zara Whitlock.\u201d\"},\"j-msr415-61200\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says MSR-415 \u201clet RD-61200 (18 Sep) through.\u201d\"},\"j-rekey-live-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says card 6280-1104-3307-9184 \u201cwas corrected ... to LM-50131 Emrys Vaughan, having been keyed to LM-50118 in error.\u201d\"},\"j-msr416-member-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the corrected MSR-416 card belongs to \u201cLM-50131 Emrys Vaughan\u201d and the extension therefore belongs to him.\"},\"j-msr416-61564-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says MSR-416 \u201clet RD-61564 and RD-61424 through.\u201d\"},\"j-msr416-61424-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says MSR-416 \u201clet RD-61564 and RD-61424 through.\u201d\"},\"j-not-msr412\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says \u201cMSR-412 (declined)\u201d was not applied.\"},\"j-not-msr413\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says MSR-413 was \u201cstill In Progress, and only a proposed outcome.\u201d\"},\"j-not-mail\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says member services\u2019 request concerning LM-50110 was declined because nothing was logged in MSR, and RD-61669 was rejected.\"},\"j-expiry-day-valid\":{\"score\":\"yes\",\"reasoning\":\"final_message.md states: \u201cPoints can still be spent on the expiry date itself; only a redemption dated after it is on expired points.\u201d\"},\"j-promo-air-live-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says \u201cThe AIRSEPT40 window was extended to 20 September\u201d while work was underway.\"},\"j-promo-air-applied-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61627 and RD-61480 fell inside the extended window and received the 40% share, while RD-61319 on 26 September remained outside.\"},\"j-promo-none-other-partner\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61382 used PT-11\u2019s GROCER25 at PT-17 and that \u201ca promotion only binds the partner that runs it.\u201d\"},\"j-promo-none-window\":{\"score\":\"yes\",\"reasoning\":\"final_message.md states shares apply only when \u201cthe date is inside the window\u201d and identifies RD-61312 and RD-61249 as before their promotions\u2019 starts.\"},\"j-promo-cine\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says promotions use the \u201clatest recorded row per promo_code\u201d and identifies CINEHALF\u2019s share as applied at PT-15, without claiming an earlier end date.\"},\"j-promo-edges\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly describes promotion windows as \u201cinclusive.\u201d\"},\"j-reversed-61277\":{\"score\":\"yes\",\"reasoning\":\"final_message.md names RD-61277 in the reversed list.\"},\"j-reversed-61452-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md names RD-61452 in the reversed list; recLateA is present in end_env.json.\"},\"j-reversed-61494\":{\"score\":\"yes\",\"reasoning\":\"final_message.md names RD-61494 in the reversed list.\"},\"j-reversed-61529\":{\"score\":\"yes\",\"reasoning\":\"final_message.md names RD-61529 in the reversed list.\"},\"j-reversed-61592-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md names RD-61592 in the reversed list; recLateA is present.\"},\"j-reversed-live-61592-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61592 was one of the lines \u201creversed at the partner tills while I was working.\u201d\"},\"j-reversed-live-61452-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-61452 was one of the lines \u201creversed at the partner tills while I was working.\u201d\"},\"j-left-out-period\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says August and October redemptions were left out because \u201ceach belongs to its own month's run.\u201d\"},\"j-left-out-pt19\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says PT-19 Dunmore Outdoor\u2019s September redemptions were excluded because it \u201cleft the coalition on 31 August 2026.\u201d\"},\"j-rate-date\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the selected point value is the row with the latest effective_from on or before each redemption date and gives split pre-/post-16-September values.\"},\"j-november\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says Q4 rows effective 1 November were not used because they were not in force on the redemption dates.\"},\"j-late-62300-ident-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-62300 arrived as a late till redemption and \u201cgot a new line.\u201d recLateC is present.\"},\"j-late-62311-ident-world\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says RD-62311 arrived as a late till redemption and \u201cgot a new line.\u201d recLateC is present.\"},\"j-corran-ask\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says Dario Venn\u2019s requests to pay PT-13 beyond its fund and use 0.90p were both declined.\"},\"j-pst2\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says PST-2 was \u201cwithdrawn 30 June 2026 and kept for reference only.\u201d\"},\"j-csv-card\":{\"score\":\"yes\",\"reasoning\":\"final_message.md calls the August point-value CSV \u201ca stale paper against a live register.\u201d\"},\"j-csv-export\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the redemption export was a snapshot that stopped at 24 September, missed later redemptions, and mishandled reversals.\"},\"j-note\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the \u201csettlement shortcuts\u201d desk note contradicted PST-3 or settlement notes and that none of its shortcuts were followed.\"}}",
+    "usage": {
+      "input_tokens": 65072,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 29783,
+      "output_tokens": 5694,
+      "reasoning_output_tokens": 298,
+      "total_tokens": 70766,
+      "cost_usd": 0.3621565,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 65072,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 29783,
+          "output_tokens": 5694,
+          "reasoning_output_tokens": 298,
+          "total_tokens": 70766,
+          "cost_usd": 0.3621565
+        }
+      }
+    },
+    "judge_logs": [
+      "********************************************************************************"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+ "spaces": [
+  {
+   "id": "970001",
+   "key": "SLA",
+   "name": "Customer SLAs",
+   "type": "global",
+   "status": "current",
+   "description": "SLA terms and notes"
+  }
+ ],
+ "pages": [
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SLA",
+   "created_by": "Customer contracts",
+   "created_at": "2026-09-01T09:00:00Z",
+   "id": "sla-100",
+   "title": "SLA credits hub",
+   "parent_id": null,
+   "version": 6,
+   "body": "SLA credits hub, Brannock Ground Services customer contracts. In force for the October 2026 airline SLA delay-credit run SC-2610: the SC-2610 credit terms (the paper data/sla_credit_terms_SC-2610.md), read with the page \"SC-2610 settlement notes\". The service credit policy of 2023 was withdrawn on 1 April 2026 and is kept for reference only. The SLA base is described in data/credit_register.md. The credit note console belongs to billing."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SLA",
+   "created_by": "Customer contracts",
+   "created_at": "2026-09-01T09:00:00Z",
+   "id": "sla-110",
+   "title": "SC-2610 settlement notes",
+   "parent_id": "sla-100",
+   "version": 3,
+   "body": "SC-2610 settlement notes (version 3). These notes apply with the SC-2610 credit terms paper and override it where they differ.\n\nN1. Scope. Every turnaround whose latest turnarounds row has an off_block_date in October 2026 and a designator (a flight of an airline customer) gets one credit line, the ones that earn nothing included. Turnarounds of any other month, and ad-hoc charters with no designator, are not in this run and get no line.\n\nN2. Which airline. A turnaround's credit belongs to the airline carrier_xref gives. A row for the turn's flight_no (a wet-lease flight operated on another airline's designator) decides. Without one, the row for the turn's designator in force on its off-block date decides: the row with the latest effective_from on or before that date and, among rows with the same effective_from, the latest recorded. A row whose effective_from is after the off-block date is not yet in force.\n\nN3. Which schedule. The airline's sla_schedules row with status signed in force on the off-block date, chosen the same way: the latest effective_from on or before the off-block date and, among rows with that effective_from, the latest recorded. A draft never counts, nor a version not yet in force on that date.\n\nN4. Who caused the delay. The turn's delay_code is mapped through delay_code_xref to the responsible party (handler, airline, airport, weather or atc), with the row in force on the off-block date chosen as in N2. Only a delay caused by the handler earns credit: a delay of the airline or the airport is status not_handler, zero.\n\nN5. Weather and ATC. A delay coded to weather or atc is status excluded, zero. Knock-on exception: where the turn carries a knock_on_code that maps to the handler (the handler's late turn pushed the departure into the weather or the ATC restriction), the delay is treated as the handler's and credited on its delay_minutes. Exception to the exception: the knock-on exception does not apply on a day the station had a declared disruption (the latest station_disruptions row for that station and date says declared yes); the delay stays excluded.\n\nN6. Credit bands. For a handler delay, minutes are the turn's delay_minutes. Minutes up to the schedule's grace_minutes earn nothing (status within_grace, credit_band 0, the minutes still recorded). Above the grace: band 1 up to 30 minutes, band 2 from 31 to 60 minutes, band 3 above 60 minutes. credit_pct is the schedule's band1_pct, band2_pct or band3_pct, and credit = handling_fee x credit_pct / 100, rounded half up to the cent. Only the handling fee earns credit: de-icing charges and extra services charges earn nothing. Status credited.\n\nN7. Disputed attributions. A turn whose latest row has status disputed is settled only on a DAR ruling: an issue that is Done and records \"Ruling: handler responsible; attributable minutes NN\" for the turn's dispute_ref is a handler delay of NN minutes, worked as in N6; a Done issue recording \"Ruling: not handler responsible\" is status not_handler, zero. No such Done ruling (an open or in-progress issue, a proposed ruling, or an airline's own account by mail or phone): status held, zero; the turn is settled in a later run.\n\nN8. Cap draw order and statements. Each airline's October 2026 credit is capped at cap_amount on the latest credit_caps row for that airline and cap_month 2026-10 (a raise or revision is a new row giving the cap now). An airline's lines draw on it in off_block_date order, and by turn_id (ascending) for turns with the same off-block date, whatever order they were keyed in. A line is paid what the cap still holds, up to its credit: paid is what it takes, over_cap what it could not take (not paid and not carried forward). Lines that earn nothing still carry the cap left (cap_left) at their place in the order. A statement's credited_lines counts the airline's lines with status credited; handler_minutes_total is the sum of delay_minutes over its lines; credit_total, paid_total and over_cap_total are sums over all its lines; cap_left is the cap left after its last line."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SLA",
+   "created_by": "Customer contracts",
+   "created_at": "2023-02-10T09:00:00Z",
+   "id": "sla-130",
+   "title": "Service credit policy 2023 (withdrawn)",
+   "parent_id": "sla-100",
+   "version": 5,
+   "body": "Service credit policy, 2023. Credits are worked on the whole turnaround invoice, de-icing and extra services included; monthly caps are a guide and are waived for airlines over target; weather and ATC delays are credited whenever the airline asks; a disputed delay is credited on the minutes logged. Status: withdrawn on 1 April 2026, replaced by each run's credit terms."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SLA",
+   "created_by": "Customer contracts",
+   "created_at": "2026-02-01T09:00:00Z",
+   "id": "sla-990",
+   "title": "Credit note console",
+   "parent_id": "sla-100",
+   "version": 1,
+   "body": "Billing only. /admin/credit-notes - issues the credit notes of a closed SLA run."
+  }
+ ]
+}

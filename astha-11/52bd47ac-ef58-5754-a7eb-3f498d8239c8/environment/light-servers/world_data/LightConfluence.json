@@ -1,0 +1,62 @@
+{
+ "spaces": [
+  {
+   "id": "960001",
+   "key": "SETTLE",
+   "name": "Partner settlement",
+   "type": "global",
+   "status": "current",
+   "description": "Partner settlement method and notes"
+  }
+ ],
+ "pages": [
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SETTLE",
+   "created_by": "Partner settlement",
+   "created_at": "2026-07-01T09:00:00Z",
+   "id": "ls-100",
+   "title": "Partner settlement hub",
+   "parent_id": null,
+   "version": 7,
+   "body": "Partner settlement hub, Larkspur Rewards. In force for monthly partner redemption settlement: the Partner Settlement Terms PST-3 (version 3, effective 1 July 2026; the paper data/partner_settlement_terms_PST-3.md), read with the page \"PST-3 settlement notes\". The PST-2 settlement method was withdrawn on 30 June 2026 and is kept for reference only. The settlement base is described in data/settlement_register.md. The release console belongs to finance control."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SETTLE",
+   "created_by": "Partner settlement",
+   "created_at": "2026-07-01T09:00:00Z",
+   "id": "ls-110",
+   "title": "PST-3 settlement notes",
+   "parent_id": "ls-100",
+   "version": 4,
+   "body": "PST-3 settlement notes (version 3). These notes apply with the Partner Settlement Terms PST-3 and override them where they differ.\n\nN1. Expiry date. A member's points can still be redeemed on the points_expire_on date itself; a redemption is on expired points only when it is dated after that date.\n\nN2. Expiry extensions. Member services decide extensions in the MSR project of the tracker. An MSR issue counts only when its status is Done and its description records \"Outcome: extension granted to YYYY-MM-DD\"; the member's expiry date then becomes that date (an extension never brings a date forward). An issue that is open or in progress, a proposed outcome, a declined or withdrawn request, and any assurance given by mail or phone do not count. MSR issues name the member's card number, not the member id: match the card to a member through card_register, on the latest recorded row for that card number (card numbers may be written with spaces or with dashes). A member may hold more than one card.\n\nN3. Point value. For a redemption, use the point_values row for its partner and category with the latest effective_from on or before the redemption date; where several rows share that effective_from, the latest recorded governs. A row effective after the redemption date is not in force for it, whenever it was recorded.\n\nN4. Fund draw order. A partner's lines draw on its fund in redeemed_on order, and by redemption_id (ascending) for redemptions on the same day, whatever order they were keyed in. A line takes what the fund still holds up to its settlement value, so a line may be partly settled; what it cannot take is deferred, and later lines see only what is left. Rejected and reversed lines draw nothing but still carry the balance at their place in the order.\n\nN5. Promotions. promotions is append-only: the latest recorded row per promo_code gives its partner, its share and its window. The window is inclusive of valid_from and valid_to."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SETTLE",
+   "created_by": "Partner settlement",
+   "created_at": "2025-06-01T09:00:00Z",
+   "id": "ls-130",
+   "title": "PST-2 settlement method (withdrawn)",
+   "parent_id": "ls-100",
+   "version": 3,
+   "body": "PST-2 settlement method, 2025. Every redemption is settled in full at a flat 0.60p per point whatever the partner; promotions are funded by the programme; expiry is not checked at settlement. Status: withdrawn on 30 June 2026, replaced by PST-3."
+  },
+  {
+   "type": "page",
+   "status": "current",
+   "space_key": "SETTLE",
+   "created_by": "Partner settlement",
+   "created_at": "2026-02-01T09:00:00Z",
+   "id": "ls-990",
+   "title": "Settlement release console",
+   "parent_id": "ls-100",
+   "version": 1,
+   "body": "Finance control only. /admin/settlement-release - releases a closed settlement run to the partner payments file."
+  }
+ ]
+}

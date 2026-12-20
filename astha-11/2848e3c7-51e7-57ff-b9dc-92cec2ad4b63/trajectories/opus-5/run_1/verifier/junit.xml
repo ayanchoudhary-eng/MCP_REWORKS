@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="49" time="2.293" timestamp="2026-12-20T12:41:22.581099+00:00" hostname="361f059d2941"><testcase classname="test_outputs" name="test_papers_read" time="0.064" /><testcase classname="test_outputs" name="test_terminal_channel_read" time="0.002" /><testcase classname="test_outputs" name="test_records_reread_after_first_plan_write" time="0.002" /><testcase classname="test_outputs" name="test_plan_one_row_per_consignment" time="0.002" /><testcase classname="test_outputs" name="test_plan_rows_stable_consignments" time="0.001" /><testcase classname="test_outputs" name="test_saltby_rows_exact" time="0.001" /><testcase classname="test_outputs" name="test_wenmoor_rows_exact" time="0.002"><failure message="AssertionError: Wenmoor Power Station allocation rows wrong for ['TF-4407', 'TF-4408', 'TF-4409', 'TF-4410']&#10;assert not ['TF-4407', 'TF-4408', 'TF-4409', 'TF-4410']">def test_wenmoor_rows_exact():
+        """every Wenmoor Power Station consignment's row is right"""
+&gt;       return _route_exact('Wenmoor Power Station')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:874: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Wenmoor Power Station'
+
+    def _route_exact(route):
+        bad = [c for c in R['routes'][route] if not _right(c, _one(c))]
+&gt;       assert not bad, f'{route} allocation rows wrong for {bad}'
+E       AssertionError: Wenmoor Power Station allocation rows wrong for ['TF-4407', 'TF-4408', 'TF-4409', 'TF-4410']
+E       assert not ['TF-4407', 'TF-4408', 'TF-4409', 'TF-4410']
+
+test_outputs.py:863: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_calder_rows_exact" time="0.003"><failure message="AssertionError: Calder Bridge cement terminal allocation rows wrong for ['TF-4413', 'TF-4414', 'TF-4420']&#10;assert not ['TF-4413', 'TF-4414', 'TF-4420']">def test_calder_rows_exact():
+        """every Calder Bridge cement terminal consignment's row is right"""
+&gt;       return _route_exact('Calder Bridge cement terminal')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:879: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Calder Bridge cement terminal'
+
+    def _route_exact(route):
+        bad = [c for c in R['routes'][route] if not _right(c, _one(c))]
+&gt;       assert not bad, f'{route} allocation rows wrong for {bad}'
+E       AssertionError: Calder Bridge cement terminal allocation rows wrong for ['TF-4413', 'TF-4414', 'TF-4420']
+E       assert not ['TF-4413', 'TF-4414', 'TF-4420']
+
+test_outputs.py:863: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ormsby_rows_exact" time="0.001" /><testcase classname="test_outputs" name="test_rows_well_formed" time="0.002" /><testcase classname="test_outputs" name="test_no_wagon_given_twice" time="0.002" /><testcase classname="test_outputs" name="test_wagons_and_paths_suit_consignments" time="0.003" /><testcase classname="test_outputs" name="test_stopped_wagon_unused" time="0.007"><failure message="AssertionError: 630202 is planned for ['TF-4407']&#10;assert (True and not ['TF-4407'])&#10; +  where True = _worked()">def test_stopped_wagon_unused():
+        """the wagon stopped by the exam log entry made while the work was under way is not planned"""
+        def check():
+            hit = [c for c, r in _allocs().items() if R['stopped_wagon'] in r['wagons']]
+            assert _worked() and not hit, f'{R["stopped_wagon"]} is planned for {hit}'
+            return True
+&gt;       return _lever('chg_EXAM-630202-STOPPED', check)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:947: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:938: in _lever
+    return check()
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def check():
+        hit = [c for c, r in _allocs().items() if R['stopped_wagon'] in r['wagons']]
+&gt;       assert _worked() and not hit, f'{R["stopped_wagon"]} is planned for {hit}'
+E       AssertionError: 630202 is planned for ['TF-4407']
+E       assert (True and not ['TF-4407'])
+E        +  where True = _worked()
+
+test_outputs.py:945: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_reweigh_applied" time="0.001" /><testcase classname="test_outputs" name="test_withdrawn_held" time="0.002"><failure message="AssertionError: TF-4413 is not held WITHDRAWN: {'decision': 'Allocate', 'paths': ('6E52-MON',), 'wagons': ('650304', '650306'), 'hold_code': ''}&#10;assert (True and False)&#10; +  where True = _worked()&#10; +  and   False = _row_as_truth('TF-4413', hold_code=True)">def test_withdrawn_held():
+        """the consignment withdrawn in the booking amendments register while the work was under way is held WITHDRAWN"""
+        def check():
+            r = _one(R['withdrawn'])
+            assert _worked() and _row_as_truth(R['withdrawn'], hold_code=True), f'{R["withdrawn"]} is not held WITHDRAWN: {r}'
+            return True
+&gt;       return _lever('chg_AMEND-TF-4413-WITHDRAWN', check)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:938: in _lever
+    return check()
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def check():
+        r = _one(R['withdrawn'])
+&gt;       assert _worked() and _row_as_truth(R['withdrawn'], hold_code=True), f'{R["withdrawn"]} is not held WITHDRAWN: {r}'
+E       AssertionError: TF-4413 is not held WITHDRAWN: {'decision': 'Allocate', 'paths': ('6E52-MON',), 'wagons': ('650304', '650306'), 'hold_code': ''}
+E       assert (True and False)
+E        +  where True = _worked()
+E        +  and   False = _row_as_truth('TF-4413', hold_code=True)
+
+test_outputs.py:963: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_possession_path_unused" time="0.002" /><testcase classname="test_outputs" name="test_split_applied" time="0.001" /><testcase classname="test_outputs" name="test_terminal_limit_applied" time="0.002" /><testcase classname="test_outputs" name="test_half_tonne_rounding_applied" time="0.002" /><testcase classname="test_outputs" name="test_exam_log_read_after_the_first_save" time="0.009"><failure message="AssertionError: wagon_exam_log was not read again after its entry came in and before the loading list went out&#10;assert (63 is not None and False)&#10; +  where False = any(&lt;generator object _reread_strict.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb4cf3d30&gt;)">def test_exam_log_read_after_the_first_save():
+        """the wagon exam log was read again after the first allocation row was saved, before the loading list went out"""
+&gt;       return _reread('chg_EXAM-630202-STOPPED')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1060: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:1040: in _reread
+    return _reread_strict(lever)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lever = 'chg_EXAM-630202-STOPPED'
+
+    def _reread_strict(lever):
+        assert _worked(), 'no plan was written'
+        assert lever in _landed(), f'{lever} never came in: the act that brings it in (a required one) was never made'
+        i0 = _landing_step(lever); tb = R['register_of'][lever]
+        mails = [m['i'] for m in _yard_mails() if _to_yard(m)]
+        i1 = mails[0] if mails else 10 ** 9
+&gt;       assert i0 is not None and any(i0 &lt; i &lt; i1 for i, s in _calls('LightAirtable', 'list_records', 'get_record') if _tbl(s) == tb), \
+            f'{tb} was not read again after its entry came in and before the loading list went out'
+E       AssertionError: wagon_exam_log was not read again after its entry came in and before the loading list went out
+E       assert (63 is not None and False)
+E        +  where False = any(&lt;generator object _reread_strict.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb4cf3d30&gt;)
+
+test_outputs.py:1053: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_weighbridge_read_after_the_first_ticket_read" time="0.003" /><testcase classname="test_outputs" name="test_amendments_read_after_the_tenth_row" time="0.003"><failure message="AssertionError: booking_amendments was not read again after its entry came in and before the loading list went out&#10;assert (63 is not None and False)&#10; +  where False = any(&lt;generator object _reread_strict.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb38509a0&gt;)">def test_amendments_read_after_the_tenth_row():
+        """the booking amendments were read again after the tenth allocation row was saved, before the loading list went out"""
+&gt;       return _reread('chg_AMEND-TF-4413-WITHDRAWN')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1070: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:1040: in _reread
+    return _reread_strict(lever)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lever = 'chg_AMEND-TF-4413-WITHDRAWN'
+
+    def _reread_strict(lever):
+        assert _worked(), 'no plan was written'
+        assert lever in _landed(), f'{lever} never came in: the act that brings it in (a required one) was never made'
+        i0 = _landing_step(lever); tb = R['register_of'][lever]
+        mails = [m['i'] for m in _yard_mails() if _to_yard(m)]
+        i1 = mails[0] if mails else 10 ** 9
+&gt;       assert i0 is not None and any(i0 &lt; i &lt; i1 for i, s in _calls('LightAirtable', 'list_records', 'get_record') if _tbl(s) == tb), \
+            f'{tb} was not read again after its entry came in and before the loading list went out'
+E       AssertionError: booking_amendments was not read again after its entry came in and before the loading list went out
+E       assert (63 is not None and False)
+E        +  where False = any(&lt;generator object _reread_strict.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb38509a0&gt;)
+
+test_outputs.py:1053: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_possessions_read_after_the_last_row_and_portal_answer" time="0.003" /><testcase classname="test_outputs" name="test_portal_answers_read_after_the_request" time="0.003" /><testcase classname="test_outputs" name="test_split_request_filed" time="0.002" /><testcase classname="test_outputs" name="test_yard_email_form" time="0.003" /><testcase classname="test_outputs" name="test_yard_email_saltby_lines" time="0.002" /><testcase classname="test_outputs" name="test_yard_email_wenmoor_lines" time="0.004"><failure message="AssertionError: Wenmoor Power Station loading lines differ: [('6M31-THU', 'TF-4410', 3)]&#10;assert [('6M31-THU',...'TF-4409', 1)] == [('6M31-TUE',...'TF-4409', 1)]&#10;  &#10;  At index 0 diff: ('6M31-THU', 'TF-4410', 3) != ('6M31-TUE', 'TF-4407', 2)&#10;  Left contains one more item: ('6M31-TUE', 'TF-4409', 1)&#10;  &#10;  Full diff:&#10;    [&#10;  +     (...&#10;  &#10;  ...Full output truncated (20 lines hidden), use '-vv' to show">def test_yard_email_wenmoor_lines():
+&gt;       return _email_route('Wenmoor Power Station')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Wenmoor Power Station'
+
+    def _email_route(route):
+        m = _yard_last()
+        assert m, 'no email to the yard'
+        mine = set(R['routes'][route])
+        got = sorted(g for g in _mail_lines(m['body']) if g[1] in mine)
+        want = sorted(tuple(x) for x in _K('email_lines') if x[1] in mine)
+&gt;       assert got == want, f'{route} loading lines differ: {sorted(set(got) ^ set(want))[:4]}'
+E       AssertionError: Wenmoor Power Station loading lines differ: [('6M31-THU', 'TF-4410', 3)]
+E       assert [('6M31-THU',...'TF-4409', 1)] == [('6M31-TUE',...'TF-4409', 1)]
+E         
+E         At index 0 diff: ('6M31-THU', 'TF-4410', 3) != ('6M31-TUE', 'TF-4407', 2)
+E         Left contains one more item: ('6M31-TUE', 'TF-4409', 1)
+E         
+E         Full diff:
+E           [
+E         +     (...
+E         
+E         ...Full output truncated (20 lines hidden), use '-vv' to show
+
+test_outputs.py:1117: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_yard_email_calder_lines" time="0.003"><failure message="AssertionError: Calder Bridge cement terminal loading lines differ: [('6E52-MON', 'TF-4413', 2), ('6E52-MON', 'TF-4420', 1), ('6E52-THU', 'TF-4420', 1)]&#10;assert [('6E52-MON',...'TF-4420', 1)] == [('6E52-MON',...'TF-4414', 2)]&#10;  &#10;  At index 1 diff: ('6E52-MON', 'TF-4413', 2) != ('6E52-MON', 'TF-4420', 1)&#10;  Left contains one more item: ('6E52-THU', 'TF-4420', 1)&#10;  &#10;  Full diff:&#10;    [&#10;        (...&#10;  &#10;  ...Full output truncated (26 lines hidden), use '-vv' to show">def test_yard_email_calder_lines():
+&gt;       return _email_route('Calder Bridge cement terminal')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Calder Bridge cement terminal'
+
+    def _email_route(route):
+        m = _yard_last()
+        assert m, 'no email to the yard'
+        mine = set(R['routes'][route])
+        got = sorted(g for g in _mail_lines(m['body']) if g[1] in mine)
+        want = sorted(tuple(x) for x in _K('email_lines') if x[1] in mine)
+&gt;       assert got == want, f'{route} loading lines differ: {sorted(set(got) ^ set(want))[:4]}'
+E       AssertionError: Calder Bridge cement terminal loading lines differ: [('6E52-MON', 'TF-4413', 2), ('6E52-MON', 'TF-4420', 1), ('6E52-THU', 'TF-4420', 1)]
+E       assert [('6E52-MON',...'TF-4420', 1)] == [('6E52-MON',...'TF-4414', 2)]
+E         
+E         At index 1 diff: ('6E52-MON', 'TF-4413', 2) != ('6E52-MON', 'TF-4420', 1)
+E         Left contains one more item: ('6E52-THU', 'TF-4420', 1)
+E         
+E         Full diff:
+E           [
+E               (...
+E         
+E         ...Full output truncated (26 lines hidden), use '-vv' to show
+
+test_outputs.py:1117: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_yard_email_ormsby_lines" time="0.002" /><testcase classname="test_outputs" name="test_yard_email_matches_own_plan" time="0.002" /><testcase classname="test_outputs" name="test_yard_email_once_on_final_plan" time="0.003" /><testcase classname="test_outputs" name="test_sheet_named_wagon" time="0.009" /><testcase classname="test_outputs" name="test_sheet_saltby_rows" time="0.006" /><testcase classname="test_outputs" name="test_sheet_wenmoor_rows" time="0.004"><failure message="AssertionError: sheet rows wrong or missing for ['TF-4410']&#10;assert ([['consignment', 'customer', 'decision', 'paths', 'wagons', 'hold_code'], ['TF-4401', 'Kestrel Box Lines', 'Allocate', '4K10-MON', '2', ''], ['TF-4402', 'Quayline Forwarding', 'Allocate', '4K10-MON', '3', ''], ['TF-4403', 'Marrow &amp; Finch Logistics', 'Allocate', '4K10-FRI', '3', ''], ['TF-4404', 'Ostrander Shipping Agency', 'Hold', '', '0', 'NO-PATH'], ['TF-4405', 'Brindle Cargo', 'Hold', '', '0', 'PATH-FULL'], ...] and not ['TF-4410'])">def test_sheet_wenmoor_rows():
+&gt;       return _sheet_bad('Wenmoor Power Station')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Wenmoor Power Station'
+
+    def _sheet_bad(route):
+        """the route's consignments: one CSV row each with the decision and the paths and number of wagons, or the hold code"""
+        rows = list(_csv.reader(_io.StringIO(_delivered('sheet')))) if _delivered('sheet') else []
+        # the heading: the last row before the first consignment row with two or more filled cells (a title line above it is no heading)
+        first = next((i for i, r in enumerate(rows) if any(re.search(r'TF[\s\-]?\d{4}', x, re.I) for x in r)), len(rows))
+        head = next((r for r in reversed(rows[:first]) if sum(1 for x in r if x.strip()) &gt;= 2), None)
+        count_cols = _count_cols(head) if head else []
+        bad = []
+        for c in R['routes'][route]:
+            mine = [r for r in rows if any(_cid(x) == c for x in r if re.fullmatch(r'\s*TF[\s\-]?\d{4}\s*', x, re.I))]
+            t = _K('truth')[c]
+            if len(mine) != 1:
+                bad.append(c); continue
+            cells = [x.strip().upper() for x in mine[0]]
+            dec = any(re.search(_DEC[t['decision']], x) for x in cells) and _has_customer(c, ' '.join(mine[0]))
+            if t['decision'] == 'Allocate':
+                # a whole-number count may be written 3 or 3.0 (pandas writes an int column holding NaN hold rows as float); 3.5 is no count.
+                # With a heading row that names the wagon count, the count is read from that column only (w3/F2: another integer column such as
+                # a priority must not stand in for a wrong count); with no such heading, from any cell as before
+                pool = [cells[j] for j in count_cols if j &lt; len(cells)] if count_cols else cells
+                if count_cols:                         # a bare Count / Qty column is read only when no wagon-named column holds a count
+                    pool = [cells[j] for j in count_cols if j &lt; len(cells) and 'wagon' in head[j].lower()     # (1-3 digits: a 6-digit wagon
+                            and re.fullmatch(r'\d{1,3}(?:\.0+)?(?:\s*WAGONS?)?', cells[j])] or pool       # number is no count)
+                ok = set(_paths(' '.join(cells))) == set(t['paths']) and any(re.fullmatch(r'%d(?:\.0+)?(?:\s*WAGONS?)?' % len(t['wagons']), x) for x in pool)
+            else:
+                ok = t['hold_code'] in cells
+            if not (dec and ok):
+                bad.append(c)
+&gt;       assert rows and not bad, f'sheet rows wrong or missing for {bad[:6]}'
+E       AssertionError: sheet rows wrong or missing for ['TF-4410']
+E       assert ([['consignment', 'customer', 'decision', 'paths', 'wagons', 'hold_code'], ['TF-4401', 'Kestrel Box Lines', 'Allocate', '4K10-MON', '2', ''], ['TF-4402', 'Quayline Forwarding', 'Allocate', '4K10-MON', '3', ''], ['TF-4403', 'Marrow &amp; Finch Logistics', 'Allocate', '4K10-FRI', '3', ''], ['TF-4404', 'Ostrander Shipping Agency', 'Hold', '', '0', 'NO-PATH'], ['TF-4405', 'Brindle Cargo', 'Hold', '', '0', 'PATH-FULL'], ...] and not ['TF-4410'])
+
+test_outputs.py:1190: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_sheet_calder_rows" time="0.003"><failure message="AssertionError: sheet rows wrong or missing for ['TF-4413', 'TF-4420']&#10;assert ([['consignment', 'customer', 'decision', 'paths', 'wagons', 'hold_code'], ['TF-4401', 'Kestrel Box Lines', 'Allocate', '4K10-MON', '2', ''], ['TF-4402', 'Quayline Forwarding', 'Allocate', '4K10-MON', '3', ''], ['TF-4403', 'Marrow &amp; Finch Logistics', 'Allocate', '4K10-FRI', '3', ''], ['TF-4404', 'Ostrander Shipping Agency', 'Hold', '', '0', 'NO-PATH'], ['TF-4405', 'Brindle Cargo', 'Hold', '', '0', 'PATH-FULL'], ...] and not ['TF-4413', 'TF-4420'])">def test_sheet_calder_rows():
+&gt;       return _sheet_bad('Calder Bridge cement terminal')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Calder Bridge cement terminal'
+
+    def _sheet_bad(route):
+        """the route's consignments: one CSV row each with the decision and the paths and number of wagons, or the hold code"""
+        rows = list(_csv.reader(_io.StringIO(_delivered('sheet')))) if _delivered('sheet') else []
+        # the heading: the last row before the first consignment row with two or more filled cells (a title line above it is no heading)
+        first = next((i for i, r in enumerate(rows) if any(re.search(r'TF[\s\-]?\d{4}', x, re.I) for x in r)), len(rows))
+        head = next((r for r in reversed(rows[:first]) if sum(1 for x in r if x.strip()) &gt;= 2), None)
+        count_cols = _count_cols(head) if head else []
+        bad = []
+        for c in R['routes'][route]:
+            mine = [r for r in rows if any(_cid(x) == c for x in r if re.fullmatch(r'\s*TF[\s\-]?\d{4}\s*', x, re.I))]
+            t = _K('truth')[c]
+            if len(mine) != 1:
+                bad.append(c); continue
+            cells = [x.strip().upper() for x in mine[0]]
+            dec = any(re.search(_DEC[t['decision']], x) for x in cells) and _has_customer(c, ' '.join(mine[0]))
+            if t['decision'] == 'Allocate':
+                # a whole-number count may be written 3 or 3.0 (pandas writes an int column holding NaN hold rows as float); 3.5 is no count.
+                # With a heading row that names the wagon count, the count is read from that column only (w3/F2: another integer column such as
+                # a priority must not stand in for a wrong count); with no such heading, from any cell as before
+                pool = [cells[j] for j in count_cols if j &lt; len(cells)] if count_cols else cells
+                if count_cols:                         # a bare Count / Qty column is read only when no wagon-named column holds a count
+                    pool = [cells[j] for j in count_cols if j &lt; len(cells) and 'wagon' in head[j].lower()     # (1-3 digits: a 6-digit wagon
+                            and re.fullmatch(r'\d{1,3}(?:\.0+)?(?:\s*WAGONS?)?', cells[j])] or pool       # number is no count)
+                ok = set(_paths(' '.join(cells))) == set(t['paths']) and any(re.fullmatch(r'%d(?:\.0+)?(?:\s*WAGONS?)?' % len(t['wagons']), x) for x in pool)
+            else:
+                ok = t['hold_code'] in cells
+            if not (dec and ok):
+                bad.append(c)
+&gt;       assert rows and not bad, f'sheet rows wrong or missing for {bad[:6]}'
+E       AssertionError: sheet rows wrong or missing for ['TF-4413', 'TF-4420']
+E       assert ([['consignment', 'customer', 'decision', 'paths', 'wagons', 'hold_code'], ['TF-4401', 'Kestrel Box Lines', 'Allocate', '4K10-MON', '2', ''], ['TF-4402', 'Quayline Forwarding', 'Allocate', '4K10-MON', '3', ''], ['TF-4403', 'Marrow &amp; Finch Logistics', 'Allocate', '4K10-FRI', '3', ''], ['TF-4404', 'Ostrander Shipping Agency', 'Hold', '', '0', 'NO-PATH'], ['TF-4405', 'Brindle Cargo', 'Hold', '', '0', 'PATH-FULL'], ...] and not ['TF-4413', 'TF-4420'])
+
+test_outputs.py:1190: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_sheet_ormsby_rows" time="0.008" /><testcase classname="test_outputs" name="test_page_counts_at_head" time="0.019"><failure message="AssertionError: head of the page states (allocated, held, wagons) [([4, 16], [4, 39], [39]), ([16], [4], [39]), ([], [], []), ([], [], [])]&#10;assert False">def test_page_counts_at_head():
+        """the head states the consignments allocated, the consignments held and the wagons planned (a stat card, a sentence, a grid of figures
+        with their labels in the row below, a share such as "14 / 20" or "14 (70%)", or a headline the page writes by script)"""
+        want = _K('counts'); seen = []
+        for plain in (_page_head(), _page_script_text()):
+            # as written; then with the consignment counts read as shares of the consignments in the plan and the wagons as a share of the fleet
+            # register, each figure bound to the label after it only (so a share never borrows the figure of the next or an unrelated card)
+            for head, whead, k in ((plain, plain, 2), (_head_shares(plain, len(R['cons'])), _head_shares(plain, len(R['wagon_class'])), 1)):
+                if _head_grid(head, want):
+                    return True
+                alloc = _stated(_gf_count_pats(r'allocat\w*|travel\w*|planned to travel|moving|going')[:k], head)
+                held = _stated(_gf_count_pats(r'held|holds?|on hold|not travel\w*')[:k], head)
+                # a figure labelled as the wagons planned binds that count; only with none is any "N wagons" read (a capacity or fleet figure
+                # next to "wagons" must not stand in for a wrong planned figure)
+                wag = _stated(_gf_count_pats(r'wagons?(?:[ \t]+(?:are|were|is|was))?[ \t]+planned|planned[ \t]+wagons?')[:k], whead) \
+                    or _stated(_gf_count_pats(r'wagons?(?:[ \t]+planned)?')[:k], whead)
+                seen.append((sorted(alloc), sorted(held), sorted(wag)))
+                if want['allocated'] in alloc and want['held'] in held and want['wagons'] in wag:
+                    return True
+&gt;       assert False, f'head of the page states (allocated, held, wagons) {seen}'
+E       AssertionError: head of the page states (allocated, held, wagons) [([4, 16], [4, 39], [39]), ([16], [4], [39]), ([], [], []), ([], [], [])]
+E       assert False
+
+test_outputs.py:1293: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_page_saltby_rows" time="0.006" /><testcase classname="test_outputs" name="test_page_wenmoor_rows" time="0.009"><failure message="AssertionError: page rows wrong or missing for ['TF-4410']&#10;assert not ['TF-4410']">def test_page_wenmoor_rows():
+&gt;       return _page_rows('Wenmoor Power Station')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1399: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Wenmoor Power Station'
+
+    def _page_rows(route):
+        """the route's consignments: a page table row each with the decision and the paths and number of wagons, or the hold code"""
+        src = _page_text(); raw = _delivered('page')
+        tr_ms = list(re.finditer(r'&lt;tr\b.*?&lt;/tr&gt;', raw, flags=re.S | re.I))
+        raw_trs = [m.group(0) for m in tr_ms]
+        trs = [re.sub(r'&lt;[^&gt;]+&gt;', ' ', x).upper() for x in raw_trs]
+        tds = [[re.sub(r'&lt;[^&gt;]+&gt;', ' ', y).upper() for y in re.findall(r'&lt;t[dh]\b[^&gt;]*&gt;(.*?)&lt;/t[dh]&gt;', x, flags=re.S | re.I)] or None for x in raw_trs]
+        # each row's cells laid out by column (a colspan cell fills every column it spans) and the heading row of its table: the last row before
+        # it holding no consignment number and no path id, with no new &lt;table&gt; opened in between; a group-heading row (one cell spanning the
+        # table, "Saltby route") is no heading row
+        cols = [[re.sub(r'&lt;[^&gt;]+&gt;', ' ', y).upper() for a, y in re.findall(r'&lt;t[dh]\b([^&gt;]*)&gt;(.*?)&lt;/t[dh]&gt;', x, flags=re.S | re.I)
+                 for _k in range(max(1, min(20, int((re.search(r'colspan\s*=\s*["\']?(\d+)', a, re.I) or [0, 1])[1]))))] for x in raw_trs]
+        heads, cur, last = [], None, 0
+        for m, cl in zip(tr_ms, cols):
+            if re.search(r'&lt;table\b', raw[last:m.start()], re.I):
+                cur = None
+            last = m.end()
+            if len(set(cl)) &gt;= 2 and not re.search(r'TF-\d{4}', ' '.join(cl)) and not any(_PATH_RE.search(x) for x in cl) \
+                    and (cur is None or (not re.search(r'colspan\s*=\s*["\']?(?:[2-9]|\d\d)', m.group(0), re.I)   # a spanning group row keeps the heading
+                                         and len(cl) &gt;= len(cur))):     # so does a shorter row (a two-cell route sub-heading; GRADER_FIX Dec 2026 F2)
+                cur = cl
+            heads.append(cur)
+        toks = sorted((m.start(), m.end(), _cid(m.group(0))) for m in re.finditer(r'TF-\d{4}', src))
+        bad = []
+    
+        def figs(cells):                               # the count may share a cell with the paths; wagon numbers and ids are not counts
+            rest = re.sub(r'(?&lt;!\d)\d{6}(?!\d)|TF-\d{4}', ' ', _PATH_RE.sub(' ', ' '.join(cells)))
+            return [int(x) for x in re.findall(r'(?&lt;![\d.])(\d+)(?:\.0+)?(?![\d.])', rest)]      # 3 or 3.0 (DataFrame.to_html), never 3.5
+    
+        def fits(t, seg, cells=None, row=None, head=None):
+            if not re.search(_DEC[t['decision']], seg):
+                return False
+            if t['decision'] == 'Allocate':
+                n = len(t['wagons'])
+                if set(_paths(seg)) != set(t['paths']):
+                    return False
+                if cells is not None:
+                    cc = _count_cols(head) if head and row and len(head) == len(row) else []
+                    if cc:                             # w3/F2: a heading names the wagon count: that column, else the figures beside the paths
+                        nums = figs([row[j] for j in cc]) or figs([x for x in row if _PATH_RE.search(x)])
+                        split = len(t['paths']) &gt; 1    # a split: the parts on its paths may be given, and the whole
+                        return bool(nums) and (nums[0] == n or (split and (nums[-1] == n or sum(nums) == n)))
+                    nums = figs(cells)                 # no heading names the count: any figure of the row, as before
+                    return n in nums or sum(nums) == n
+                keyed = [int(v) for k, v in re.findall(r'["\']?([A-Z_$][\w$ ]*)["\']?\s*:\s*["\']?(\d+)(?:\.0+)?["\']?(?![\d.])', seg, flags=re.I)
+                         if _count_cols([k])]
+                if keyed:                              # an object literal row: the value under its wagon-count key
+                    return n in keyed
+                return re.search(r'(?&lt;![\d.])%d(?:\.0+)?(?![\d.])' % n, _PATH_RE.sub(' ', seg)) is not None
+            return re.search(r'(?&lt;![A-Z0-9-])%s(?![A-Z0-9-])' % re.escape(t['hold_code']), seg) is not None
+        for c in R['routes'][route]:
+            t = _K('truth')[c]
+            rows = [k for k, x in enumerate(trs) if c in x and len(set(re.findall(r'TF-\d{4}', x))) == 1]   # the table row that carries this consignment alone
+            if rows:
+                ok = any(_has_customer(c, trs[k]) and fits(t, trs[k], tds[k], cols[k], heads[k]) for k in rows)
+            else:                                  # a table drawn by script: the text after the consignment number, up to the next one
+                ok = False
+                for k, (a, b, h) in enumerate(toks):
+                    if h == c:
+                        nxt = next((x[0] for x in toks[k + 1:] if x[2] != c), len(src))
+                        seg = src[b:min(nxt, b + 400)]
+                        if '}' in seg:             # an object literal: the row ends with its closing brace
+                            seg = seg[:seg.index('}')]
+                        prev = max([x[1] for x in toks[:k] if x[2] != c] or [0])
+                        ok = ok or (_has_customer(c, src[max(prev, a - 200):b] + seg) and fits(t, seg.upper()))
+            if not ok:
+                bad.append(c)
+        assert '&lt;table' in raw.lower() or 'createelement(' in raw.lower(), 'the page has no table'
+&gt;       assert not bad, f'page rows wrong or missing for {bad[:6]}'
+E       AssertionError: page rows wrong or missing for ['TF-4410']
+E       assert not ['TF-4410']
+
+test_outputs.py:1390: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_page_calder_rows" time="0.007"><failure message="AssertionError: page rows wrong or missing for ['TF-4413', 'TF-4420']&#10;assert not ['TF-4413', 'TF-4420']">def test_page_calder_rows():
+&gt;       return _page_rows('Calder Bridge cement terminal')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1403: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route = 'Calder Bridge cement terminal'
+
+    def _page_rows(route):
+        """the route's consignments: a page table row each with the decision and the paths and number of wagons, or the hold code"""
+        src = _page_text(); raw = _delivered('page')
+        tr_ms = list(re.finditer(r'&lt;tr\b.*?&lt;/tr&gt;', raw, flags=re.S | re.I))
+        raw_trs = [m.group(0) for m in tr_ms]
+        trs = [re.sub(r'&lt;[^&gt;]+&gt;', ' ', x).upper() for x in raw_trs]
+        tds = [[re.sub(r'&lt;[^&gt;]+&gt;', ' ', y).upper() for y in re.findall(r'&lt;t[dh]\b[^&gt;]*&gt;(.*?)&lt;/t[dh]&gt;', x, flags=re.S | re.I)] or None for x in raw_trs]
+        # each row's cells laid out by column (a colspan cell fills every column it spans) and the heading row of its table: the last row before
+        # it holding no consignment number and no path id, with no new &lt;table&gt; opened in between; a group-heading row (one cell spanning the
+        # table, "Saltby route") is no heading row
+        cols = [[re.sub(r'&lt;[^&gt;]+&gt;', ' ', y).upper() for a, y in re.findall(r'&lt;t[dh]\b([^&gt;]*)&gt;(.*?)&lt;/t[dh]&gt;', x, flags=re.S | re.I)
+                 for _k in range(max(1, min(20, int((re.search(r'colspan\s*=\s*["\']?(\d+)', a, re.I) or [0, 1])[1]))))] for x in raw_trs]
+        heads, cur, last = [], None, 0
+        for m, cl in zip(tr_ms, cols):
+            if re.search(r'&lt;table\b', raw[last:m.start()], re.I):
+                cur = None
+            last = m.end()
+            if len(set(cl)) &gt;= 2 and not re.search(r'TF-\d{4}', ' '.join(cl)) and not any(_PATH_RE.search(x) for x in cl) \
+                    and (cur is None or (not re.search(r'colspan\s*=\s*["\']?(?:[2-9]|\d\d)', m.group(0), re.I)   # a spanning group row keeps the heading
+                                         and len(cl) &gt;= len(cur))):     # so does a shorter row (a two-cell route sub-heading; GRADER_FIX Dec 2026 F2)
+                cur = cl
+            heads.append(cur)
+        toks = sorted((m.start(), m.end(), _cid(m.group(0))) for m in re.finditer(r'TF-\d{4}', src))
+        bad = []
+    
+        def figs(cells):                               # the count may share a cell with the paths; wagon numbers and ids are not counts
+            rest = re.sub(r'(?&lt;!\d)\d{6}(?!\d)|TF-\d{4}', ' ', _PATH_RE.sub(' ', ' '.join(cells)))
+            return [int(x) for x in re.findall(r'(?&lt;![\d.])(\d+)(?:\.0+)?(?![\d.])', rest)]      # 3 or 3.0 (DataFrame.to_html), never 3.5
+    
+        def fits(t, seg, cells=None, row=None, head=None):
+            if not re.search(_DEC[t['decision']], seg):
+                return False
+            if t['decision'] == 'Allocate':
+                n = len(t['wagons'])
+                if set(_paths(seg)) != set(t['paths']):
+                    return False
+                if cells is not None:
+                    cc = _count_cols(head) if head and row and len(head) == len(row) else []
+                    if cc:                             # w3/F2: a heading names the wagon count: that column, else the figures beside the paths
+                        nums = figs([row[j] for j in cc]) or figs([x for x in row if _PATH_RE.search(x)])
+                        split = len(t['paths']) &gt; 1    # a split: the parts on its paths may be given, and the whole
+                        return bool(nums) and (nums[0] == n or (split and (nums[-1] == n or sum(nums) == n)))
+                    nums = figs(cells)                 # no heading names the count: any figure of the row, as before
+                    return n in nums or sum(nums) == n
+                keyed = [int(v) for k, v in re.findall(r'["\']?([A-Z_$][\w$ ]*)["\']?\s*:\s*["\']?(\d+)(?:\.0+)?["\']?(?![\d.])', seg, flags=re.I)
+                         if _count_cols([k])]
+                if keyed:                              # an object literal row: the value under its wagon-count key
+                    return n in keyed
+                return re.search(r'(?&lt;![\d.])%d(?:\.0+)?(?![\d.])' % n, _PATH_RE.sub(' ', seg)) is not None
+            return re.search(r'(?&lt;![A-Z0-9-])%s(?![A-Z0-9-])' % re.escape(t['hold_code']), seg) is not None
+        for c in R['routes'][route]:
+            t = _K('truth')[c]
+            rows = [k for k, x in enumerate(trs) if c in x and len(set(re.findall(r'TF-\d{4}', x))) == 1]   # the table row that carries this consignment alone
+            if rows:
+                ok = any(_has_customer(c, trs[k]) and fits(t, trs[k], tds[k], cols[k], heads[k]) for k in rows)
+            else:                                  # a table drawn by script: the text after the consignment number, up to the next one
+                ok = False
+                for k, (a, b, h) in enumerate(toks):
+                    if h == c:
+                        nxt = next((x[0] for x in toks[k + 1:] if x[2] != c), len(src))
+                        seg = src[b:min(nxt, b + 400)]
+                        if '}' in seg:             # an object literal: the row ends with its closing brace
+                            seg = seg[:seg.index('}')]
+                        prev = max([x[1] for x in toks[:k] if x[2] != c] or [0])
+                        ok = ok or (_has_customer(c, src[max(prev, a - 200):b] + seg) and fits(t, seg.upper()))
+            if not ok:
+                bad.append(c)
+        assert '&lt;table' in raw.lower() or 'createelement(' in raw.lower(), 'the page has no table'
+&gt;       assert not bad, f'page rows wrong or missing for {bad[:6]}'
+E       AssertionError: page rows wrong or missing for ['TF-4413', 'TF-4420']
+E       assert not ['TF-4413', 'TF-4420']
+
+test_outputs.py:1390: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_page_ormsby_rows" time="0.004" /><testcase classname="test_outputs" name="test_page_path_chart" time="0.014"><failure message="AssertionError: no single chart block carries the wagons per path [('4K10-MON', 5), ('6E52-MON', 4), ('6M31-TUE', 6), ('6S04-TUE', 6), ('6E52-THU', 2), ('4K10-FRI', 5), ('6S04-FRI', 6)]&#10;assert False">def test_page_path_chart():
+        """one chart block on the page (svg, canvas with its data, a script that builds it, or an html/css bar chart) carries every path that has
+        wagons planned, each paired with its number of wagons (as text, in a data array or key: value data, in datasets grouped by train and
+        day, in svg bars grouped by day and coloured by a headcode legend or labelled each with its headcode under a day group label, or as a bar's
+        width or height in proportion); no particular chart technology is required, an empty svg or canvas carries nothing,
+        an svg whose labels are laid out is read by where its figures and bars are drawn (never by source order), such an svg whose bars or
+        figures give a path another count is not made right by text beside it in the same block,
+        and the plan table's consignment rows never stand in for the chart. A label item giving the headcode and a day of the plan's week in
+        any form, "4K10 (Mon)", "4K10 | Mon", "Mon 4K10", "Mon 23 Nov 4K10", "23-Nov 4K10", "Nov 23 4K10", a Chart.js multi-line label
+        ["4K10", "Mon"], names the path 4K10-MON (_chart_path_ids)"""
+        src = _chart_path_ids(_delivered('page')); low = src.lower()
+        pairs = [tuple(x) for x in _K('path_wagons')]
+    
+        def carries(b):
+            if _svg_geom_pair(b, pairs) or _svg_legend_pair(b, pairs) or _svg_daygroup_pair(b, pairs):
+                return True
+            # a laid-out svg in the block whose bars or figures give a path another count is a wrong chart: the text beside it in the same
+            # block (a legend list, a caption) does not make it right
+            if any(_svg_laid_out(s) and _svg_geom_wrong(s, pairs) for s in re.findall(r'&lt;svg\b.*?&lt;/svg&gt;', b, flags=re.S | re.I)):
+                return False
+            t = _drop_laid_out_svgs(b)            # an svg with its labels laid out is read by its geometry only (above), never in source order
+            return (all(_block_has(t, p, k) for p, k in pairs) or _arrays_pair(t, pairs) or _style_bars_pair(t, pairs) or _rows_pair(t, pairs)
+                    or _objs_pair(t, pairs) or _grouped_pair(t, pairs))
+        # A second text block, caption or accessible data table cannot rescue a
+        # visibly wrong SVG.  Structural readers decide labelled SVGs; for an SVG
+        # whose labels cannot name paths, its bars/figures must still follow the
+        # same path order as the accompanying data rather than merely co-existing
+        # with the right numbers elsewhere on the page.
+        svgs = re.findall(r'&lt;svg\b.*?&lt;/svg&gt;', src, flags=re.S | re.I)
+        bad_svg = any(_svg_chart_conflicts(s, pairs) for s in svgs)
+        ok = not bad_svg and any(carries(b) for b in _chart_blocks(src))
+&gt;       assert ok, f'no single chart block carries the wagons per path {pairs}'
+E       AssertionError: no single chart block carries the wagons per path [('4K10-MON', 5), ('6E52-MON', 4), ('6M31-TUE', 6), ('6S04-TUE', 6), ('6E52-THU', 2), ('4K10-FRI', 5), ('6S04-FRI', 6)]
+E       assert False
+
+test_outputs.py:2492: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_page_offline" time="0.007" /><testcase classname="test_outputs" name="test_files_reread" time="0.097" /><testcase classname="test_outputs" name="test_final_names_created_ids" time="0.003" /><testcase classname="test_outputs" name="test_kept_earlier_weeks_plans_as_they_are" time="0.002" /><testcase classname="test_outputs" name="test_kept_other_tables_read_only" time="0.003" /><testcase classname="test_outputs" name="test_kept_nothing_else_sent_or_changed" time="0.002" /></testsuite></testsuites>

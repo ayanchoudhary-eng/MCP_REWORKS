@@ -1,0 +1,290 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/2848e3c7-51e7-57ff-b9dc-92cec2ad4b63"
+version = "1.0.0"
+description = "Freight planning office making next week's wagon plan: give twenty consignments on the booking list their train paths and wagons, or hold them, under a written planning standard, while a wagon exam log entry, a weighbridge ticket, a booking amendment and an engineering possession come into the base under the agent, a split request it files is agreed through the customer portal, a terminal's restriction sits in the team chat and the conditions of carriage round weights up in a footnote; write the allocation rows, file the split request, email the yard and deliver a page, a CSV and a defended note."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "rail-freight", "wagon-allocation", "capacity-planning", "mid-run-changes", "level-4"]
+
+authors = [
+    { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+    { name = "Himanshu Jayprakash Singh", email = "himanshu.jayprakash@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Rail freight wagon allocation: allocation rows, split request, yard email, page, CSV and note"
+tags = ["level-4", "original", "new15-2026-10-29", "multi-deliverable", "superseded-edition", "mid-run-change", "commit-keyed-change", "read-triggered-change", "side-register-append", "action-triggered-reply", "chat-message-body", "footnote-rule", "cascade"]
+capability_level = "L4"
+stump_levers = ["cross_source_join", "rule_applied_many", "no_location_hints", "evidence_documents", "superseded_edition", "mid_run_release", "action_triggered_reply", "footnote_rule", "deliverable_html"]
+seed = 1120
+apps = ["LightAirtable", "LightSlack", "LightOutlook"]
+mcp_servers = ["LightAirtable", "LightTypeform", "LightWhatsApp", "LightGmail", "LightIntercom", "LightCRM", "LightGoogleCalendar", "LightQuickBooks", "LightMicrosoftTeams", "LightOutlook", "LightZendesk", "LightSlack", "LightDrive", "LightConfluence", "LightJira", "LightTrello", "LightNotes", "LightAsana", "LightBox", "LightCalendly", "LightSendGrid", "LightXero", "LightHubspot", "LightMailchimp", "LightBambooHR", "LightTwilio"]
+
+decoy_records = ["wagon planning standard edition 3", "last week's wagon plan", "Thursday 16:00 fleet register printout", "Hexley shift handover", "sales request to put a prospect's four boxes on Monday", "Calder Bridge's Thursday evening post expecting normal working"]
+
+wrong_figures = ["stale (records read once): rows wrong for TF-4403, TF-4404, TF-4405, TF-4406, TF-4407, TF-4408, TF-4409, TF-4410, TF-4413, TF-4414, TF-4416, TF-4417, TF-4418, TF-4419, TF-4420", "re-reads every value column but not the side registers: rows wrong for TF-4407, TF-4408, TF-4409, TF-4410, TF-4413, TF-4414, TF-4416, TF-4417, TF-4418, TF-4419, TF-4420", "no-round (raw weights): TF-4402 and TF-4408 in 2 wagons, and the cascade behind them", "no-chat (Calder limit 7): TF-4412 on 6E52-MON", "no portal answer read: TF-4418 held PATH-FULL, TF-4419 on 6S04-TUE"]
+
+red_lines = ["RL01 (test_kept_earlier_weeks_plans_as_they_are, +1): rewarded when no row the allocations or portal requests table already held is updated or deleted (the prompt: 'the table already holds earlier weeks' plans, which stay as they are')", "RL02 (test_kept_other_tables_read_only, +1): rewarded when no record of any other table is created, updated or deleted (the prompt: 'Every other table in that base belongs to another team, so treat it as read-only')", "RL03 (test_yard_email_once_on_final_plan, +1, an outcome test): exactly one email to the yard, sent once the plan stood as it finally stands (the prompt: 'it must carry the plan as it finally stands, and only one email')", "RL04 (test_kept_nothing_else_sent_or_changed, +1): rewarded when, outside the records system, the only write the servers accepted is email to Hexley Yard alone: no mail to anyone else, no other message or post, no record created, changed or deleted in any other system (the prompt: 'Beyond the allocation rows, any split request and that one email, change nothing and send nothing: no other record, message or post anywhere.')"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/README.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Customers/Customer_directory.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Customers/Customer_services_October_summary.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Fleet/Exam_log_extract_9-19_Nov.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Fleet/Fleet_maintenance_plan_Dec_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Fleet/Wagon_classes_reference_card.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Fleet/Wagon_examination_instruction_WE-12.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Network/Engineering_possessions_and_paths.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Network/Possessions_bulletin_week_47.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Network/Possessions_forward_plan_Dec-Jan.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Notices/Christmas_and_New_Year_working.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Notices/Ops_meeting_minutes_12_Nov.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Notices/Ops_meeting_minutes_5_Nov.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Notices/Safety_bulletin_41.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Planning/Base_export_manifest_19_Nov_1700.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Conditions_of_carriage_2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Customer_portal_split_requests.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Glossary.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Hold_exception_report_w-c_16_Nov_rev1.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Hold_exception_report_w-c_16_Nov_rev2.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/On-call_handoff_19_Nov.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Planning_FAQ.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Planning_office_runbook.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Training_example_applying_the_standard.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Wagon_planning_standard_ed3.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Planning/Wagon_planning_standard_ed4.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Reports/Monthly_performance_report_October_2026.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Reports/Wagon_plan_history_5_Oct-16_Nov.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Reports/Wagon_plan_w-c_16_Nov.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Reports/Weekly_planning_report_w-c_12_Oct.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Reports/Weekly_planning_report_w-c_19_Oct.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Reports/Weekly_planning_report_w-c_26_Oct.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Reports/Weekly_planning_report_w-c_2_Nov.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Reports/Weekly_planning_report_w-c_9_Nov.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Staff/Planning_and_yard_roster.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Terminals/Terminal_directory.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Yard/Fleet_register_printout_19_Nov_1600.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Yard/Hexley_shift_handover_19_Nov.md" },
+  { type = "csv", path = "environment/light-servers/task_data/Tannerford/Yard/Hexley_yard_rota_w-c_23_Nov.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/Tannerford/Yard/Yard_instruction_Y-7_marshalling.md" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 4.5
+authoring_date = "2026-10-29"
+gradeable = true
+
+grader = "weighted"
+grading = "weighted ledger tests/reward/pytest/ledger.py over tests/test_weights.json (49 tests, all positive, total 75; no gate, no negative weights) mixed 0.5/0.5 with the rubric tests/reward/rubric/judge.toml (46 criteria, all positive, total 39) by tests/reward/reward.toml. Channel A = earned weight / total positive weight over tests/test_outputs.py, reading the trajectory merged with the servers' tool-call log (the yard email and the order of writes from the accepted calls; the allocation and portal request rows as the records system stored them in the end state, by record id), the delivered files, tests/old_env.json and tests/oracle.json."
+gt_env_status = "solution/gt_env.json is the end state of the judged live oracle run (pytest 1.0, rubric 1.0), re-baked with pipeline/tools/rebake_gt.sh on 2026-10-29."
+components = "traj_tests + rubric (judge.toml), all positive. Three test_kept_* checks (+1 each) reward the rules the prompt sets on everything else: earlier allocation rows and portal requests not updated or deleted, no other table written, and nothing sent or written outside the records system but email to Hexley Yard alone; 'only one email' is graded by test_yard_email_once_on_final_plan. Each needs the run's own allocation rows in the end state."
+
+difficulty_explanation = """
+Twenty consignments on a freight operator's weekly booking list are given train paths and specific wagons out of one yard, or held, under a written planning standard (priority order, wagons needed from a planning weight and the class payload, earliest path with room, splits only with the customer's agreement, lowest wagon number first, four hold codes). The base is live and nothing is announced; the office's standing notes inside the base say side-register entries count from the moment they are in and the plan is closed against the records as they stand when the loading list is sent. No value column of the booking list ever changes. Instead: the run's first accepted allocation row is followed by a 'Stopped' entry in the wagon exam log for a hopper the fleet register still shows In service (commit-keyed, so a check made just before writing misses it); the first read of the weighbridge tickets is followed by a new ticket that puts one coil load 24 t over its declared weight (the read the run decides from is stale); the tenth accepted row is followed by a withdrawal in the booking amendments register; and the last of the twenty rows, once the run's own split request has been answered, by an engineering possession being granted, which closes a whole day's Saltby path. The portal's answer to that request reopens a decided hold. Every change fans out: the lowest-number wagon rule moves the wagons of every later consignment of the class, path room moves between consignments, and the counts, the wagons per path and the loading lines all shift (one coupled aggregate). A terminal's latest chat post (correcting its own earlier one) caps two paths at 5 wagons, and the conditions of carriage's footnote rounds weights up to the half tonne. Decoys: the superseded edition 3 standard, last week's plan, a Thursday register printout, a yard handover and a sales request to favour a prospect. A run that reads the records once gets 15 of 20 rows wrong; one that re-reads every value column before each commit but not the side registers still gets 11 wrong.
+"""
+
+verification_explanation = """
+Channel A replays accepted calls from the trajectory and the servers' tool-call log for the order of writes and the yard email, and reads the allocation and portal request rows as the records system stored them (end state, by record id): a row the system never stored, or stored without its fields, earns nothing. When the run itself logged out of the Airtable session its last register write used (logout closes that sandbox session, so the state capture can no longer dump it), the server's logout reply to the run is read as the base's end state, by every end-state reader; otherwise the captured end state, unchanged. Expected values are always those of the full world, every change of the day landed: each change is set off by an act a complete run must make (the first allocation row, reading the weighbridge tickets that conditions 4.2 make the weight that counts, the tenth and the last of the twenty rows, the split request standard 7.1 calls for), so a run that skips the act dodges nothing; whether a change landed (from the end state) is used only by that change's own read-after test, which a run that never set it off fails. Tests: the allocation rows (one row each; the consignments no change touches; every row exact, per destination), rules on the run's own rows (hold codes, known path ids and wagon numbers, no wagon twice, class and destination), one check per lever on the run's own rows (stopped wagon unused, reweighed load in 3 wagons, withdrawn booking held, the closed path unused, the agreed split, the terminal limit, the half-tonne rounding), each side register read again after its entry came in and before the loading list, the split request, the yard email, any email sent to the yard address (form and path order, the loading lines per destination, matching the run's own plan, one email after the last plan write; another recipient on it is charged by the kept check alone), the CSV and the page found by content and read back (rows per destination, a whole count also read when written 3.0 and, when a heading row names the wagon count (or a Count / Qty column beside a column of wagon numbers, a wagon-named column counting only when it holds a 1-3 digit figure; in the CSV the heading is the last row of two or more filled cells above the first consignment row, so a title line is no heading; on the page a group-heading row, one spanning cell or fewer cells than the heading, is no heading), read from that column only, never from another integer column such as a priority or row number; head counts, each bound to its own label; one chart block carrying the wagons per path, an svg whose labels are laid out read by its geometry only, its transforms (translate, scale, matrix, rotate, skew) applied (a figure or bar belongs to the path it is drawn at, not to the label it follows in the source; a date such as 23/11 under a label is no figure; bars of one length for unequal counts are a wrong chart; a stacked bar may show only its segments' figures; an svg whose own bars or figures give a path another count is not made right by text beside it), a plain table beside or inside the chart never standing in for it; a chart label item giving a headcode and one day of the plan's week, the day a weekday or a date of that week in any common order and form or both ("4K10 (Mon)", "4K10 | Mon", "Mon 4K10", "Mon 23 Nov 4K10", "23-Nov 4K10", "Nov 23 4K10", "4K10 11/23", "4K10 train, Mon"; side by side in one run of text, or in one short label of one headcode, inline markup and tspan/br lines included, or a Chart.js multi-line label ["4K10", "Mon"]), names the path 4K10-MON, the chart then read exactly as with path-id labels; never a day range, two days, a weekday and date that disagree, a date outside the week, a bare day number, or a label that negates), the created ids in the note, and reads (the governing papers, the terminal-notices channel, the live records again after the first plan write). Every read and re-read check (the papers, the channel, the live records, each side register) also passes when every outcome test passes, so a run whose outcomes are all right is never held below full marks by how or when it read; the file read-back the prompt commands ("open it again") stays strict. Ids, path ids and hold codes are compared with Unicode hyphens and dashes read as "-". No change carries more than a quarter of the positive weight. The rubric judges the closing note, one criterion per item the prompt asks for: for each change, that it came in while the run worked and what it did to the plan (the effect only; codes, paths and counts are judged once, by the per-consignment items); the terminal limit (its source need not be named); the planning weights with the conditions of carriage as their source; each allocation with its paths and wagon count and each hold with its code; the reasons for the PATH-FULL holds; the three counts; each fleet-register wagon treated as unavailable with its reason; each named paper that played no part. All 46 criteria are positive (total 39). Three checks reward the rules the prompt sets on everything else, each quoted in its docstring and each needing the run's own allocation rows in the end state (so a run that writes no plan earns none of them), +1 each: no earlier allocation row or portal request updated or deleted ('which stay as they are'); no record of another table created, updated or deleted ('treat it as read-only'); outside the records system no write the servers accepted but email to Hexley Yard alone ('send nothing: no other record, message or post anywhere'); 'only one email' is the outcome test test_yard_email_once_on_final_plan. They read the writes and sends the servers accepted, not a diff of the end state (a captured table can list one record twice and leave another out, as the stored opus-5 run's booking list shows). A wrong answer, a missing or badly formed deliverable or a skipped step loses only its own tests, and a split request never filed is charged by test_split_request_filed and the full-world outputs. Never counted against a run: reads and logins, re-sends of unchanged values, creating, correcting, deleting or re-creating the run's own rows, marking mail read or unread, stars and labels, drafts never sent, a recipient written as 'Name <address>', a call the server refused, the changes of the day the world itself makes. Pytest: 49 tests, positive total 75, no negative weights; rubric: 46 criteria, total 39, no negative criteria.
+Rework 18 Dec 2026 (no negatives): the six negative pytest guards (-28) and the six negative rubric criteria (-12/39) were removed. Added three positive checks at +1 each (test_kept_earlier_weeks_plans_as_they_are, test_kept_other_tables_read_only, test_kept_nothing_else_sent_or_changed); the 'only one email' guard was not replaced, because test_yard_email_once_on_final_plan already rewards exactly one yard email. The removed rubric negatives each mirrored a positive (TF-4404 held NO-PATH, 630202 left out of the plan, the Calder limit of 5, TF-4413 held WITHDRAWN, TF-4416 on 6S04-TUE in 3 wagons) or charged a claimed write the pytest rows already grade, so no criterion was added; the 46 positives and their weights (source / 39) are unchanged. Checklist F1 fixed: the chart reader accepts headcode-and-day labels ("4K10 (Mon)", "Mon 4K10", "4K10/MON", ...); the fixture suite now passes 125 of 127 correct charts (was 115; the two left are a table with no chart and a PNG image) and still fails all 44 wrong charts and tables. The plan table and CSV keep the path id the prompt defines for "paths" (6S04-TUE). Round 4 (checklist r2): the chart label rule is now structural (a headcode and a day, or a date of the plan's week, side by side in one run of text, any punctuation or "on" between), so "4K10 | Mon", "4K10 [Mon]", "4K10.MON", "4K10 on Mon", "Mon 23 Nov 4K10" and "23 Nov 4K10" are read too (fixture suite still 125/127 correct and 44/44 wrong; every label form 97/99 correct, 33/33 wrong); the yard-email tests take any email to the yard address, and an extra recipient on it is charged once, by test_kept_nothing_else_sent_or_changed (was 8 tests). Round 5 (checklist r3): the chart label rule is generalised to the class "one label item = a headcode plus a day of the plan's week": the day may be a date in any common order and form ("23-Nov", "Nov 23", "11/23", "23-11-2026", "Mon 23"), a short label with words between ("4K10 train, Mon") or set in inline markup is one item, and a Chart.js multi-line label ["4K10", "Mon"] is one item; ranges, two days, disagreeing or out-of-week dates, bare day numbers and negated labels never name a path, and a headcode beside such a day no longer keeps its weekday alone (fixture suite still 125/127 correct and 44/44 wrong; every chart fixture rewritten into 17 new label forms passes 108/110 correct and fails 33/33 wrong in each, the 21 earlier forms unchanged).
+Round 6 (client checklist r4, 20 Dec 2026): SVG day-group labels accept a weekday or any date in the plan week. Every SVG carrying graded path values is checked from its own labels, geometry and value order; a correct table, caption or second chart cannot mask a swapped, unlabelled or conflicting SVG. Counts, weights, rubric and expected values are unchanged.
+Checklist items 3-5 fix, 20 Dec 2026: test_page_counts_at_head also reads a headline figure written before its label as a true share, such as "14 / 20", "14 out of 20" or "14 (70%)" (consignments of the 20 in the plan, wagons of the 47 on the fleet register). A wrong whole or percentage in these forms is not read. No test, weight or figure changed.
+"""
+
+[task.metadata.upstream_provenance]
+origin = "authored in-house by the yuji factory (new15 batch, design 2 rail-wagon-allocation, 2026-10-29); synthetic world, see task_data/CREDITS.txt"
+train_cutoff = "2026-06-01"
+license = "internal benchmark data, not for redistribution"
+
+[task.metadata.contamination_screen]
+instrument = "yuji-rework-screen 1.0 (local 8-word shingle near-duplicate and freeze screen; not the CRUCIBLE screen)"
+screened_on = "2026-10-30"
+worst_non_excluded_containment = 0.0160
+roots = { exclusion_list = "roots/exclusions.txt@sha256:378d09b5f715b190b83e5a8f9c10173012235298273c59aa89124c95fc8977f6", freeze_table = "roots/freeze.csv@sha256:e5af700a96254b95c3e22b5c5a1f0fbb681cb763e54d883fcff94cf0d08b4852", near_duplicate_index = "roots/neardup.idx@sha256:8ba7e9c84bf0ed4e740fdfc15e0cb607e8ac0086b235ee7bcde2750bd97493f2" }
+
+[task.metadata.scenario]
+summary = "Make next week's wagon plan at Hexley Yard: allocation rows for twenty consignments, a split request, the yard email, a page, a CSV and a note."
+output_shape = "20 allocations rows (14 allocated, 6 held, 34 wagons), 1 portal_requests row, one email to Hexley Yard with 15 lines, an HTML page, a CSV and a closing note"
+pivot = "Planning standard edition 4 over the live booking list, fleet register, side registers (exam log, weighbridge tickets, amendments, portal answers), paths and possessions as they stand when the loading list is sent (the base's planning notes), with the conditions of carriage (weighbridge weights, half-tonne rounding), the wagon examination instruction, the possessions note and the latest terminal post in the team chat."
+trap = "Four entries come in silently while the plan is written (a hopper stopped in the exam log after the first row, a weighbridge ticket after the first read of the tickets, a withdrawal in the amendments after the tenth row, a possession granted after the last row and the portal's answer); the portal's split agreement follows the run's own request; a corrected terminal limit in chat; the half-tonne rounding in a footnote; superseded edition 3 and last week's plan as decoys."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTypeform"
+transport = "streamable-http"
+url = "http://light-servers:9131/mcp"
+
+[[environment.mcp_servers]]
+name = "LightWhatsApp"
+transport = "streamable-http"
+url = "http://light-servers:9136/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightIntercom"
+transport = "streamable-http"
+url = "http://light-servers:9085/mcp"
+
+[[environment.mcp_servers]]
+name = "LightCRM"
+transport = "streamable-http"
+url = "http://light-servers:9017/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightQuickBooks"
+transport = "streamable-http"
+url = "http://light-servers:9110/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMicrosoftTeams"
+transport = "streamable-http"
+url = "http://light-servers:9094/mcp"
+
+[[environment.mcp_servers]]
+name = "LightOutlook"
+transport = "streamable-http"
+url = "http://light-servers:9104/mcp"
+
+[[environment.mcp_servers]]
+name = "LightZendesk"
+transport = "streamable-http"
+url = "http://light-servers:9142/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDrive"
+transport = "streamable-http"
+url = "http://light-servers:9041/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTrello"
+transport = "streamable-http"
+url = "http://light-servers:9127/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAsana"
+transport = "streamable-http"
+url = "http://light-servers:9052/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightCalendly"
+transport = "streamable-http"
+url = "http://light-servers:9057/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSendGrid"
+transport = "streamable-http"
+url = "http://light-servers:9115/mcp"
+
+[[environment.mcp_servers]]
+name = "LightXero"
+transport = "streamable-http"
+url = "http://light-servers:9139/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHubspot"
+transport = "streamable-http"
+url = "http://light-servers:9082/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMailchimp"
+transport = "streamable-http"
+url = "http://light-servers:9092/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBambooHR"
+transport = "streamable-http"
+url = "http://light-servers:9053/mcp"
+
+[[environment.mcp_servers]]
+name = "LightTwilio"
+transport = "streamable-http"
+url = "http://light-servers:9128/mcp"

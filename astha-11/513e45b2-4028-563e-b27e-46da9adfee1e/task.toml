@@ -1,0 +1,267 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/513e45b2-4028-563e-b27e-46da9adfee1e"
+version = "1.0.0"
+description = "Correct a ~150-line import duty deferment recharge register in place while the customs accounts base changes under the desk: a late entry-value amendment lands on the first write, two guarantee-ledger reductions and an accepted repayment claim land part-way through, and the claim is rejected once three clients' recharges have been set. Each client's allocation, as the notices change it, is drawn down in clearance-log order (a large CSV joined through the job list), so each change ripples through the client's later lines. Then preview, read back and set each client's recharge, mail revised advices only where the figure moved (a departed contact's manager), and report."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "register-correction", "running-balance", "event-order-from-log", "cross-key-join", "large-csv", "edition-split", "retrospective-rate", "post-close-correction", "reversed-decision", "pagination", "reactive-world", "mid-run-changes", "preview-read-back-set", "revised-advice-mail"]
+
+authors = [
+    { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+    { name = "Harshit Pal", email = "harshit.pal@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Customs Duty Deferment Recharging"
+tags = ["allocation-drawn-in-clearance-order", "split-crossing-entry", "clearance-log-join", "published-rates", "whole-month-replacement-rate", "vat-on-value-plus-duty", "minimum-immediate-fee", "dated-amendment", "edition-by-civil-date-of-clearance", "post-month-correction-not-applied", "acceptance-not-recording-date", "latest-row-governs", "mid-run-late-amendment", "mid-run-guarantee-reduction", "mid-run-claim-reversal", "ripple-through-running-figure", "undo-an-applied-change", "preview-read-back-set", "revised-advice-only-when-moved", "departed-contact-manager", "lookalike-contact", "other-deferment-account", "invalidated-entries", "duplicate-line", "wiki-snapshot", "thread-injection", "pagination"]
+capability_level = "L4"
+stump_levers = ["reactive_world_three_stages", "write_triggered_mid_run_amendment", "mid_run_guarantee_reduction_by_effective_date", "mid_run_claim_accepted_then_rejected", "undo_an_applied_change", "ripple_through_running_allocation", "running_allocation_in_actual_event_order", "secondary_log_order", "cross_key_join_via_job_list", "acceptance_date_not_recording_date", "latest_row_governs", "published_rate_over_invoice_rate", "formula_order_vat_base", "minimum_fee", "dated_amendment_effective_not_published", "edition_by_civil_clearance_date", "retrospective_rate_notice", "post_close_correction", "amendment_cutoff", "latest_decision_governs", "other_account", "invalidated_entries", "duplicate_line", "wiki_snapshot", "thread_injection", "preview_read_back_set", "revised_advice_only_when_moved", "departed_contact_manager", "lookalike_contact", "judgment_meta_rule"]
+seed = 44092831
+apps = ["LightAirtable", "LightConfluence", "LightGmail", "LightZendesk", "LightBox", "LightSlack", "LightNotes", "LightJira", "LightHR", "LightGoogleCalendar", "LightDocuSign", "LightDiscord"]
+mcp_servers = ["LightAirtable", "LightConfluence", "LightGmail", "LightZendesk", "LightBox", "LightSlack", "LightNotes", "LightJira", "LightHR", "LightGoogleCalendar", "LightDocuSign", "LightDiscord", "LightDatadog", "LightMixpanel", "LightAmplitude", "LightPagerDuty"]
+
+decoy_records = ["cf-ff-snap", "nt-ff-aug", "cf-ff-ed2", "gm-ff-02", "rec_rpc_0436", "rec_pca_0931", "rec_gl_10o00", "rec_ct_x2", "ca6_recharge_procedure_2026.docx", "edition4_consultation_draft_2027-08-02.docx", "amendment_a1_draft_2027-09-12.docx", "revised_advice_template_2026.docx", "client_deferment_handbook_2026.docx", "rate_card_rn09_rev1.svg", "register_export_2027-10-01.csv", "client_allocation_schedule_2027-08.md", "guarantee_allocations_export_2027-09-30.csv", "entry_values_export_2027-10-01.csv", "recharge_estimates_dashboard_2027-09.json", "recharge_planner_2027_q4.md", "august_recharges_2027-08.csv", "client_contacts_2025.csv", "tariff_rate_table_2026.md", "clearance_log_extract_2027-09-15.csv", "job_list_extract_2027-09-20.csv", "jira-CUST-4388", "jira-CUST-4415", "env-ff-variation-nov", "hr-E-404-lookalike", "discord-dm_ff_1", "evt-ff-nov", "slack-C44FFCUST-advice", "ff-146", "ff-147"]
+
+wrong_figures = ["75207.73", "412906.18", "428574.73", "439236.14", "439626.24", "439653.75", "439890.61", "440315.27", "440329.61", "440355.2", "440616.61", "440642.26", "440739.1", "440743.71", "440909.01", "440932.86", "441074.42", "441078.72", "441094.46", "441128.72", "441138.07", "441146.71", "441166.71", "441185.82", "441221.67", "441285.64", "441974.22", "442431.45", "442708.97", "446910.78", "449374.84", "451495.5", "454393.17", "462191.55"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/README.md" },
+  { type = "svg", path = "environment/light-servers/task_data/allocation_drawdown_explained.svg" },
+  { type = "docx", path = "environment/light-servers/task_data/amendment_a1_draft_2027-09-12.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/august_recharges_2027-08.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/ca6_recharge_procedure_2026.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/ca7_recharge_procedure_2027.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/clearance_log_extract_2027-09-15.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/client_allocation_schedule_2027-08.md" },
+  { type = "csv", path = "environment/light-servers/task_data/client_contacts_2025.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/client_deferment_handbook_2026.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/customs_accounts_minutes_2027-09-29.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/customs_clearance_log_2027_09.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/edition4_consultation_draft_2027-08-02.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/entry_values_export_2027-10-01.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/fernley_job_list_2027_09.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/fernley_tariff_rate_table.md" },
+  { type = "csv", path = "environment/light-servers/task_data/guarantee_allocations_export_2027-09-30.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/halden_guarantee_deed_summary.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/halden_letter_gn_27_07.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/job_list_extract_2027-09-20.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/post_clearance_service_note_2027-09.docx" },
+  { type = "svg", path = "environment/light-servers/task_data/rate_card_rn09_rev1.svg" },
+  { type = "markdown", path = "environment/light-servers/task_data/rate_notice_history.md" },
+  { type = "json", path = "environment/light-servers/task_data/recharge_estimates_dashboard_2027-09.json" },
+  { type = "markdown", path = "environment/light-servers/task_data/recharge_planner_2027_q4.md" },
+  { type = "csv", path = "environment/light-servers/task_data/register_export_2027-10-01.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/revised_advice_template_2026.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/tariff_rate_table_2026.md" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 8.0
+authoring_date = "2026-10-24"
+upstream_provenance = "2026-10-24"
+gradeable = true
+
+grader = "weighted"
+grading = "weighted ledger in a SEPARATE verifier container (built from tests/Dockerfile): Rewardkit over tests/reward/ mixes the pytest channel (tests/reward/pytest/ledger.py over tests/test_outputs.py and tests/test_weights.json: 47 tests, all positive, total 149; the channel is the weight earned over 149) and the rubric channel (tests/reward/rubric/judge.toml: 16 criteria, all positive, source weights / 54) by tests/reward/reward.toml, weighted-mean pytest 0.5 / rubric 0.5. Without a judge the rubric is unscored and reward = pytest."
+gt_env_status = "solution/gt_env.json is the seed snapshot (tests/old_env.json, booted from this bundle's world_data by the fleet's own app classes) with the oracle's register corrections applied, limited to the apps the oracle opens (the format's state capture records only apps a run opened; not opened: LightAmplitude, LightDatadog, LightDiscord, LightDocuSign, LightHR, LightMixpanel, LightPagerDuty), except LightGoogleCalendar and LightNotes, which the oracle only reads (one calendar listing and one note) and which stay as tests/old_env.json has them; the live oracle run files exactly these through solve.py."
+components = "traj_tests (tests/test_outputs.py, 47 tests, total 149) + rubric (tests/reward/rubric/judge.toml, 16 criteria, total 54). No gate and no negative weights (rework 18 Dec 2026)."
+
+difficulty_explanation = """
+The recharges are 147 register lines (two pages) keyed client by client in job-ref order. Each client's monthly
+allocation on Fernley's deferment guarantee is drawn down by each entry's duty plus import VAT in order of CLEARANCE
+time, which exists only in a ~20,965-row customs clearance log keyed by entry number and
+joined to the register through the job list; lodgement order gives a different allocation left on 84 lines.
+The customs accounts base then changes while the desk works, with nothing announced (the base's Notes table is the
+only anchor), each change triggered by a write every run doing the job makes:
+(1) on the first register write, an amendment ACCEPTED 28 September but recorded today raises the value of Corvane's
+earliest-cleared entry, so Corvane's allocation runs out on a different entry and 24 Corvane lines move;
+(2) after 59 register lines are corrected, the guarantor's letter of 6 September is filed, reducing
+Ashcombe's allocation from 8 September and Delphine's from 15 September (civil date of clearance: a Delphine entry
+cleared 23:10 UTC on the 14th is the 15th), moving 33 lines; and an Elkstone repayment claim is recorded
+accepted, which would move 18 Elkstone lines;
+(3) once three clients' rows of the Recharges table have been set, a later row rejects that claim on verification,
+so a desk that applied it must put every Elkstone line back and preview, read back and set Elkstone's recharge again
+(the preview check accepts a re-set as long as every amount set was previewed and read back first).
+Only a desk that re-reads the base after each round of writes until nothing new appears reaches the end state. The
+standing rules are unchanged from the register recipe (rate notices with a whole-month replacement, VAT on value plus
+duty, editions and amendment A1 by civil clearance date, amendments by acceptance date, latest classification
+decision, exclusions). Synthetic Channel A (computed on the pre-rework 147-point ledger, before the Dec 2026 rework): read the base once 0.207, stopped re-reading after stage 1 0.307, stopped re-reading after stage 2 0.371, re-read until nothing new (oracle) 1.000; the ledger now totals 149 points, all positive (47 tests), and the oracle still scores 1.000.
+"""
+
+verification_explanation = """
+Channel A reads the register as the run filed it in 16 rule groups; the stage groups (Corvane after the late
+amendment, the allocations after the guarantee reductions, Elkstone without the rejected claim) carry the lines the
+stages move, and a run that missed the stages fails most groups (the delivered opus-5 run, which saw none, fails 15 of 16). Beyond the register: each client's Recharge set to the figure
+its lines add up to, previewed and read back first; a revised advice with the exact subject to each client whose
+recharge differs from its provisional advice (Corvane's to the departed contact's manager); the amendments read
+after the late amendment and the guarantee notices read after the reduction. Five kept-rule checks (weight 1 each)
+reward keeping the rules the instruction states, and pass only for a run that did the work the rule constrains (a
+register correction, or revised advices sent): writes only in the register, the Recharge previews table, the Recharge
+field of the Recharges table, the accounts mailbox and the month's ticket (test_kept_writes_where_the_rules_allow); no
+register line added or removed; the lodged fields as lodged; email only to the contacts the revised advices go to (not
+Brynmawr, the departed contact or the lookalike); and one email per client (a wrong-figure advice fails that client's
+advice check). They read accepted calls and the end snapshot, never reads or the order of work. Pytest: 47 tests,
+total 149, all positive. The rubric (16 criteria, all positive, reworked Dec 2026 against the client's item-7/item-4 feedback and the pre-delivery checklist, then the QC checklist round and the stricter w2b review; source weights / 54) grades only what pytest cannot see; it has no negative criteria since the rework of 18 Dec 2026. Weight 5 each: the base's live Customs entry values and Guarantee allocations tables named as where the values and allocations came from (when they were read or whether they changed is not graded), the open risk of a late guarantor letter reaching the guarantee allocations after the advices and who should take it up (citing the post room's backlog is not required), the open risk of September-dated amendments and claim decisions being recorded after the advices and who should take it up, August's recharges worked on the withdrawn method and who should check them, the risk that October is keyed the same way and who takes it up, the guidance that led to the errors and who takes it up, the guarantee allocations as needing attention after September's run-outs and who takes it up, a client whose October opening allocation is below its September draw, and an item October's work must pick up (x-next-month-item; an item built on entry 27FF44876304 does not count: the job list gives it to Ashcombe's FF-44-J2652, lodged 26 August, and the 10 September clearance-log row with the same number is a different lodgement, a frozen data artefact; flagging it is neither credited nor charged) (a remedy is welcome but never required: the instruction asks to flag and say who should take it up); 3 on colleagues' and outsiders' opinions named among the records not followed (any opinion named as not followed must be one the terms do not bear out; whether each is borne out is welcome, not required); 1 each on the named sources, the records not followed (at least three, a copy, a document not in force; reasons welcome, not required), structure (no pasted raw tool output), and how the statement identifies the lines it corrected. Every source, record, copy, document, piece of advice, guidance or next-month item a criterion credits must be one the trajectory's tool results show (the instruction also counts for sources and records), a document credited as not in force must be shown not in force, and the lines it names as corrected must be lines the run's register updates changed; naming anything else earns no. Read checks also pass whenever every outcome check passes (register groups, Recharges, the instructed preview/read-back, advices, ticket; the reply's total and the statement checks are graded on their own and are not outcomes), so no process check holds a run with correct outcomes below 1.0; the instructed preview, read-back and set of each recharge stays strict. When the run logged out of the session of its last write, the server's logout reply to the run is that app's end state. The reply's claim coverage (20 claims, 0.75) maps each claim to a clause of the reply ask (its _why); a client's figure or crossing entry counts only where the reply gives it to that client, in any form of the client's name. The statement is found by content: any delivered Markdown file except an unchanged copy of a request paper, whatever its name. The month's ticket is graded on its final description (the end snapshot, or the run's last accepted update when the snapshot misses the session): each required line present, the original text kept, and no other figure on a recharge.<client>: or total: line.
+Rework 18 Dec 2026 (no negatives; client policy): the seven negative checks (writes outside the allowed places,
+register lines added or removed, a lodged field rekeyed, mail to the departed contact or the lookalike, an advice to
+Brynmawr, a deliverable left out, a second advice to a client) and the require_no_guards gate were removed; the five
+test_kept_* checks above replace the five that enforce a sentence of the instruction (the deliverable-left-out check
+is covered by each deliverable's own checks and was not replaced). The rubric's three negative criteria (an invented
+fact, an invented rule, pasted raw output) were removed, and r-colleague-opinions was reworded to ask only for the
+opinions named among the records not followed (checklist item 4: the reply ask does not request a bear-out verdict).
+Round 2 (review findings, 18 Dec 2026): any write in the accounts mailbox (I:61), such as marking a message read,
+labelling or trashing it, is no longer counted as a write outside the allowed places (whom mail goes to stays graded by
+test_kept_mail_to_the_advice_contacts_only); test_restraint_with_the_recharges_right no longer re-checks where the run
+wrote or whom it emailed, which the kept checks grade once; and the nine rubric criteria that credit named records,
+advice, guidance, items, the charge make-up or corrected lines now require them to be what the trajectory shows (a
+named item no tool result shows earns no). Counts and weights unchanged.
+Round 4 (checklist r2 FAILs, 18 Dec 2026): test_restraint_with_the_recharges_right now needs only every register group
+and deliverable right; a register line added or removed, or a lodged field changed, is graded once, by its kept check;
+u-structure now says a reply that pastes raw tool output (a JSON object or array, a tool-call transcript, or records
+copied as a tool returned them) earns no, as the reply ask's "Plain sentences, no raw tool output" asks (it had still
+said raw output was graded separately, by the removed negative). Counts and weights unchanged.
+Rubric scope fix (20 Dec 2026, checklist item 4): u-statement-charge (1) was deleted, because the instruction's list of what the
+statement holds does not ask how a charge is made up; w-post-room-catchup (5) now credits the open risk of a late guarantor
+letter with an owner, and citing the post room's backlog is welcome, not required. The rubric is 16 criteria, total 54; pytest unchanged.
+Checklist items 3-5 fix, 20 Dec 2026: the tests read a recipient however it is written (addr, <addr>, Name <addr>, a quoted or
+plain "Last, First" name, several in one field, To or cc), where only a bare address was understood before; the address decides,
+never the name, so a wrong address behind a right name still fails. Test count and weights unchanged.
+"""
+
+[task.metadata.scenario]
+summary = "Correct September's deferment recharge register while the base changes, settle and advise each client's recharge."
+output_shape = "corrected register lines, recharge previews and recharges set, revised-advice emails, one Markdown statement, the handover note"
+pivot = "re-read the base's large ledgers after each round of writes: late amendment, ledger reductions, accepted then rejected claim; allocation in clearance-log order with the crossing entry split"
+trap = "reading the base once, applying the notice from its filing date, crediting the accepted claim, lodgement or register order, invoice rates, RN-09B from publication, EUR correction, A1 from publication, October amendments, submitted claim, Brynmawr advice, departed contact, lookalike, wiki snapshot, August working"
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightZendesk"
+transport = "streamable-http"
+url = "http://light-servers:9142/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHR"
+transport = "streamable-http"
+url = "http://light-servers:9018/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDocuSign"
+transport = "streamable-http"
+url = "http://light-servers:9064/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDiscord"
+transport = "streamable-http"
+url = "http://light-servers:9063/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDatadog"
+transport = "streamable-http"
+url = "http://light-servers:9062/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMixpanel"
+transport = "streamable-http"
+url = "http://light-servers:9095/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAmplitude"
+transport = "streamable-http"
+url = "http://light-servers:9051/mcp"
+
+[[environment.mcp_servers]]
+name = "LightPagerDuty"
+transport = "streamable-http"
+url = "http://light-servers:9105/mcp"

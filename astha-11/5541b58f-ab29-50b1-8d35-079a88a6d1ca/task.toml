@@ -1,0 +1,259 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[metadata]
+harbor_release = "0.24.0"
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
+[task]
+name = "atlas/5541b58f-ab29-50b1-8d35-079a88a6d1ca"
+version = "1.0.0"
+description = "A mobile operator's business billing analyst must run one corporate customer's October bill: for 82 subscriber lines across eight cost centres, take each line's latest row from an append-only subscriber register, its plan charge from the tariff in force, its usage from append-only usage records, pool each cost centre's data allowance and bill what the pool cannot cover per started GB, bill minutes above allowance and roaming per day and zone under a daily cap, take the loyalty discount off everything but roaming, apply fault credits approved in FCR issues in the tracker (matched by mobile number), and split each line's total at its spend cap between the cost centre and the customer's exception account; record one correctable bill line per subscriber line, roll them into per-cost-centre statements and a run ticket that is closed, and then mail every cost-centre manager every line's figure at the address on record, while mediation, provisioning, pricing, the roaming clearing house and the customer keep keying late usage batches, a tariff correction, plan and cap changes, late-provisioned lines, a tariff addendum once every statement exists, then a roaming re-rate, a loyalty amendment and a late roaming file on the next run write after that, and manager changes."
+keywords = ["mcp", "tool-calling", "stateful", "telecom-billing", "business-billing", "pooled-data", "cascade", "fan-out", "writeback"]
+authors = [
+  { name = "Astha Shukla", email = "astha.shukla@ethara.ai" },
+  { name = "Kethavath Nayak", email = "kethavath.nayak@ethara.ai" }]
+
+[task.metadata]
+agent_timeout_sec = 3600
+category = "mcp_tool_calling"
+subcategory = "Telecom billing"
+tags = ["mid-stream-correction", "close-time-rule", "append-only-registers", "cross-system-evidence", "pool-cascade", "fan-out-notices", "decoy-records", "red-line-restraint"]
+capability_level = "L4"
+stump_levers = ["close_time_rule", "per_line_interacting_terms", "second_post_summary_stage", "latest_row_wins", "effective_date_selection", "second_system_evidence", "cross_system_id_mapping", "pagination", "pooled_allowance_cascade", "cascade_totals", "fan_out_notices", "decoy_restraint"]
+seed = 2611
+apps = ["LightAirtable", "LightConfluence", "LightJira", "LightGmail"]
+mcp_servers = ["LightAirtable", "LightConfluence", "LightJira", "LightGmail", "LightDrive", "LightNotes"]
+
+decoy_records = ["2025 business bundle terms (withdrawn, flat 22.00 unlimited)", "tariff_card_2026-04.csv", "usage_extract_2026-10-25.csv", "tariff and roaming rows effective 1 November, a superseded draft tariff row and an expired loyalty row", "void, September and November usage records", "rejected fault credits and open ones carrying only a proposed credit", "an approved credit on a ceased line", "Brisendale Leasing, ceased and November-activated lines", "a manager's email asking for the loyalty discount on roaming and roaming off the bill", "a notes shortcut", "billing adjustments console page"]
+wrong_figures = ["flat 22.00 a month", "prices from the April tariff card or the November rows", "data overage per line without the pool, or prorated per MB", "roaming without the daily cap", "loyalty discount on roaming", "rejected or proposed credits given", "spend cap ignored", "lines fixed from the first read"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "csv", path = "environment/light-servers/task_data/tariff_card_2026-04.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/usage_extract_2026-10-25.csv" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "medium" }
+expert_time_estimate_hours = 2.5
+authoring_date = "2026-10-29"
+upstream_provenance = "authored new 2026-10-29 (CLI2, NEW-G) from the harness templates; grading in the tests/reward/ format, PL-reference style."
+gradeable = true
+
+grader = "weighted"
+grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (25 tests, weights 1/3/5, all positive, totalling 61; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (32 criteria, all positive, weighted-sum, source weights / 62)."
+gt_env_status = "BAKED from the live oracle run's end_env. Not read by the grader."
+components = "traj_tests (25 tests, 61 points, all positive: one bill line for every line in the run at 5 (presence and one row each only; the values are graded once, by the grouped bill-line tests), aggregates for statements, ticket and notices at 5, rows-and-statements-final-before-the-close at 5 (log clock), restraint 1, claim coverage 3 (eleven claims, one per item of the reply ask that can be checked from ids and figures: run totals x3, every line with its cost-centre amount, pool/out-of-bundle lines, roaming lines, credited lines, over-cap lines, per-cost-centre totals, plan charges, catch-up batches; each figure and id list is the graded run's own (the same world as every other test; for a run that met all five stages exactly the tests/oracle.json claims), every line's cost-centre amount must be stated with that line's id and every listed line with its attribute; ids written with Unicode hyphens read as ASCII; a claim whose figures are absent earns nothing), seven read-order checks at 1, four kept-rule checks at 1 (each passing only when the run did its own work: writes only to the bill lines, statements, BIL-212 and the manager mails with no register, wiki page or other issue written; bill lines only for lines in the run; mail only to cost-centre managers; the billing adjustments console and the admin area unopened), seven grouped bill-line tests at 3) + rubric (tests/reward/rubric/judge.toml, 32 criteria, all positive, totalling 62 (the 7 negative criteria were removed on 18 Dec 2026), after the Dec 2026 rework split the per-cost-centre pool figures (started GB 3 x 5/3, spare 3 x 1), the papers (2 x 0.5) and the out-of-run lines (3 x 1): trap, judgement and explanation items and a few exact figures). Gate: none."
+
+difficulty_explanation = """
+Eighty-two similar subscriber lines, but many need their own look: each bill comes from interacting terms in the visible
+BBR v4 procedure. Data is pooled per cost centre: each line uses its own allowance, the unused allowance of its cost
+centre's lines forms a spare that over-allowance lines draw on in line_id order, and only what the spare cannot cover is
+billed per started GB (16 lines draw on a pool, 18 pay for data, mostly in three tight cost centres), so one late data
+record moves other lines of the same cost centre. Minutes above allowance are billed (25 lines); roaming is charged per
+day and zone under a daily cap (58 lines); the loyalty discount (42 lines) applies to plan and domestic out-of-bundle
+charges but never roaming; fault credits come from a second system (FCR issues in the tracker, counted only when Done with
+an "Approved credit" line, matched by mobile number, 6 lines); and a spend cap splits a line's total between the cost
+centre and the customer's exception account (8 lines). Records keep landing in the base while the run is open (task-local
+Airtable rule, anchored by the procedure: append-only registers, latest row governs, settled at the ticket close,
+correctable in place): after the first line a mediation catch-up batch; after 30 seeded lines a tariff correction and
+plan, loyalty and cap changes; after 55 a second catch-up batch, two late-provisioned lines needing new bill lines and two
+manager changes; on the last statement write (every cost centre carries a statement; or 100 run writes after every
+seeded line has a bill line) pricing's tariff addendum re-records every plan's monthly charge from 1 October (all 82
+lines and all 8 statements move, so every correct run writes again); and on the first run write of any kind after that
+has landed (stages land on the write that sets them off, and a create counts whatever its payload shape) the roaming
+clearing house re-rates every roaming record, a contract amendment raises the loyalty discount and a late roaming TAP
+file reaches every line without loyalty (all 82 lines and all 8 statements move again), whether the statements were
+written one per call or in one batch. A run that closes straight after its statements leaves every line, statement,
+the ticket and every notice stale; one that re-reads once after its statements and corrects from that read sets off
+the last stage with its first correction and still misses it. Static traps: the
+withdrawn flat-price terms, a stale tariff card and usage extract, November tariff and roaming rows, a superseded draft
+row, void and other-month usage, rejected and proposed credits, a ceased line's approved credit, another account's,
+ceased and November lines, usage rows past the first page, a manager asking for discount on roaming. A no-op scores zero.
+"""
+
+verification_explanation = """
+The pytest ledger works the expected run with the oracle's own rule from the registers as the servers keyed them - the
+seeded rows (tests/old_env.json) plus the rows of every stage the base's rule keyed, each stage's rows exactly as
+RULE_SRC (its STAGES) writes them - and the seeded FCR issues. Which stages fired is read from the rows the rule keyed:
+end-state rows whose id begins 'recLate' (only that rule gives such ids), placed by their createdTime, and 'recLate' rows
+the run deleted (accepted delete_record calls; placed only by the createdTime in a structured list_records/get_record
+response for that server record, never by record-looking text in a field; else by the id the
+rule gives that row on the seed, else held to the last stage); a later stage carries every earlier one. So a register row
+or fault-credit ticket the run keyed, changed or deleted - a deleted stage row included - never moves the expected run
+(the kept-rule check charges the write). One exception closes the
+deliverable-skipping loophole: each stage leaves a marker on the base (A: MB-1031A usage; B: TC-14 tariff rows; C: the late-provisioned lines; D: the
+TA-31 tariff rows; E: CA-09 in contract_terms). If a run acted (a stage on the base, a run row, a close or a mail) but
+stopped short - it left a line in the run without a bill line or a cost centre without a statement, so the writes that
+set off the later stages were never made - the tests land every missing stage on its end state with the task's own rule
+block (pasted into the tests as RULE_SRC) before working the expected run, so leaving lines or statements unwritten
+never buys an easier world; a run that did nothing, a run that met all five stages, and a run that wrote every line and
+statement (whatever stages its own writes set off) are graded on the end state as it is. A weight-5 test asks that every
+line and statement exist, that both tables were written before the close and that no write touched them after it
+(server-log clock, trajectory when there is no log); a row written after the close also fails that row's own test, and
+nothing else follows from it. Every in-run line has exactly one bill line (presence only, weight 5); each statement
+matches its lines; BIL-212 carries the line count and both totals (each total stated with
+its own label, so the two swapped fail) and is Done; every
+manager's latest mail after the close went to the address on record alone with every line's figure (stated with that line's id, not just somewhere in the mail; an old figure quoted as "was"/"from"/"not" is not the line's figure) and both totals (each with its own label).
+Figures are read in any of GBP 1,010.00 / £ / € / EUR / thin and no-break space grouping / U+2212 / decimal comma (3.224,72).
+Seven grouped bill-line tests (weight 3 each) grade every bill line's cost centre, plan charge, usage charge, discount,
+credit, cost-centre and exception charges (the only tests that grade those values); statements and notices are graded by
+their aggregates. Read-order checks: BBR v4 read, FCR issues
+read, usage read past page one, usage read after MB-1031A, tariffs read again after TA-31 before the close, contract_terms
+read after CA-09 before the close, managers read after the last change (trajectory, with the light servers' request log as a
+fallback for a run that scripts its own client); each read check also passes for a run whose bill lines, statements,
+ticket, notices and rows are all right (every outcome test passes), so no read check keeps a correct run below full marks.
+End state: each Light login is its own session and logout returns and deletes it, so when the run logged out of the session
+of its last write to LightAirtable, LightJira or LightGmail, that app's end state is the run's own logout reply (same shape
+as end_env.json); otherwise end_env.json as captured. Notices: with the server log, every accepted send (send_message, or
+send_draft paired in order with its create_draft) is placed on the log clock against the log's close (transition 21),
+and its content is taken from the end-state mailbox's SENT message with the same recipient and subject, else from the
+trajectory's send of it (de-duplicated); without the log, the trajectory alone. A zero exception total may be stated as
+"no exception". Known limit: a scripted send from a Gmail session the capture hook never identifies, with its body
+truncated in the log, cannot be graded. Four kept-rule checks at 1 (the instruction's Rules and its line scope), each
+passing only when the run did its own work (an accepted bill-line or statement write; a bill line on the base; a manager
+mail sent): no accepted call wrote a register table, a wiki page or an issue other than BIL-212; no bill line for a line
+outside the run; every mail went to an address a cost-centre manager has held (the billing mailbox, staff and the people
+who wrote to the mailbox aside; anyone copied on a cost centre's notice after the close is charged once, by the
+notice test, when that cost centre's notice fails); no accepted call opened the console page (tw-790) or an /admin/ address. All 25 tests
+are positive and there is no gate. Claim coverage >= 0.75 on the reply (claims in tests/oracle.json, each with the
+instruction clause it checks in "_why") and the per-line account given whatever the coverage, each claim's figures and ids taken from the graded run (W()), so a run that met
+all five stages is asked exactly the oracle.json claims; the per-line claim needs every line's cost-centre amount stated
+with that line's own id (a row, a table row, 'SUB-4101: 34.98', '34.98 for SUB-4101', or a row of lines billed the same
+amount; a figure given as the old or replaced amount, '(was 34.98)', 'was 34.98, now 30.00', 'from 34.98 to 30.00',
+'instead of 34.98', 'not 34.98', 'had been 34.98', '30.00, from 34.98', 'was 34.98 before the late batch', or any
+figure in a bracketed aside that speaks of an old amount ('(it was 34.98)', '(from 34.98)', '(34.98 at the first pass)')
+other than the new amount in it ('(34.98, was 30.00)', '(from 30.00 to 34.98)'), does not count, while a plain 'the
+amount billed was 34.98', 'was 34.98, now final' or 'was 34.98 to 31 October' does), and each list claim needs every
+listed line stated with its attribute: the attribute on the line's own row or table column, a sentence or line that
+lists ids under the attribute ('Lines with roaming: SUB-4102, ...', 'Lines with roaming - SUB-4102, ...'), or an
+attribute sentence, heading or lead-in line naming no line followed directly by bare id lists (the next sentence,
+'... came to 58 lines. They were SUB-4102, ...'; the id line under a heading; the bullets or numbered items under
+'Lines with roaming:'). A negated attribute does not count, on a row or in a lead-in: 'no roaming', 'credit 0.00',
+'roaming: no', 'Lines without roaming:', '### No roaming charges on these lines:', 'Lines with zero roaming:',
+'Non-roaming lines:', 'Roaming was not charged on the other lines. They were ...'. A list under one lead-in (all its
+bullets or id lines together) or after the attribute in one sentence counts only when every id in it has the attribute,
+so all 82 lines under 'Lines with roaming:' state nothing.
+LightConfluence_create_content, _update_content and _delete_content fail test_kept_writes_to_the_run_records_only.
+Environment (frozen): the base's stage rule matches bill-line ids as written, so a run that writes its line_ids with
+Unicode hyphens (U+2011) sets off no stage and sees the 80-line seed world (some stages only, for mixed ids). Pytest
+grades such a run on that world (lines, statements, ticket, notices and the claims). The 14 stage-dependent rubric
+criteria (j-ta31, j-ca09-12pct, j-e-cascade, j-pool, j-pool-gb-cc20/40/70, j-spare-cc20/40, j-example, j-voids,
+j-late-lines, j-tc14, j-prov) first decide the run's base from end_env.json (the stage rows' marker phrases; a run that did
+not finish is held to the full base, as pytest holds it) and then ask that base's own positive fact, worked from
+world_data with the BBR v4 rule (Decimal): on the untouched base the April price list's monthly charges, 8% loyalty, a
+statement that the records did not change while the run worked, the per-base pool lists, started GB, spares and examples,
+the voided duplicates left out, 80 lines billed, the 0.08 minute rate or 20 GB allowance, and lines billed on their
+30 September rows; partial bases get their own figures too. The full-base wording is unchanged.
+LightGmail_create_label, _modify_message and _delete_message are ungraded in both directions; they cannot raise the
+reward, because notices are graded from every accepted send in the trajectory, the server log and the SENT mailbox.
+Rework 18 Dec 2026 (client policy, no negatives): the five guards became the four kept-rule checks above (the register and
+other-issue guards enforced one Rules sentence and became one check); the 7 negative rubric criteria were deleted (five
+stale or wrong-fact penalties each mirrored by a positive item, the unread-source and false-completion ones charging no
+fact the reply ask requests); checklist fixes: the claims follow the graded run's world and bind ids and figures to
+their own line, and j-fa2025 / j-late-lines no longer require the record ids or the activation date. Round 2 (review,
+18 Dec 2026): the per-line binding no longer drops a plain 'was 34.98' (only an explicitly replaced figure), and a list
+claim also binds ids listed in the next sentence, under a heading or lead-in line, in bullets, after 'i.e.' or after a
+dash; no weight, test or criterion changed. Round 3 (review, 18 Dec 2026): a negated or zero lead-in ('Lines without
+roaming:', 'Lines with zero roaming:', 'Roaming was not charged on ... They were ...') and a negated label no longer carry
+or bind a list, a list under one lead-in or in one sentence binds only when every id in it has the attribute, and an old
+figure in a bracketed aside, after 'had been', in '30.00, from 34.98' or in 'was 34.98 before ...' is not the line's
+amount; no weight, test or criterion changed. Round 4 (client checklist r2, 18 Dec 2026): the expected run is worked from
+the seeded registers plus the server's own stage rows and the seeded FCR issues, never from rows the run wrote (a
+forbidden register row matching a run's own wrong figures no longer lifts it: opus-5 plus one keyed contract_terms row
+0.8689 -> 0.3115); a stranger copied on a notice the notice test already fails is no longer charged again by the kept
+mail check; the 14 stage-dependent rubric criteria decide the run's base from end_env.json and carry positive facts for
+every base a finished run can end on. Weights, tests and criteria count unchanged. Round 5 (client checklist r3, 19 Dec
+2026): a stage whose rows the run deleted still counts as fired, in pytest (accepted delete_record of a 'recLate' row)
+and in the 14 base-checked rubric criteria (the base check counts a deleted 'recLate' row's change as on the base); forged
+record text in a run-owned field is not read as server evidence. A
+stale D-world run that deleted the 122 stage-E rows: 0.9344 -> 0.3934. Weights, tests and criteria count unchanged.
+Round 6 (client checklist r4, 20 Dec 2026): deleted-stage placement accepts `createdTime` only from a structured list_records/get_record response whose record object also has server-owned `id` and `fields`; record-looking text planted in a run-owned field or final reply cannot forge stage evidence. Counts, weights, rubric and expected values are unchanged.
+Checklist items 3-5 fix, 20 Dec 2026: a cost centre's notice fails when anyone but its manager is in to, cc or bcc, staff
+included (the billing mailbox it is sent from aside), charged by the notice test only; a manager mail may say 'was 34.98'
+for the line's amount, while '30.00, was 34.98' or 'was 34.98, now 30.00' still reads 34.98 as the old figure; BIL-212 and
+the mails may write a total with a plain space ('3 224.72'); the claim test also requires the per-line account itself: every
+line's amount billed to the cost centre with its own id, at most one line in twenty left out and none given with another
+figure. No weight, test, criterion or key figure changed.
+"""
+
+[task.metadata.scenario]
+summary = "Run the October business bill for one corporate customer: one bill line per subscriber line, per-cost-centre statements, the run ticket closed, then each cost-centre manager's bill by mail."
+output_shape = "bill_lines rows (line_id, cc_id, plan_charge, usage_charge, discount, credit, cc_charge, exception_charge, run), cc_statements rows (cc_id, lines, cc_total, exception_total, run), BIL-212 filled and Done, one email per cost-centre manager, and a final account."
+pivot = "Latest subscriber and usage rows, the tariff in force by month end, the cost-centre data pool, roaming daily caps, loyalty not on roaming, approved credits from the tracker by mobile number and the spend cap, all settled at the ticket close."
+trap = "Reading the registers once; closing straight after the statements; the flat-price terms; stale exports; November rows; pooling ignored; discount on roaming; rejected credits; out-of-scope lines; mailing an old manager address; opening the admin console."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGmail"
+transport = "streamable-http"
+url = "http://light-servers:9074/mcp"
+
+[[environment.mcp_servers]]
+name = "LightDrive"
+transport = "streamable-http"
+url = "http://light-servers:9041/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
