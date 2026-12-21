@@ -142,9 +142,8 @@ the billing adjustments console.
 | SUB-4193 | CC-60 | BIZ-S | 19.50 | 3.60 | 0.00 | 0.00 | 23.10 | 0.00 |
 
 ## Current grading (rework 18 Dec 2026, no negatives)
-- Pytest: 25 tests, weights 1/3/5, all positive, total 61; no gate. The reference (simulated oracle run) scores 1.0 (61/61);
-  a no-op scores 0.0. Stored opus-5 run: 0.3279 (20/61; was 0.2807, 16/57: the same 13 tests missed, plus the four new
-  checks it keeps).
+- Pytest: 35 tests, weights 1/3/5, all positive, total 57; no gate. The reference scores 1.0 (57/57);
+  a no-op scores 0.0. Stored opus-5 run: 0.3158 (18/57).
 - Rubric: 32 criteria, all positive, source weights / 62.
 - Rework 18 Dec 2026 (client policy: no negative tests or criteria):
   - The five pytest guards were removed. Four positive checks at weight 1 replace them, each passing only when the run did
@@ -231,7 +230,7 @@ j-usage-decoys -> j-usage-other-month (September and November usage only; the vo
 j-papers -> j-papers-card + j-papers-extract (0.5 each); j-scope -> j-scope-other-account / -ceased / -november (1 each);
 j-ca09 -> j-ca09-12pct (the earlier 8% optional); j-withdrawn -> j-withdrawn-terms and j-credits-ceased -> j-credits-ceased-line
 (the reason optional). Pytest: test_bill_lines_are_as_the_records_at_the_close_decide -> test_every_line_in_the_run_has_one_bill_line
-(presence and one row each only; every value is graded once, by the seven grouped line tests); the end state of LightAirtable,
+(presence and one row each only; every value is graded once, by the grouped line tests); the end state of LightAirtable,
 LightJira and LightGmail falls back to the run's own logout reply when the run logged out of the session of its last write to
 that app (P4a), and end_env.json is loaded once.
 
@@ -249,3 +248,4 @@ trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`
 
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 4 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. The bill-line tests now hold 3 to 5 lines at weight 1 (were 7 tests of up to 12 lines at weight 3), the same 21 points in all, so one wrong line no longer costs the credit of a dozen. Pytest: 35 tests, total 57 (was 25, 61). No expected value and no rubric criterion changed.

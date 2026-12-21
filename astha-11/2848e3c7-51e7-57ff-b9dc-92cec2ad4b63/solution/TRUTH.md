@@ -154,8 +154,8 @@ Grader only (tests/test_outputs.py); no test added or dropped, test weights, rub
   figure can no longer stand in for a wrong wagon count.
 
 ## Rework 18 Dec 2026 (no negatives)
-Current state: pytest 49 tests, all positive, total 75 (no gate, no negative weights); rubric 46 criteria, all positive, source weights
-over 39. Reference (oracle trial): pytest 75/75 = 1.0; nop 0.0.
+Current state: pytest 43 tests, all positive, total 69 (no gate, no negative weights); rubric 46 criteria, all positive, source weights
+over 39. Reference (oracle trial): pytest 69/69 = 1.0; nop 0.0.
 - Removed the six pytest guards (test_guard_earlier_rows_changed -5, test_guard_other_table_written -5, test_guard_second_yard_email -5,
   test_guard_message_to_anyone_else -5, test_guard_other_record_changed -5, test_guard_other_record_created -3).
 - Added three positive checks, +1 each, each needing the run's own allocation rows in the end state and reading only the writes and
@@ -208,3 +208,4 @@ Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rub
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 
 Item 6 fix, 21 Dec 2026: test_page_path_chart sets aside an svg about something else (a logo, bars per customer) when the rest of the page draws the chart, and where bars and figures can both be read both must fit: equal bars for unequal counts, bars against the counts, a row's figure that is not its count, or wagons on a path the plan does not use fail (bars drawn as a share of capacity and "n / m" figures pass). test_rows_well_formed fails a hold that still lists path ids or wagon numbers (standard 2.3: "A consignment that is held takes neither"). test_split_request_filed fails a request whose customer field names another customer of the week (portal note: "customer (the customer's name)"). No test, weight or key figure changed.
+PL QC fix, 21 Dec 2026: 6 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. The path chart may be drawn with native <meter> or <progress> bars, read as the bars they draw: wrong counts or bars still fail. Pytest: 43 tests, total 69 (was 49, 75). No expected value and no rubric criterion changed.

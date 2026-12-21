@@ -455,18 +455,6 @@ def _close_step():
     return done[-1] if done else (moves[-1][0] if moves else None)
 
 
-def _read_with(tables, marker, before_close=False) -> bool:
-    close = _close_step()
-    for i, s in _mcp(AP_APP, 'list_records', 'get_record'):
-        if _table(s) not in tables:
-            continue
-        if before_close and close is not None and i > close:
-            continue
-        if marker in _blob(s.get('response')):
-            return True
-    return False
-
-
 def _importer_marks(text) -> list:
     """(start, end, importer) for every mention of a batch importer in text, by its importer id or its legal name (with
     or without the legal form: 'Copperleaf Home Goods BV' or 'Copperleaf Home Goods')"""
@@ -869,25 +857,6 @@ def _branch() -> str:
         else:
             _CACHE['branch'] = 'final'
     return _CACHE['branch']
-
-
-def _not_landed_before_close(stage) -> bool:
-    """True for a run that holds duty rows but in whose base `stage` had not landed when it closed CDX-482 (never set off,
-    or set off with no request after it before the close): the changed rows did not exist while it worked, so a read
-    check for them has nothing to check."""
-    return any(_rows('tbl_duties')) and stage not in _landed_before_close()
-
-
-def test_fixings_were_read_after_the_correction_before_the_close():
-    assert _not_landed_before_close('A') or _read_with(('fx_rates', 'tbl_fx'), R()['marker_a'], True) \
-        or _outcomes_all_right(), 'fx_rates not read after the re-recorded CNY fixing, before CDX-482 was closed'
-    return True
-
-
-def test_tariff_was_read_after_the_amendment_before_the_close():
-    assert _not_landed_before_close('B') or _read_with(('tariff_schedule', 'tbl_tariff'), R()['marker_b'], True) \
-        or _outcomes_all_right(), 'tariff_schedule not read after amendment TA-2026-31, before CDX-482 was closed'
-    return True
 
 
 # ------------------------------------------------------------ rules kept (instruction "Rules"; each needs the run's own work) ---

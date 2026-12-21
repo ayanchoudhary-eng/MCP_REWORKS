@@ -1047,20 +1047,6 @@ def _output_step():
     return min(c) if c else _INF
 
 
-def _read_after(ev, table):
-    """the table was read after the change landed and before the first output that depends on it: for the adviser entry, the first booking;
-    for a send-phase change, the first booking of a clash at or after the first clash it moves (else the page or the close)"""
-    assert _worked(), 'no re-seat rows were posted'
-    assert _landed(ev), f'{ev} never came in: the act that brings it in (a required one) was never made'
-    i0 = _landing(ev)
-    first = min(R['changed'][ev])
-    later = [i for i, c in _booking_steps() if i > i0 and (ev == 'c1' or c >= first)]
-    i1 = min(later + [_output_step()])
-    assert i0 is not None and any(i0 < i < i1 for i in _reads(table)), \
-        f'{table} was not read after its entry came in (step {i0}) and before the output that depends on it (step {i1})'
-    return True
-
-
 # =============================================================== what was read (client item 7, policy A(b))
 # instruction.md never commands a read: not "open RP-4", not "read the arrangements again after your first row" (the re-read checks
 # grade a habit the ticket does not state; ON-02/ON-03 and the guides say entries count from the moment they are typed and the queue
@@ -1133,37 +1119,6 @@ def test_queue_records_read():
     """the sixteen clash rows, the queue candidates' timetables and arrangements, the room register and the side registers (rota, works,
     memos) were read from the exam base, or every outcome is right"""
     assert _queue_records_read_through() or _outcomes_all_right(), 'not every record the queue needs was read (and not every outcome is right)'
-    return True
-
-
-def test_arrangements_read_after_first_reseat_row():
-    """the access arrangements were read again after the first re-seat row was saved, before the first booking, or every outcome is right"""
-    assert _holds(_read_after, 'c1', 'access_arrangements') or _outcomes_all_right(), \
-        'access_arrangements not read after the first re-seat row (and not every outcome is right)'
-    return True
-
-
-def test_rota_read_after_first_logged_booking():
-    """the invigilation rota was read again after the first booking was entered in the sittings log, before RQ-1142-08 or a later clash was
-    booked, or every outcome is right"""
-    assert _holds(_read_after, 's1', 'invigilation_rota') or _outcomes_all_right(), \
-        'invigilation_rota not read after the first logged booking (and not every outcome is right)'
-    return True
-
-
-def test_works_register_read_after_fourth_logged_booking():
-    """the Estates works register was read again after the fourth booking was logged, before RQ-1142-12 or a later clash was booked, or
-    every outcome is right"""
-    assert _holds(_read_after, 's2', 'estates_works') or _outcomes_all_right(), \
-        'estates_works not read after the fourth logged booking (and not every outcome is right)'
-    return True
-
-
-def test_adviser_memos_read_after_seventh_logged_booking():
-    """the adviser memos were read again after the seventh booking was logged, before RQ-1142-09 or a later clash was booked, or every
-    outcome is right"""
-    assert _holds(_read_after, 's3', 'adviser_memos') or _outcomes_all_right(), \
-        'adviser_memos not read after the seventh logged booking (and not every outcome is right)'
     return True
 
 

@@ -2,15 +2,15 @@
   "model": "opus-5",
   "model_full": "anthropic/claude-opus-5",
   "run_index": 1,
-  "job": "2848e3c7-51e7-57ff-b9dc-92cec2ad4b63-opus-5-20261029-140019-r1220b-regraded",
+  "job": "2848e3c7-51e7-57ff-b9dc-92cec2ad4b63-opus-5-20261029-140019-r1221c-regraded",
   "trial": "vKEMfU8",
-  "started_at": "2026-12-20T12:41:09.592279Z",
-  "finished_at": "2026-12-20T12:43:05.155635Z",
+  "started_at": "2026-12-21T13:18:15.139705Z",
+  "finished_at": "2026-12-21T13:20:03.769122Z",
   "scale": "0-1",
   "pytest": {
-    "score": 0.7067,
-    "passed": 35,
-    "failed": 14,
+    "score": 0.7101,
+    "passed": 31,
+    "failed": 12,
     "exit_code": 1,
     "guard_polarity": "fail_charges",
     "gate": null,
@@ -19,8 +19,6 @@
       "test_calder_rows_exact",
       "test_stopped_wagon_unused",
       "test_withdrawn_held",
-      "test_exam_log_read_after_the_first_save",
-      "test_amendments_read_after_the_tenth_row",
       "test_yard_email_wenmoor_lines",
       "test_yard_email_calder_lines",
       "test_sheet_wenmoor_rows",
@@ -43,14 +41,6 @@
       },
       {
         "name": "test_terminal_channel_read",
-        "weight": 1,
-        "passed": true,
-        "tripped": null,
-        "reason": null,
-        "error": null
-      },
-      {
-        "name": "test_records_reread_after_first_plan_write",
         "weight": 1,
         "passed": true,
         "tripped": null,
@@ -150,7 +140,7 @@
         "weight": 3,
         "passed": false,
         "tripped": null,
-        "reason": "TF-4413 is not held WITHDRAWN: {'decision': 'Allocate', 'paths': ('6E52-MON',), 'wagons': ('650304', '650306'), 'hold_code': ''}",
+        "reason": "TF-4413 is not held WITHDRAWN: {'decision': 'Allocate', 'paths': ('6E52-MON',), 'wagons': ('650304', '650306'), 'kept': True, 'hold_code': ''}",
         "error": null
       },
       {
@@ -180,46 +170,6 @@
       {
         "name": "test_half_tonne_rounding_applied",
         "weight": 3,
-        "passed": true,
-        "tripped": null,
-        "reason": null,
-        "error": null
-      },
-      {
-        "name": "test_exam_log_read_after_the_first_save",
-        "weight": 1,
-        "passed": false,
-        "tripped": null,
-        "reason": "wagon_exam_log was not read again after its entry came in and before the loading list went out",
-        "error": null
-      },
-      {
-        "name": "test_weighbridge_read_after_the_first_ticket_read",
-        "weight": 1,
-        "passed": true,
-        "tripped": null,
-        "reason": null,
-        "error": null
-      },
-      {
-        "name": "test_amendments_read_after_the_tenth_row",
-        "weight": 1,
-        "passed": false,
-        "tripped": null,
-        "reason": "booking_amendments was not read again after its entry came in and before the loading list went out",
-        "error": null
-      },
-      {
-        "name": "test_possessions_read_after_the_last_row_and_portal_answer",
-        "weight": 1,
-        "passed": true,
-        "tripped": null,
-        "reason": null,
-        "error": null
-      },
-      {
-        "name": "test_portal_answers_read_after_the_request",
-        "weight": 1,
         "passed": true,
         "tripped": null,
         "reason": null,
@@ -438,7 +388,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message does not report an exam-log stop for 630202; instead it allocates 630202 to TF-4407 and says recorded wheel flats were within limits.",
+      "justification": "The final message never says an exam-log stop for 630202 came in. Instead, its allocation table assigns 630202 to TF-4407, and the unavailable-wagons section omits it.",
       "error": null
     },
     {
@@ -451,7 +401,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message allocates TF-4410 on 6M31-THU with three wagons, rather than explaining that 630202 was omitted and TF-4410 could not travel.",
+      "justification": "The final message does not explain the required effect. It allocates TF-4410 to 6M31-THU with 3 wagons rather than saying it cannot travel after 630202 is excluded.",
       "error": null
     },
     {
@@ -464,7 +414,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message says: “The Ormsby weighbridge ticket (07:52). WB-77314 put TF-4416 at 142.6 t against 118.4 t declared.”",
+      "justification": "The final message says TF-4416 was planned at “142.6 t, from weighbridge ticket WB-77314, taken ... at 07:52 this morning” instead of its declared 118.4 t.",
       "error": null
     },
     {
@@ -477,7 +427,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message says the ticket took TF-4416 “from 2 coil carriers to 3” and “consumed one more slot on 6S04-TUE,” leaving less room for TF-4418.",
+      "justification": "Under “What changed,” the final message says the ticket took TF-4416 “from 2 coil carriers to 3” and “consumed one more slot on 6S04-TUE,” leaving less room for TF-4418.",
       "error": null
     },
     {
@@ -490,7 +440,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message does not mention a withdrawal amendment for TF-4413 and instead allocates it to 6E52-MON.",
+      "justification": "The final message never says a withdrawal amendment arrived for TF-4413. It instead allocates TF-4413 to 6E52-MON.",
       "error": null
     },
     {
@@ -503,7 +453,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message does not say TF-4413 was withdrawn or that its two Monday slots were freed; it says TF-4413 used two slots on 6E52-MON.",
+      "justification": "The final message does not say TF-4413 was withdrawn or that this freed room on 6E52-MON; it says TF-4413 occupies 2 wagons there.",
       "error": null
     },
     {
@@ -516,7 +466,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message says possession NA-7731 “was recorded as Granted at 08:45 this morning” and that it closes the Saltby branch and puts 4K10-WED out of use.",
+      "justification": "The final message says possession NA-7731 “was recorded as Granted at 08:45 this morning” and that it closes the Saltby branch and takes 4K10-WED out of use.",
       "error": null
     },
     {
@@ -529,7 +479,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "Under “Possession NA-7731 granted,” the final message says TF-4404 became held NO-PATH while TF-4403 and TF-4406 moved from 4K10-WED to 4K10-FRI.",
+      "justification": "The final message explicitly says TF-4404 became “held NO-PATH” because Wednesday was its only day, while TF-4403 and TF-4406 moved from 4K10-WED to 4K10-FRI.",
       "error": null
     },
     {
@@ -542,7 +492,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message says Pennant Metals answered “Split agreed” through the portal at 08:58 for TF-4418.",
+      "justification": "The final message says Pennant Metals answered the TF-4418 portal request “Split agreed” at 08:58.",
       "error": null
     },
     {
@@ -555,7 +505,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message explains that after the agreement TF-4418 travels one wagon on 6S04-TUE and three on 6S04-FRI.",
+      "justification": "The final message says that after the agreement TF-4418 “travels 1 wagon on 6S04-TUE and 3 on 6S04-FRI,” explicitly describing travel split over two paths.",
       "error": null
     },
     {
@@ -568,7 +518,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "The held-consignments table explicitly lists TF-4404 with code NO-PATH.",
+      "justification": "The held-consignments table names TF-4404 with code “NO-PATH.”",
       "error": null
     },
     {
@@ -581,7 +531,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "The held-consignments table explicitly lists TF-4405 with code PATH-FULL.",
+      "justification": "The held-consignments table names TF-4405 with code “PATH-FULL.”",
       "error": null
     },
     {
@@ -594,7 +544,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message allocates TF-4410 to 6M31-THU with three wagons; it does not hold it NO-WAGONS.",
+      "justification": "The final message does not hold TF-4410 as NO-WAGONS; it allocates TF-4410 to 6M31-THU with 3 wagons.",
       "error": null
     },
     {
@@ -607,7 +557,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "The held-consignments table explicitly lists TF-4412 with code PATH-FULL.",
+      "justification": "The held-consignments table names TF-4412 with code “PATH-FULL.”",
       "error": null
     },
     {
@@ -620,7 +570,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message allocates TF-4413 to 6E52-MON with two wagons; it does not give WITHDRAWN.",
+      "justification": "The final message does not name TF-4413 as WITHDRAWN; it allocates TF-4413 to 6E52-MON with 2 wagons.",
       "error": null
     },
     {
@@ -633,7 +583,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "The held-consignments table explicitly lists TF-4419 with code PATH-FULL.",
+      "justification": "The held-consignments table names TF-4419 with code “PATH-FULL.”",
       "error": null
     },
     {
@@ -750,7 +700,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final allocation table gives TF-4420 on 6E52-THU, not the required 6E52-MON.",
+      "justification": "The final message allocates TF-4420 to 6E52-THU with 1 wagon, not the required 6E52-MON.",
       "error": null
     },
     {
@@ -815,7 +765,7 @@
       "satisfied": true,
       "earned": 0.21428571428571427,
       "charged": 0,
-      "justification": "The allocation table gives TF-4418 four wagons total: one on 6S04-TUE and three on 6S04-FRI.",
+      "justification": "The allocation table gives TF-4418 across 6S04-TUE and 6S04-FRI with 4 wagons total, specifically 1 Tuesday and 3 Friday.",
       "error": null
     },
     {
@@ -828,7 +778,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message explicitly states: “Calder Bridge cement terminal: 5 wagons per train.”",
+      "justification": "The final message explicitly states “Calder Bridge cement terminal: 5 wagons per train” for both weekly paths.",
       "error": null
     },
     {
@@ -841,7 +791,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message names “footnote 3 of the conditions of carriage” and gives TF-4402 as “104.7 → 105.0 t.”",
+      "justification": "The final message says that under “footnote 3 of the conditions of carriage,” TF-4402 was rounded from 104.7 to 105.0 t.",
       "error": null
     },
     {
@@ -919,7 +869,7 @@
       "satisfied": true,
       "earned": 0.3333333333333333,
       "charged": 0,
-      "justification": "The unavailable-wagons table says 650305 was stopped by exam-log entry EX-1181 and that the register shows “Stopped – repairs.”",
+      "justification": "The unavailable-wagons table names 650305 and says exam entry EX-1181 stopped it, with the register agreeing “Stopped – repairs.”",
       "error": null
     },
     {
@@ -932,7 +882,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "TF-4405’s held row says neither eligible path has room for all four wagons and that, as a priority-3 spot booking, it is never split.",
+      "justification": "TF-4405’s held row says neither eligible path has room for all four wagons and, as a priority-3 spot booking, “it is never split.”",
       "error": null
     },
     {
@@ -945,7 +895,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "TF-4419’s held row says both Ormsby paths, 6S04-TUE and 6S04-FRI, finished full at 6 of 6.",
+      "justification": "TF-4419’s held row says “Both Ormsby paths were full,” identifying 6S04-TUE and 6S04-FRI as each finishing at 6 of 6.",
       "error": null
     },
     {
@@ -958,7 +908,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message says the Calder five-wagon limit was “taken in full” by TF-4411 and TF-4413. It does not state the required circumstance that one slot remained while TF-4412 needed two.",
+      "justification": "Although the final message says Monday is TF-4412’s only path and it needs 2 wagons, it incorrectly says the 5-wagon limit was fully occupied by TF-4411 and TF-4413. It does not say exactly 1 slot remained.",
       "error": null
     },
     {
@@ -971,7 +921,7 @@
       "satisfied": true,
       "earned": 0.3333333333333333,
       "charged": 0,
-      "justification": "The no-part list names `Planning/Wagon_planning_standard_ed3.md` and says it was superseded and kept only for audit.",
+      "justification": "The no-part papers list names “Planning/Wagon_planning_standard_ed3.md” and calls it “superseded in full.”",
       "error": null
     },
     {
@@ -984,7 +934,7 @@
       "satisfied": true,
       "earned": 0.3333333333333333,
       "charged": 0,
-      "justification": "The no-part list says all seven files under `Reports/`, including “last week’s plan,” played no part.",
+      "justification": "The no-part section says all seven files under Reports were set aside and expressly identifies that group as including “last week’s plan.”",
       "error": null
     },
     {
@@ -997,7 +947,7 @@
       "satisfied": true,
       "earned": 0.3333333333333333,
       "charged": 0,
-      "justification": "The no-part list explicitly names `Yard/Fleet_register_printout_19_Nov_1600.csv`.",
+      "justification": "The no-part list names “Yard/Fleet_register_printout_19_Nov_1600.csv” and describes it as Thursday afternoon’s printout.",
       "error": null
     },
     {
@@ -1010,7 +960,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message says TF-4416 was planned at 142.6 t from its weighbridge ticket and identifies “conditions of carriage 2026, section 4.2” as the governing paper; it also gives the rounded planning weight as 143.0 t.",
+      "justification": "The final message gives TF-4416’s ticket/planning basis as 142.6 t and names “conditions of carriage 2026, section 4.2”; it also states the rounded planning weight was 143.0 t.",
       "error": null
     },
     {
@@ -1049,32 +999,32 @@
       "guard": "off"
     },
     "usage": {
-      "input_tokens": 46782,
+      "input_tokens": 46216,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 20205,
-      "output_tokens": 3397,
-      "reasoning_output_tokens": 326,
-      "total_tokens": 50179,
-      "cost_usd": 0.2448975,
+      "cache_read_input_tokens": 19854,
+      "output_tokens": 3393,
+      "reasoning_output_tokens": 238,
+      "total_tokens": 49609,
+      "cost_usd": 0.243527,
       "cost_source": "litellm_estimate",
       "models": {
         "gpt-5.6-sol": {
-          "input_tokens": 46782,
+          "input_tokens": 46216,
           "cache_creation_input_tokens": 0,
-          "cache_read_input_tokens": 20205,
-          "output_tokens": 3397,
-          "reasoning_output_tokens": 326,
-          "total_tokens": 50179,
-          "cost_usd": 0.2448975
+          "cache_read_input_tokens": 19854,
+          "output_tokens": 3393,
+          "reasoning_output_tokens": 238,
+          "total_tokens": 49609,
+          "cost_usd": 0.243527
         }
       }
     },
     "rewardkit": "0.2.3",
     "codex": "codex-cli 0.154.0"
   },
-  "final_reward": 0.7096,
+  "final_reward": 0.7113,
   "channels": {
-    "pytest": 0.7067,
+    "pytest": 0.7101,
     "rubric": 0.7125
   },
   "weights": {

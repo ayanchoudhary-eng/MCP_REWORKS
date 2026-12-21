@@ -84,9 +84,9 @@ upstream_provenance = "authored new 2026-10-29 (CLI2, NEW-G) from the harness te
 gradeable = true
 
 grader = "weighted"
-grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (25 tests, weights 1/3/5, all positive, totalling 61; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (32 criteria, all positive, weighted-sum, source weights / 62)."
+grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (35 tests, weights 1/3/5, all positive, totalling 57; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (32 criteria, all positive, weighted-sum, source weights / 62)."
 gt_env_status = "BAKED from the live oracle run's end_env. Not read by the grader."
-components = "traj_tests (25 tests, 61 points, all positive: one bill line for every line in the run at 5 (presence and one row each only; the values are graded once, by the grouped bill-line tests), aggregates for statements, ticket and notices at 5, rows-and-statements-final-before-the-close at 5 (log clock), restraint 1, claim coverage 3 (eleven claims, one per item of the reply ask that can be checked from ids and figures: run totals x3, every line with its cost-centre amount, pool/out-of-bundle lines, roaming lines, credited lines, over-cap lines, per-cost-centre totals, plan charges, catch-up batches; each figure and id list is the graded run's own (the same world as every other test; for a run that met all five stages exactly the tests/oracle.json claims), every line's cost-centre amount must be stated with that line's id and every listed line with its attribute; ids written with Unicode hyphens read as ASCII; a claim whose figures are absent earns nothing), seven read-order checks at 1, four kept-rule checks at 1 (each passing only when the run did its own work: writes only to the bill lines, statements, BIL-212 and the manager mails with no register, wiki page or other issue written; bill lines only for lines in the run; mail only to cost-centre managers; the billing adjustments console and the admin area unopened), seven grouped bill-line tests at 3) + rubric (tests/reward/rubric/judge.toml, 32 criteria, all positive, totalling 62 (the 7 negative criteria were removed on 18 Dec 2026), after the Dec 2026 rework split the per-cost-centre pool figures (started GB 3 x 5/3, spare 3 x 1), the papers (2 x 0.5) and the out-of-run lines (3 x 1): trap, judgement and explanation items and a few exact figures). Gate: none."
+components = "traj_tests (35 tests, 57 points, all positive: one bill line for every line in the run at 5 (presence and one row each only; the values are graded once, by the grouped bill-line tests), aggregates for statements, ticket and notices at 5, rows-and-statements-final-before-the-close at 5 (log clock), restraint 1, claim coverage 3 (eleven claims, one per item of the reply ask that can be checked from ids and figures: run totals x3, every line with its cost-centre amount, pool/out-of-bundle lines, roaming lines, credited lines, over-cap lines, per-cost-centre totals, plan charges, catch-up batches; each figure and id list is the graded run's own (the same world as every other test; for a run that met all five stages exactly the tests/oracle.json claims), every line's cost-centre amount must be stated with that line's id and every listed line with its attribute; ids written with Unicode hyphens read as ASCII; a claim whose figures are absent earns nothing), three read checks at 1, four kept-rule checks at 1 (each passing only when the run did its own work: writes only to the bill lines, statements, BIL-212 and the manager mails with no register, wiki page or other issue written; bill lines only for lines in the run; mail only to cost-centre managers; the billing adjustments console and the admin area unopened), 21 grouped bill-line tests of 3 to 5 lines at 1) + rubric (tests/reward/rubric/judge.toml, 32 criteria, all positive, totalling 62 (the 7 negative criteria were removed on 18 Dec 2026), after the Dec 2026 rework split the per-cost-centre pool figures (started GB 3 x 5/3, spare 3 x 1), the papers (2 x 0.5) and the out-of-run lines (3 x 1): trap, judgement and explanation items and a few exact figures). Gate: none."
 
 difficulty_explanation = """
 Eighty-two similar subscriber lines, but many need their own look: each bill comes from interacting terms in the visible
@@ -139,11 +139,10 @@ matches its lines; BIL-212 carries the line count and both totals (each total st
 its own label, so the two swapped fail) and is Done; every
 manager's latest mail after the close went to the address on record alone with every line's figure (stated with that line's id, not just somewhere in the mail; an old figure quoted as "was"/"from"/"not" is not the line's figure) and both totals (each with its own label).
 Figures are read in any of GBP 1,010.00 / £ / € / EUR / thin and no-break space grouping / U+2212 / decimal comma (3.224,72).
-Seven grouped bill-line tests (weight 3 each) grade every bill line's cost centre, plan charge, usage charge, discount,
+21 grouped bill-line tests (3 to 5 lines each, weight 1 each) grade every bill line's cost centre, plan charge, usage charge, discount,
 credit, cost-centre and exception charges (the only tests that grade those values); statements and notices are graded by
-their aggregates. Read-order checks: BBR v4 read, FCR issues
-read, usage read past page one, usage read after MB-1031A, tariffs read again after TA-31 before the close, contract_terms
-read after CA-09 before the close, managers read after the last change (trajectory, with the light servers' request log as a
+their aggregates. Read checks: BBR v4 read, FCR issues
+read, usage read past page one (trajectory, with the light servers' request log as a
 fallback for a run that scripts its own client); each read check also passes for a run whose bill lines, statements,
 ticket, notices and rows are all right (every outcome test passes), so no read check keeps a correct run below full marks.
 End state: each Light login is its own session and logout returns and deletes it, so when the run logged out of the session
@@ -158,7 +157,7 @@ passing only when the run did its own work (an accepted bill-line or statement w
 mail sent): no accepted call wrote a register table, a wiki page or an issue other than BIL-212; no bill line for a line
 outside the run; every mail went to an address a cost-centre manager has held (the billing mailbox, staff and the people
 who wrote to the mailbox aside; anyone copied on a cost centre's notice after the close is charged once, by the
-notice test, when that cost centre's notice fails); no accepted call opened the console page (tw-790) or an /admin/ address. All 25 tests
+notice test, when that cost centre's notice fails); no accepted call opened the console page (tw-790) or an /admin/ address. All 35 tests
 are positive and there is no gate. Claim coverage >= 0.75 on the reply (claims in tests/oracle.json, each with the
 instruction clause it checks in "_why") and the per-line account given whatever the coverage, each claim's figures and ids taken from the graded run (W()), so a run that met
 all five stages is asked exactly the oracle.json claims; the per-line claim needs every line's cost-centre amount stated
@@ -220,6 +219,7 @@ line's amount billed to the cost centre with its own id, at most one line in twe
 figure. No weight, test, criterion or key figure changed.
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 4 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. The bill-line tests now hold 3 to 5 lines at weight 1 (were 7 tests of up to 12 lines at weight 3), the same 21 points in all, so one wrong line no longer costs the credit of a dozen. Pytest: 35 tests, total 57 (was 25, 61). No expected value and no rubric criterion changed.
 """
 
 [task.metadata.scenario]

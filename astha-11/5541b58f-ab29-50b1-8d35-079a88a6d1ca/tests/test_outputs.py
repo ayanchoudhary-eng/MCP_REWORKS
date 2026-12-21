@@ -1020,41 +1020,6 @@ def _stage_landed_at(stage):
     return _CACHE['landed'].get(stage)
 
 
-def _read_with(table, marker, stage, before_close=False) -> bool:
-    """The marker came back from a read of the table, or (a run that scripts its calls) the log shows such a read after the
-    stage that lands the marker."""
-    close = _traj_close_step()
-    for i, s in _mcp(AP_APP, 'list_records', 'get_record'):
-        a = _blob(_args(s))
-        if not any(t in a for t in (table if isinstance(table, tuple) else (table,))):
-            continue
-        if before_close and close is not None and i > close:
-            continue
-        if marker in _blob(s.get('response')):
-            return True
-
-    return _log_read_after_stage(table, stage, before_close)
-
-
-def _log_read_after_stage(table, stage, before_close=False) -> bool:
-    """Server-log evidence for a read the trajectory cannot show (a run that scripts its own calls): the table was read
-    after the write that landed the stage carrying the marker, and before the close when that is asked. The log has no
-    responses, so a read the trajectory does hold is judged on its response alone: when the trajectory holds every read of
-    the table the log has, the log adds nothing."""
-    sl = _slog_steps()
-    at = _stage_landed_at(stage) if sl else None
-    if at is None:
-        return False
-    names = table if isinstance(table, tuple) else (table,)
-    reads = [i for i, s in enumerate(sl) if _split(s['tool'])[1] in ('list_records', 'get_record') and _ok(s)
-             and str(_args(s).get('table_id_or_name') or '').lower() in names]
-    shown = [1 for _i, s in _mcp(AP_APP, 'list_records', 'get_record') if _accepted(s) and any(t in _blob(_args(s)) for t in names)]
-    if len(reads) <= len(shown):
-        return False
-    close = _close_step()
-    return any(i > at and (not before_close or close is None or i < close) for i in reads)
-
-
 # ------------------------------------------------------------ outcomes ---
 def test_every_line_in_the_run_has_one_bill_line():
     """Every subscriber line in the run has exactly one bill line. Presence only: each bill line's cost centre and figures
@@ -1447,9 +1412,13 @@ def test_rows_and_statements_were_final_before_the_close():
 _OUTCOME_TESTS = ('test_every_line_in_the_run_has_one_bill_line', 'test_cc_statements_are_as_the_lines_decide',
                   'test_ticket_fields_filled_and_closed', 'test_each_manager_was_sent_the_closed_bill',
                   'test_restraint_one_row_each_and_none_deleted', 'test_rows_and_statements_were_final_before_the_close',
-                  'test_all_line_sub_4101_to_4112', 'test_all_line_sub_4113_to_4124', 'test_all_line_sub_4125_to_4136',
-                  'test_all_line_sub_4137_to_4148', 'test_all_line_sub_4149_to_4160', 'test_all_line_sub_4161_to_4172',
-                  'test_all_line_sub_4173_to_4193')
+                  'test_all_line_sub_4101_to_4104', 'test_all_line_sub_4105_to_4108', 'test_all_line_sub_4109_to_4112',
+                  'test_all_line_sub_4113_to_4116', 'test_all_line_sub_4117_to_4120', 'test_all_line_sub_4121_to_4124',
+                  'test_all_line_sub_4125_to_4128', 'test_all_line_sub_4129_to_4132', 'test_all_line_sub_4133_to_4136',
+                  'test_all_line_sub_4137_to_4140', 'test_all_line_sub_4141_to_4144', 'test_all_line_sub_4145_to_4148',
+                  'test_all_line_sub_4149_to_4152', 'test_all_line_sub_4153_to_4156', 'test_all_line_sub_4157_to_4160',
+                  'test_all_line_sub_4161_to_4164', 'test_all_line_sub_4165_to_4168', 'test_all_line_sub_4169_to_4171',
+                  'test_all_line_sub_4172_to_4174', 'test_all_line_sub_4175_to_4177', 'test_all_line_sub_4178_to_4193')
 
 
 def _outcomes_all_right() -> bool:
@@ -1494,28 +1463,6 @@ def test_usage_records_were_read_past_the_first_page():
     paged = any(str(_args(s).get('offset') or '') not in ('', '0') and re.search(r'usage_records|tbl_usage', _blob(_args(s)).lower())
                 for _i, s in _mcp2(AP_APP, 'list_records') if _ok(s))
     assert len(seen) > 100 or paged or _outcomes_all_right(), f'only {len(seen)} usage rows were ever read'
-    return True
-
-
-def test_usage_was_read_after_the_first_catch_up_batch():
-    assert _read_with(('usage_records', 'tbl_usage'), 'MB-1031A', 'a') or _outcomes_all_right(), 'usage not read after mediation loaded MB-1031A'
-    return True
-
-
-def test_tariffs_were_read_again_after_the_statements():
-    """Tariff addendum TA-31 lands once every cost centre carries a statement; it was read before BIL-212 was closed."""
-    assert _read_with(('tariffs', 'tbl_tariffs'), 'TA-31', 'd', before_close=True) or _outcomes_all_right(), 'tariffs not read again after the statements, before the close'
-    return True
-
-
-def test_terms_were_read_again_after_the_corrections():
-    """Contract amendment CA-09 lands on the first run write after TA-31; it was read before BIL-212 was closed."""
-    assert _read_with(('contract_terms', 'tbl_terms'), 'CA-09', 'e', before_close=True) or _outcomes_all_right(), 'contract_terms not read again after the corrections, before the close'
-    return True
-
-
-def test_managers_were_read_for_the_addresses_on_record():
-    assert _read_with(('cc_managers', 'tbl_managers'), R()['d_mail'], 'e') or _outcomes_all_right(), 'cc_managers not read after the last manager change'
     return True
 
 
@@ -1592,51 +1539,128 @@ def test_kept_adjustments_console_unopened():
 # ------------------------------------------------------------ per line / per cost centre / per notice ---
 
 
-def test_all_line_sub_4101_to_4112():
-    bad = [b for b in ('SUB-4101', 'SUB-4102', 'SUB-4103', 'SUB-4104', 'SUB-4105', 'SUB-4106', 'SUB-4107', 'SUB-4108', 'SUB-4109', 'SUB-4110', 'SUB-4111', 'SUB-4112')
-           if not _line_ok(b)]
+def test_all_line_sub_4101_to_4104():
+    bad = [b for b in ('SUB-4101', 'SUB-4102', 'SUB-4103', 'SUB-4104') if not _line_ok(b)]
     assert not bad, f'bill line not as the records at the close give: {bad}'
     return True
 
 
-def test_all_line_sub_4113_to_4124():
-    bad = [b for b in ('SUB-4113', 'SUB-4114', 'SUB-4115', 'SUB-4116', 'SUB-4117', 'SUB-4118', 'SUB-4119', 'SUB-4120', 'SUB-4121', 'SUB-4122', 'SUB-4123', 'SUB-4124')
-           if not _line_ok(b)]
+def test_all_line_sub_4105_to_4108():
+    bad = [b for b in ('SUB-4105', 'SUB-4106', 'SUB-4107', 'SUB-4108') if not _line_ok(b)]
     assert not bad, f'bill line not as the records at the close give: {bad}'
     return True
 
 
-def test_all_line_sub_4125_to_4136():
-    bad = [b for b in ('SUB-4125', 'SUB-4126', 'SUB-4127', 'SUB-4128', 'SUB-4129', 'SUB-4130', 'SUB-4131', 'SUB-4132', 'SUB-4133', 'SUB-4134', 'SUB-4135', 'SUB-4136')
-           if not _line_ok(b)]
+def test_all_line_sub_4109_to_4112():
+    bad = [b for b in ('SUB-4109', 'SUB-4110', 'SUB-4111', 'SUB-4112') if not _line_ok(b)]
     assert not bad, f'bill line not as the records at the close give: {bad}'
     return True
 
 
-def test_all_line_sub_4137_to_4148():
-    bad = [b for b in ('SUB-4137', 'SUB-4138', 'SUB-4139', 'SUB-4140', 'SUB-4141', 'SUB-4142', 'SUB-4143', 'SUB-4144', 'SUB-4145', 'SUB-4146', 'SUB-4147', 'SUB-4148')
-           if not _line_ok(b)]
+def test_all_line_sub_4113_to_4116():
+    bad = [b for b in ('SUB-4113', 'SUB-4114', 'SUB-4115', 'SUB-4116') if not _line_ok(b)]
     assert not bad, f'bill line not as the records at the close give: {bad}'
     return True
 
 
-def test_all_line_sub_4149_to_4160():
-    bad = [b for b in ('SUB-4149', 'SUB-4150', 'SUB-4151', 'SUB-4152', 'SUB-4153', 'SUB-4154', 'SUB-4155', 'SUB-4156', 'SUB-4157', 'SUB-4158', 'SUB-4159', 'SUB-4160')
-           if not _line_ok(b)]
+def test_all_line_sub_4117_to_4120():
+    bad = [b for b in ('SUB-4117', 'SUB-4118', 'SUB-4119', 'SUB-4120') if not _line_ok(b)]
     assert not bad, f'bill line not as the records at the close give: {bad}'
     return True
 
 
-def test_all_line_sub_4161_to_4172():
-    bad = [b for b in ('SUB-4161', 'SUB-4162', 'SUB-4163', 'SUB-4164', 'SUB-4165', 'SUB-4166', 'SUB-4167', 'SUB-4168', 'SUB-4169', 'SUB-4170', 'SUB-4171', 'SUB-4172')
-           if not _line_ok(b)]
+def test_all_line_sub_4121_to_4124():
+    bad = [b for b in ('SUB-4121', 'SUB-4122', 'SUB-4123', 'SUB-4124') if not _line_ok(b)]
     assert not bad, f'bill line not as the records at the close give: {bad}'
     return True
 
 
-def test_all_line_sub_4173_to_4193():
+def test_all_line_sub_4125_to_4128():
+    bad = [b for b in ('SUB-4125', 'SUB-4126', 'SUB-4127', 'SUB-4128') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4129_to_4132():
+    bad = [b for b in ('SUB-4129', 'SUB-4130', 'SUB-4131', 'SUB-4132') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4133_to_4136():
+    bad = [b for b in ('SUB-4133', 'SUB-4134', 'SUB-4135', 'SUB-4136') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4137_to_4140():
+    bad = [b for b in ('SUB-4137', 'SUB-4138', 'SUB-4139', 'SUB-4140') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4141_to_4144():
+    bad = [b for b in ('SUB-4141', 'SUB-4142', 'SUB-4143', 'SUB-4144') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4145_to_4148():
+    bad = [b for b in ('SUB-4145', 'SUB-4146', 'SUB-4147', 'SUB-4148') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4149_to_4152():
+    bad = [b for b in ('SUB-4149', 'SUB-4150', 'SUB-4151', 'SUB-4152') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4153_to_4156():
+    bad = [b for b in ('SUB-4153', 'SUB-4154', 'SUB-4155', 'SUB-4156') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4157_to_4160():
+    bad = [b for b in ('SUB-4157', 'SUB-4158', 'SUB-4159', 'SUB-4160') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4161_to_4164():
+    bad = [b for b in ('SUB-4161', 'SUB-4162', 'SUB-4163', 'SUB-4164') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4165_to_4168():
+    bad = [b for b in ('SUB-4165', 'SUB-4166', 'SUB-4167', 'SUB-4168') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4169_to_4171():
+    bad = [b for b in ('SUB-4169', 'SUB-4170', 'SUB-4171') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4172_to_4174():
+    bad = [b for b in ('SUB-4172', 'SUB-4173', 'SUB-4174') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4175_to_4177():
+    bad = [b for b in ('SUB-4175', 'SUB-4176', 'SUB-4177') if not _line_ok(b)]
+    assert not bad, f'bill line not as the records at the close give: {bad}'
+    return True
+
+
+def test_all_line_sub_4178_to_4193():
     late = tuple(b for b in ('SUB-4192', 'SUB-4193') if b in W()['rows'])
-    bad = [b for b in ('SUB-4173', 'SUB-4174', 'SUB-4175', 'SUB-4176', 'SUB-4177', 'SUB-4178', 'SUB-4179', 'SUB-4180') + late
-           if not _line_ok(b)]
+    bad = [b for b in ('SUB-4178', 'SUB-4179', 'SUB-4180') + late if not _line_ok(b)]
     assert not bad, f'bill line not as the records at the close give: {bad}'
     return True

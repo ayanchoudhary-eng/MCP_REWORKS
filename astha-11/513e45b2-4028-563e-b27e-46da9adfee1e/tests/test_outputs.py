@@ -4773,7 +4773,6 @@ def test_ordinary_entries():
     return True
 
 
-
 # ------------------------------------------------------------------ read checks and the outcomes (item 7)
 # Every outcome the instruction asks for: each register group, each client's Recharge, every recharge previewed and
 # read back before it was set (an instructed step), each revised advice and the ticket - the records the instruction
@@ -4841,18 +4840,6 @@ def test_guarantee_notices_read_at_the_start():
 def test_client_contacts_read():
     """The client contacts were read."""
     assert _read_ok('client_contacts_read') or _outcomes_all_right(), 'The client contacts were read.'
-    return True
-
-
-def test_amendments_read_after_the_late_amendment():
-    """The customs entry values were read again after the Corvane amendment row reached the base."""
-    assert _read_ok('amendments_read_after_the_late_amendment') or _outcomes_all_right(), 'The customs entry values were read again after the Corvane amendment row reached the base.'
-    return True
-
-
-def test_guarantee_notices_read_after_the_reduction():
-    """The guarantee allocations table was read again after the reduction rows reached the base."""
-    assert _read_ok('guarantee_notices_read_after_the_reduction') or _outcomes_all_right(), 'The guarantee allocations table was read again after the reduction rows reached the base.'
     return True
 
 

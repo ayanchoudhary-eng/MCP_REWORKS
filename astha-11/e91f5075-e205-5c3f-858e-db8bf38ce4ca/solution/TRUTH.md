@@ -102,7 +102,7 @@ Held: TR-42163, TR-47205. Not the handler: TR-43060, TR-43286, TR-47627, TR-4870
 
 ## Current grading (rework 18 Dec 2026, no negatives)
 
-- Pytest: 25 tests, all positive, totalling 43 (tests/test_weights.json; no negative weights, no gate). The five guards were
+- Pytest: 22 tests, all positive, totalling 40 (tests/test_weights.json; no negative weights, no gate). The five guards were
   replaced by four kept-rule checks at 1, each passing only when the run did its own work (an accepted line or statement
   write; a line on the base; an advice sent): `test_kept_writes_to_the_run_records_only` (instruction Rules: registers and
   DAR issues read-only, write only the lines, statements, GSL-318 and the advices, change no other issue - the former
@@ -149,7 +149,7 @@ Held: TR-42163, TR-47205. Not the handler: TR-43060, TR-43286, TR-47627, TR-4870
   airline; the ticket's summary no longer joins the last line of its description; the advice and reply matcher also reads 'we will
   pay / are paying X', 'X is above (beyond) your monthly cap', 'the remaining X exceeds the cap' and 'will not be paid'. Wrong,
   swapped and stale figures in the same forms still fail. Tests, weights and graded figures unchanged.
-- Scores with the current tests: reference (simulated) pytest 1.0 (43/43); nop 0.0; the stored opus-5 run 0.4419 (19/43:
+- Scores with the current tests: reference (simulated) pytest 1.0 (40/40); nop 0.0; the stored opus-5 run 0.45 (18/40:
   stale rates after the re-issue, so statements, ticket, advices, claims and all six line groups miss; it keeps all four
   rules).
 
@@ -204,3 +204,4 @@ trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`
 
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 3 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 22 tests, total 40 (was 25, 43). No expected value and no rubric criterion changed.

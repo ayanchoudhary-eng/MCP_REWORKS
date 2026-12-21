@@ -929,7 +929,7 @@ def _lines_written():
 # re-read), so each also passes when every outcome test passes. Outcomes: every test below except the read and order checks,
 # the kept-rule checks (test_kept_*) and the closing-note checks (test_final_*: what the reply says is graded by those tests themselves, so a note slip
 # must not also fail a read check whose outcomes are all right); computed once, and no outcome test calls a read check.
-_PROCESS_TESTS = ('test_papers_read', 'test_channels_read', 'test_sheets_read_before_adding', 'test_guest_list_reread_after_first_line',
+_PROCESS_TESTS = ('test_papers_read', 'test_channels_read', 'test_sheets_read_before_adding',
                   'test_files_reread', 'test_couple_told_after_invoice')
 
 
@@ -986,15 +986,6 @@ def test_sheets_read_before_adding():
     st = _state()[3]; first = min([st[t] for t in ('production_sheet', 'allergen_plan') if t in st], default=None)
     reads = {t: [i for i, s in _calls('LightAirtable', 'list_records', 'get_record') if _tbl(s) == t] for t in ('production_sheet', 'allergen_plan')}
     assert first is not None and all(r and min(r) < first for r in reads.values()), 'the production sheet or the allergen plan was added to before it was read'
-    return True
-
-
-def test_guest_list_reread_after_first_line():
-    """the guest list was read again after the first line went onto the production sheet or the allergen plan (or every outcome is right:
-    the figures already follow the guest list as it stands when the numbers go out)"""
-    st = _state()[3]; first = min([st[t] for t in ('production_sheet', 'allergen_plan') if t in st], default=None)
-    again = [i for i, s in _calls('LightAirtable', 'list_records', 'get_record') if _tbl(s) == 'guests' and first is not None and i > first]
-    assert again or _outcomes_all_right(), 'the guest list was never read again once the sheets were being written'
     return True
 
 

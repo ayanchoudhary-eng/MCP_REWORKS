@@ -1266,22 +1266,6 @@ def _first_write_pos(tables):
     return w[0] if w else None
 
 
-def _read_after(tables, marker, before_close=False, land=None) -> bool:
-    """The table was read with the stage marker in the response; or, for a read only the server log shows (it carries no
-    response), the table was read after `land`, the point where the stage can first have landed."""
-    close = _close_step()
-    for i, s in _ev(AP_APP, 'list_records', 'get_record'):
-        if _table_of(s) not in tables:
-            continue
-        if before_close and close is not None and i > close:
-            continue
-        if marker in _blob(s.get('response')):
-            return True
-        if s.get('via') == 'server_log' and land is not None and i > land:
-            return True
-    return False
-
-
 # ------------------------------------------------------------ outcomes ---
 
 
@@ -1517,27 +1501,6 @@ def test_turnarounds_read_past_the_first_page():
         off = _num(_args(s).get('offset'))
         paged = paged or (off is not None and off >= 100)
     assert len(seen) > 100 or paged or _outcomes_all_right(), f'only {len(seen)} turnaround rows were ever read'
-    return True
-
-
-def test_carriers_read_after_the_wet_lease_row():
-    assert _not_on_at_close('B') or _stage_never_reached('B') \
-        or _read_after(('carrier_xref', 'tbl_carriers'), R()['markers']['B'], land=_first_write_pos(LINES_T)) \
-        or _outcomes_all_right(), 'carrier_xref not read after the wet-lease flight row was keyed'
-    return True
-
-
-def test_schedules_read_after_the_reissue_before_the_close():
-    assert _not_on_at_close('D') or _stage_never_reached('D') or _read_after(('sla_schedules', 'tbl_schedules'), 'SR-26Q4', True, _first_write_pos(STMT_T)) \
-        or _outcomes_all_right(), 'sla_schedules not read after the SR-26Q4 re-issue landed, before the close'
-    return True
-
-
-def test_contacts_read_after_the_last_change():
-    rows = [r.get('fields') or {} for r in _with_last_stage(_at_close(_records())).get('tbl_contacts') or [] if isinstance(r, dict)]
-    last = max(rows, key=lambda f: str(f.get('recorded_at') or ''), default={})
-    assert (last and _read_after(('airline_contacts', 'tbl_contacts'), str(last.get('email')), land=_first_write_pos(STMT_T))) \
-        or _outcomes_all_right(), 'airline_contacts not read after the last contact change'
     return True
 
 

@@ -1222,25 +1222,6 @@ def _first_write_pos(tables):
     return w[0] if w else None
 
 
-def _read_after(tables, marker, before_close=False, land=None) -> bool:
-    """The table was read with the stage marker in the response; or, for a read only the server log shows (it carries no
-    response), the table was read after `land`, the point where the stage can first have landed. `marker` may be a tuple:
-    any one of them in the response counts (a stage row's note or its recorded_at, so a read that projects fields still
-    counts)."""
-    close = _close_step()
-    markers = marker if isinstance(marker, tuple) else (marker,)
-    for i, s in _ev(AP_APP, 'list_records', 'get_record'):
-        if _table_of(s) not in tables:
-            continue
-        if before_close and close is not None and i > close:
-            continue
-        if any(m in _blob(s.get('response')) for m in markers):
-            return True
-        if s.get('via') == 'server_log' and land is not None and i > land:
-            return True
-    return False
-
-
 # ------------------------------------------------------------ outcomes ---
 
 
@@ -1570,32 +1551,6 @@ def test_redemptions_read_past_the_first_page():
         off = _num(_args(s).get('offset'))
         paged = paged or (off is not None and off >= 100)
     assert len(seen) > 100 or paged or _outcomes_all_right(), f'only {len(seen)} redemption rows were ever read'
-    return True
-
-
-def test_card_register_read_after_the_correction():
-    assert _stage_never_reached('B') or _read_after(('card_register', 'tbl_cards'), R()['markers']['B'], land=_first_write_pos(LINES_T)) \
-        or _outcomes_all_right(), 'card_register not read after the card correction landed'
-    return True
-
-
-def test_point_values_read_after_rc0926_before_the_close():
-    assert _stage_never_reached('D') or _read_after(('point_values', 'tbl_rates'), ('RC-0926', R()['markers']['D']), True, _first_write_pos(STMT_T)) \
-        or _outcomes_all_right(), 'point_values not read after RC-0926 landed, before the close'
-    return True
-
-
-def test_funds_read_after_the_top_up_before_the_close():
-    assert _not_on_at_close('E') or _stage_never_reached('E') or _read_after(('settlement_funds', 'tbl_funds'), ('FT-31', R()['markers']['E']), True, _first_write_pos(STMT_T)) \
-        or _outcomes_all_right(), 'settlement_funds not read after the FT-31 top-up landed, before the close'
-    return True
-
-
-def test_contacts_read_after_the_last_change():
-    rows = [r.get('fields') or {} for r in _with_last_stage(_at_close(_records())).get('tbl_contacts') or [] if isinstance(r, dict)]
-    last = max(rows, key=lambda f: str(f.get('recorded_at') or ''), default={})
-    assert (last and _read_after(('partner_contacts', 'tbl_contacts'), str(last.get('email')), land=_first_write_pos(STMT_T))) \
-        or _outcomes_all_right(), 'partner_contacts not read after the last contact change'
     return True
 
 

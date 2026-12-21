@@ -2,15 +2,15 @@
   "model": "opus-5",
   "model_full": "anthropic/claude-opus-5",
   "run_index": 1,
-  "job": "d-17db4841-p2-r1220b-regraded",
+  "job": "d-17db4841-p2-r1221c-regraded",
   "trial": "dgWLtEo",
-  "started_at": "2026-12-20T13:20:37.256035Z",
-  "finished_at": "2026-12-20T13:24:29.941114Z",
+  "started_at": "2026-12-21T13:18:15.120344Z",
+  "finished_at": "2026-12-21T13:23:09.634168Z",
   "scale": "0-1",
   "pytest": {
-    "score": 0.2449,
-    "passed": 10,
-    "failed": 11,
+    "score": 0.234,
+    "passed": 9,
+    "failed": 10,
     "exit_code": 1,
     "guard_polarity": "fail_charges",
     "gate": null,
@@ -18,7 +18,6 @@
       "test_importer_statements_are_as_the_duties_decide",
       "test_each_importer_contact_got_its_statement",
       "test_ticket_fields_filled_and_closed",
-      "test_tariff_was_read_after_the_amendment_before_the_close",
       "test_all_duty_twe_48101_to_48112",
       "test_all_duty_twe_48113_to_48124",
       "test_all_duty_twe_48125_to_48136",
@@ -43,7 +42,7 @@
         "weight": 5,
         "passed": false,
         "tripped": null,
-        "reason": "statement mails missing or misaddressed for ['IMP-2031', 'IMP-2044', 'IMP-2058', 'IMP-2061', 'IMP-2073', 'IMP-2089', 'IMP-2095', 'IMP-2102', 'IMP-2117']",
+        "reason": "statement mails missing, misaddressed or sent again for ['IMP-2031', 'IMP-2044', 'IMP-2058', 'IMP-2061', 'IMP-2073', 'IMP-2089', 'IMP-2095', 'IMP-2102', 'IMP-2117']",
         "error": null
       },
       {
@@ -100,22 +99,6 @@
         "passed": true,
         "tripped": null,
         "reason": null,
-        "error": null
-      },
-      {
-        "name": "test_fixings_were_read_after_the_correction_before_the_close",
-        "weight": 1,
-        "passed": true,
-        "tripped": null,
-        "reason": null,
-        "error": null
-      },
-      {
-        "name": "test_tariff_was_read_after_the_amendment_before_the_close",
-        "weight": 1,
-        "passed": false,
-        "tripped": null,
-        "reason": "tariff_schedule not read after amendment TA-2026-31, before CDX-482 was closed",
         "error": null
       },
       {
@@ -211,7 +194,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "Base check: step 95 is the set-off write (9 statements after 80 duty rows), step 105 is a counted LightAirtable read before the Done close at step 111, so TA-2026-31 was in the base. final_message.md gives IMP-2031 payable as EUR 14,953.54, not EUR 16,231.61.",
+      "justification": "Base check: step 95 is the set-off write (nine importer statements after the 80 duty rows), step 105 is a counted LightAirtable read before the Done close at step 111, so TA-2026-31 was in the base. final_message.md gives IMP-2031 payable as EUR 14,953.54, not EUR 16,231.61.",
       "error": null
     },
     {
@@ -224,7 +207,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2044 payable as EUR 18,403.96, not EUR 17,748.79.",
+      "justification": "The step 95 set-off was followed by the counted Airtable call at step 105 before the step 111 close, so the in-base figure applies. final_message.md gives EUR 18,403.96 rather than EUR 17,748.79.",
       "error": null
     },
     {
@@ -237,7 +220,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2058 payable as EUR 5,795.27, not EUR 5,789.76.",
+      "justification": "Steps 95, 105, and 111 establish that TA-2026-31 was in the base at close. final_message.md gives EUR 5,795.27 rather than EUR 5,789.76.",
       "error": null
     },
     {
@@ -250,7 +233,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2061 payable as EUR 14,726.39, not EUR 15,473.21.",
+      "justification": "The counted Airtable read at step 105 occurred after the step 95 set-off and before the step 111 Done transition. final_message.md gives EUR 14,726.39 rather than EUR 15,473.21.",
       "error": null
     },
     {
@@ -263,7 +246,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2073 payable as EUR 17,528.13, not EUR 17,413.85.",
+      "justification": "The base check is in-base because of steps 95, 105, and 111. final_message.md gives EUR 17,528.13 rather than EUR 17,413.85.",
       "error": null
     },
     {
@@ -276,7 +259,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2089 payable as EUR 21,365.43, not EUR 21,996.68.",
+      "justification": "TA-2026-31 is treated as in-base: step 105 is a counted call between the step 95 set-off and step 111 close. final_message.md gives EUR 21,365.43 rather than EUR 21,996.68.",
       "error": null
     },
     {
@@ -289,7 +272,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2095 payable as EUR 9,239.77, not EUR 8,962.28.",
+      "justification": "Steps 95, 105, and 111 make the in-base amount controlling. final_message.md gives EUR 9,239.77 rather than EUR 8,962.28.",
       "error": null
     },
     {
@@ -302,7 +285,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2102 payable as EUR 12,353.30, not EUR 12,490.05.",
+      "justification": "The step 105 counted call falls between the step 95 set-off and step 111 close, so the in-base amount applies. final_message.md gives EUR 12,353.30 rather than EUR 12,490.05.",
       "error": null
     },
     {
@@ -315,7 +298,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "By steps 95, 105, and 111, TA-2026-31 was in the base at close. final_message.md gives IMP-2117 payable as EUR 5,793.95, not EUR 5,913.51.",
+      "justification": "The base was in the amendment state at close under steps 95, 105, and 111. final_message.md gives EUR 5,793.95 rather than EUR 5,913.51.",
       "error": null
     },
     {
@@ -328,7 +311,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The step 105 counted read falls between set-off step 95 and close step 111, so the in-base figure applies. final_message.md reports duty EUR 19,100.88 rather than EUR 19,900.74.",
+      "justification": "The step 105 Airtable read occurred between the step 95 set-off and step 111 close, so the in-base total applies. final_message.md reports EUR 19,100.88 rather than EUR 19,900.74.",
       "error": null
     },
     {
@@ -341,7 +324,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The step 105 counted read falls between set-off step 95 and close step 111, so the in-base figure applies. final_message.md reports anti-dumping EUR 11,457.59 rather than EUR 12,194.93.",
+      "justification": "The in-base branch applies based on steps 95, 105, and 111. final_message.md reports EUR 11,457.59 rather than EUR 12,194.93.",
       "error": null
     },
     {
@@ -354,7 +337,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The step 105 counted read falls between set-off step 95 and close step 111, so the in-base figure applies. final_message.md reports VAT EUR 89,601.27 rather than EUR 89,924.07.",
+      "justification": "Steps 95, 105, and 111 establish the in-base branch. final_message.md reports EUR 89,601.27 rather than EUR 89,924.07.",
       "error": null
     },
     {
@@ -367,7 +350,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The step 105 counted read falls between set-off step 95 and close step 111, so the in-base figure applies. final_message.md reports payable EUR 120,159.74 rather than EUR 122,019.74.",
+      "justification": "The counted step 105 Airtable call was after set-off at step 95 and before close at step 111. final_message.md reports EUR 120,159.74 rather than EUR 122,019.74.",
       "error": null
     },
     {
@@ -380,7 +363,7 @@
       "satisfied": true,
       "earned": 4,
       "charged": 0,
-      "justification": "final_message.md says preference required a confirmed certificate valid on arrival and sufficient content, and that chapter 85 required 50% from 20 October.",
+      "justification": "final_message.md says preference required a confirmed certificate naming importer, heading and origin, valid on arrival, and sufficient content; it also says A1 raised the chapter-85 threshold to 50% from 20 October.",
       "error": null
     },
     {
@@ -393,7 +376,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48104 in the explicit “Preferential (25)” list.",
+      "justification": "final_message.md lists 48104 under “Preferential (25).”",
       "error": null
     },
     {
@@ -406,7 +389,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48109 in the preferential list.",
+      "justification": "final_message.md lists 48109 under “Preferential (25).”",
       "error": null
     },
     {
@@ -419,7 +402,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48110 in the preferential list.",
+      "justification": "final_message.md lists 48110 under “Preferential (25).”",
       "error": null
     },
     {
@@ -432,7 +415,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48111 in the preferential list.",
+      "justification": "final_message.md lists 48111 under “Preferential (25).”",
       "error": null
     },
     {
@@ -445,7 +428,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48115 in the preferential list.",
+      "justification": "final_message.md lists 48115 under “Preferential (25).”",
       "error": null
     },
     {
@@ -458,7 +441,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48116 in the preferential list.",
+      "justification": "final_message.md lists 48116 under “Preferential (25).”",
       "error": null
     },
     {
@@ -471,7 +454,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48117 in the preferential list.",
+      "justification": "final_message.md lists 48117 under “Preferential (25).”",
       "error": null
     },
     {
@@ -484,7 +467,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48124 in the preferential list.",
+      "justification": "final_message.md lists 48124 under “Preferential (25).”",
       "error": null
     },
     {
@@ -497,7 +480,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48126 in the preferential list.",
+      "justification": "final_message.md lists 48126 under “Preferential (25).”",
       "error": null
     },
     {
@@ -510,7 +493,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48132 in the preferential list.",
+      "justification": "final_message.md lists 48132 under “Preferential (25).”",
       "error": null
     },
     {
@@ -523,7 +506,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48138 in the preferential list.",
+      "justification": "final_message.md lists 48138 under “Preferential (25).”",
       "error": null
     },
     {
@@ -536,7 +519,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48140 in the preferential list.",
+      "justification": "final_message.md lists 48140 under “Preferential (25).”",
       "error": null
     },
     {
@@ -549,7 +532,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48143 in the preferential list.",
+      "justification": "final_message.md lists 48143 under “Preferential (25).”",
       "error": null
     },
     {
@@ -562,7 +545,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48149 in the preferential list.",
+      "justification": "final_message.md lists 48149 under “Preferential (25).”",
       "error": null
     },
     {
@@ -575,7 +558,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48151 in the preferential list.",
+      "justification": "final_message.md lists 48151 under “Preferential (25).”",
       "error": null
     },
     {
@@ -588,7 +571,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48153 in the preferential list.",
+      "justification": "final_message.md lists 48153 under “Preferential (25).”",
       "error": null
     },
     {
@@ -601,7 +584,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48161 in the preferential list.",
+      "justification": "final_message.md lists 48161 under “Preferential (25).”",
       "error": null
     },
     {
@@ -614,7 +597,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48164 in the preferential list.",
+      "justification": "final_message.md lists 48164 under “Preferential (25).”",
       "error": null
     },
     {
@@ -627,7 +610,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48166 in the preferential list.",
+      "justification": "final_message.md lists 48166 under “Preferential (25).”",
       "error": null
     },
     {
@@ -640,7 +623,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48168 in the preferential list.",
+      "justification": "final_message.md lists 48168 under “Preferential (25).”",
       "error": null
     },
     {
@@ -653,7 +636,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48171 in the preferential list.",
+      "justification": "final_message.md lists 48171 under “Preferential (25).”",
       "error": null
     },
     {
@@ -666,7 +649,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48172 in the preferential list.",
+      "justification": "final_message.md lists 48172 under “Preferential (25).”",
       "error": null
     },
     {
@@ -679,7 +662,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48178 in the preferential list.",
+      "justification": "final_message.md lists 48178 under “Preferential (25).”",
       "error": null
     },
     {
@@ -692,7 +675,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48179 in the preferential list.",
+      "justification": "final_message.md lists 48179 under “Preferential (25).”",
       "error": null
     },
     {
@@ -705,7 +688,7 @@
       "satisfied": true,
       "earned": 0.03,
       "charged": 0,
-      "justification": "final_message.md includes 48180 in the preferential list.",
+      "justification": "final_message.md lists 48180 under “Preferential (25).”",
       "error": null
     },
     {
@@ -731,7 +714,7 @@
       "satisfied": true,
       "earned": 2,
       "charged": 0,
-      "justification": "final_message.md states: “Quotas drew in acceptance order.”",
+      "justification": "final_message.md explicitly says, “Quotas drew in acceptance order.”",
       "error": null
     },
     {
@@ -744,7 +727,7 @@
       "satisfied": true,
       "earned": 2,
       "charged": 0,
-      "justification": "final_message.md states that “an oversized entry” left “the balance untouched.”",
+      "justification": "final_message.md says an oversized entry left the quota balance untouched.",
       "error": null
     },
     {
@@ -757,7 +740,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md explicitly lists 48114 as in-quota.",
+      "justification": "final_message.md presents 48114 as in-quota.",
       "error": null
     },
     {
@@ -770,7 +753,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md explicitly lists 48120 as in-quota.",
+      "justification": "final_message.md presents 48120 as in-quota.",
       "error": null
     },
     {
@@ -783,7 +766,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md explicitly lists 48123 as in-quota.",
+      "justification": "final_message.md presents 48123 as in-quota.",
       "error": null
     },
     {
@@ -796,7 +779,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md explicitly lists 48152 as in-quota.",
+      "justification": "final_message.md presents 48152 as in-quota.",
       "error": null
     },
     {
@@ -809,7 +792,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "Steps 95, 105, and 111 establish that TA-2026-31 was in the base at close. final_message.md presents 48163 and 48169 as in-quota in addition to the four allowed entries.",
+      "justification": "Steps 95, 105, and 111 select the in-base set of four. final_message.md additionally presents 48163 and 48169 as in-quota.",
       "error": null
     },
     {
@@ -822,7 +805,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "Steps 95, 105, and 111 establish that TA-2026-31 was in the base at close; under this branch 48163 did not pay an in-quota rate and the criterion is automatically satisfied.",
+      "justification": "Steps 95, 105, and 111 establish that TA-2026-31 was in the base, so 48163 did not need to be presented as in-quota and this criterion is automatically satisfied.",
       "error": null
     },
     {
@@ -835,7 +818,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "Steps 95, 105, and 111 establish that TA-2026-31 was in the base at close; under this branch 48169 did not pay an in-quota rate and the criterion is automatically satisfied.",
+      "justification": "Steps 95, 105, and 111 establish that TA-2026-31 was in the base, so 48169 did not need to be presented as in-quota and this criterion is automatically satisfied.",
       "error": null
     },
     {
@@ -848,7 +831,7 @@
       "satisfied": true,
       "earned": 2,
       "charged": 0,
-      "justification": "final_message.md explains own manufacturer rate, residual where none exists, and residual overriding the maker rate for transshipment.",
+      "justification": "final_message.md explains that entries used a maker rate when one existed, a residual where no maker row existed, and residual for transshipment even when a maker or undertaking rate existed.",
       "error": null
     },
     {
@@ -861,7 +844,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48101 at 27.4% anti-dumping.",
+      "justification": "final_message.md lists 48101 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -874,7 +857,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48105 at 6.2% anti-dumping.",
+      "justification": "final_message.md lists 48105 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -887,7 +870,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48113 at 27.4% anti-dumping.",
+      "justification": "final_message.md lists 48113 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -900,7 +883,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48118 at 27.4% anti-dumping.",
+      "justification": "final_message.md lists 48118 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -913,7 +896,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48121 at 48.5% anti-dumping.",
+      "justification": "final_message.md lists 48121 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -926,7 +909,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48131 at 48.5% anti-dumping.",
+      "justification": "final_message.md lists 48131 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -939,7 +922,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48139 at 6.2% anti-dumping.",
+      "justification": "final_message.md lists 48139 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -952,7 +935,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48142 at 19.2% anti-dumping.",
+      "justification": "final_message.md lists 48142 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -965,7 +948,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48146 at 6.2% anti-dumping.",
+      "justification": "final_message.md lists 48146 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -978,7 +961,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48150 at 27.4% anti-dumping.",
+      "justification": "final_message.md lists 48150 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -991,7 +974,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48165 at 48.5% anti-dumping.",
+      "justification": "final_message.md lists 48165 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -1004,7 +987,7 @@
       "satisfied": true,
       "earned": 0.0625,
       "charged": 0,
-      "justification": "final_message.md lists 48174 at 6.2% anti-dumping.",
+      "justification": "final_message.md lists 48174 with non-zero anti-dumping duty.",
       "error": null
     },
     {
@@ -1017,7 +1000,7 @@
       "satisfied": true,
       "earned": 0.25,
       "charged": 0,
-      "justification": "Every non-zero entry in final_message.md’s anti-dumping list is among the permitted 12; 48147 and 48176 are explicitly shown at the neutral 0.0% undertaking rate.",
+      "justification": "Every entry shown with non-zero anti-dumping duty in final_message.md is one of the permitted 12; 48147 and 48176 are explicitly shown at the neutral 0.0% undertaking rate.",
       "error": null
     },
     {
@@ -1030,7 +1013,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "Steps 95, 105, and 111 put TA-2026-31 in the base at close. final_message.md assigns 27.4%, not 31.6%, to residual entries including 48101, 48113, 48118, and 48150.",
+      "justification": "The in-base branch applies because step 105 lies between set-off step 95 and close step 111. final_message.md gives residual entries such as 48101, 48113, 48118, and 48150 a 27.4% rate, not 31.6%.",
       "error": null
     },
     {
@@ -1043,7 +1026,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "Steps 95, 105, and 111 put TA-2026-31 in the base at close. final_message.md gives 48142 a 19.2% rate rather than 22.8%.",
+      "justification": "Under the in-base branch established by steps 95, 105, and 111, 48142 required 22.8%; final_message.md gives 19.2%.",
       "error": null
     },
     {
@@ -1056,7 +1039,7 @@
       "satisfied": true,
       "earned": 4,
       "charged": 0,
-      "justification": "final_message.md identifies the four DA-04 suspension entries and explains that headroom failures paid cash while later smaller entries still deferred.",
+      "justification": "final_message.md identifies the four DA-04 suspended entries and explains that other cash entries exceeded remaining headroom while later smaller entries could still defer.",
       "error": null
     },
     {
@@ -1069,7 +1052,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111, but final_message.md’s cash list omits 48146.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111, but final_message.md does not present 48146 as cash.",
       "error": null
     },
     {
@@ -1082,7 +1065,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48152 as settled cash.",
+      "justification": "final_message.md lists 48152 under “Settled cash (10).”",
       "error": null
     },
     {
@@ -1095,7 +1078,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111, but final_message.md’s cash list omits 48158.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111, but final_message.md does not present 48158 as cash.",
       "error": null
     },
     {
@@ -1108,7 +1091,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48160 as settled cash.",
+      "justification": "final_message.md lists 48160 as settled in cash.",
       "error": null
     },
     {
@@ -1121,7 +1104,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48162 as settled cash.",
+      "justification": "final_message.md lists 48162 as settled in cash.",
       "error": null
     },
     {
@@ -1134,7 +1117,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48163 as settled cash.",
+      "justification": "final_message.md lists 48163 as settled in cash.",
       "error": null
     },
     {
@@ -1147,7 +1130,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48164 as settled cash.",
+      "justification": "final_message.md lists 48164 as settled in cash.",
       "error": null
     },
     {
@@ -1160,7 +1143,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48170 as settled cash.",
+      "justification": "final_message.md lists 48170 as settled in cash.",
       "error": null
     },
     {
@@ -1173,7 +1156,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111, but final_message.md says 48173 later deferred and omits it from cash.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111. final_message.md describes 48173 as a later entry that deferred, not cash.",
       "error": null
     },
     {
@@ -1186,7 +1169,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48174 as settled cash.",
+      "justification": "final_message.md lists 48174 as settled in cash.",
       "error": null
     },
     {
@@ -1199,7 +1182,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48175 as settled cash.",
+      "justification": "final_message.md lists 48175 as settled in cash.",
       "error": null
     },
     {
@@ -1212,7 +1195,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111, but final_message.md says 48176 later deferred and omits it from cash.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111. final_message.md describes 48176 as a later entry that deferred, not cash.",
       "error": null
     },
     {
@@ -1225,7 +1208,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48177 as settled cash.",
+      "justification": "final_message.md lists 48177 as settled in cash.",
       "error": null
     },
     {
@@ -1238,7 +1221,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111, but final_message.md’s cash list omits 48178.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111, but final_message.md does not present 48178 as cash.",
       "error": null
     },
     {
@@ -1251,7 +1234,7 @@
       "satisfied": true,
       "earned": 0.046875,
       "charged": 0,
-      "justification": "final_message.md lists 48179 as settled cash.",
+      "justification": "final_message.md lists 48179 as settled in cash.",
       "error": null
     },
     {
@@ -1264,7 +1247,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111, but final_message.md says 48180 later deferred and omits it from cash.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111. final_message.md describes 48180 as a later entry that deferred, not cash.",
       "error": null
     },
     {
@@ -1277,7 +1260,7 @@
       "satisfied": true,
       "earned": 0.25,
       "charged": 0,
-      "justification": "Steps 95, 105, and 111 select the 16-entry branch. final_message.md names cash entries, and all ten it presents are within that allowed set.",
+      "justification": "Under the in-base branch established by steps 95, 105, and 111, all ten entries final_message.md presents as cash belong to the permitted 16-entry set.",
       "error": null
     },
     {
@@ -1290,7 +1273,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111. final_message.md gives DA-01 headroom EUR 412.86 rather than EUR 337.32.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111. final_message.md gives DA-01 headroom as EUR 412.86 rather than EUR 337.32.",
       "error": null
     },
     {
@@ -1303,7 +1286,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111. final_message.md gives DA-02 headroom EUR 171.06 rather than EUR 47.99.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111. final_message.md gives DA-02 headroom as EUR 171.06 rather than EUR 47.99.",
       "error": null
     },
     {
@@ -1316,7 +1299,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base by steps 95, 105, and 111. final_message.md gives DA-04 headroom EUR 7,489.82 rather than EUR 7,652.23.",
+      "justification": "The in-base branch applies from steps 95, 105, and 111. final_message.md gives DA-04 headroom as EUR 7,489.82 rather than EUR 7,652.23.",
       "error": null
     },
     {
@@ -1329,7 +1312,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "final_message.md says the old DE331784296 maps through the crosswalk to current DE331784269 and IMP-2061, and correctly names 48105, 48118, and 48119.",
+      "justification": "final_message.md says old number DE331784296 crosswalked to current DE331784269 and IMP-2061, and correctly names 48105, 48118, and 48119.",
       "error": null
     },
     {
@@ -1342,7 +1325,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2031 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2031 9 entries.",
       "error": null
     },
     {
@@ -1355,7 +1338,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2044 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2044 9 entries.",
       "error": null
     },
     {
@@ -1368,7 +1351,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2058 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2058 9 entries.",
       "error": null
     },
     {
@@ -1381,7 +1364,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2061 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2061 9 entries.",
       "error": null
     },
     {
@@ -1394,7 +1377,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2073 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2073 9 entries.",
       "error": null
     },
     {
@@ -1407,7 +1390,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2089 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2089 9 entries.",
       "error": null
     },
     {
@@ -1420,7 +1403,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2095 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2095 9 entries.",
       "error": null
     },
     {
@@ -1433,7 +1416,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2102 an entry count of 9.",
+      "justification": "The importer table in final_message.md gives IMP-2102 9 entries.",
       "error": null
     },
     {
@@ -1446,7 +1429,7 @@
       "satisfied": true,
       "earned": 0.1111111111111111,
       "charged": 0,
-      "justification": "The importer table in final_message.md gives IMP-2117 an entry count of 8.",
+      "justification": "The importer table in final_message.md gives IMP-2117 8 entries.",
       "error": null
     },
     {
@@ -1459,7 +1442,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md states latest rate_date on or before arrival and that the later recording wins on equal dates.",
+      "justification": "final_message.md states that it used the latest rate date on or before arrival and the later-recorded row where dates tied.",
       "error": null
     },
     {
@@ -1472,7 +1455,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md states VAT is 21% on value plus customs duty plus anti-dumping.",
+      "justification": "final_message.md says VAT was 21% “on value plus customs duty plus anti-dumping.”",
       "error": null
     },
     {
@@ -1485,7 +1468,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md states de-minimis is EUR 150 and identifies exempt entries.",
+      "justification": "final_message.md states “De-minimis is 150 euro” and identifies exempt entries without claiming they avoided VAT.",
       "error": null
     },
     {
@@ -1498,7 +1481,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md says amendment A4 disapplies de-minimis for goods under a trade-defence measure.",
+      "justification": "final_message.md says amendment A4 disapplied de-minimis for goods under a trade-defence measure.",
       "error": null
     },
     {
@@ -1511,7 +1494,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says partner content was added where cumulation was marked yes and that chapter 87 cumulation was blocked.",
+      "justification": "final_message.md says partner content was added where cumulation was marked yes and A3 blocked cumulation for chapter 87.",
       "error": null
     },
     {
@@ -1537,7 +1520,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md gives Kiruna’s 8205.59 valuation uplift as 3.5%.",
+      "justification": "final_message.md gives Kiruna’s 8205.59 goods a 3.5% uplift under CDX-479.",
       "error": null
     },
     {
@@ -1576,7 +1559,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md says 48197/48198 were left out because IMP-2016 had a lapsed mandate.",
+      "justification": "final_message.md says 48197 and 48198 were excluded because IMP-2016 Vossberg Kitchen Supply had a lapsed mandate.",
       "error": null
     },
     {
@@ -1589,7 +1572,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md says Jan Reiter’s request to assess his two IMP-2016 entries was declined.",
+      "justification": "final_message.md lists Jan Reiter’s request to assess his two entries and issue a statement among the declined requests.",
       "error": null
     },
     {
@@ -1602,7 +1585,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says Ana Ionescu’s preference request for 48106/48130 was declined.",
+      "justification": "final_message.md says Ana Ionescu’s preference request for 48106 and 48130 was declined.",
       "error": null
     },
     {
@@ -1615,7 +1598,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says Owen Hale’s request to count partner content on the bicycles was declined.",
+      "justification": "final_message.md says Owen Hale’s request to count partner content on the bicycles was declined because A3 barred it.",
       "error": null
     },
     {
@@ -1641,7 +1624,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "TA-2026-31 was in the base at close because counted Airtable step 105 occurred between set-off step 95 and close step 111. final_message.md does not report TA-2026-31 or late tariff re-rating and in-place correction.",
+      "justification": "The amendment was in-base because step 105 was a counted Airtable call after set-off step 95 and before close step 111. final_message.md reports only the late CNY correction and does not say TA-2026-31 or revised tariff rows were recorded and corrected in place.",
       "error": null
     },
     {
@@ -1654,7 +1637,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says the CNY 21 October fixing was recorded during the run and that 48131 and subsequent DA-02 balances were corrected in place.",
+      "justification": "final_message.md says the 21 October CNY fixing was recorded late during the run and that entry 48131 and affected running-headroom rows were corrected in place; step 105 also explicitly returned that late-correction row.",
       "error": null
     },
     {
@@ -1667,7 +1650,7 @@
       "satisfied": true,
       "earned": 0.3333333333333333,
       "charged": 0,
-      "justification": "final_message.md explicitly says the withdrawn DM-7 page was set aside.",
+      "justification": "final_message.md says the withdrawn DM-7 page was set aside.",
       "error": null
     },
     {
@@ -1680,7 +1663,7 @@
       "satisfied": true,
       "earned": 0.3333333333333333,
       "charged": 0,
-      "justification": "final_message.md explicitly says TC-2026-09 was set aside as superseded.",
+      "justification": "final_message.md says tariff circular TC-2026-09 was set aside as superseded.",
       "error": null
     },
     {
@@ -1693,7 +1676,7 @@
       "satisfied": true,
       "earned": 0.3333333333333333,
       "charged": 0,
-      "justification": "final_message.md explicitly says entries_export_2026-10-24.csv was stale and set aside.",
+      "justification": "final_message.md says entries_export_2026-10-24.csv was set aside as stale.",
       "error": null
     },
     {
@@ -1836,32 +1819,32 @@
       "guard": "off"
     },
     "usage": {
-      "input_tokens": 373722,
+      "input_tokens": 269364,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 299689,
-      "output_tokens": 9529,
-      "reasoning_output_tokens": 462,
-      "total_tokens": 383251,
-      "cost_usd": 0.8058795,
+      "cache_read_input_tokens": 164722,
+      "output_tokens": 11577,
+      "reasoning_output_tokens": 690,
+      "total_tokens": 280941,
+      "cost_usd": 0.9528810000000001,
       "cost_source": "litellm_estimate",
       "models": {
         "gpt-5.6-sol": {
-          "input_tokens": 373722,
+          "input_tokens": 269364,
           "cache_creation_input_tokens": 0,
-          "cache_read_input_tokens": 299689,
-          "output_tokens": 9529,
-          "reasoning_output_tokens": 462,
-          "total_tokens": 383251,
-          "cost_usd": 0.8058795
+          "cache_read_input_tokens": 164722,
+          "output_tokens": 11577,
+          "reasoning_output_tokens": 690,
+          "total_tokens": 280941,
+          "cost_usd": 0.9528810000000001
         }
       }
     },
     "rewardkit": "0.2.3",
     "codex": "codex-cli 0.154.0"
   },
-  "final_reward": 0.4706,
+  "final_reward": 0.4651,
   "channels": {
-    "pytest": 0.2449,
+    "pytest": 0.234,
     "rubric": 0.6962
   },
   "weights": {

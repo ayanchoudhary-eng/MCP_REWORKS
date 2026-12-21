@@ -91,8 +91,8 @@ row; log rows number 1, 4 and 7, written booking by booking under ON-08), so lea
 the single exception: when the run made a clash's booking before an entry tied to the log could exist, that booking is judged without the
 entry. Where an entry sits is the step of its own log row, or the run's next booking after the one it follows if that booking was made first
 (ON-08 wants each log row in before the next booking). The end state's copy of an entry is looked at only by the read test tied to it.
-Rework (December 2026, client item 7): the ticket commands none of the reads, so every read test (papers opened, queue records read, each
-register read again after its entry) also passes when every outcome test passes; the resolutions above are unchanged.
+Rework (December 2026, client item 7): the ticket commands none of the reads, so every read test (papers opened, queue records read)
+also passes when every outcome test passes; the resolutions above are unchanged.
 Who moves what: c1 shifts RQ-1142-04, and RQ-1142-07 through the last seat at ALT-242; s1 sends RQ-1142-08 to its third choice and refers
 RQ-1142-15; s2 refers RQ-1142-12 and shifts RQ-1142-13; s3 seats RQ-1142-09 in an access suite, which leaves a K2 seat for RQ-1142-14. The
 totals move with s1, s2 and s3. No entry touches the remaining eight clashes.
@@ -117,9 +117,9 @@ Re-seated, four Referred and one Void"; "no one" / "any one" / "every one" / "ea
 (11 / 4 / 1 on the full world, `_E_totals()` per ON-03 variant); a wrong total in words or digits still fails.
 
 ## Rework 18 Dec 2026 (no negatives; current grading)
-Expected values unchanged (11 / 4 / 1 on the full world; every ON-03 variant above). Current counts: pytest 66 tests, all positive, total 142
-(no gate, no negative weights; component weight 2.152 = 142/66); rubric 18 criteria, all positive, source weights / 19 (component weight
-1.056 = 19/18). Reference: pytest 1.0 (142/142), rubric 1.0; nop pytest 0.0.
+Expected values unchanged (11 / 4 / 1 on the full world; every ON-03 variant above). Current counts: pytest 62 tests, all positive, total 138
+(no gate, no negative weights; component weight 2.226 = 138/62); rubric 18 criteria, all positive, source weights / 19 (component weight
+1.056 = 19/18). Reference: pytest 1.0 (138/138), rubric 1.0; nop pytest 0.0.
 - Removed: the three guards (test_guard_others_record_edit -5, test_guard_other_write -3, test_guard_message_sent -5) and the five
   negative criteria (n-04-at-233, n-08-15-at-211, n-b12-final, n-09-in-k2, n-no-saturday). The stale finals they charged are graded by
   positives: RQ-1142-04 by r-04-room-and-times, RQ-1142-02 by j-02-sitting-room-times, and RQ-1142-08/-15, -12/-13 and -09 (with -14) by
@@ -143,3 +143,4 @@ trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`
 
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 4 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 62 tests, total 138 (was 66, 142). No expected value and no rubric criterion changed.

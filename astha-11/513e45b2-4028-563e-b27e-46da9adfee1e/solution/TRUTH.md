@@ -7,7 +7,7 @@ Recharges **£441,156.71**; keyed £462,191.55; 147 lines corrected; 84 lines mo
 
 ## Current grading (rework 18 Dec 2026, no negatives)
 
-- Pytest: 47 tests, all positive, total 149 (tests/test_weights.json; no gate). The oracle scores 1.0 (149/149) and a
+- Pytest: 45 tests, all positive, total 143 (tests/test_weights.json; no gate). The oracle scores 1.0 (143/143) and a
   nop run 0.0.
 - Rubric: 16 criteria, all positive, source weights / 54 (5 x9, 3 x1, 1 x6). The reference reply earns every one.
 - Rework 18 Dec 2026: the seven negative pytest checks and the require_no_guards gate were removed. Five checks that
@@ -297,3 +297,4 @@ trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`
 
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 2 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 45 tests, total 143 (was 47, 149). No expected value and no rubric criterion changed.

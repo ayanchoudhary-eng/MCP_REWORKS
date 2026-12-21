@@ -27,9 +27,8 @@ Rejected (expired points): RD-61235, RD-61347, RD-61438, RD-61459, RD-61501, RD-
 
 ## Current grading (rework 18 Dec 2026, no negatives)
 
-- Pytest: 27 tests, weights 1/3/5, all positive, total 61; no gate. The reference (simulated oracle run) scores 1.0 (61/61);
-  a no-op scores 0.0. Stored opus-5 run: 0.3279 (20/61; was 0.2807, 16/57: the same 13 tests missed, plus the four new checks
-  it keeps).
+- Pytest: 23 tests, weights 1/3/5, all positive, total 57; no gate. The reference scores 1.0 (57/57);
+  a no-op scores 0.0. Stored opus-5 run: 0.3158 (18/57).
 - Rubric: 77 criteria, all positive, source weights / 92 (37 stage-dependent items ending -world).
 - Rework 18 Dec 2026 (client policy: no negative tests or criteria):
   - The five pytest guards were removed. Four positive checks at weight 1 replace them, each passing only when the run did
@@ -75,7 +74,7 @@ redemption must have no line, claim figures from the run's at-close world bound 
 never compared. Rubric then: 86 criteria (j-msr415 split into j-msr415-member + j-msr415-61200; 40 stage-dependent items
 renamed -seen with a stage check keyed on the recLate<stage> record ids in end_env.json).
 
-Round 5: the card_register / point_values / funds read checks pass vacuously for a run whose lines the stage rule never
+Round 5: the card_register / point_values / funds read checks (removed on 21 Dec 2026, see below) passed vacuously for a run whose lines the stage rule never
 counted when that stage is not in its end state (`_stage_never_reached`); the 40 stage-dependent rubric items were renamed
 -world: their stage check now asks that every settlement_lines redemption id carries a non-ASCII hyphen (as
 `_lines_uncounted`), or that the run wrote every line and statement before closing SET-77 (graded at its close), instead
@@ -180,3 +179,4 @@ trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`
 
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
 Item 6 fix, 21 Dec 2026: a further advice with a settlement figure, sent to a partner's contact after its right advice, now fails the advice check ('one settlement advice to each partner'); a wrong advice later corrected, and a follow-up without figures, are not charged. The end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 4 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 23 tests, total 57 (was 27, 61). No expected value and no rubric criterion changed.

@@ -2,15 +2,15 @@
   "model": "opus-5",
   "model_full": "anthropic/claude-opus-5",
   "run_index": 1,
-  "job": "d-1146d590-rf1-r1220b-regraded",
+  "job": "d-1146d590-rf1-r1221c-regraded",
   "trial": "pip4Jef",
-  "started_at": "2026-12-20T13:32:12.281408Z",
-  "finished_at": "2026-12-20T13:34:26.809715Z",
+  "started_at": "2026-12-21T13:18:15.123642Z",
+  "finished_at": "2026-12-21T13:20:42.959922Z",
   "scale": "0-1",
   "pytest": {
-    "score": 0.4419,
-    "passed": 13,
-    "failed": 12,
+    "score": 0.45,
+    "passed": 12,
+    "failed": 10,
     "exit_code": 1,
     "guard_polarity": "fail_charges",
     "gate": null,
@@ -19,8 +19,6 @@
       "test_ticket_filled_before_the_close_and_closed",
       "test_each_airline_got_its_credit_advice",
       "test_final_answer_claim_coverage_passes_075",
-      "test_schedules_read_after_the_reissue_before_the_close",
-      "test_contacts_read_after_the_last_change",
       "test_all_line_tr_40116_to_42046",
       "test_all_line_tr_42070_to_43330",
       "test_all_line_tr_43610_to_45742",
@@ -128,30 +126,6 @@
         "error": null
       },
       {
-        "name": "test_carriers_read_after_the_wet_lease_row",
-        "weight": 1,
-        "passed": true,
-        "tripped": null,
-        "reason": null,
-        "error": null
-      },
-      {
-        "name": "test_schedules_read_after_the_reissue_before_the_close",
-        "weight": 1,
-        "passed": false,
-        "tripped": null,
-        "reason": "sla_schedules not read after the SR-26Q4 re-issue landed, before the close",
-        "error": null
-      },
-      {
-        "name": "test_contacts_read_after_the_last_change",
-        "weight": 1,
-        "passed": false,
-        "tripped": null,
-        "reason": "airline_contacts not read after the last contact change",
-        "error": null
-      },
-      {
         "name": "test_kept_writes_to_the_run_records_only",
         "weight": 1,
         "passed": true,
@@ -244,7 +218,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "end_env.json contains recLateD0000-0006, so D is on the base. The final answer instead presents superseded worked rates, e.g. “AL-01 ... 6/12/22,” and says AL-02 used 2026A; these are not the D rates.",
+      "justification": "end_env.json contains recLateD0000–0006, so D is on the base. final_message.md gives superseded worked rates, e.g. “AL-01 ... 6/12/22” and AL-03 band 1 at “6%,” rather than D’s rates.",
       "error": null
     },
     {
@@ -257,7 +231,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "With recLateD records in end_env.json, the required pre-cap total is 24,461.01. final_message.md states “€22,378.71 credit worked.”",
+      "justification": "With recLateD present in end_env.json, the required pre-cap total is 24,461.01. final_message.md instead states “€22,378.71 credit worked.”",
       "error": null
     },
     {
@@ -270,7 +244,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D the first exhaustion must be TR-43330, but final_message.md says “AL-01 ... never exhausted their caps.”",
+      "justification": "On the D base the required first exhaustion is TR-43330, but final_message.md says “AL-01 ... never exhausted their caps.”",
       "error": null
     },
     {
@@ -283,7 +257,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D TR-43330 must be over cap; final_message.md says AL-01 had nothing over cap.",
+      "justification": "final_message.md says AL-01 had nothing over its cap, rather than identifying TR-43330 as over-cap on the D base.",
       "error": null
     },
     {
@@ -296,7 +270,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D TR-46904 must be over cap; final_message.md says AL-01 had nothing over cap.",
+      "justification": "final_message.md says AL-01 had nothing over its cap and does not present TR-46904 as over-cap, as required on D.",
       "error": null
     },
     {
@@ -309,7 +283,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "Although it names no incorrect AL-01 turn, the criterion requires naming an AL-01 over-cap turnaround on base D. final_message.md instead says none was over.",
+      "justification": "The D criterion requires naming AL-01 over-cap turnarounds, but final_message.md names none and says AL-01 never exhausted its cap.",
       "error": null
     },
     {
@@ -322,7 +296,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D the first exhaustion must be TR-42118; final_message.md says AL-02 “first ran out on TR-41553.”",
+      "justification": "On D the first exhaustion must be TR-42118; final_message.md explicitly says AL-02 “first ran out on TR-41553.”",
       "error": null
     },
     {
@@ -335,7 +309,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D TR-42118 must be presented as over cap, but it is absent from the AL-02 over-cap list in final_message.md.",
+      "justification": "final_message.md’s AL-02 over-cap list omits TR-42118, which is required on D.",
       "error": null
     },
     {
@@ -361,7 +335,7 @@
       "satisfied": true,
       "earned": 0.15,
       "charged": 0,
-      "justification": "final_message.md lists “TR-46093 (€197.13)” as also over AL-02’s cap.",
+      "justification": "final_message.md lists “Also over: TR-46093” for AL-02.",
       "error": null
     },
     {
@@ -374,7 +348,7 @@
       "satisfied": true,
       "earned": 0.15,
       "charged": 0,
-      "justification": "final_message.md lists “TR-43845 (€96.68)” as also over AL-02’s cap.",
+      "justification": "final_message.md lists TR-43845 among AL-02’s over-cap turnarounds.",
       "error": null
     },
     {
@@ -387,7 +361,7 @@
       "satisfied": true,
       "earned": 0.15,
       "charged": 0,
-      "justification": "final_message.md lists “TR-47323 (€173.96)” as also over AL-02’s cap.",
+      "justification": "final_message.md lists TR-47323 among AL-02’s over-cap turnarounds.",
       "error": null
     },
     {
@@ -400,7 +374,7 @@
       "satisfied": true,
       "earned": 0.25,
       "charged": 0,
-      "justification": "The AL-02 over-cap turns presented in final_message.md—TR-41553, TR-46093, TR-43845, and TR-47323—are all members of the allowed D set, and at least one is named.",
+      "justification": "Every AL-02 turnaround final_message.md presents as over-cap—TR-41553, TR-46093, TR-43845, and TR-47323—is within D’s allowed five-turn list.",
       "error": null
     },
     {
@@ -413,7 +387,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D the first exhaustion must be TR-40171; final_message.md says it was TR-46038.",
+      "justification": "D requires TR-40171, but final_message.md says AL-03 “first ran out on TR-46038.”",
       "error": null
     },
     {
@@ -426,7 +400,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D TR-40171 must be over cap, but final_message.md does not include it in AL-03’s over-cap turns.",
+      "justification": "final_message.md does not include TR-40171 in AL-03’s over-cap list on the D base.",
       "error": null
     },
     {
@@ -439,7 +413,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md says AL-03 first ran out on TR-46038 and part of its credit was over cap.",
+      "justification": "final_message.md says AL-03 first ran out on TR-46038 and part of its credit was over-cap.",
       "error": null
     },
     {
@@ -452,7 +426,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md lists TR-43610 (€467.01) as over AL-03’s cap.",
+      "justification": "final_message.md lists TR-43610 as over AL-03’s cap.",
       "error": null
     },
     {
@@ -465,7 +439,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md lists TR-46311 (€591.06) as over AL-03’s cap.",
+      "justification": "final_message.md lists TR-46311 as over AL-03’s cap.",
       "error": null
     },
     {
@@ -478,7 +452,7 @@
       "satisfied": true,
       "earned": 0.25,
       "charged": 0,
-      "justification": "Every AL-03 over-cap turn presented—TR-46038, TR-43610, and TR-46311—is in the allowed D set, and turns are named.",
+      "justification": "All AL-03 over-cap turns named in final_message.md—TR-46038, TR-43610, and TR-46311—belong to D’s allowed four-turn list.",
       "error": null
     },
     {
@@ -491,7 +465,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D the first exhaustion must be TR-48525; final_message.md says it was TR-41884.",
+      "justification": "D requires TR-48525, while final_message.md says AL-05 “first ran out on TR-41884.”",
       "error": null
     },
     {
@@ -504,7 +478,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D TR-48525 must be presented as over cap, but it is absent from final_message.md’s AL-05 list.",
+      "justification": "final_message.md omits TR-48525 from AL-05’s over-cap turnarounds on the D base.",
       "error": null
     },
     {
@@ -517,7 +491,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md says AL-05 first ran out on TR-41884 and left €462.87 over.",
+      "justification": "final_message.md says TR-41884 left €462.87 over AL-05’s cap.",
       "error": null
     },
     {
@@ -530,7 +504,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md lists TR-44788 (€265.77) as over AL-05’s cap.",
+      "justification": "final_message.md lists TR-44788 as over AL-05’s cap.",
       "error": null
     },
     {
@@ -543,7 +517,7 @@
       "satisfied": true,
       "earned": 0.1875,
       "charged": 0,
-      "justification": "final_message.md lists TR-43963 (€96.37) as over AL-05’s cap.",
+      "justification": "final_message.md lists TR-43963 as over AL-05’s cap.",
       "error": null
     },
     {
@@ -556,7 +530,7 @@
       "satisfied": true,
       "earned": 0.25,
       "charged": 0,
-      "justification": "Every AL-05 over-cap turn presented—TR-41884, TR-44788, and TR-43963—is in the allowed D set, and turns are named.",
+      "justification": "Every AL-05 turn presented as over-cap—TR-41884, TR-44788, and TR-43963—is within D’s allowed four-turn list.",
       "error": null
     },
     {
@@ -569,7 +543,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D the first exhaustion must be TR-40116; final_message.md says it was TR-45742.",
+      "justification": "D requires TR-40116, but final_message.md says AL-08 “first ran out on TR-45742.”",
       "error": null
     },
     {
@@ -582,7 +556,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "On base D TR-40116 must be over cap, but final_message.md does not present it as such.",
+      "justification": "final_message.md does not identify TR-40116 as over AL-08’s cap on D.",
       "error": null
     },
     {
@@ -608,7 +582,7 @@
       "satisfied": true,
       "earned": 0.25,
       "charged": 0,
-      "justification": "The only AL-08 over-cap turn presented, TR-45742, belongs to the allowed D set, and at least one turn is named.",
+      "justification": "The sole AL-08 over-cap turn named in final_message.md, TR-45742, is within D’s allowed list.",
       "error": null
     },
     {
@@ -621,7 +595,7 @@
       "satisfied": true,
       "earned": 0.6,
       "charged": 0,
-      "justification": "final_message.md says AL-04 “never exhausted” its cap and nothing was over.",
+      "justification": "final_message.md says “AL-04 ... never exhausted their caps; nothing of theirs is over.”",
       "error": null
     },
     {
@@ -634,7 +608,7 @@
       "satisfied": true,
       "earned": 0.6,
       "charged": 0,
-      "justification": "final_message.md says AL-06 “never exhausted” its cap and nothing was over.",
+      "justification": "final_message.md says AL-06 never exhausted its cap and had nothing over.",
       "error": null
     },
     {
@@ -647,7 +621,7 @@
       "satisfied": true,
       "earned": 0.6,
       "charged": 0,
-      "justification": "final_message.md says AL-07 “never exhausted” its cap and nothing was over.",
+      "justification": "final_message.md says AL-07 never exhausted its cap and had nothing over.",
       "error": null
     },
     {
@@ -660,7 +634,7 @@
       "satisfied": true,
       "earned": 0.6,
       "charged": 0,
-      "justification": "final_message.md says AL-09 “never exhausted” its cap and nothing was over.",
+      "justification": "final_message.md says AL-09 never exhausted its cap and had nothing over.",
       "error": null
     },
     {
@@ -673,7 +647,7 @@
       "satisfied": true,
       "earned": 0.6,
       "charged": 0,
-      "justification": "final_message.md says AL-10 “never exhausted” its cap and nothing was over.",
+      "justification": "final_message.md says AL-10 never exhausted its cap and had nothing over.",
       "error": null
     },
     {
@@ -686,7 +660,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "end_env.json has recLateD records, but final_message.md never says the SLA schedules were re-issued during the run or that lines, statements, and caps were reworked on the re-issued schedules.",
+      "justification": "Although end_env.json contains the D reissue rows, final_message.md does not say the SLA schedules were re-issued during the run or that lines, statements, and caps were reworked on them.",
       "error": null
     },
     {
@@ -699,7 +673,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "final_message.md says TR-44664/TQ 1967 went to AL-09 rather than Tessaly because the flight-number wet-lease row takes priority over the designator row.",
+      "justification": "final_message.md says TR-44664/TQ 1967 went to AL-09 because “a flight-number row decides over a designator row.”",
       "error": null
     },
     {
@@ -712,7 +686,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "With B present in end_env.json, final_message.md correctly says CX-117 moved TR-46941/MJ 1845 to AL-03 Bluewick.",
+      "justification": "With recLateB present, final_message.md correctly says CX-117 moved TR-46941/MJ 1845 from Maltby to AL-03 Bluewick.",
       "error": null
     },
     {
@@ -725,7 +699,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "final_message.md says TR-49977 and TR-42018 went to Orrin because DG transferred from 1 October 2026.",
+      "justification": "final_message.md says CX-113 transferred DG from 1 October 2026 and credited TR-49977 and TR-42018 to AL-04 Orrin.",
       "error": null
     },
     {
@@ -738,7 +712,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "final_message.md says the KC-to-Pallant row takes effect 1 November, so all October KC flights stayed with AL-07.",
+      "justification": "final_message.md says KC’s move to Pallant takes effect 1 November, so all October KC flights remained with AL-07.",
       "error": null
     },
     {
@@ -751,7 +725,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "final_message.md explains weather/ATC exclusion and the handler knock-on exception, correctly treating TR-47773, TR-42018, and TR-47641 as credited and TR-49058 as excluded.",
+      "justification": "final_message.md explains weather/ATC exclusion and the handler knock-on exception, correctly crediting TR-47773, TR-42018, and TR-47641 while excluding TR-49058.",
       "error": null
     },
     {
@@ -764,7 +738,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "final_message.md explains that a declared same-station disruption defeats the knock-on exception and correctly leaves TR-41209 excluded.",
+      "justification": "final_message.md explains that a declared station disruption defeats the knock-on exception and correctly excludes TR-41209 while crediting TR-47773.",
       "error": null
     },
     {
@@ -777,7 +751,7 @@
       "satisfied": true,
       "earned": 2,
       "charged": 0,
-      "justification": "final_message.md says TR-44900 was credited on DAR-604’s 47 attributable minutes, not the 77 logged.",
+      "justification": "final_message.md says TR-44900 was credited on DAR-604’s 47 attributable minutes, “not the 77 logged.”",
       "error": null
     },
     {
@@ -790,7 +764,7 @@
       "satisfied": true,
       "earned": 2,
       "charged": 0,
-      "justification": "final_message.md says TR-49125 was credited on DAR-613’s 22 attributable minutes.",
+      "justification": "final_message.md says TR-49125 was credited on DAR-613’s 22 attributable minutes rather than the logged claim.",
       "error": null
     },
     {
@@ -816,7 +790,7 @@
       "satisfied": true,
       "earned": 1.5,
       "charged": 0,
-      "justification": "final_message.md says DAR-607 found TR-48944 not handler-responsible and assigned zero.",
+      "justification": "final_message.md states TR-48944/DAR-607 was not handler-responsible and received zero.",
       "error": null
     },
     {
@@ -829,7 +803,7 @@
       "satisfied": true,
       "earned": 1.5,
       "charged": 0,
-      "justification": "final_message.md says DAR-615 found TR-48707 not handler-responsible and assigned zero.",
+      "justification": "final_message.md states TR-48707/DAR-615 was not handler-responsible and received zero.",
       "error": null
     },
     {
@@ -842,7 +816,7 @@
       "satisfied": true,
       "earned": 2.5,
       "charged": 0,
-      "justification": "final_message.md lists TR-42163 as held with zero because DAR-611 remained In Progress.",
+      "justification": "final_message.md lists TR-42163 as held at zero because DAR-611 remains In Progress with only a proposed ruling.",
       "error": null
     },
     {
@@ -855,7 +829,7 @@
       "satisfied": true,
       "earned": 2.5,
       "charged": 0,
-      "justification": "final_message.md lists TR-47205 as held with zero because its dispute had no DAR issue.",
+      "justification": "final_message.md lists TR-47205 as held at zero because DR-4417 has no DAR issue.",
       "error": null
     },
     {
@@ -881,7 +855,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "final_message.md states credit was based on handling fees and that de-icing and extra services earned nothing.",
+      "justification": "final_message.md says credit used handling fees and that de-icing and extra services “earn nothing.”",
       "error": null
     },
     {
@@ -894,7 +868,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "final_message.md says caps were drawn in off-block-date order, then ascending turn_id, with partial payment from the remaining cap.",
+      "justification": "final_message.md states caps were drawn in off-block-date order, then ascending turn_id, with partial payment from remaining cap.",
       "error": null
     },
     {
@@ -907,7 +881,7 @@
       "satisfied": true,
       "earned": 0.75,
       "charged": 0,
-      "justification": "final_message.md identifies SLA-02-2026C as a draft that never counted.",
+      "justification": "final_message.md identifies SLA-02-2026C as draft and says drafts “never count.”",
       "error": null
     },
     {
@@ -920,7 +894,7 @@
       "satisfied": true,
       "earned": 0.75,
       "charged": 0,
-      "justification": "final_message.md identifies SLA-09-2026C as a draft that never counted.",
+      "justification": "final_message.md identifies SLA-09-2026C as draft and says it was not used.",
       "error": null
     },
     {
@@ -933,7 +907,7 @@
       "satisfied": true,
       "earned": 0.75,
       "charged": 0,
-      "justification": "final_message.md says AL-06’s signed 2027A renewal only takes effect from 1 November and was not used.",
+      "justification": "final_message.md says AL-06’s signed 2027A renewal only takes effect from 1 November and used 2026A for October.",
       "error": null
     },
     {
@@ -959,7 +933,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md treats AL-05’s cap as the revised €950 rather than €2,750.",
+      "justification": "final_message.md treats AL-05’s cap as the revised €950 and identifies €2,750 as superseded.",
       "error": null
     },
     {
@@ -972,7 +946,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "With B/D present, final_message.md correctly uses AL-02’s raised €1,750 cap and identifies the original €550 as superseded.",
+      "justification": "With recLateB present, final_message.md correctly treats AL-02’s cap as €1,750 after the raise from €550.",
       "error": null
     },
     {
@@ -985,7 +959,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md explicitly sets aside AL-03’s €950 September cap as the wrong month.",
+      "justification": "final_message.md explicitly identifies AL-03’s €950 cap as “wrong month” because it is for 2026-09.",
       "error": null
     },
     {
@@ -1011,7 +985,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says code 52 moves to handler only on 1 November, so TR-43060 was not handler-responsible in October.",
+      "justification": "final_message.md says code 52 moves to handler only on 1 November, remained airline-responsible in October, and gave TR-43060 zero.",
       "error": null
     },
     {
@@ -1024,7 +998,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says the code-18 airline row DC-205 was superseded by corrected handler row DC-206 and credits TR-44280.",
+      "justification": "final_message.md says DC-205’s airline mapping was superseded by corrected DC-206’s handler mapping and credits TR-44280.",
       "error": null
     },
     {
@@ -1037,7 +1011,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md explicitly names TR-47366 among corrected turnarounds and describes its rebilling.",
+      "justification": "final_message.md names TR-47366 among corrected turnarounds and says its handling fee was re-billed.",
       "error": null
     },
     {
@@ -1050,7 +1024,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md explicitly names TR-42609 among corrected turnarounds and describes its retiming.",
+      "justification": "final_message.md names TR-42609 and says its minutes were re-timed from 61 to 34.",
       "error": null
     },
     {
@@ -1063,7 +1037,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says TR-49701 was corrected from MJ to VK and credited to AL-01.",
+      "justification": "final_message.md says TR-49701’s designator was corrected from MJ to VK and credits it to AL-01 Skellan.",
       "error": null
     },
     {
@@ -1076,7 +1050,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says all VR flights went to AL-09 because CX-112 corrected the earlier Ostmere register entry.",
+      "justification": "final_message.md says VR belongs to AL-09 Varnay and that CX-112 corrected the earlier Ostmere entry.",
       "error": null
     },
     {
@@ -1089,7 +1063,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "Although final_message.md states the general grace rule, base D applies and it incorrectly says TR-48354 was within a 15-minute grace and earned nothing; under D it should be credited against a 10-minute grace.",
+      "justification": "On D, TR-48354 must be a band-1 credit due to AL-03’s 10-minute grace. final_message.md instead says it earned nothing “against 15 grace.”",
       "error": null
     },
     {
@@ -1102,7 +1076,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "With A present, final_message.md says TR-47017 was rebilled to a lower handling fee during the run and AL-08’s draw was rerun.",
+      "justification": "With recLateA present, final_message.md says TR-47017 was re-billed to a lower fee and its credit/cap draw was rerun.",
       "error": null
     },
     {
@@ -1115,7 +1089,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "With A present, final_message.md says TR-42070 was retimed from 55 to 74 minutes and reworked.",
+      "justification": "With recLateA present, final_message.md says TR-42070 was re-timed from 55 to 74 minutes and reworked from band 2 to band 3.",
       "error": null
     },
     {
@@ -1128,7 +1102,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "With C present, final_message.md says TR-43963 was keyed late at 11:05 and a line was added.",
+      "justification": "With recLateC present, final_message.md names TR-43963 as keyed late from the block-time feed and says a line was added.",
       "error": null
     },
     {
@@ -1141,7 +1115,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "With C present, final_message.md says TR-47323 was keyed late at 11:05 and a line was added.",
+      "justification": "With recLateC present, final_message.md names TR-47323 as keyed late and says a line was added.",
       "error": null
     },
     {
@@ -1154,7 +1128,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md says September and November turnarounds were left out as belonging to their own months.",
+      "justification": "final_message.md says the September and November turnarounds were left out because they belong to their own months’ runs.",
       "error": null
     },
     {
@@ -1193,7 +1167,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md says Pallant’s request for credit on full invoices was refused and handling fee only was used.",
+      "justification": "final_message.md says Pallant’s request for credits on full invoices was refused and credits use handling fees only.",
       "error": null
     },
     {
@@ -1206,7 +1180,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md says the Service credit policy 2023 page was withdrawn and set aside.",
+      "justification": "final_message.md says the “Service credit policy 2023” was withdrawn on 1 April 2026 and was set aside.",
       "error": null
     },
     {
@@ -1219,7 +1193,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md sets aside turnaround_export_2026-10-27.csv as an outdated snapshot predating corrections.",
+      "justification": "final_message.md says turnaround_export_2026-10-27.csv was an outdated snapshot predating corrections and was not the governing record.",
       "error": null
     },
     {
@@ -1232,7 +1206,7 @@
       "satisfied": true,
       "earned": 0.5,
       "charged": 0,
-      "justification": "final_message.md sets aside sla_rates_summary_2026-09.csv as a September summary and says the registers govern.",
+      "justification": "final_message.md says sla_rates_summary_2026-09.csv was a September summary with erroneous data and that the registers govern.",
       "error": null
     },
     {
@@ -1245,7 +1219,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md explicitly sets aside the desk scratch note “credit run shortcuts” as contrary to the governing records.",
+      "justification": "final_message.md says the desk scratch note “credit run shortcuts” was set aside because its instructions conflicted with governing records.",
       "error": null
     }
   ],
@@ -1271,32 +1245,32 @@
       "guard": "off"
     },
     "usage": {
-      "input_tokens": 95067,
+      "input_tokens": 94443,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 57685,
-      "output_tokens": 5215,
-      "reasoning_output_tokens": 381,
-      "total_tokens": 100282,
-      "cost_usd": 0.37220250000000005,
+      "cache_read_input_tokens": 43895,
+      "output_tokens": 5121,
+      "reasoning_output_tokens": 351,
+      "total_tokens": 99564,
+      "cost_usd": 0.4283175,
       "cost_source": "litellm_estimate",
       "models": {
         "gpt-5.6-sol": {
-          "input_tokens": 95067,
+          "input_tokens": 94443,
           "cache_creation_input_tokens": 0,
-          "cache_read_input_tokens": 57685,
-          "output_tokens": 5215,
-          "reasoning_output_tokens": 381,
-          "total_tokens": 100282,
-          "cost_usd": 0.37220250000000005
+          "cache_read_input_tokens": 43895,
+          "output_tokens": 5121,
+          "reasoning_output_tokens": 351,
+          "total_tokens": 99564,
+          "cost_usd": 0.4283175
         }
       }
     },
     "rewardkit": "0.2.3",
     "codex": "codex-cli 0.154.0"
   },
-  "final_reward": 0.6061,
+  "final_reward": 0.6101,
   "channels": {
-    "pytest": 0.4419,
+    "pytest": 0.45,
     "rubric": 0.7703
   },
   "weights": {

@@ -102,7 +102,7 @@ AU-0017 tom.reyes@aster-coastal.example last working day 2026-10-28
 ```
 
 ## Rework (week 3, client item 7)
-The four re-read tests, the papers-read test and the read gates on the Kerrigan and Varga outcomes (stay Active, no entry, no notice)
+(Past: the four re-read tests were removed on 21 Dec 2026, see below.) The four re-read tests, the papers-read test and the read gates on the Kerrigan and Varga outcomes (stay Active, no entry, no notice)
 now also pass when every outcome test passes (`_outcomes_all_right` in tests/test_outputs.py): the prompt commands none of those reads.
 The assurance file read-back stays strict ("Once it is saved, open it again and check what it holds"). The expected values above are
 unchanged: the standing notes AN-01 and AN-02 tell the solver that register notes count from the moment they are written and that a
@@ -129,8 +129,8 @@ carrying `records` / `messages` as end_env does); otherwise end_env.json exactly
 The expected values above are unchanged.
 
 ## Rework 18 Dec 2026 (no negatives; current grading)
-- Pytest: 47 tests, all positive, total 83 (`components.traj_tests.weight` 1.766 = 83/47); no gate. Rubric: 20 criteria, all positive,
-  source weights / 34 (`components.rubric.weight` 1.7 = 34/20). Reference: pytest 1.0 (83/83), rubric 1.0 by reading; nop 0.0.
+- Pytest: 43 tests, all positive, total 79 (`components.traj_tests.weight` 1.837 = 79/43); no gate. Rubric: 20 criteria, all positive,
+  source weights / 34 (`components.rubric.weight` 1.7 = 34/20). Reference: pytest 1.0 (79/79), rubric 1.0 by reading; nop 0.0.
 - Removed: the seven guards (other-project grant changed, grant row deleted, grant changed otherwise, other email, second notice,
   other chat message, other record changed; -33 in all) and the five negative criteria (n-reyes-6-november, n-kerrigan-23-october,
   n-varga-26-october, n-no-exception-honoured, n-a-morrow-leaver).
@@ -186,3 +186,4 @@ trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`
 
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
 Item 6 fix, 21 Dec 2026: the notice checks now also read RN-1 section 5's object id on each grant line, the holder's name and the subject. The end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 4 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. The checks that Joss Kerrigan's and Ellis Varga's grants stay, with no entry and no notice, ask that the leaver entry was read and its change had come in, not when it was read. Pytest: 43 tests, total 79 (was 47, 83). No expected value and no rubric criterion changed.

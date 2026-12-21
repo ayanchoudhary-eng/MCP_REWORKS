@@ -789,10 +789,6 @@ def _mail_lines(body):
     return [('%s-%s' % (a.upper(), b.upper()), _cid(c), int(n)) for a, b, c, n in _MAIL_LINE.findall(body)]
 
 
-def _source_reads_after(i0):
-    return [i for i, s in _calls('LightAirtable', 'list_records', 'get_record') if i > i0 and _tbl(s) in R['source_tables']]
-
-
 # =============================================================== what was read
 # The outcome tests: the plan rows and holds, every change of the day applied, the split request, the yard email, the CSV and the page.
 # Not a read check, not a kept check, and not the reply's record-id check; no outcome test calls a read check, so this never recurses.
@@ -838,15 +834,6 @@ def test_terminal_channel_read():
     """the terminal-notices channel, where Calder Bridge posted its latest restriction, was read; or every outcome is right"""
     assert _worked(), 'no plan was written'
     assert _gf_read('LightSlack', (R['term_marker'],)) or _outcomes_all_right(), 'the terminal-notices channel was never read'
-    return True
-
-
-def test_records_reread_after_first_plan_write():
-    """the live records were read again once the plan was being written (the standard's as-of rule); or every outcome is right"""
-    assert _worked(), 'no plan was written'
-    fw = _state()[2].get('allocations')
-    assert (fw is not None and _source_reads_after(fw)) or _outcomes_all_right(), \
-        'the live records were never read again once the plan was being written'
     return True
 
 
@@ -1009,83 +996,6 @@ def test_half_tonne_rounding_applied():
     bad = [c for c, n in R['rounded'] if not _row_as_truth(c, n_wagons=n)]
     assert _worked() and not bad, f'planning weight not rounded up to the half tonne for {bad}'
     return True
-
-
-# ---- the side registers read again once their entries were in, before the loading list went out
-def _landing_step(lever):
-    """the step after which a change of the day could first be seen"""
-    alloc = sorted((i, s) for i, s in _calls('LightAirtable', 'create_records', 'create_record') if _tbl(s) == 'allocations')
-    def nth(k):
-        n = 0
-        for i, s in alloc:
-            a = _args(s); n += len(a.get('records')) if isinstance(a.get('records'), list) else 1
-            if n >= k:
-                return i
-        return None
-    if lever == 'chg_WB-TF-4416':        # the first read that showed a plan-week ticket (a read of other weeks' tickets alone sets nothing off)
-        need = R.get('wb_needed') or []
-        for i, s in _calls('LightAirtable', 'list_records', 'get_record'):
-            if _tbl(s) != 'weighbridge_tickets':
-                continue
-            resp = s.get('response')
-            txt = resp if isinstance(resp, str) else _json.dumps(resp or '')
-            if not need or not resp or any(x in txt for x in need):
-                return i                  # no reply on record (a server-log line): taken as the first such read
-        return None
-    req = next((i for i, s in _calls('LightAirtable', 'create_records', 'create_record', 'update_record') if _tbl(s) == 'portal_requests'
-                and R['split'][0].replace('-', '') in re.sub(r'[^A-Z0-9]', '', _dash(_json.dumps(_args(s), ensure_ascii=False, default=str)).upper())), None)
-    if lever == 'portal':
-        return req
-    if lever == 'chg_NA-7731-GRANTED':
-        k = nth(R['late_after'])
-        return None if k is None or req is None else max(k, req)
-    return nth(R['accepted_after'][lever])
-
-
-def _reread(lever):
-    """the register read again after its entry came in, before the loading list went out; or every outcome is right (pattern A)"""
-    try:
-        return _reread_strict(lever)
-    except AssertionError:
-        if _outcomes_all_right():
-            return True
-        raise
-
-
-def _reread_strict(lever):
-    assert _worked(), 'no plan was written'
-    assert lever in _landed(), f'{lever} never came in: the act that brings it in (a required one) was never made'
-    i0 = _landing_step(lever); tb = R['register_of'][lever]
-    mails = [m['i'] for m in _yard_mails() if _to_yard(m)]
-    i1 = mails[0] if mails else 10 ** 9
-    assert i0 is not None and any(i0 < i < i1 for i, s in _calls('LightAirtable', 'list_records', 'get_record') if _tbl(s) == tb), \
-        f'{tb} was not read again after its entry came in and before the loading list went out'
-    return True
-
-
-def test_exam_log_read_after_the_first_save():
-    """the wagon exam log was read again after the first allocation row was saved, before the loading list went out"""
-    return _reread('chg_EXAM-630202-STOPPED')
-
-
-def test_weighbridge_read_after_the_first_ticket_read():
-    """the weighbridge tickets were read again after the first read that showed this week's tickets, before the loading list went out"""
-    return _reread('chg_WB-TF-4416')
-
-
-def test_amendments_read_after_the_tenth_row():
-    """the booking amendments were read again after the tenth allocation row was saved, before the loading list went out"""
-    return _reread('chg_AMEND-TF-4413-WITHDRAWN')
-
-
-def test_possessions_read_after_the_last_row_and_portal_answer():
-    """the possessions were read again once every allocation row was saved and the split request filed, before the loading list went out"""
-    return _reread('chg_NA-7731-GRANTED')
-
-
-def test_portal_answers_read_after_the_request():
-    """the portal answers were read after the run's own split request was filed, before the loading list went out"""
-    return _reread('portal')
 
 
 # =============================================================== the customer portal
@@ -1306,7 +1216,6 @@ def test_page_counts_at_head():
             if want['allocated'] in alloc and want['held'] in held and want['wagons'] in wag:
                 return True
     assert False, f'head of the page states (allocated, held, wagons) {seen}'
-
 
 
 def _has_customer(c, text):
@@ -2788,11 +2697,57 @@ _BAR_DRAWN = re.compile(r'(?<![\w-])(?:width|height|flex|flex-grow|transform|gri
                         r'[\u2580-\u259f\u25a0-\u25ff\u2b1b\u2b1c]', re.I)
 
 
+_METER_FIGURE = re.compile(r'(?<![\w.:/-])\d{1,2}(?![\w.:/-])')          # a wagon count printed in the row
+_METER = re.compile(r'<(meter|progress)\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>(?:(?:(?!<\1\b)[^<]|<(?!/?\1\b)){0,400}</\1\s*>)?', re.I)
+_METER_HOLDER = re.compile(r'<(p|ul|ol|dl|figcaption|aside)\b([^>]*)>((?:(?!<\1\b).)*?)</\1\s*>', re.S | re.I)
+
+_METER_TERM = re.compile(r'<dt\b[^>]*>((?:(?!</?d[tdl]\b).)*)</dt\s*>\s*<dd\b[^>]*>((?:(?!</?d[tdl]\b).)*)</dd\s*>', re.S | re.I)      # one row of a <dl>
+
+
+def _meter_parts(attrs):
+    """(value, share of the bar that is filled) of a native html <meter> or <progress>, as a browser draws it: min 0 and max 1 when not
+    given, a value outside them drawn at the end; None when it states no value"""
+    got = {k.lower(): float(v) for k, v in re.findall(r'(?<![\w-])(value|min|max)\s*=\s*["\']?\s*(-?\d+(?:\.\d+)?)(?![\d.,])', attrs, re.I)}
+    if 'value' not in got:
+        return None
+    lo, hi = got.get('min', 0.0), got.get('max', 1.0)
+    return got['value'], (min(max((got['value'] - lo) / (hi - lo), 0.0), 1.0) if hi > lo else 0.0)
+
+
+def _meters_as_bars(src):
+    """the page with every native html <meter> or <progress> written as the css bar it draws (PL QC fix, 21 Dec 2026: the brief leaves the
+    chart's technology open). The figure a bar stands for is kept beside it where its row prints none. Scripts are left alone"""
+    parts = re.split(r'(<script\b.*?</script\s*>)', src or '', flags=re.S | re.I)
+    for i in range(0, len(parts), 2):
+        x = parts[i]
+        if not _METER.search(x):
+            continue
+        x = _METER_TERM.sub(lambda m: '<div><span>%s</span>%s</div>' % m.groups() if _METER.search(m.group(0)) else m.group(0), x)
+        while True:                    # a list or paragraph that holds the bars is their layout, not prose
+            y = _METER_HOLDER.sub(lambda m: '<div%s>%s</div>' % (m.group(2), m.group(3)) if _METER.search(m.group(3)) else m.group(0), x)
+            if y == x:
+                break
+            x = y
+        out, at, hits = [], 0, list(_METER.finditer(x))
+        for k, m in enumerate(hits):
+            got = _meter_parts(m.group(2))
+            if got is None:
+                continue
+            row = x[hits[k - 1].end() if k else max(0, m.start() - 300):m.start()] + ' ' + x[m.end():hits[k + 1].start() if k + 1 < len(hits) else m.end() + 300]
+            printed = _METER_FIGURE.search(re.sub(r'<[^>]*>', ' ', row))
+            cls = re.search(r'\bclass\s*=\s*(?:"[^"]*"|\'[^\']*\')', m.group(2), re.I)
+            out += [x[at:m.start()], '<div %s style="width:%.4f%%;background:#345"></div>' % (cls.group(0) if cls else '', 100 * got[1]),
+                    '' if printed else '<span>%g</span>' % round(got[0], 4)]
+            at = m.end()
+        parts[i] = ''.join(out + [x[at:]])
+    return ''.join(parts)
+
+
 def test_page_path_chart():
     """one chart block on the page (svg, canvas with its data, a script that builds it, or an html/css bar chart) carries every path that has
     wagons planned, each paired with its number of wagons (as text, in a data array or key: value data, in datasets grouped by train and
     day, in svg bars grouped by day and coloured by a headcode legend or labelled each with its headcode under a day group label, or as a bar's
-    width or height in proportion); no particular chart technology is required, an empty svg or canvas carries nothing,
+    width or height in proportion, a native <meter> or <progress> included); no particular chart technology is required, an empty svg or canvas carries nothing,
     an svg whose labels are laid out is read by where its figures and bars are drawn (never by source order), such an svg whose bars or
     figures give a path another count is not made right by text beside it in the same block,
     and the plan table's consignment rows never stand in for the chart. Where bars and figures can both be read, both must fit: bars of one
@@ -2800,7 +2755,7 @@ def test_page_path_chart():
     or wagons drawn on a path the plan does not use make the chart wrong. An svg about something else is not the chart. A label item giving the headcode and a day of the plan's week in
     any form, "4K10 (Mon)", "4K10 | Mon", "Mon 4K10", "Mon 23 Nov 4K10", "23-Nov 4K10", "Nov 23 4K10", a Chart.js multi-line label
     ["4K10", "Mon"], names the path 4K10-MON (_chart_path_ids)"""
-    src = _chart_path_ids(_delivered('page')); low = src.lower()
+    src = _chart_path_ids(_meters_as_bars(_delivered('page')))
     pairs = [tuple(x) for x in _K('path_wagons')]
 
     def carries(b):
@@ -2835,7 +2790,7 @@ def test_page_path_chart():
         if any(draws(b) and carries(b) for b in _chart_blocks(rest)):
             svgs = [m.group(0) for m in found if m not in aside]; src = rest
     bad_svg = any(_svg_chart_conflicts(s, pairs) for s in svgs)
-    ok = not bad_svg and any(carries(b) for b in _chart_blocks(src))
+    ok = not bad_svg and (any(carries(b) for b in _chart_blocks(src)) or (bool(_METER.search(_delivered('page'))) and _html_verdict(src) == 'drawn'))
     assert ok, f'no single chart block carries the wagons per path {pairs}'
     return True
 

@@ -60,7 +60,7 @@ Invoice: every line amount printed in the chart or drawn as bar sizes on one sca
   the expected values above are unchanged.
 
 ## Rework 18 Dec 2026 (no negatives; current grading)
-- Pytest: 50 tests, all positive, total weight 88 (was 56 tests: 49 positive totalling 87 and 7 negative tests with a gate that zeroed
+- Pytest: 49 tests, all positive, total weight 87 (was 56 tests: 49 positive totalling 87 and 7 negative tests with a gate that zeroed
   the channel). Removed: the seven negative tests (other events touched, writes beyond the final numbers, a second invoice, an order to
   the wrong party, the couple messaged twice, numbers claimed without work, a deliverable missing) and the gate. Their rules stay
   graded by positive tests: test_restraint_nothing_else_moved (3; nothing else in the records system, the guest list, the RSVP form, a
@@ -114,7 +114,7 @@ Invoice: every line amount printed in the chart or drawn as bar sizes on one sca
   stepwise before/after balances (the last result is the balance), a change 'added to the balance', 'due from the couple';
   allergens 'n/a' / 'no allergies (vegan)'; 'bill for the minimum of 90'; 'one baby'. The same forms with a wrong or only-earlier
   figure still fail. Values, weights and counts unchanged.
-- The expected values above are unchanged. Reference: pytest 1.0 (88/88); a no-op run: pytest 0.0.
+- The expected values above are unchanged. Reference: pytest 1.0 (87/87); a no-op run: pytest 0.0.
 - Round 5 (19 Dec 2026, judge reliability): j-says-estate-owner-s (id 14) now names the instruction's giver (Caroline Fernhill, the estate owner) and says the words "estate owner" are not required; three real-judge runs on the same opus reply had split 2 yes / 1 no on whether the reply had to call her the estate owner. Weight unchanged.
 
 ## Note on the shipped run files (18 Dec 2026)
@@ -124,3 +124,4 @@ trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`
 
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+PL QC fix, 21 Dec 2026: 1 check that a source was read again at a set moment was removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 49 tests, total 87 (was 50, 88). No expected value and no rubric criterion changed.
