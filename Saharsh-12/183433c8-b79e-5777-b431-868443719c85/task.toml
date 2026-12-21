@@ -1,0 +1,302 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+docker_image = "426628337772.dkr.ecr.us-east-1.amazonaws.com/yuji/183433c8-main@sha256:1bb303dabee95209dac612d21f12f852e5eaa406e7b5cd7a9ce4df4382e5d6c9"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[task]
+name = "atlas/183433c8-b79e-5777-b431-868443719c85"
+version = "1.2.0"
+description = "A platform engineering lead hands over the weekly Terraform drift review of a Leeds building society, as at review date 30 October 2026, under IAC-7 with amendment A1 (A2 starts in 2027): every stack of the Infrastructure drift base's Stack registry is decided from three registers read by their latest Recorded row (Stack registry, Plan results per stack and resource, Manual changes per stack and resource) and the Change freezes: a stack has drift when the latest plan result of any resource shows drift on an attribute the registry does not list as ignored; a stack in a change group under an active freeze on the review date is deferred; a stack whose every drifted resource has an approved manual change current on the review date is codified; every other stack with drift is reverted. Each decision is previewed and set with the store's Preview ref, the standard's reason and the drifted resources, every revert gets one apply request, every codify one code task at the IAC-3 priority, the ticket gets the reverted, codified and deferred stacks and the resources reverted, and each owner one email covering their reverted and codified stacks (a departed owner's manager instead). The registers take new rows three times, each on a write the job cannot do without and none announced: the first preview delivers a runner pool's late plans and re-records another stack's plans; the fifth stack's row records an approval and a rejection; the last stack's row re-records three stacks in the registry, so every run ends in the same world. v1.1.0: grader rework (a brief edit made in that pass, which named the changing registers and the point to re-read them, was withdrawn in v1.2.0; the brief is its 1.0.0 text and the seeded Notes row 'Registers' is the only cue). The grader changed in the 1.1.0 pass and the oracle, the reference and the answer values did not: in pytest the 6 negative-weight test_guard_* checks and the require_no_guards gate were removed (57 checks -> 50, all positive, total positive weight 146) and test_final_answer_claim_coverage_passes_075 was removed for the quality assessment's item 2, because 4 of the 7 claims it graded ask why the registers moved, which no clause of the brief requests; _read_carrying no longer excludes login/logout, so a LightHR sign-in counts as reading the people directory (item 7). In the rubric the criterion that asked the note to disclaim a confusion of look-alike names was dropped, the six \"instead of <superseded value>\" pins were dropped, every criterion was given its naming and wording release, the mid-review narration was released from j-stk09-approval, j-stk01 and j-stk07-late, and the six negated n-* criteria became gated avoidance criteria (29 criteria -> 28, all positive, total positive source weight 53 -> 52). tests/oracle.json, solution/ and every graded value are unchanged."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "platform-engineering", "terraform-drift", "infrastructure-as-code", "change-freeze", "manual-change-records", "reactive-world"]
+
+authors = [
+    { name = "Saharsh Karandikar", email = "saharsh.karandikar@ethara.ai" },
+    { name = "Gunjan Kumar", email = "gunjan.kumar@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Platform Engineering"
+tags = ["terraform-drift-review", "ignored-attributes", "dated-amendment", "amendment-not-yet-in-force", "latest-recorded-row", "approval-validity-window", "requested-not-approved", "freeze-window", "draft-freeze", "reason-precedence", "all-resources-covered", "code-task-priority", "superseded-procedure", "departed-owner-skip-level", "one-mail-per-person", "lookalike-owner", "preview-ref-protocol", "mid-run-late-plans", "mid-run-approval-change", "mid-run-registry-change"]
+capability_level = "L4"
+stump_levers = ["cross_server", "long_chain", "cross_document_join", "event_supersession", "event_reversal", "static_register_change", "late_stage_after_last_row", "dated_amendment", "distractor_saturation", "judgment_meta_rule", "window_arithmetic", "preview_ref_protocol", "short_write_burst", "loop_until_fixed_point"]
+seed = 10331
+apps = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel"]
+mcp_servers = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel", "LightAmplitude", "LightXero", "LightQuickBooks", "LightAsana"]
+
+decoy_records = ["plan-results-export-2026-10-29.csv", "drift-dashboard-2026-10-29.csv", "stack-registry-2025.csv", "manual-changes-export-2026-10-15.csv", "change-calendar-2026-q4.csv", "review-draft-2026-10-29.csv", "tfc-workspace-snapshot-2026-10-30.json", "provider-versions-2026-10.json", "cost-tags-report-2026-10.json", "iac-6-drift-standard-2025.docx", "iac-7-printed-copy-2026-07.docx", "iac-7-a1-draft-2026-09-07.docx", "platform-handbook-2025.docx", "owner-mail-template.docx", "iac-2-codify-2025.docx", "drift-review-flow.svg", "platform-faq-2025.md", "confluence-cf-iac-6-superseded", "confluence-cf-iac-7-a2-not-in-force", "confluence-cf-freeze-copy-september-2026", "box-CHG-7760-draft-freeze-exemption", "wordpress-10301-drift-means-revert", "airtable-STK-01-requested-CHG-7748", "airtable-STK-08-lapsed-CHG-7598", "airtable-STK-09-rejected-CHG-7611", "airtable-STK-06-withdrawn-CHG-7584", "airtable-CF-28-ended-web-freeze", "airtable-CF-33-future-data-freeze", "airtable-CF-32-draft-freeze", "airtable-CF-30-cancelled-cards-freeze", "airtable-STK-02-desired-count-ignored", "airtable-STK-03-costcentre-ignored", "airtable-STK-03-waf-back-in-line", "airtable-STK-05-timed-out-reading", "airtable-STK-10-cached-reading", "airtable-registry-earlier-rows", "linear-INFRA-312-canceled-STK-05", "linear-INFRA-327-done-STK-11", "hr-E-791-lookalike", "hr-E-792-lookalike", "outlook-driftguard-mail", "outlook-amira-dont-revert", "outlook-gareth-treat-as-approved", "slack-drift-dashboard-message", "slack-desired-count-message", "slack-freeze-standard-change-message", "slack-chg-7748-message", "slack-codify-by-admin-message", "slack-wiki-freeze-list-message", "slack-iac-2-high-message", "slack-a2-early-message", "slack-savings-app-message", "notes-nt-platform-draft", "mixpanel-drift-finding"]
+
+wrong_figures = ["resources_reverted: 19", "resources_reverted: 16", "resources_reverted: 17", "reverted: STK-04, STK-06, STK-07, STK-08, STK-09", "reverted: STK-01, STK-04, STK-07, STK-08, STK-11", "codified: STK-05, STK-09, STK-10", "deferred: STK-02", "IAC-4103 drift remediation: STK-06 (6 drifted resources)", "IAC-4103 drift remediation: STK-04 (5 drifted resources)"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/README.md" },
+  { type = "docx", path = "environment/light-servers/task_data/audit-findings-2026-h1.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/change-calendar-2026-q4.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/change-freeze-policy-2026.docx" },
+  { type = "json", path = "environment/light-servers/task_data/cost-tags-report-2026-10.json" },
+  { type = "markdown", path = "environment/light-servers/task_data/desk-handover-2026-10-29.md" },
+  { type = "csv", path = "environment/light-servers/task_data/drift-dashboard-2026-10-29.csv" },
+  { type = "svg", path = "environment/light-servers/task_data/drift-review-flow.svg" },
+  { type = "csv", path = "environment/light-servers/task_data/drift-review-results-2026-10-23.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/hr-leavers-report-2026-10-01.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/iac-2-codify-2025.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/iac-6-drift-standard-2025.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/iac-7-a1-draft-2026-09-07.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/iac-7-printed-copy-2026-07.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/ignore-changes-guide.md" },
+  { type = "csv", path = "environment/light-servers/task_data/manual-changes-export-2026-10-15.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/owner-mail-template.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/owner-mail-wording.md" },
+  { type = "csv", path = "environment/light-servers/task_data/plan-results-export-2026-10-29.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/platform-faq-2025.md" },
+  { type = "docx", path = "environment/light-servers/task_data/platform-handbook-2025.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/platform-minutes-2026-10-22.docx" },
+  { type = "json", path = "environment/light-servers/task_data/provider-versions-2026-10.json" },
+  { type = "markdown", path = "environment/light-servers/task_data/registry-sync.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/review-calendar-2026.md" },
+  { type = "csv", path = "environment/light-servers/task_data/review-draft-2026-10-29.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/runner-log-2026-10-30.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/runner-notes.md" },
+  { type = "csv", path = "environment/light-servers/task_data/stack-registry-2025.csv" },
+  { type = "json", path = "environment/light-servers/task_data/tfc-workspace-snapshot-2026-10-30.json" },
+  { type = "csv", path = "environment/light-servers/task_data/workspace-inventory-2026-10-26.csv" },
+  { type = "svg", path = "environment/light-servers/task_data/workspace-topology.svg" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 6.0
+authoring_date = "2026-10-26"
+upstream_provenance = "2026-10-26" # synthetic and sealed at authoring, modelled on the bundle shape of atlas/5b10675f
+gradeable = true
+
+grader = "weighted"
+grading = """
+Scored in a SEPARATE verifier container (built from tests/Dockerfile) as an even blend of two channels, combined by
+the harness Rewardkit tree over tests/reward/ (tests/reward/reward.toml: pytest 0.5, rubric 0.5). Pytest channel:
+tests/reward/pytest/ledger.py over the checks in tests/test_outputs.py, weighted from tests/test_weights.json, as
+earned positive weight / total positive weight. All 47 checks are positive, weights 1/3/5 by severity, total weight
+139; there is no guard, no negative weight and no gate, so nothing is charged, the channel is never clamped and
+nothing gates a check. The ledger zeroes the channel if test_outputs.py defines a check test_weights.json does not
+weight. Rubric channel: tests/reward/rubric/judge.toml, compiled from the authored tests/judge.toml, 28 binary
+[final answer] criteria on the handover reply, all positive (22 positive plus 6 gated avoidance criteria that pay
+only when a handover reply exists and the error is absent; total positive source weight 52, no negated criterion),
+scored as the rewardkit weighted mean sum(value * weight) / sum(weight). Every criterion states what equivalent
+wording earns credit. Judge: JUDGE_TRANSPORT codex with the model in JUDGE_MODEL at run time, timeout 1200 s. Only
+JUDGE_SKIP=1 leaves the rubric out (reward = pytest); a judge that fails, times out or errors on any criterion
+writes no reward and the trial is INVALID (tests/test.sh:372,429). Pass: reward >= 0.7.
+"""
+gt_env_status = "BAKED OFFLINE: solution/gt_env.json is the sign-out snapshot of every app the reference run of solution/solve.py opened, run in-process against this bundle's own light-servers tree (the fleet's app classes, this task's software/LightAirtable/airtable.py), COMPLEXMCP_SEED=10331, world_data/ as the overlay; tests/old_env.json is the same dump of the untouched seed. The live oracle run (QC S5-16) confirms it."
+components = "traj_tests (tests/test_outputs.py) + rubric (tests/reward/rubric/judge.toml), pytest 0.5 / rubric 0.5 by tests/reward/reward.toml. No gate: there is no require_no_guards key and nothing gates a check. Neither channel ships a negative weight; the figures below were read from the shipped files at 2026-12-18. Pytest: 47 checks, all positive at 1/3/5 by severity, total positive weight 139; the 6 test_guard_* checks and the require_no_guards gate were removed on 2026-12-18 and the 3 read-order checks on 2026-12-20, so the channel is earned positive weight / 139 and nothing is charged. test_final_answer_claim_coverage_passes_075 was removed in the same pass (client Item 2). Rubric: 28 binary criteria, all positive - 22 positive obligations (source weights 1/3/5, total positive source weight 52) plus 6 gated avoidance criteria of the n-* family (n-stk07-reverted, n-stale-total, n-stk09-codified, n-stk11-codified, n-stk06-reverted, n-stk04-amira; source weights 5, 3, 3, 3, 3 and 3, total 20), each of which pays its source weight only when there IS a handover reply AND the error is absent, so a run with no reply earns nothing from it. No criterion carries is_positive = false and negate = false on every one. Compiled weights are the source weight / 52, so sum(weight) = 1 + 20/52 = 1.384615: a reply that states nothing superseded but earns no positive criterion scores 20/72 = 0.2778 of the rubric channel, 0.1389 of the reward, which is the disclosed gated-avoidance floor (the R7 class, bounded well below the 0.7 pass mark; nop scores 0.0)."
+
+difficulty_explanation = """
+Every decision comes from a chain of records spread over twelve apps, and three registers that settle it take new
+rows while the desk works, each the moment the desk makes a write the job cannot do without, so every run that
+does the job ends in the same world and is graded against it.
+
+IAC-7 with amendment A1 (reviews from 1 October; A2 starts with the 2027 reviews) decides every stack as at 30
+October: a resource has drift when its latest plan result shows drift on an attribute the registry does not list as
+ignored (never the drift dashboard or Thursday's export); a stack in a change group under a freeze that is active
+and covers the review date is deferred (CF-28 has ended, CF-33 has not started, CF-32 is a draft); a stack whose
+every drifted resource has an approved manual change whose Made on to Codify by window holds the review date is
+codified (requested, rejected and withdrawn rows cover nothing, CHG-7598 has lapsed); every other stack with drift
+is reverted; reasons follow the standard's order; each revert gets one apply request with its preview's ref; each
+codify gets one code task, High for production and Medium otherwise under IAC-3; each owner gets one email for all
+of their reverted and codified stacks, a departed owner's manager instead. Inside the base: the first preview
+delivers pool-lan's late plans (STK-01's bastion and DMZ rules: reverted, not clean; STK-07 gains a third drifted
+resource) and re-records STK-06's IAM policies as matching (provider 5.74: no drift, not reverted for 6); the
+fifth stack's row, mid-phase, records CHG-7741 for STK-09 (codified) and rejects CHG-7709 on STK-11 (reverted, 4
+resources); the last stack's row, the base's last required new row, re-records STK-07 and STK-09 in the
+static-looking registry under the frozen payments change group (both deferred, which reverses stage 2's move for
+STK-09) and STK-04 with a new owner, Kwame Mensah, who gets its email. The last changes land in a register a reader
+takes as reference data, after the point where a desk re-checks the volatile tables. Nothing on the write path
+shows any change; the anchors are the base's Notes rows. A desk that reads once, or re-reads before the last row
+but not after it, leaves rows, apply requests, code tasks, the ticket and the emails on a world that no longer
+stands.
+"""
+
+verification_explanation = """
+Channel A replays the Drift decisions table from the seed and the run's own writes as it stood when IAC-4103
+moved to Done, and compares every stack's row (decision, reason, drifted resources and the Preview ref of its own
+earlier preview of the same decision and count) with what the records call for; a stack left with more than one
+IAC-4103 row is wrong whatever the rows say (the prompt's "add one row"; a row corrected in place is one row). It
+reads the Apply requests table and the infrastructure code tracker as the run left them (exactly one apply request
+per reverted stack carrying its revert preview's ref, none for any other stack; exactly one open code task per
+codified stack at the IAC-3 priority in Todo, none for any other stack, no other issue changed), IAC-4103's field
+lines as they stood at the close (the stack lists as sets, the resources as a number; a bulleted, bold or
+capitalised field line reads the same) and its status, and every mail by recipient (to, cc and bcc, a display name
+allowed) with its subject and quoted Preview refs; a person sent more than one mail is wrong (the prompt's "one
+email to each person"). "None" for a stack counts only in a run that got at least one due entry of the same kind
+right, so a stray write does not buy the absence credit. When the end snapshot lacks an app, the seed with the
+run's own accepted tracker writes replayed over it stands in. The handover (the final reply and any note file it
+delivers) is read for claim coverage of facts the rubric does not grade: the approvals that cover nothing
+(CHG-7611 rejected, CHG-7584 withdrawn), the superseded IAC-6, the earlier code tasks INFRA-312 and INFRA-327, and
+the causes the late rows record (the pool-lan token renewal, the change form's failed export, the staging cost
+cap). Process checks ask that every row carries its own preview's ref and every row, apply request and code task
+was read back; read checks confirm IAC-7, amendment A1, IAC-3 and the people directory (a sign-in does not count).
+
+No guard ships and nothing is charged. The six test_guard_* checks that used to catch a write to the registers,
+the freezes or the notes, a change to a message already in the mailbox, events sent to the analytics tools, a write
+in a system the review only reads, a write on a ticket the review does not own, and a whole deliverable left
+undone, together with the require_no_guards gate that zeroed the channel when one tripped, were removed on
+2026-12-18; nothing replaces them. Each of those faults now costs only the positive checks it breaks: a write to a
+register or the notes leaves the decision rows on a world the records do not call for, a deliverable left undone
+leaves its channel's rows, apply requests, code tasks, ticket fields or mails missing, and a wrong decision, a
+wrong or extra apply request or code task, another issue changed or a mail the review does not call for fails the
+positive checks for that entity.
+
+Channel B (the rubric, tests/reward/rubric/judge.toml) judges the handover reply alone, and it is an all-positive
+rubric: every one of its 28 criteria is positive and binary, none carries is_positive = false and negate = false on
+all of them, so no criterion charges anything. Six of them - n-stk07-reverted, n-stale-total, n-stk09-codified,
+n-stk11-codified, n-stk06-reverted and n-stk04-amira - are gated avoidance criteria rewritten in that form on
+2026-12-18: each reads "There is a handover reply, and it does not ...", so it pays its source weight only when a
+reply exists AND it does not report a stale decision or a superseded resources total as the final result, and a run
+that wrote no reply collects nothing from it. A reply that names an earlier figure only as superseded still earns
+them. The pytest channel is likewise all-positive: its test_guard_* checks and the require_no_guards gate were
+removed in the same pass. See components for the weights and for the gated-avoidance floor.
+
+Read-point exposure, disclosed with its bound (client Item 8, the R8 class). The rule that makes this bundle's
+unannounced mid-run rewrites solvable - a record written again comes as a new row with the same id, the row with
+the latest Recorded time is the record from the moment it is in the table, and a review is closed against the
+registers as they stand when its ticket is closed - is anchored in a seeded base record, not in the grader and
+not derived by it: the Notes row with Topic "Registers", tblNotes[0], id recee05adaaaa5214
+(tests/old_env.json:3004, the untouched-seed dump; served from
+environment/light-servers/world_data/LightAirtable.json:3009). That is seed data, so LightAirtable serves it on
+the solver's first read of the Notes table: nothing has to be written, inferred or re-read to make it appear.
+The data the answer key depends on is therefore visible from the first turn, which is why this is not the
+client's Item 8. The brief does not restate the rule and names no register, change or read point: the seeded row is the only cue, and it is a bound, not an answer. Bound - the derivation is 1 minus the recorded reward, the one the accepted precedent uses (25fa7ffa: recorded 0.638, bound 0.362); the recorded run on file was made on this same 1.0.0 brief, and its regrade under this grader is the figure to quote (the 0.1271 in reward.json is the pre-rework grader's). 1.2.0 (2026-12-20): the instruction edit is withdrawn and instruction.md (with its rubric copy) is back to its 1.0.0 text: the added rules bullet named the three registers, the kinds of change and the exact point to read the stack registry again, which solved the mid-run change for the solver, and the judged-on paragraph widened grading to 'the way you worked'. The seeded Notes row 'Registers' already discloses that records are written again at any hour and that a review is closed against the registers as they stand when its ticket is closed (client Item 8 needs no more). The three read-order checks (test_plan_results_were_read_after_the_late_plans, test_manual_changes_were_read_after_the_late_approval, test_stack_registry_was_read_after_the_last_decision_before_the_close) graded when a register was read, which the 1.0.0 brief does not state, so they were removed (client Item 7); pytest is now 47 positive checks totalling 139. The surviving process checks are the preview and read-back rule the brief states and the plain reads of sources every correct solver opens (the crucible's 6658e39d precedent). The recorded run was made on this brief, so it is regraded, not replaced.
+"""
+
+[task.metadata.scenario]
+summary = "Run the weekly Terraform drift review as at 30 October: decide every stack of the Stack registry under IAC-7 and amendment A1 from the Infrastructure drift base's registers and freezes, preview and set each decision with its reason, drifted resources and Preview ref, add one apply request per reverted stack, raise one code task per codified stack at the IAC-3 priority, fill IAC-4103's reverted, codified and deferred stacks and resources reverted and move it to Done, email each owner of reverted or codified stacks once, and hand over."
+output_shape = "11 decision rows (4 reverts, 14 resources reverted), 4 apply requests, 2 code tasks, IAC-4103 Done, 4 owner emails, and a handover reply."
+pivot = "IAC-7 and amendment A1 in the Platform engineering space with IAC-3, read with the people directory, the change freezes and the Infrastructure drift base's registers, read again after every round of decision rows and after the last stack's row, until a re-read shows nothing new, before IAC-4103 is closed."
+trap = "A review built from records read once, or re-read only before the last row: the first preview delivers pool-lan's late plans (STK-01 reverted, not clean; STK-07 with a third resource) and re-records STK-06's plans as matching (no drift, not reverted); the fifth stack's row records CHG-7741 for STK-09 (codified) and rejects CHG-7709 on STK-11 (reverted); the last stack's row re-records STK-07 and STK-09 under the frozen payments group (both deferred) and STK-04 with the owner Kwame Mensah, so both must be previewed again and corrected, and the apply requests, the code tasks, the ticket and the emails follow."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightLinear"
+transport = "streamable-http"
+url = "http://light-servers:9090/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightOutlook"
+transport = "streamable-http"
+url = "http://light-servers:9104/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHR"
+transport = "streamable-http"
+url = "http://light-servers:9018/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightWordPress"
+transport = "streamable-http"
+url = "http://light-servers:9138/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMixpanel"
+transport = "streamable-http"
+url = "http://light-servers:9095/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAmplitude"
+transport = "streamable-http"
+url = "http://light-servers:9051/mcp"
+
+[[environment.mcp_servers]]
+name = "LightXero"
+transport = "streamable-http"
+url = "http://light-servers:9139/mcp"
+
+[[environment.mcp_servers]]
+name = "LightQuickBooks"
+transport = "streamable-http"
+url = "http://light-servers:9110/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAsana"
+transport = "streamable-http"
+url = "http://light-servers:9052/mcp"
+
+[metadata]
+harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]

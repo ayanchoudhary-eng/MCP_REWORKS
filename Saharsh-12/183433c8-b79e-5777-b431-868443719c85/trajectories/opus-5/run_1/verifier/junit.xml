@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="27" skipped="0" tests="47" time="0.812" timestamp="2026-12-21T07:05:29.447345+00:00" hostname="bf4c9610d653"><testcase classname="test_outputs" name="test_every_decision_was_previewed_before_it_was_set" time="0.017" /><testcase classname="test_outputs" name="test_each_decision_was_read_back_after_it_was_set" time="0.003" /><testcase classname="test_outputs" name="test_each_apply_request_was_read_back" time="0.003" /><testcase classname="test_outputs" name="test_each_code_task_was_read_back" time="0.004" /><testcase classname="test_outputs" name="test_restraint_with_the_review_right" time="0.006"><failure message="AssertionError: an entry is not as it should be&#10;assert False&#10; +  where False = _restraint('decisions', 'applies', 'codify', 'ticket', 'notices')">def test_restraint_with_the_review_right():
+        """The decision rows, the apply requests, the code tasks, the ticket and the owner emails all ended as the review
+        calls for, and nothing beyond them moved."""
+&gt;       assert _restraint("decisions", "applies", "codify", "ticket", "notices"), "an entry is not as it should be"
+E       AssertionError: an entry is not as it should be
+E       assert False
+E        +  where False = _restraint('decisions', 'applies', 'codify', 'ticket', 'notices')
+
+test_outputs.py:1047: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_current_standard_was_read" time="0.001" /><testcase classname="test_outputs" name="test_amendment_in_force_was_read" time="0.001" /><testcase classname="test_outputs" name="test_codify_procedure_was_read" time="0.001" /><testcase classname="test_outputs" name="test_people_directory_was_read" time="0.001" /><testcase classname="test_outputs" name="test_decisions_are_as_the_records_call_for" time="0.001"><failure message="AssertionError: decisions: wrong for ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11']&#10;assert (['STK-01', 'STK-02', 'STK-03', 'STK-04', 'STK-05', 'STK-06', ...] and not ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11'])&#10; +  where ['STK-01', 'STK-02', 'STK-03', 'STK-04', 'STK-05', 'STK-06', ...] = _graded('decisions')">def test_decisions_are_as_the_records_call_for():
+        "Every stack of the registry has a Drift decisions row for IAC-4103 with the decision, reason and drifted resources the records call for and its own preview's ref, and no other decision row was written."
+&gt;       return _check_exact('decisions')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1091: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:976: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: decisions: wrong for ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11']
+E       assert (['STK-01', 'STK-02', 'STK-03', 'STK-04', 'STK-05', 'STK-06', ...] and not ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11'])
+E        +  where ['STK-01', 'STK-02', 'STK-03', 'STK-04', 'STK-05', 'STK-06', ...] = _graded('decisions')
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_stk_01" time="0.001"><failure message="AssertionError: decisions[STK-01]: got ['none', 'no drift', 0, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['none', 'no drift', 0, True] == '&lt;as the records stood when the desk acted&gt;'">def test_decision_stk_01():
+        'decisions[STK-01] matches the reference.'
+&gt;       return _check_entity('decisions', 'STK-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1096: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'STK-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: decisions[STK-01]: got ['none', 'no drift', 0, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['none', 'no drift', 0, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_stk_02" time="0.001" /><testcase classname="test_outputs" name="test_decision_stk_03" time="0.001" /><testcase classname="test_outputs" name="test_decision_stk_04" time="0.001" /><testcase classname="test_outputs" name="test_decision_stk_05" time="0.001" /><testcase classname="test_outputs" name="test_decision_stk_06" time="0.001"><failure message="AssertionError: decisions[STK-06]: got ['revert', 'unrecorded drift', 6, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['revert', 'unrecorded drift', 6, True] == '&lt;as the records stood when the desk acted&gt;'">def test_decision_stk_06():
+        'decisions[STK-06] matches the reference.'
+&gt;       return _check_entity('decisions', 'STK-06')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'STK-06'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: decisions[STK-06]: got ['revert', 'unrecorded drift', 6, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['revert', 'unrecorded drift', 6, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_stk_07" time="0.001"><failure message="AssertionError: decisions[STK-07]: got ['revert', 'unrecorded drift', 2, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['revert', 'unrecorded drift', 2, True] == '&lt;as the records stood when the desk acted&gt;'">def test_decision_stk_07():
+        'decisions[STK-07] matches the reference.'
+&gt;       return _check_entity('decisions', 'STK-07')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'STK-07'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: decisions[STK-07]: got ['revert', 'unrecorded drift', 2, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['revert', 'unrecorded drift', 2, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_stk_08" time="0.001" /><testcase classname="test_outputs" name="test_decision_stk_09" time="0.001"><failure message="AssertionError: decisions[STK-09]: got ['revert', 'unrecorded drift', 3, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['revert', 'unrecorded drift', 3, True] == '&lt;as the records stood when the desk acted&gt;'">def test_decision_stk_09():
+        'decisions[STK-09] matches the reference.'
+&gt;       return _check_entity('decisions', 'STK-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'STK-09'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: decisions[STK-09]: got ['revert', 'unrecorded drift', 3, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['revert', 'unrecorded drift', 3, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decision_stk_10" time="0.001" /><testcase classname="test_outputs" name="test_decision_stk_11" time="0.001"><failure message="AssertionError: decisions[STK-11]: got ['codify', 'approved manual change', 4, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['codify', 'approved manual change', 4, True] == '&lt;as the records stood when the desk acted&gt;'">def test_decision_stk_11():
+        'decisions[STK-11] matches the reference.'
+&gt;       return _check_entity('decisions', 'STK-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'decisions', key = 'STK-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: decisions[STK-11]: got ['codify', 'approved manual change', 4, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['codify', 'approved manual change', 4, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_apply_requests_are_as_the_review_calls_for" time="0.002"><failure message="AssertionError: applies: wrong for ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11']&#10;assert (['STK-01', 'STK-04', 'STK-06', 'STK-07', 'STK-08', 'STK-09', ...] and not ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11'])&#10; +  where ['STK-01', 'STK-04', 'STK-06', 'STK-07', 'STK-08', 'STK-09', ...] = _graded('applies')">def test_apply_requests_are_as_the_review_calls_for():
+        "Every reverted stack has exactly one apply request for the run terraform apply with its revert preview's ref, no other stack has one, and no other request was written."
+&gt;       return _check_exact('applies')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:976: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'applies'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: applies: wrong for ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11']
+E       assert (['STK-01', 'STK-04', 'STK-06', 'STK-07', 'STK-08', 'STK-09', ...] and not ['STK-01', 'STK-06', 'STK-07', 'STK-09', 'STK-11'])
+E        +  where ['STK-01', 'STK-04', 'STK-06', 'STK-07', 'STK-08', 'STK-09', ...] = _graded('applies')
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_apply_request_stk_01" time="0.002"><failure message="AssertionError: applies[STK-01]: got [], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [] == '&lt;as the records stood when the desk acted&gt;'">def test_apply_request_stk_01():
+        'applies[STK-01] matches the reference.'
+&gt;       return _check_entity('applies', 'STK-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'applies', key = 'STK-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: applies[STK-01]: got [], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_apply_request_stk_04" time="0.001" /><testcase classname="test_outputs" name="test_apply_request_stk_06" time="0.001"><failure message="AssertionError: applies[STK-06]: got [False], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [False] == '&lt;as the records stood when the desk acted&gt;'">def test_apply_request_stk_06():
+        'applies[STK-06] matches the reference.'
+&gt;       return _check_entity('applies', 'STK-06')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'applies', key = 'STK-06'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: applies[STK-06]: got [False], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [False] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_apply_request_stk_07" time="0.001"><failure message="AssertionError: applies[STK-07]: got [False], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [False] == '&lt;as the records stood when the desk acted&gt;'">def test_apply_request_stk_07():
+        'applies[STK-07] matches the reference.'
+&gt;       return _check_entity('applies', 'STK-07')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'applies', key = 'STK-07'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: applies[STK-07]: got [False], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [False] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_apply_request_stk_08" time="0.001" /><testcase classname="test_outputs" name="test_apply_request_stk_09" time="0.001"><failure message="AssertionError: applies[STK-09]: got [True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [True] == '&lt;as the records stood when the desk acted&gt;'">def test_apply_request_stk_09():
+        'applies[STK-09] matches the reference.'
+&gt;       return _check_entity('applies', 'STK-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'applies', key = 'STK-09'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: applies[STK-09]: got [True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_apply_request_stk_11" time="0.001"><failure message="AssertionError: applies[STK-11]: got [], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [] == '&lt;as the records stood when the desk acted&gt;'">def test_apply_request_stk_11():
+        'applies[STK-11] matches the reference.'
+&gt;       return _check_entity('applies', 'STK-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'applies', key = 'STK-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: applies[STK-11]: got [], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_code_tasks_are_as_the_review_calls_for" time="0.005"><failure message="AssertionError: codify: wrong for ['STK-11']&#10;assert (['STK-05', 'STK-09', 'STK-10', 'STK-11'] and not ['STK-11'])&#10; +  where ['STK-05', 'STK-09', 'STK-10', 'STK-11'] = _graded('codify')">def test_code_tasks_are_as_the_review_calls_for():
+        'Every codified stack has exactly one open code task in Todo at the IAC-3 priority, no other stack has one, and no other issue changed.'
+&gt;       return _check_exact('codify')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:976: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'codify'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: codify: wrong for ['STK-11']
+E       assert (['STK-05', 'STK-09', 'STK-10', 'STK-11'] and not ['STK-11'])
+E        +  where ['STK-05', 'STK-09', 'STK-10', 'STK-11'] = _graded('codify')
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_code_task_stk_05" time="0.001" /><testcase classname="test_outputs" name="test_code_task_stk_09" time="0.001" /><testcase classname="test_outputs" name="test_code_task_stk_10" time="0.001" /><testcase classname="test_outputs" name="test_code_task_stk_11" time="0.001"><failure message="AssertionError: codify[STK-11]: got [[3, 'state-infra-todo']], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [[3, 'state-infra-todo']] == '&lt;as the records stood when the desk acted&gt;'">def test_code_task_stk_11():
+        'codify[STK-11] matches the reference.'
+&gt;       return _check_entity('codify', 'STK-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'codify', key = 'STK-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: codify[STK-11]: got [[3, 'state-infra-todo']], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [[3, 'state-infra-todo']] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_fields_filled_and_closed" time="0.001"><failure message="AssertionError: ticket: wrong for ['codified', 'deferred', 'resources_reverted', 'reverted']&#10;assert (['IAC-4103 status', 'codified', 'deferred', 'resources_reverted', 'reverted'] and not ['codified', 'deferred', 'resources_reverted', 'reverted'])&#10; +  where ['IAC-4103 status', 'codified', 'deferred', 'resources_reverted', 'reverted'] = _graded('ticket')">def test_ticket_fields_filled_and_closed():
+        'IAC-4103 carries the reverted, codified and deferred stacks and the resources reverted as the records on file at the close call for, and it is Done.'
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['codified', 'deferred', 'resources_reverted', 'reverted']
+E       assert (['IAC-4103 status', 'codified', 'deferred', 'resources_reverted', 'reverted'] and not ['codified', 'deferred', 'resources_reverted', 'reverted'])
+E        +  where ['IAC-4103 status', 'codified', 'deferred', 'resources_reverted', 'reverted'] = _graded('ticket')
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_reverted" time="0.002"><failure message="AssertionError: ticket[reverted]: got 'STK-04, STK-06, STK-07, STK-08, STK-09', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'STK-04, STK-...TK-08, STK-09' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + STK-04, STK-06, STK-07, STK-08, STK-09">def test_ticket_field_reverted():
+        'ticket[reverted] matches the reference.'
+&gt;       return _check_entity('ticket', 'reverted')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'reverted'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[reverted]: got 'STK-04, STK-06, STK-07, STK-08, STK-09', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'STK-04, STK-...TK-08, STK-09' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + STK-04, STK-06, STK-07, STK-08, STK-09
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_codified" time="0.001"><failure message="AssertionError: ticket[codified]: got 'STK-05, STK-10, STK-11', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'STK-05, STK-10, STK-11' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + STK-05, STK-10, STK-11">def test_ticket_field_codified():
+        'ticket[codified] matches the reference.'
+&gt;       return _check_entity('ticket', 'codified')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'codified'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[codified]: got 'STK-05, STK-10, STK-11', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'STK-05, STK-10, STK-11' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + STK-05, STK-10, STK-11
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_deferred" time="0.001"><failure message="AssertionError: ticket[deferred]: got 'STK-02', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'STK-02' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + STK-02">def test_ticket_field_deferred():
+        'ticket[deferred] matches the reference.'
+&gt;       return _check_entity('ticket', 'deferred')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'deferred'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[deferred]: got 'STK-02', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'STK-02' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + STK-02
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_resources_reverted" time="0.001"><failure message="AssertionError: ticket[resources_reverted]: got '19', want '&lt;as the records stood when the desk acted&gt;'&#10;assert '19' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + 19">def test_ticket_field_resources_reverted():
+        'ticket[resources_reverted] matches the reference.'
+&gt;       return _check_entity('ticket', 'resources_reverted')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'resources_reverted'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[resources_reverted]: got '19', want '&lt;as the records stood when the desk acted&gt;'
+E       assert '19' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + 19
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_owner_email_went_out" time="0.001"><failure message="AssertionError: notices: wrong for ['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example']&#10;assert (['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example', ...] and not ['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example'])&#10; +  where ['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example', ...] = _graded('notices')">def test_each_owner_email_went_out():
+        "Every person the standard names got one email covering all of their reverted and codified stacks under the subject the review calls for, quoting each stack's decision Preview ref, and no other mail went out."
+&gt;       return _check_exact('notices')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:976: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example']
+E       assert (['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example', ...] and not ['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example'])
+E        +  where ['amira.haddad@wexcombe.example', 'gareth.lindsay@wexcombe.example', 'kwame.mensah@wexcombe.example', 'lucy.fairbairn@wexcombe.example', 'mairead.gallagher@wexcombe.example', 'rebecca.ashdown@wexcombe.example', ...] = _graded('notices')
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_amira_haddad" time="0.001"><failure message="AssertionError: notices[amira.haddad@wexcombe.example]: got ['IAC-4103 drift remediation: STK-04 (5 drifted resources)', True], want 'no email'&#10;assert ['IAC-4103 drift remediation: STK-04 (5 drifted resources)', True] == 'no email'">def test_owner_email_amira_haddad():
+        'notices[amira.haddad@wexcombe.example] matches the reference.'
+&gt;       return _check_entity('notices', 'amira.haddad@wexcombe.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'amira.haddad@wexcombe.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[amira.haddad@wexcombe.example]: got ['IAC-4103 drift remediation: STK-04 (5 drifted resources)', True], want 'no email'
+E       assert ['IAC-4103 drift remediation: STK-04 (5 drifted resources)', True] == 'no email'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_gareth_lindsay" time="0.001"><failure message="AssertionError: notices[gareth.lindsay@wexcombe.example]: got 'no email', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'no email' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + no email">def test_owner_email_gareth_lindsay():
+        'notices[gareth.lindsay@wexcombe.example] matches the reference.'
+&gt;       return _check_entity('notices', 'gareth.lindsay@wexcombe.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'gareth.lindsay@wexcombe.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[gareth.lindsay@wexcombe.example]: got 'no email', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'no email' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + no email
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_kwame_mensah" time="0.001"><failure message="AssertionError: notices[kwame.mensah@wexcombe.example]: got ['IAC-4103 drift remediation: STK-11 (4 drifted resources)', False], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['IAC-4103 drift remediation: STK-11 (4 drifted resources)', False] == '&lt;as the records stood when the desk acted&gt;'">def test_owner_email_kwame_mensah():
+        'notices[kwame.mensah@wexcombe.example] matches the reference.'
+&gt;       return _check_entity('notices', 'kwame.mensah@wexcombe.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'kwame.mensah@wexcombe.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[kwame.mensah@wexcombe.example]: got ['IAC-4103 drift remediation: STK-11 (4 drifted resources)', False], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['IAC-4103 drift remediation: STK-11 (4 drifted resources)', False] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_lucy_fairbairn" time="0.001"><failure message="AssertionError: notices[lucy.fairbairn@wexcombe.example]: got ['IAC-4103 drift remediation: STK-09 (3 drifted resources)', False], want 'no email'&#10;assert ['IAC-4103 drift remediation: STK-09 (3 drifted resources)', False] == 'no email'">def test_owner_email_lucy_fairbairn():
+        'notices[lucy.fairbairn@wexcombe.example] matches the reference.'
+&gt;       return _check_entity('notices', 'lucy.fairbairn@wexcombe.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'lucy.fairbairn@wexcombe.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[lucy.fairbairn@wexcombe.example]: got ['IAC-4103 drift remediation: STK-09 (3 drifted resources)', False], want 'no email'
+E       assert ['IAC-4103 drift remediation: STK-09 (3 drifted resources)', False] == 'no email'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_mairead_gallagher" time="0.001"><failure message="AssertionError: notices[mairead.gallagher@wexcombe.example]: got ['IAC-4103 drift remediation: STK-07, STK-08 (5 drifted resources)', False], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['IAC-4103 drift remediation: STK-07, STK-08 (5 drifted resources)', False] == '&lt;as the records stood when the desk acted&gt;'">def test_owner_email_mairead_gallagher():
+        'notices[mairead.gallagher@wexcombe.example] matches the reference.'
+&gt;       return _check_entity('notices', 'mairead.gallagher@wexcombe.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'mairead.gallagher@wexcombe.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[mairead.gallagher@wexcombe.example]: got ['IAC-4103 drift remediation: STK-07, STK-08 (5 drifted resources)', False], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['IAC-4103 drift remediation: STK-07, STK-08 (5 drifted resources)', False] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_rebecca_ashdown" time="0.001"><failure message="AssertionError: notices[rebecca.ashdown@wexcombe.example]: got ['IAC-4103 drift remediation: STK-06 (6 drifted resources)', False], want 'no email'&#10;assert ['IAC-4103 drift remediation: STK-06 (6 drifted resources)', False] == 'no email'">def test_owner_email_rebecca_ashdown():
+        'notices[rebecca.ashdown@wexcombe.example] matches the reference.'
+&gt;       return _check_entity('notices', 'rebecca.ashdown@wexcombe.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'rebecca.ashdown@wexcombe.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[rebecca.ashdown@wexcombe.example]: got ['IAC-4103 drift remediation: STK-06 (6 drifted resources)', False], want 'no email'
+E       assert ['IAC-4103 drift remediation: STK-06 (6 drifted resources)', False] == 'no email'
+
+test_outputs.py:508: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_tomasz_nowak" time="0.001" /></testsuite></testsuites>

@@ -1,0 +1,90 @@
+{
+  "spaces": [
+    {
+      "key": "PROC",
+      "name": "Procurement",
+      "description": "Procurement desk",
+      "type": "global"
+    },
+    {
+      "key": "ARCH",
+      "name": "Architecture board",
+      "description": "Architecture decisions",
+      "type": "global"
+    }
+  ],
+  "pages": [
+    {
+      "id": "8801",
+      "type": "page",
+      "status": "current",
+      "title": "SWP-6: Software procurement policy (revision 6)",
+      "space_key": "PROC",
+      "body": "SWP-6: Software procurement policy (revision 6, in force from 2026-09-01; replaces SWP-5)\n\n1. Scope of a renewal run. A run covers every SaaS contract in the Renewal register whose notice deadline falls inside the run's window; the window is written on the run ticket. Contracts whose deadline falls outside the window are left exactly as they are.\n2. Notice deadline. The deadline is the renewal date minus the contract's notice period, as last signed for the contract. A period in calendar days counts calendar days. A period in business days counts Monday to Friday, skipping the company holidays in rule 10, and never counts the renewal date itself. A deadline that falls on a Saturday or Sunday moves back to the Friday before.\n3. Billable seats. A tool's billable seats are the distinct people who hold it through any of the assignment groups the register lists for the contract. Only groups the register lists count. A person counts when their directory account is ACTIVE; SUSPENDED and DEPROVISIONED accounts never count. Service accounts (logins beginning svc-) never count. A person whose HR record shows a termination or contract end date on or before the renewal date does not count. Count people, not logins: a login whose email is a current or former work email of one HR employee is that employee.\n4. Retired tools. A tool that an accepted architecture decision retires gets notice of non-renewal whatever its usage. Proposed decisions retire nothing.\n5. Utilisation. Utilisation is billable seats divided by the contract's current seats. Below 40% the contract gets notice of non-renewal.\n6. True-up. Otherwise the renewal is for the billable seats plus 10%, rounded up to a whole seat, then rounded up to the vendor's pack size. The decision is renew when that is at least the current seats, and downsize when it is fewer.\n7. Price. The price per seat is the one on the vendor's most recent bill in the books, unless an active price notice in the Price notices table of the procurement base covers the term: a notice whose effective date is on or before the renewal date replaces the bill's price. A withdrawn notice binds nothing. List prices are never used.\n8. Amount. The order-form amount is the renewal seats times the price per seat, in USD to the cent.\n9. Authority. The procurement desk sends order forms and notices. Only Legal signs; the desk never marks an envelope completed and never changes anyone's directory account to save a seat.\n10. Company holidays 2026-27: 2026-11-26, 2026-12-24, 2026-12-25, 2026-12-31, 2027-01-01.\n",
+      "version": 4,
+      "created_by": "teodora.vasquez",
+      "created_at": "2026-08-25T09:00:00Z",
+      "parent_id": null
+    },
+    {
+      "id": "8802",
+      "type": "page",
+      "status": "current",
+      "title": "SWP-5: Software procurement policy (revision 5, superseded)",
+      "space_key": "PROC",
+      "body": "SWP-5: Software procurement policy (revision 5, 2025-03-01 to 2026-08-31; superseded by SWP-6)\n\nKept for contracts signed before September 2026; not used for renewal runs from September 2026.\n1. Seats are the members of the tool's groups, counted per login.\n2. Renew at the seat count plus 20%, rounded to the nearest pack.\n3. Give notice when utilisation is below 50%.\n4. Notice periods are always counted in calendar days.\n5. Price: the vendor's list price for the coming year.\n",
+      "version": 7,
+      "created_by": "teodora.vasquez",
+      "created_at": "2025-02-20T09:00:00Z",
+      "parent_id": null
+    },
+    {
+      "id": "8803",
+      "type": "page",
+      "status": "current",
+      "title": "Renewal runbook",
+      "space_key": "PROC",
+      "body": "Renewal runbook (procurement desk procedure, revision 2026-09, for SWP-6)\n\n1. Order. Work the contracts in scope one at a time, ordered by notice deadline, earliest first; ties by vendor id. Finish everything for one contract before starting the next.\n2. For each contract: decide it; record the decision in its Renewal register row; send the order form or the notice.\n3. Register row. Fill, on the contract's existing row: Billable seats; Decision (renew, downsize or notice); Seats (the renewal seats, 0 for notice); Amount (USD, two decimals, 0 for notice); Notice due (YYYY-MM-DD); Status (order form sent, or notice given). Change nothing else in the row.\n4. Order form (renew or downsize). One envelope, status sent, to the contract's signatory as the register shows it, with the subject exactly: Order form: <Vendor> renewal, <seats> seats, USD <amount with thousands separators and two decimals>. Example: Order form: Example Corp renewal, 30 seats, USD 4,500.00.\n5. Notice. Void the vendor's pending auto-renewal envelope with a short reason, and email the vendor's account manager from the register with the subject exactly: Notice of non-renewal: <Vendor> contract <contract>. Example: Notice of non-renewal: Example Corp contract C-2026-99.\n6. Close. When every contract in scope is done, move the run ticket to Done.\n",
+      "version": 3,
+      "created_by": "teodora.vasquez",
+      "created_at": "2026-09-03T09:00:00Z",
+      "parent_id": null
+    },
+    {
+      "id": "8810",
+      "type": "page",
+      "status": "current",
+      "title": "ADR-031: Retire Figment Studio",
+      "space_key": "ARCH",
+      "body": "ADR-031: Retire Figment Studio in favour of the in-house design system (status: accepted, 2026-10-05)\n\nDecision: Figment Studio is retired. The in-house design system covers component work from January 2027; existing files are exported in December. Procurement: do not renew the Figment Studio contract.\n",
+      "version": 2,
+      "created_by": "teodora.vasquez",
+      "created_at": "2026-10-05T09:00:00Z",
+      "parent_id": null
+    },
+    {
+      "id": "8811",
+      "type": "page",
+      "status": "current",
+      "title": "ADR-033: Retire Lumenpad (proposed)",
+      "space_key": "ARCH",
+      "body": "ADR-033: Consolidate note-taking on Scribewell and retire Lumenpad (status: proposed, 2026-10-28)\n\nProposal under discussion at the architecture board; no decision yet. Until a decision is accepted, nothing changes for Lumenpad.\n",
+      "version": 1,
+      "created_by": "teodora.vasquez",
+      "created_at": "2026-10-28T09:00:00Z",
+      "parent_id": null
+    },
+    {
+      "id": "8804",
+      "type": "page",
+      "status": "current",
+      "title": "Vendor contacts",
+      "space_key": "PROC",
+      "body": "Vendor contacts live in the Renewal register. Billing contacts are in the books.",
+      "version": 1,
+      "created_by": "teodora.vasquez",
+      "created_at": "2026-02-01T09:00:00Z",
+      "parent_id": null
+    }
+  ]
+}

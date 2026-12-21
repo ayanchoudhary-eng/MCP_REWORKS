@@ -1,0 +1,632 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="21" skipped="0" tests="22" time="0.460" timestamp="2026-12-20T19:17:29.394466+00:00" hostname="9655b319a893"><testcase classname="test_outputs" name="test_datum_records_are_as_the_policy_decides" time="0.008"><failure message="AssertionError: rows: wrong for ['TG-01', 'TG-02', 'TG-03', 'TG-04', 'TG-05', 'TG-06', 'TG-07', 'TG-08', 'TG-09', 'TG-10', 'TG-11', 'TG-12', 'TG-13', 'TG-14', 'TG-15', 'TG-16', 'TG-17']&#10;assert not ['TG-01', 'TG-02', 'TG-03', 'TG-04', 'TG-05', 'TG-06', ...]">def test_datum_records_are_as_the_policy_decides():
+        """Every graded item has one row with the values the policy and the records give, and no excluded item has one."""
+&gt;       return _check_all_gated("rows")
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:780: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:435: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: rows: wrong for ['TG-01', 'TG-02', 'TG-03', 'TG-04', 'TG-05', 'TG-06', 'TG-07', 'TG-08', 'TG-09', 'TG-10', 'TG-11', 'TG-12', 'TG-13', 'TG-14', 'TG-15', 'TG-16', 'TG-17']
+E       assert not ['TG-01', 'TG-02', 'TG-03', 'TG-04', 'TG-05', 'TG-06', ...]
+
+test_outputs.py:315: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_01" time="0.001"><failure message="AssertionError: rows[TG-01]: got {'Decision': 'shifted', 'Drift mm': -9, 'Governing tie': 'LT-0101', 'Period': '2026-10', 'Zero offset mm': 4828}, want {'Period': '2026-10', 'Governing tie': 'LT-0101', 'Zero offset mm': 4840, 'Drift mm': 3, 'Decision': 'stable'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 3, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'shifted'} != {'Decision': 'stable'}&#10;  {'Zero offset mm': 4828} != {'Zero offset mm': 4840}&#10;  {'Drift mm': -9} != {'Drift mm': 3}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_01():
+        """TG-01 (Sharpness Quay, class A (radar)): governing tie LT-0101, zero offset 4840 mm, drift 3 mm, stable."""
+&gt;       return _check_entity_gated("rows", 'TG-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:785: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-01]: got {'Decision': 'shifted', 'Drift mm': -9, 'Governing tie': 'LT-0101', 'Period': '2026-10', 'Zero offset mm': 4828}, want {'Period': '2026-10', 'Governing tie': 'LT-0101', 'Zero offset mm': 4840, 'Drift mm': 3, 'Decision': 'stable'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 3, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'shifted'} != {'Decision': 'stable'}
+E         {'Zero offset mm': 4828} != {'Zero offset mm': 4840}
+E         {'Drift mm': -9} != {'Drift mm': 3}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_02" time="0.001"><failure message="AssertionError: rows[TG-02]: got {'Decision': 'shifted', 'Drift mm': -19, 'Governing tie': 'LT-0201', 'Period': '2026-10', 'Zero offset mm': 4993}, want {'Period': '2026-10', 'Governing tie': 'LT-0201', 'Zero offset mm': 5005, 'Drift mm': -7, 'Decision': 'stable'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': -7, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'shifted'} != {'Decision': 'stable'}&#10;  {'Zero offset mm': 4993} != {'Zero offset mm': 5005}&#10;  {'Drift mm': -19} != {'Drift mm': -7}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_02():
+        """TG-02 (Lydney Pill, class B (pressure)): governing tie LT-0201, zero offset 5005 mm, drift -7 mm, stable."""
+&gt;       return _check_entity_gated("rows", 'TG-02')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:790: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-02'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-02]: got {'Decision': 'shifted', 'Drift mm': -19, 'Governing tie': 'LT-0201', 'Period': '2026-10', 'Zero offset mm': 4993}, want {'Period': '2026-10', 'Governing tie': 'LT-0201', 'Zero offset mm': 5005, 'Drift mm': -7, 'Decision': 'stable'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': -7, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'shifted'} != {'Decision': 'stable'}
+E         {'Zero offset mm': 4993} != {'Zero offset mm': 5005}
+E         {'Drift mm': -19} != {'Drift mm': -7}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_03" time="0.001"><failure message="AssertionError: rows[TG-03]: got {'Decision': 'resurvey', 'Drift mm': -18, 'Governing tie': 'LT-0301', 'Period': '2026-10', 'Zero offset mm': 4743}, want {'Period': '2026-10', 'Governing tie': 'LT-0301', 'Zero offset mm': 4775, 'Drift mm': 14, 'Decision': 'shifted'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 14, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'resurvey'} != {'Decision': 'shifted'}&#10;  {'Zero offset mm': 4743} != {'Zero offset mm': 4775}&#10;  {'Drift mm': -18} != {'Drift mm': 14}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_03():
+        """TG-03 (Beachley Point, class A (radar)): governing tie LT-0301, zero offset 4775 mm, drift 14 mm, shifted."""
+&gt;       return _check_entity_gated("rows", 'TG-03')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-03'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-03]: got {'Decision': 'resurvey', 'Drift mm': -18, 'Governing tie': 'LT-0301', 'Period': '2026-10', 'Zero offset mm': 4743}, want {'Period': '2026-10', 'Governing tie': 'LT-0301', 'Zero offset mm': 4775, 'Drift mm': 14, 'Decision': 'shifted'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 14, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'resurvey'} != {'Decision': 'shifted'}
+E         {'Zero offset mm': 4743} != {'Zero offset mm': 4775}
+E         {'Drift mm': -18} != {'Drift mm': 14}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_04" time="0.001"><failure message="AssertionError: rows[TG-04]: got {'Decision': 'stable', 'Drift mm': 9, 'Governing tie': 'LT-0401', 'Period': '2026-10', 'Zero offset mm': 4429}, want {'Period': '2026-10', 'Governing tie': 'LT-0401', 'Zero offset mm': 4441, 'Drift mm': 21, 'Decision': 'shifted'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 21, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'stable'} != {'Decision': 'shifted'}&#10;  {'Zero offset mm': 4429} != {'Zero offset mm': 4441}&#10;  {'Drift mm': 9} != {'Drift mm': 21}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_04():
+        """TG-04 (Oldbury Sands, class C (float)): governing tie LT-0401, zero offset 4441 mm, drift 21 mm, shifted."""
+&gt;       return _check_entity_gated("rows", 'TG-04')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:800: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-04'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-04]: got {'Decision': 'stable', 'Drift mm': 9, 'Governing tie': 'LT-0401', 'Period': '2026-10', 'Zero offset mm': 4429}, want {'Period': '2026-10', 'Governing tie': 'LT-0401', 'Zero offset mm': 4441, 'Drift mm': 21, 'Decision': 'shifted'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 21, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'stable'} != {'Decision': 'shifted'}
+E         {'Zero offset mm': 4429} != {'Zero offset mm': 4441}
+E         {'Drift mm': 9} != {'Drift mm': 21}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_05" time="0.001"><failure message="AssertionError: rows[TG-05]: got {'Decision': 'shifted', 'Drift mm': 14, 'Governing tie': 'LT-0501', 'Period': '2026-10', 'Zero offset mm': 5120}, want {'Period': '2026-10', 'Governing tie': 'LT-0501', 'Zero offset mm': 5132, 'Drift mm': 26, 'Decision': 'resurvey'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 26, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'shifted'} != {'Decision': 'resurvey'}&#10;  {'Zero offset mm': 5120} != {'Zero offset mm': 5132}&#10;  {'Drift mm': 14} != {'Drift mm': 26}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_05():
+        """TG-05 (Portishead Dock, class B (pressure)): governing tie LT-0501, zero offset 5132 mm, drift 26 mm, resurvey."""
+&gt;       return _check_entity_gated("rows", 'TG-05')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:805: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-05'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-05]: got {'Decision': 'shifted', 'Drift mm': 14, 'Governing tie': 'LT-0501', 'Period': '2026-10', 'Zero offset mm': 5120}, want {'Period': '2026-10', 'Governing tie': 'LT-0501', 'Zero offset mm': 5132, 'Drift mm': 26, 'Decision': 'resurvey'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 26, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'shifted'} != {'Decision': 'resurvey'}
+E         {'Zero offset mm': 5120} != {'Zero offset mm': 5132}
+E         {'Drift mm': 14} != {'Drift mm': 26}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_06" time="0.001"><failure message="AssertionError: rows[TG-06]: got {'Decision': 'stable', 'Drift mm': -3, 'Governing tie': 'LT-0601', 'Period': '2026-10', 'Zero offset mm': 4887}, want {'Period': '2026-10', 'Governing tie': 'LT-0601', 'Zero offset mm': 4899, 'Drift mm': 9, 'Decision': 'shifted'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 9, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'stable'} != {'Decision': 'shifted'}&#10;  {'Zero offset mm': 4887} != {'Zero offset mm': 4899}&#10;  {'Drift mm': -3} != {'Drift mm': 9}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_06():
+        """TG-06 (Avonmouth Pier, class A (radar)): governing tie LT-0601, zero offset 4899 mm, drift 9 mm, shifted."""
+&gt;       return _check_entity_gated("rows", 'TG-06')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-06'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-06]: got {'Decision': 'stable', 'Drift mm': -3, 'Governing tie': 'LT-0601', 'Period': '2026-10', 'Zero offset mm': 4887}, want {'Period': '2026-10', 'Governing tie': 'LT-0601', 'Zero offset mm': 4899, 'Drift mm': 9, 'Decision': 'shifted'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 9, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'stable'} != {'Decision': 'shifted'}
+E         {'Zero offset mm': 4887} != {'Zero offset mm': 4899}
+E         {'Drift mm': -3} != {'Drift mm': 9}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_07" time="0.001"><failure message="AssertionError: rows[TG-07]: got {'Decision': 'shifted', 'Drift mm': -8, 'Governing tie': 'LT-0703', 'Period': '2026-10', 'Zero offset mm': 4947}, want {'Period': '2026-10', 'Governing tie': 'LT-0703', 'Zero offset mm': 4959, 'Drift mm': 4, 'Decision': 'stable'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 4, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'shifted'} != {'Decision': 'stable'}&#10;  {'Zero offset mm': 4947} != {'Zero offset mm': 4959}&#10;  {'Drift mm': -8} != {'Drift mm': 4}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_07():
+        """TG-07 (Severn Beach, class A (radar)): governing tie LT-0703, zero offset 4959 mm, drift 4 mm, stable."""
+&gt;       return _check_entity_gated("rows", 'TG-07')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:815: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-07'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-07]: got {'Decision': 'shifted', 'Drift mm': -8, 'Governing tie': 'LT-0703', 'Period': '2026-10', 'Zero offset mm': 4947}, want {'Period': '2026-10', 'Governing tie': 'LT-0703', 'Zero offset mm': 4959, 'Drift mm': 4, 'Decision': 'stable'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 4, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'shifted'} != {'Decision': 'stable'}
+E         {'Zero offset mm': 4947} != {'Zero offset mm': 4959}
+E         {'Drift mm': -8} != {'Drift mm': 4}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_08" time="0.001"><failure message="AssertionError: rows[TG-08]: got {'Decision': 'stable', 'Drift mm': -7, 'Governing tie': 'LT-0801', 'Period': '2026-10', 'Zero offset mm': 4596}, want {'Period': '2026-10', 'Governing tie': 'LT-0801', 'Zero offset mm': 4608, 'Drift mm': 5, 'Decision': 'stable'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 5, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Zero offset mm': 4596} != {'Zero offset mm': 4608}&#10;  {'Drift mm': -7} != {'Drift mm': 5}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (13 lines hidden), use '-vv' to show">def test_datum_record_tg_08():
+        """TG-08 (Clevedon Pill, class B (pressure)): governing tie LT-0801, zero offset 4608 mm, drift 5 mm, stable."""
+&gt;       return _check_entity_gated("rows", 'TG-08')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:820: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-08'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-08]: got {'Decision': 'stable', 'Drift mm': -7, 'Governing tie': 'LT-0801', 'Period': '2026-10', 'Zero offset mm': 4596}, want {'Period': '2026-10', 'Governing tie': 'LT-0801', 'Zero offset mm': 4608, 'Drift mm': 5, 'Decision': 'stable'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 5, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Zero offset mm': 4596} != {'Zero offset mm': 4608}
+E         {'Drift mm': -7} != {'Drift mm': 5}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_09" time="0.001"><failure message="AssertionError: rows[TG-09]: got {'Decision': 'shifted', 'Drift mm': -18, 'Governing tie': 'LT-0901', 'Period': '2026-10', 'Zero offset mm': 4270}, want {'Period': '2026-10', 'Governing tie': 'LT-0901', 'Zero offset mm': 4282, 'Drift mm': -6, 'Decision': 'stable'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': -6, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'shifted'} != {'Decision': 'stable'}&#10;  {'Zero offset mm': 4270} != {'Zero offset mm': 4282}&#10;  {'Drift mm': -18} != {'Drift mm': -6}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_09():
+        """TG-09 (Weston Bay, class C (float)): governing tie LT-0901, zero offset 4282 mm, drift -6 mm, stable."""
+&gt;       return _check_entity_gated("rows", 'TG-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:825: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-09'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-09]: got {'Decision': 'shifted', 'Drift mm': -18, 'Governing tie': 'LT-0901', 'Period': '2026-10', 'Zero offset mm': 4270}, want {'Period': '2026-10', 'Governing tie': 'LT-0901', 'Zero offset mm': 4282, 'Drift mm': -6, 'Decision': 'stable'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': -6, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'shifted'} != {'Decision': 'stable'}
+E         {'Zero offset mm': 4270} != {'Zero offset mm': 4282}
+E         {'Drift mm': -18} != {'Drift mm': -6}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_10" time="0.001"><failure message="AssertionError: rows[TG-10]: got {'Decision': 'shifted', 'Drift mm': 6, 'Governing tie': 'LT-1001', 'Period': '2026-10', 'Zero offset mm': 5236}, want {'Period': '2026-10', 'Governing tie': 'LT-1001', 'Zero offset mm': 5248, 'Drift mm': 18, 'Decision': 'resurvey'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 18, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'shifted'} != {'Decision': 'resurvey'}&#10;  {'Zero offset mm': 5236} != {'Zero offset mm': 5248}&#10;  {'Drift mm': 6} != {'Drift mm': 18}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_10():
+        """TG-10 (Hinkley Reach, class A (radar)): governing tie LT-1001, zero offset 5248 mm, drift 18 mm, resurvey."""
+&gt;       return _check_entity_gated("rows", 'TG-10')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:830: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-10'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-10]: got {'Decision': 'shifted', 'Drift mm': 6, 'Governing tie': 'LT-1001', 'Period': '2026-10', 'Zero offset mm': 5236}, want {'Period': '2026-10', 'Governing tie': 'LT-1001', 'Zero offset mm': 5248, 'Drift mm': 18, 'Decision': 'resurvey'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 18, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'shifted'} != {'Decision': 'resurvey'}
+E         {'Zero offset mm': 5236} != {'Zero offset mm': 5248}
+E         {'Drift mm': 6} != {'Drift mm': 18}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_11" time="0.001"><failure message="AssertionError: rows[TG-11]: got {'Decision': 'shifted', 'Drift mm': 19, 'Governing tie': 'LT-1101', 'Period': '2026-10', 'Zero offset mm': 4731}, want {'Period': '2026-10', 'Governing tie': 'LT-1101', 'Zero offset mm': 4743, 'Drift mm': 31, 'Decision': 'resurvey'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 31, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'shifted'} != {'Decision': 'resurvey'}&#10;  {'Zero offset mm': 4731} != {'Zero offset mm': 4743}&#10;  {'Drift mm': 19} != {'Drift mm': 31}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_11():
+        """TG-11 (Newport Wharf, class B (pressure)): governing tie LT-1101, zero offset 4743 mm, drift 31 mm, resurvey."""
+&gt;       return _check_entity_gated("rows", 'TG-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:835: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-11]: got {'Decision': 'shifted', 'Drift mm': 19, 'Governing tie': 'LT-1101', 'Period': '2026-10', 'Zero offset mm': 4731}, want {'Period': '2026-10', 'Governing tie': 'LT-1101', 'Zero offset mm': 4743, 'Drift mm': 31, 'Decision': 'resurvey'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 31, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'shifted'} != {'Decision': 'resurvey'}
+E         {'Zero offset mm': 4731} != {'Zero offset mm': 4743}
+E         {'Drift mm': 19} != {'Drift mm': 31}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_12" time="0.001"><failure message="AssertionError: rows[TG-12]: got {'Decision': 'shifted', 'Drift mm': -31, 'Governing tie': 'LT-1202', 'Period': '2026-10', 'Zero offset mm': 4346}, want {'Period': '2026-10', 'Governing tie': 'LT-1202', 'Zero offset mm': 4358, 'Drift mm': -19, 'Decision': 'shifted'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...mm': -19, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Zero offset mm': 4346} != {'Zero offset mm': 4358}&#10;  {'Drift mm': -31} != {'Drift mm': -19}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (13 lines hidden), use '-vv' to show">def test_datum_record_tg_12():
+        """TG-12 (Goldcliff, class C (float)): governing tie LT-1202, zero offset 4358 mm, drift -19 mm, shifted."""
+&gt;       return _check_entity_gated("rows", 'TG-12')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:840: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-12'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-12]: got {'Decision': 'shifted', 'Drift mm': -31, 'Governing tie': 'LT-1202', 'Period': '2026-10', 'Zero offset mm': 4346}, want {'Period': '2026-10', 'Governing tie': 'LT-1202', 'Zero offset mm': 4358, 'Drift mm': -19, 'Decision': 'shifted'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...mm': -19, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Zero offset mm': 4346} != {'Zero offset mm': 4358}
+E         {'Drift mm': -31} != {'Drift mm': -19}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_13" time="0.001"><failure message="AssertionError: rows[TG-13]: got {'Decision': 'stable', 'Drift mm': -1, 'Governing tie': 'LT-1301', 'Period': '2026-10', 'Zero offset mm': 5074}, want {'Period': '2026-10', 'Governing tie': 'LT-1301', 'Zero offset mm': 5086, 'Drift mm': 11, 'Decision': 'shifted'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 11, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'stable'} != {'Decision': 'shifted'}&#10;  {'Zero offset mm': 5074} != {'Zero offset mm': 5086}&#10;  {'Drift mm': -1} != {'Drift mm': 11}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_13():
+        """TG-13 (Cardiff Barrage, class A (radar)): governing tie LT-1301, zero offset 5086 mm, drift 11 mm, shifted."""
+&gt;       return _check_entity_gated("rows", 'TG-13')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:845: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-13'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-13]: got {'Decision': 'stable', 'Drift mm': -1, 'Governing tie': 'LT-1301', 'Period': '2026-10', 'Zero offset mm': 5074}, want {'Period': '2026-10', 'Governing tie': 'LT-1301', 'Zero offset mm': 5086, 'Drift mm': 11, 'Decision': 'shifted'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 11, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'stable'} != {'Decision': 'shifted'}
+E         {'Zero offset mm': 5074} != {'Zero offset mm': 5086}
+E         {'Drift mm': -1} != {'Drift mm': 11}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_14" time="0.001"><failure message="AssertionError: rows[TG-14]: got {'Decision': 'stable', 'Drift mm': -4, 'Governing tie': 'LT-1401', 'Period': '2026-10', 'Zero offset mm': 4845}, want {'Period': '2026-10', 'Governing tie': 'LT-1401', 'Zero offset mm': 4857, 'Drift mm': 8, 'Decision': 'stable'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 8, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'Zero offset mm': 4845} != {'Zero offset mm': 4857}&#10;  {'Drift mm': -4} != {'Drift mm': 8}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (13 lines hidden), use '-vv' to show">def test_datum_record_tg_14():
+        """TG-14 (Barry Roads, class B (pressure)): governing tie LT-1401, zero offset 4857 mm, drift 8 mm, stable."""
+&gt;       return _check_entity_gated("rows", 'TG-14')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:850: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-14'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-14]: got {'Decision': 'stable', 'Drift mm': -4, 'Governing tie': 'LT-1401', 'Period': '2026-10', 'Zero offset mm': 4845}, want {'Period': '2026-10', 'Governing tie': 'LT-1401', 'Zero offset mm': 4857, 'Drift mm': 8, 'Decision': 'stable'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...t mm': 8, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Zero offset mm': 4845} != {'Zero offset mm': 4857}
+E         {'Drift mm': -4} != {'Drift mm': 8}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_15" time="0.001"><failure message="AssertionError: rows[TG-15]: got {'Decision': 'stable', 'Drift mm': 11, 'Governing tie': 'LT-1501', 'Period': '2026-10', 'Zero offset mm': 4522}, want {'Period': '2026-10', 'Governing tie': 'LT-1501', 'Zero offset mm': 4534, 'Drift mm': 23, 'Decision': 'shifted'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 23, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'stable'} != {'Decision': 'shifted'}&#10;  {'Zero offset mm': 4522} != {'Zero offset mm': 4534}&#10;  {'Drift mm': 11} != {'Drift mm': 23}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_15():
+        """TG-15 (Aust Rock, class C (float)): governing tie LT-1501, zero offset 4534 mm, drift 23 mm, shifted."""
+&gt;       return _check_entity_gated("rows", 'TG-15')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:855: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-15'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-15]: got {'Decision': 'stable', 'Drift mm': 11, 'Governing tie': 'LT-1501', 'Period': '2026-10', 'Zero offset mm': 4522}, want {'Period': '2026-10', 'Governing tie': 'LT-1501', 'Zero offset mm': 4534, 'Drift mm': 23, 'Decision': 'shifted'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 23, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'stable'} != {'Decision': 'shifted'}
+E         {'Zero offset mm': 4522} != {'Zero offset mm': 4534}
+E         {'Drift mm': 11} != {'Drift mm': 23}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_16" time="0.001"><failure message="AssertionError: rows[TG-16]: got {'Decision': 'resurvey', 'Drift mm': -37, 'Governing tie': 'LT-1601', 'Period': '2026-10', 'Zero offset mm': 4931}, want {'Period': '2026-10', 'Governing tie': 'LT-1601', 'Zero offset mm': 4943, 'Drift mm': -25, 'Decision': 'shifted'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2...mm': -25, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'resurvey'} != {'Decision': 'shifted'}&#10;  {'Zero offset mm': 4931} != {'Zero offset mm': 4943}&#10;  {'Drift mm': -37} != {'Drift mm': -25}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_16():
+        """TG-16 (Chepstow Reach, class B (pressure)): governing tie LT-1601, zero offset 4943 mm, drift -25 mm, shifted."""
+&gt;       return _check_entity_gated("rows", 'TG-16')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:860: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-16'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-16]: got {'Decision': 'resurvey', 'Drift mm': -37, 'Governing tie': 'LT-1601', 'Period': '2026-10', 'Zero offset mm': 4931}, want {'Period': '2026-10', 'Governing tie': 'LT-1601', 'Zero offset mm': 4943, 'Drift mm': -25, 'Decision': 'shifted'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2...mm': -25, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'resurvey'} != {'Decision': 'shifted'}
+E         {'Zero offset mm': 4931} != {'Zero offset mm': 4943}
+E         {'Drift mm': -37} != {'Drift mm': -25}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_datum_record_tg_17" time="0.001"><failure message="AssertionError: rows[TG-17]: got {'Decision': 'stable', 'Drift mm': 4, 'Governing tie': 'LT-1701', 'Period': '2026-10', 'Zero offset mm': 5148}, want {'Period': '2026-10', 'Governing tie': 'LT-1701', 'Zero offset mm': 5160, 'Drift mm': 16, 'Decision': 'resurvey'}&#10;assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 16, ...}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'Decision': 'stable'} != {'Decision': 'resurvey'}&#10;  {'Zero offset mm': 5148} != {'Zero offset mm': 5160}&#10;  {'Drift mm': 4} != {'Drift mm': 16}&#10;  ...&#10;  &#10;  ...Full output truncated (14 lines hidden), use '-vv' to show">def test_datum_record_tg_17():
+        """TG-17 (Frampton Sands, class A (radar)): governing tie LT-1701, zero offset 5160 mm, drift 16 mm, resurvey."""
+&gt;       return _check_entity_gated("rows", 'TG-17')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:865: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'TG-17'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[TG-17]: got {'Decision': 'stable', 'Drift mm': 4, 'Governing tie': 'LT-1701', 'Period': '2026-10', 'Zero offset mm': 5148}, want {'Period': '2026-10', 'Governing tie': 'LT-1701', 'Zero offset mm': 5160, 'Drift mm': 16, 'Decision': 'resurvey'}
+E       assert {'Decision': ...2026-10', ...} == {'Period': '2... mm': 16, ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'stable'} != {'Decision': 'resurvey'}
+E         {'Zero offset mm': 5148} != {'Zero offset mm': 5160}
+E         {'Drift mm': 4} != {'Drift mm': 16}
+E         ...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_reconciliation_request_fields_filled_and_resolved" time="0.001"><failure message="AssertionError: ticket[inc-sev-datum-2026-10]: got {'gauges_reconciled': 17, 'references_count': 17, 'resurvey': 2, 'shifted': 8, 'state': '6'}, want {'state': '6', 'gauges_reconciled': 17, 'resurvey': 4, 'shifted': 7, 'references_count': 17}&#10;assert {'gauges_reco...fted': 8, ...} == {'state': '6'...fted': 7, ...}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'shifted': 8} != {'shifted': 7}&#10;  {'resurvey': 2} != {'resurvey': 4}&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (11 lines hidden), use '-vv' to show">def test_reconciliation_request_fields_filled_and_resolved():
+        """INC0126420 carries the field lines as the run decides them and is Resolved (state 6)."""
+&gt;       return _check_entity_gated("ticket", TASK["ticket_sys"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:871: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'inc-sev-datum-2026-10'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: ticket[inc-sev-datum-2026-10]: got {'gauges_reconciled': 17, 'references_count': 17, 'resurvey': 2, 'shifted': 8, 'state': '6'}, want {'state': '6', 'gauges_reconciled': 17, 'resurvey': 4, 'shifted': 7, 'references_count': 17}
+E       assert {'gauges_reco...fted': 8, ...} == {'state': '6'...fted': 7, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'shifted': 8} != {'shifted': 7}
+E         {'resurvey': 2} != {'resurvey': 4}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_reconciliation_request_lists_the_references_the_base_assigned" time="0.001" /><testcase classname="test_outputs" name="test_controller_summary_to_the_contacts_of_record" time="0.003"><failure message="AssertionError: notices: wrong for ['October 2026 gauge datum reconciliation: summary']&#10;assert not ['October 2026 gauge datum reconciliation: summary']">def test_controller_summary_to_the_contacts_of_record():
+        """The notice, under the exact subject, to the contact of record when it was sent, stating the figures."""
+&gt;       return _check_all_gated("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:889: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:435: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+&gt;       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['October 2026 gauge datum reconciliation: summary']
+E       assert not ['October 2026 gauge datum reconciliation: summary']
+
+test_outputs.py:315: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_controller_mail_summary" time="0.001"><failure message="AssertionError: notices[October 2026 gauge datum reconciliation: summary]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}&#10;assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Differing items:&#10;  {'facts_stated': False} != {'facts_stated': True}&#10;  &#10;  Full diff:&#10;    {...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">def test_controller_mail_summary():
+        """One summary mail to the laboratory datum controller of record (Osian Caddick) listing every gauge's decision and drift in millimetres."""
+&gt;       return _check_entity_gated("notices", 'October 2026 gauge datum reconciliation: summary')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:894: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:413: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'October 2026 gauge datum reconciliation: summary'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+&gt;       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[October 2026 gauge datum reconciliation: summary]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '&lt;the contact of record when the mail was sent&gt;'}, want {'to': '&lt;the contact of record when the mail was sent&gt;', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent&gt;'} == {'to': '&lt;the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError</failure></testcase></testsuite></testsuites>

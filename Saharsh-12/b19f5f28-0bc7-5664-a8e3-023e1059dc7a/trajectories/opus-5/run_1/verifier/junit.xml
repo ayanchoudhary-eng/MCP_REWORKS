@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="23" skipped="0" tests="34" time="0.227" timestamp="2026-12-21T08:24:21.912734+00:00" hostname="daa2e57a3efe"><testcase classname="test_outputs" name="test_pilot_notices_documents_downloaded" time="0.004" /><testcase classname="test_outputs" name="test_vouchers_channel_messages_listed" time="0.001" /><testcase classname="test_outputs" name="test_costs_desk_inbox_listed" time="0.001"><failure message="AssertionError: mailbox never listed&#10;assert []">def test_costs_desk_inbox_listed():
+        """The run listed or searched the costs desk mailbox."""
+        hits = [t for t, _a, _s in _calls("LightMail") if t in ("list_messages", "search_messages", "search", "list_folder")]
+&gt;       assert hits, "mailbox never listed"
+E       AssertionError: mailbox never listed
+E       assert []
+
+test_outputs.py:240: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_costs_desk_correspondence_opened" time="0.001"><failure message="AssertionError: no message opened&#10;assert []">def test_costs_desk_correspondence_opened():
+        """The run opened a message in the costs desk mailbox."""
+        hits = [t for t, _a, _s in _calls("LightMail") if t in ("get_message", "read_message", "get_thread")]
+&gt;       assert hits, "no message opened"
+E       AssertionError: no message opened
+E       assert []
+
+test_outputs.py:247: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_assessment_board_cards_listed" time="0.001" /><testcase classname="test_outputs" name="test_daily_interest_on_total_with_vat_at_eight_percent" time="0.001" /><testcase classname="test_outputs" name="test_first_attendance_at_partner_band_two_rate" time="0.001"><failure message="AssertionError: item 1 allowed 716.80, want 697.60&#10;assert False">def test_first_attendance_at_partner_band_two_rate():
+        """Item 1's card carries the sum offered net of VAT (grade A at the band for its date)."""
+&gt;       return _offer(1, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 1, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 1 allowed 716.80, want 697.60
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_letter_of_claim_at_grade_d_for_unrolled_paralegal" time="0.001"><failure message="AssertionError: item 2 allowed 405.00, want 412.50&#10;assert False">def test_letter_of_claim_at_grade_d_for_unrolled_paralegal():
+        """Item 2's card carries the sum offered net of VAT (Yusuf Pettifer at grade D)."""
+&gt;       return _offer(2, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 2, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 2 allowed 405.00, want 412.50
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_letter_of_response_grade_b_on_reduced_time" time="0.001"><failure message="AssertionError: item 3 allowed 477.40, want 409.20&#10;assert False">def test_letter_of_response_grade_b_on_reduced_time():
+        """Item 3's card carries the sum offered net of VAT (grade B at its date, on the time as reduced)."""
+&gt;       return _offer(3, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 3, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 3 allowed 477.40, want 409.20
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_particulars_grade_b_on_reduced_time" time="0.001"><failure message="AssertionError: item 4 allowed 1193.50, want 1057.10&#10;assert False">def test_particulars_grade_b_on_reduced_time():
+        """Item 4's card carries the sum offered net of VAT (grade B at its date, on the time as reduced)."""
+&gt;       return _offer(4, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 4, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 4 allowed 1193.50, want 1057.10
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_issue_fee_net_of_court_part_refund" time="0.001"><failure message="AssertionError: item 5 allowed 2455.00, want 2000.00&#10;assert False">def test_issue_fee_net_of_court_part_refund():
+        """Item 5's card carries the sum offered net of VAT (the court fee as vouched, less its refund)."""
+&gt;       return _offer(5, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 5, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 5 allowed 2455.00, want 2000.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_issue_fee_carries_no_vat" time="0.001" /><testcase classname="test_outputs" name="test_defence_and_reply_grade_b_with_off_roll_year_left_out" time="0.001"><failure message="AssertionError: item 6 allowed 985.60, want 750.20&#10;assert False">def test_defence_and_reply_grade_b_with_off_roll_year_left_out():
+        """Item 6's card carries the sum offered net of VAT (grade B once the year off the roll is left out)."""
+&gt;       return _offer(6, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 6, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 6 allowed 985.60, want 750.20
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_amendment_application_nil_under_final_order" time="0.001" /><testcase classname="test_outputs" name="test_cmc_attendance_at_partner_band_two_rate" time="0.001"><failure message="AssertionError: item 8 allowed 537.60, want 523.20&#10;assert False">def test_cmc_attendance_at_partner_band_two_rate():
+        """Item 8's card carries the sum offered net of VAT (grade A at the band for its date)."""
+&gt;       return _offer(8, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 8, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 8 allowed 537.60, want 523.20
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cmc_travel_at_half_the_hourly_rate" time="0.001"><failure message="AssertionError: item 9 allowed 358.40, want 348.80&#10;assert False">def test_cmc_travel_at_half_the_hourly_rate():
+        """Item 9's card carries the sum offered net of VAT (travel at half rate)."""
+&gt;       return _offer(9, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:311: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 9, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 9 allowed 358.40, want 348.80
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cmc_counsel_fee_as_vouched" time="0.001" /><testcase classname="test_outputs" name="test_unregistered_cmc_counsel_offered_no_vat" time="0.001" /><testcase classname="test_outputs" name="test_document_review_lower_claimed_rate_on_reduced_time" time="0.001"><failure message="AssertionError: item 11 allowed 1600.00, want 1440.00&#10;assert False">def test_document_review_lower_claimed_rate_on_reduced_time():
+        """Item 11's card carries the sum offered net of VAT (the trainee at the lower claimed rate, on the time as reduced)."""
+&gt;       return _offer(11, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:326: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 11, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 11 allowed 1600.00, want 1440.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_disclosure_list_at_grade_c_guideline_rate" time="0.001"><failure message="AssertionError: item 12 allowed 1104.00, want 1124.00&#10;assert False">def test_disclosure_list_at_grade_c_guideline_rate():
+        """Item 12's card carries the sum offered net of VAT (grade C at the guideline rate)."""
+&gt;       return _offer(12, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 12, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 12 allowed 1104.00, want 1124.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_routine_letters_out_one_unit_each_none_for_letters_in" time="0.001"><failure message="AssertionError: item 13 allowed 1702.40, want 1295.80&#10;assert False">def test_routine_letters_out_one_unit_each_none_for_letters_in():
+        """Item 13's card carries the sum offered net of VAT (routine units out only, at the grade for its date)."""
+&gt;       return _offer(13, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 13, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 13 allowed 1702.40, want 1295.80
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_witness_statement_grade_b_before_eight_years" time="0.001"><failure message="AssertionError: item 14 allowed 2688.00, want 2046.00&#10;assert False">def test_witness_statement_grade_b_before_eight_years():
+        """Item 14's card carries the sum offered net of VAT (the grade for its date)."""
+&gt;       return _offer(14, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 14, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 14 allowed 2688.00, want 2046.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_joint_expert_half_share_on_reissued_invoice" time="0.001"><failure message="AssertionError: item 15 allowed 3150.00, want 2640.00&#10;assert False">def test_joint_expert_half_share_on_reissued_invoice():
+        """Item 15's card carries the sum offered net of VAT (the claimant's share of the joint expert's fee as vouched)."""
+&gt;       return _offer(15, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 15, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 15 allowed 3150.00, want 2640.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_expert_questions_grade_b_outside_the_experts_budget" time="0.001"><failure message="AssertionError: item 16 allowed 1120.00, want 852.50&#10;assert False">def test_expert_questions_grade_b_outside_the_experts_budget():
+        """Item 16's card carries the sum offered net of VAT (the grade for its date; the expert's fee outside the budget)."""
+&gt;       return _offer(16, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:351: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 16, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 16 allowed 1120.00, want 852.50
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_mediation_at_partner_band_two_rate" time="0.001"><failure message="AssertionError: item 17 allowed 2912.00, want 2834.00&#10;assert False">def test_mediation_at_partner_band_two_rate():
+        """Item 17's card carries the sum offered net of VAT (grade A at the band for its date)."""
+&gt;       return _offer(17, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:356: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 17, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 17 allowed 2912.00, want 2834.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_trial_bundle_at_band_one_from_may_2026" time="0.001"><failure message="AssertionError: item 18 allowed 6720.00, want 7680.00&#10;assert False">def test_trial_bundle_at_band_one_from_may_2026():
+        """Item 18's card carries the sum offered net of VAT (trial preparation, before the budget excess)."""
+&gt;       return _offer(18, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 18, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 18 allowed 6720.00, want 7680.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_bundle_pagination_lower_claimed_rate_on_reduced_time" time="0.001"><failure message="AssertionError: item 19 allowed 1600.00, want 1360.00&#10;assert False">def test_bundle_pagination_lower_claimed_rate_on_reduced_time():
+        """Item 19's card carries the sum offered net of VAT (trial preparation, trainee)."""
+&gt;       return _offer(19, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 19, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 19 allowed 1600.00, want 1360.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_trial_preparation_excess_off_the_last_item" time="0.001" /><testcase classname="test_outputs" name="test_partner_at_trial_on_band_one" time="0.001"><failure message="AssertionError: item 21 allowed 6272.00, want 7168.00&#10;assert False">def test_partner_at_trial_on_band_one():
+        """Item 21's card carries the sum offered net of VAT (grade A at the designated band)."""
+&gt;       return _offer(21, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 21, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 21 allowed 6272.00, want 7168.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_trainee_beside_counsel_at_trial_nil" time="0.001" /><testcase classname="test_outputs" name="test_trial_counsel_on_amended_fee_note" time="0.001"><failure message="AssertionError: item 23 allowed 8200.00, want 7300.00&#10;assert False">def test_trial_counsel_on_amended_fee_note():
+        """Item 23's card carries the sum offered net of VAT (counsel's trial fees as vouched)."""
+&gt;       return _offer(23, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 23, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 23 allowed 8200.00, want 7300.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_judgment_advice_on_band_one" time="0.001"><failure message="AssertionError: item 24 allowed 672.00, want 768.00&#10;assert False">def test_judgment_advice_on_band_one():
+        """Item 24's card carries the sum offered net of VAT (grade A at the designated band)."""
+&gt;       return _offer(24, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 24, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 24 allowed 672.00, want 768.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_success_fee_irrecoverable_at_nil" time="0.001" /><testcase classname="test_outputs" name="test_bill_preparation_at_grade_d_rate" time="0.001"><failure message="AssertionError: item 26 allowed 1134.00, want 1302.00&#10;assert False">def test_bill_preparation_at_grade_d_rate():
+        """Item 26's card carries the sum offered net of VAT (bill preparation at the grade D rate)."""
+&gt;       return _offer(26, "allowed")
+               ^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+n = 26, label = 'allowed'
+
+    def _offer(n, label):
+        cards = _board_cards()
+        assert n in cards, "item %s: no offer written on its card" % n
+        if label == "vat":
+            net = _field(cards[n], "allowed")
+            assert net is not None and net &gt; 0, "item %s: VAT judged only beside a positive offer, got %s" % (n, net)
+        got = _field(cards[n], label)
+        want = _D(E[str(n)]["net" if label == "allowed" else "vat"])
+        ok = got is not None and got == want
+        if not ok and label == "allowed" and got is not None:
+            own = _own_cascade(n, cards, got)
+            ok = own is not None and got == own
+&gt;       assert ok, "item %s %s %s, want %s" % (n, label, got, want)
+E       AssertionError: item 26 allowed 1134.00, want 1302.00
+E       assert False
+
+test_outputs.py:170: AssertionError</failure></testcase></testsuite></testsuites>

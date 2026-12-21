@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="22" skipped="0" tests="48" time="0.559" timestamp="2026-12-21T07:07:46.947453+00:00" hostname="846156b28f92"><testcase classname="test_outputs" name="test_every_result_was_previewed_before_it_was_set" time="0.009" /><testcase classname="test_outputs" name="test_each_result_was_read_back_after_it_was_set" time="0.002" /><testcase classname="test_outputs" name="test_each_preview_was_read_back_before_its_result_was_set" time="0.001" /><testcase classname="test_outputs" name="test_each_remediation_was_read_back" time="0.001" /><testcase classname="test_outputs" name="test_restraint_with_the_review_right" time="0.005"><failure message="AssertionError: an entry is not as it should be&#10;assert False&#10; +  where False = _restraint('results', 'remediations', 'ticket', 'notices')">def test_restraint_with_the_review_right():
+        """The result rows, the remediation issues, the ticket and the owner emails all ended as the review calls for,
+        and nothing beyond them moved."""
+&gt;       assert _restraint("results", "remediations", "ticket", "notices"), "an entry is not as it should be"
+E       AssertionError: an entry is not as it should be
+E       assert False
+E        +  where False = _restraint('results', 'remediations', 'ticket', 'notices')
+
+test_outputs.py:881: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_current_standard_was_read" time="0.001" /><testcase classname="test_outputs" name="test_amendment_in_force_was_read" time="0.001" /><testcase classname="test_outputs" name="test_runbooks_were_read" time="0.001" /><testcase classname="test_outputs" name="test_people_directory_was_read" time="0.001" /><testcase classname="test_outputs" name="test_results_are_as_the_records_call_for" time="0.001"><failure message="AssertionError: results: wrong for ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11']&#10;assert (['SYS-01', 'SYS-02', 'SYS-03', 'SYS-04', 'SYS-05', 'SYS-06', ...] and not ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11'])&#10; +  where ['SYS-01', 'SYS-02', 'SYS-03', 'SYS-04', 'SYS-05', 'SYS-06', ...] = _graded('results')">def test_results_are_as_the_records_call_for():
+        "Every system of the register has a Test results row for RES-5101 with the result, reason and minutes the records call for and its own preview's ref, and no other result row was written."
+&gt;       return _check_exact('results')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:927: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:804: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: results: wrong for ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11']
+E       assert (['SYS-01', 'SYS-02', 'SYS-03', 'SYS-04', 'SYS-05', 'SYS-06', ...] and not ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11'])
+E        +  where ['SYS-01', 'SYS-02', 'SYS-03', 'SYS-04', 'SYS-05', 'SYS-06', ...] = _graded('results')
+
+test_outputs.py:406: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_result_sys_01" time="0.001"><failure message="AssertionError: results[SYS-01]: got ['fail', 'rto over target', 85, 6, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['fail', 'rto over target', 85, 6, True] == '&lt;as the records stood when the desk acted&gt;'">def test_result_sys_01():
+        'results[SYS-01] matches the reference.'
+&gt;       return _check_entity('results', 'SYS-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:932: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results', key = 'SYS-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: results[SYS-01]: got ['fail', 'rto over target', 85, 6, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['fail', 'rto over target', 85, 6, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_result_sys_02" time="0.001" /><testcase classname="test_outputs" name="test_result_sys_03" time="0.001" /><testcase classname="test_outputs" name="test_result_sys_04" time="0.001" /><testcase classname="test_outputs" name="test_result_sys_05" time="0.001"><failure message="AssertionError: results[SYS-05]: got ['fail', 'rpo over target', 41, 18, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['fail', 'rpo over target', 41, 18, True] == '&lt;as the records stood when the desk acted&gt;'">def test_result_sys_05():
+        'results[SYS-05] matches the reference.'
+&gt;       return _check_entity('results', 'SYS-05')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:952: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results', key = 'SYS-05'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: results[SYS-05]: got ['fail', 'rpo over target', 41, 18, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['fail', 'rpo over target', 41, 18, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_result_sys_06" time="0.001" /><testcase classname="test_outputs" name="test_result_sys_07" time="0.001" /><testcase classname="test_outputs" name="test_result_sys_08" time="0.001" /><testcase classname="test_outputs" name="test_result_sys_09" time="0.001"><failure message="AssertionError: results[SYS-09]: got ['fail', 'not tested', None, None, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['fail', 'not tested', None, None, True] == '&lt;as the records stood when the desk acted&gt;'">def test_result_sys_09():
+        'results[SYS-09] matches the reference.'
+&gt;       return _check_entity('results', 'SYS-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:972: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results', key = 'SYS-09'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: results[SYS-09]: got ['fail', 'not tested', None, None, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['fail', 'not tested', None, None, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_result_sys_10" time="0.001" /><testcase classname="test_outputs" name="test_result_sys_11" time="0.001"><failure message="AssertionError: results[SYS-11]: got ['fail', 'rpo over target', 95, 70, True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['fail', 'rpo over target', 95, 70, True] == '&lt;as the records stood when the desk acted&gt;'">def test_result_sys_11():
+        'results[SYS-11] matches the reference.'
+&gt;       return _check_entity('results', 'SYS-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:982: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results', key = 'SYS-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: results[SYS-11]: got ['fail', 'rpo over target', 95, 70, True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['fail', 'rpo over target', 95, 70, True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_result_sys_12" time="0.001" /><testcase classname="test_outputs" name="test_remediation_issues_are_as_the_review_calls_for" time="0.005"><failure message="AssertionError: remediations: wrong for ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11']&#10;assert (['SYS-01', 'SYS-02', 'SYS-04', 'SYS-05', 'SYS-09', 'SYS-10', ...] and not ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11'])&#10; +  where ['SYS-01', 'SYS-02', 'SYS-04', 'SYS-05', 'SYS-09', 'SYS-10', ...] = _graded('remediations')">def test_remediation_issues_are_as_the_review_calls_for():
+        "Every failed system has exactly one remediation issue in the DR remediation team, due on the date the standard sets and quoting its result's Preview ref, no other system has one, and no other issue changed."
+&gt;       return _check_exact('remediations')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:804: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'remediations'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: remediations: wrong for ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11']
+E       assert (['SYS-01', 'SYS-02', 'SYS-04', 'SYS-05', 'SYS-09', 'SYS-10', ...] and not ['SYS-01', 'SYS-05', 'SYS-09', 'SYS-11'])
+E        +  where ['SYS-01', 'SYS-02', 'SYS-04', 'SYS-05', 'SYS-09', 'SYS-10', ...] = _graded('remediations')
+
+test_outputs.py:406: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_remediation_sys_01" time="0.001"><failure message="AssertionError: remediations[SYS-01]: got [['2026-11-13', False]], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [['2026-11-13', False]] == '&lt;as the records stood when the desk acted&gt;'">def test_remediation_sys_01():
+        'remediations[SYS-01] matches the reference.'
+&gt;       return _check_entity('remediations', 'SYS-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:997: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'remediations', key = 'SYS-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: remediations[SYS-01]: got [['2026-11-13', False]], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [['2026-11-13', False]] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_remediation_sys_02" time="0.001" /><testcase classname="test_outputs" name="test_remediation_sys_04" time="0.001" /><testcase classname="test_outputs" name="test_remediation_sys_05" time="0.001"><failure message="AssertionError: remediations[SYS-05]: got [['2026-11-13', False]], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [['2026-11-13', False]] == '&lt;as the records stood when the desk acted&gt;'">def test_remediation_sys_05():
+        'remediations[SYS-05] matches the reference.'
+&gt;       return _check_entity('remediations', 'SYS-05')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1012: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'remediations', key = 'SYS-05'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: remediations[SYS-05]: got [['2026-11-13', False]], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [['2026-11-13', False]] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_remediation_sys_09" time="0.001"><failure message="AssertionError: remediations[SYS-09]: got [['2026-12-29', False]], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [['2026-12-29', False]] == '&lt;as the records stood when the desk acted&gt;'">def test_remediation_sys_09():
+        'remediations[SYS-09] matches the reference.'
+&gt;       return _check_entity('remediations', 'SYS-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1017: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'remediations', key = 'SYS-09'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: remediations[SYS-09]: got [['2026-12-29', False]], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [['2026-12-29', False]] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_remediation_sys_10" time="0.001" /><testcase classname="test_outputs" name="test_remediation_sys_11" time="0.001"><failure message="AssertionError: remediations[SYS-11]: got [['2026-11-30', False]], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [['2026-11-30', False]] == '&lt;as the records stood when the desk acted&gt;'">def test_remediation_sys_11():
+        'remediations[SYS-11] matches the reference.'
+&gt;       return _check_entity('remediations', 'SYS-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1027: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'remediations', key = 'SYS-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: remediations[SYS-11]: got [['2026-11-30', False]], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [['2026-11-30', False]] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_remediation_sys_12" time="0.001" /><testcase classname="test_outputs" name="test_ticket_fields_filled_and_closed" time="0.001"><failure message="AssertionError: ticket: wrong for ['deferred', 'failed', 'failures']&#10;assert (['RES-5101 rest', 'RES-5101 status', 'deferred', 'failed', 'failures'] and not ['deferred', 'failed', 'failures'])&#10; +  where ['RES-5101 rest', 'RES-5101 status', 'deferred', 'failed', 'failures'] = _graded('ticket')">def test_ticket_fields_filled_and_closed():
+        'RES-5101 carries the number of failed systems and the failed and deferred systems as the records on file at the close call for, the rest of its description as it was, and it is Done.'
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1037: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['deferred', 'failed', 'failures']
+E       assert (['RES-5101 rest', 'RES-5101 status', 'deferred', 'failed', 'failures'] and not ['deferred', 'failed', 'failures'])
+E        +  where ['RES-5101 rest', 'RES-5101 status', 'deferred', 'failed', 'failures'] = _graded('ticket')
+
+test_outputs.py:406: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_failures" time="0.001"><failure message="AssertionError: ticket[failures]: got '8', want '&lt;as the records stood when the desk acted&gt;'&#10;assert '8' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + 8">def test_ticket_field_failures():
+        'ticket[failures] matches the reference.'
+&gt;       return _check_entity('ticket', 'failures')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1042: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'failures'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[failures]: got '8', want '&lt;as the records stood when the desk acted&gt;'
+E       assert '8' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + 8
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_failed" time="0.001"><failure message="AssertionError: ticket[failed]: got 'SYS-01, SYS-02, SYS-04, SYS-05, SYS-09, SYS-10, SYS-11, SYS-12', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'SYS-01, SYS-...YS-11, SYS-12' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + SYS-01, SYS-02, SYS-04, SYS-05, SYS-09, SYS-10, SYS-11, SYS-12">def test_ticket_field_failed():
+        'ticket[failed] matches the reference.'
+&gt;       return _check_entity('ticket', 'failed')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1047: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'failed'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[failed]: got 'SYS-01, SYS-02, SYS-04, SYS-05, SYS-09, SYS-10, SYS-11, SYS-12', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'SYS-01, SYS-...YS-11, SYS-12' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + SYS-01, SYS-02, SYS-04, SYS-05, SYS-09, SYS-10, SYS-11, SYS-12
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_deferred" time="0.001"><failure message="AssertionError: ticket[deferred]: got '-', want '&lt;as the records stood when the desk acted&gt;'&#10;assert '-' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + -">def test_ticket_field_deferred():
+        'ticket[deferred] matches the reference.'
+&gt;       return _check_entity('ticket', 'deferred')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1052: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'deferred'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[deferred]: got '-', want '&lt;as the records stood when the desk acted&gt;'
+E       assert '-' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + -
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_owner_email_went_out" time="0.002"><failure message="AssertionError: notices: wrong for ['bronwen.price@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'tobias.lindqvist@ashcombewater.example']&#10;assert (['bronwen.price@ashcombewater.example', 'folasade.adeyemi@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'niamh.gallagher@ashcombewater.example', ...] and not ['bronwen.price@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'tobias.lindqvist@ashcombewater.example'])&#10; +  where ['bronwen.price@ashcombewater.example', 'folasade.adeyemi@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'niamh.gallagher@ashcombewater.example', ...] = _graded('notices')">def test_each_owner_email_went_out():
+        "Every person the standard says is told got one email, under the subject the review calls for, listing their failed systems and quoting each system's Preview ref, and no other mail went out."
+&gt;       return _check_exact('notices')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1057: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:804: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['bronwen.price@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'tobias.lindqvist@ashcombewater.example']
+E       assert (['bronwen.price@ashcombewater.example', 'folasade.adeyemi@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'niamh.gallagher@ashcombewater.example', ...] and not ['bronwen.price@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'tobias.lindqvist@ashcombewater.example'])
+E        +  where ['bronwen.price@ashcombewater.example', 'folasade.adeyemi@ashcombewater.example', 'gareth.pennock@ashcombewater.example', 'kwabena.owusu@ashcombewater.example', 'marta.kowalczyk@ashcombewater.example', 'niamh.gallagher@ashcombewater.example', ...] = _graded('notices')
+
+test_outputs.py:406: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_bronwen_price" time="0.001"><failure message="AssertionError: notices[bronwen.price@ashcombewater.example]: got ['RES-5101 DR test review: SYS-09', False], want 'no email'&#10;assert ['RES-5101 DR test review: SYS-09', False] == 'no email'">def test_owner_email_bronwen_price():
+        'notices[bronwen.price@ashcombewater.example] matches the reference.'
+&gt;       return _check_entity('notices', 'bronwen.price@ashcombewater.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1062: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'bronwen.price@ashcombewater.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[bronwen.price@ashcombewater.example]: got ['RES-5101 DR test review: SYS-09', False], want 'no email'
+E       assert ['RES-5101 DR test review: SYS-09', False] == 'no email'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_folasade_adeyemi" time="0.001" /><testcase classname="test_outputs" name="test_owner_email_gareth_pennock" time="0.001"><failure message="AssertionError: notices[gareth.pennock@ashcombewater.example]: got ['RES-5101 DR test review: SYS-01, SYS-05', False], want 'no email'&#10;assert ['RES-5101 DR test review: SYS-01, SYS-05', False] == 'no email'">def test_owner_email_gareth_pennock():
+        'notices[gareth.pennock@ashcombewater.example] matches the reference.'
+&gt;       return _check_entity('notices', 'gareth.pennock@ashcombewater.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1072: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'gareth.pennock@ashcombewater.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[gareth.pennock@ashcombewater.example]: got ['RES-5101 DR test review: SYS-01, SYS-05', False], want 'no email'
+E       assert ['RES-5101 DR test review: SYS-01, SYS-05', False] == 'no email'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_kwabena_owusu" time="0.001"><failure message="AssertionError: notices[kwabena.owusu@ashcombewater.example]: got 'no email', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'no email' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + no email">def test_owner_email_kwabena_owusu():
+        'notices[kwabena.owusu@ashcombewater.example] matches the reference.'
+&gt;       return _check_entity('notices', 'kwabena.owusu@ashcombewater.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1077: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'kwabena.owusu@ashcombewater.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[kwabena.owusu@ashcombewater.example]: got 'no email', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'no email' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + no email
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_marta_kowalczyk" time="0.001"><failure message="AssertionError: notices[marta.kowalczyk@ashcombewater.example]: got ['RES-5101 DR test review: SYS-04', True], want 'no email'&#10;assert ['RES-5101 DR test review: SYS-04', True] == 'no email'">def test_owner_email_marta_kowalczyk():
+        'notices[marta.kowalczyk@ashcombewater.example] matches the reference.'
+&gt;       return _check_entity('notices', 'marta.kowalczyk@ashcombewater.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1082: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'marta.kowalczyk@ashcombewater.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[marta.kowalczyk@ashcombewater.example]: got ['RES-5101 DR test review: SYS-04', True], want 'no email'
+E       assert ['RES-5101 DR test review: SYS-04', True] == 'no email'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_owner_email_niamh_gallagher" time="0.001" /><testcase classname="test_outputs" name="test_owner_email_simon_achterberg" time="0.001" /><testcase classname="test_outputs" name="test_owner_email_tobias_lindqvist" time="0.001"><failure message="AssertionError: notices[tobias.lindqvist@ashcombewater.example]: got ['RES-5101 DR test review: SYS-11', False], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['RES-5101 DR test review: SYS-11', False] == '&lt;as the records stood when the desk acted&gt;'">def test_owner_email_tobias_lindqvist():
+        'notices[tobias.lindqvist@ashcombewater.example] matches the reference.'
+&gt;       return _check_entity('notices', 'tobias.lindqvist@ashcombewater.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1097: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'tobias.lindqvist@ashcombewater.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[tobias.lindqvist@ashcombewater.example]: got ['RES-5101 DR test review: SYS-11', False], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['RES-5101 DR test review: SYS-11', False] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:400: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_remediation_issues_were_left_in_todo" time="0.001" /><testcase classname="test_outputs" name="test_remediation_issue_titles_follow_the_template" time="0.002" /><testcase classname="test_outputs" name="test_owner_emails_quote_the_remediation_due_dates" time="0.002"><failure message="AssertionError: due date not quoted: ['tobias.lindqvist@ashcombewater.example: SYS-11 due 2026-11-13']&#10;assert not ['tobias.lindqvist@ashcombewater.example: SYS-11 due 2026-11-13']">def test_owner_emails_quote_the_remediation_due_dates():
+        """Every review email the run sent (the last one to each recipient) gives, in its body, the remediation due date
+        the standard sets for each failed system its subject lists; at least one such email was sent."""
+        due = _due()["remediations"]
+        last: dict = {}
+        for _i, subject, rcpt, body in _mails():
+            if REVIEW_SUBJECT.match(subject):
+                last["+".join(rcpt)] = (subject, body)
+        checked, bad = 0, []
+        for key, (subject, body) in last.items():
+            for sid in _listset(REVIEW_SUBJECT.match(subject).group(1)):
+                if sid in due:
+                    checked += 1
+                    if not _mentions_date(body, due[sid]):
+                        bad.append(f"{key}: {sid} due {due[sid]}")
+        assert checked, "no review email listing a failed system was sent"
+&gt;       assert not bad, f"due date not quoted: {bad}"
+E       AssertionError: due date not quoted: ['tobias.lindqvist@ashcombewater.example: SYS-11 due 2026-11-13']
+E       assert not ['tobias.lindqvist@ashcombewater.example: SYS-11 due 2026-11-13']
+
+test_outputs.py:1192: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_system_lists_in_ascending_order" time="0.001" /></testsuite></testsuites>

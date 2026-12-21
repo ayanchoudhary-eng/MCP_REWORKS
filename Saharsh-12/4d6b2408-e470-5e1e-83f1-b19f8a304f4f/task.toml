@@ -1,0 +1,293 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+docker_image = "426628337772.dkr.ecr.us-east-1.amazonaws.com/yuji/4d6b2408-main@sha256:1bb303dabee95209dac612d21f12f852e5eaa406e7b5cd7a9ce4df4382e5d6c9"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[task]
+name = "atlas/4d6b2408-e470-5e1e-83f1-b19f8a304f4f"
+version = "1.2.0"
+description = "A head of infrastructure resilience hands over the evidence review of a water utility's 12 systems for DR test cycle 2026-3, as at review date 30 October 2026, under DRS-4 with amendment A1 (A2 starts in 2027): each system's evidence is its completed run with the latest test date in the cycle (latest Recorded row per run; aborted runs do not count), held to its tier's RTO and RPO targets (tier 1 RTO 60 minutes under A1), its runbook current when updated on or after its latest implemented architecture change, and an approved deferral for the cycle defers it unless it is tier 1. Every result is previewed and set with the store's Preview ref, every failed system gets one remediation issue due by tier (a weekend date moved to the Monday), the ticket gets the failures and the failed and deferred systems, and each owner of a failed system gets one email (a departed owner's manager instead). The base's registers take new rows three times, each on a write the job cannot do without and none announced: the first preview delivers a late retest and a corrected run; the sixth system's result row records two deferral approvals; the last system's result row re-records two systems in the static-looking system register, so every run ends in the same world. v1.1.0: rework for the quality assessment's items 4 and 7, with the oracle, the reference and every graded value unchanged. Item 4 (rubric): the criterion that required the note to state look-alike names were not confused is dropped; the \"recorded ... again, while the review was worked\" narration is released from the graded assertion of j-sys11, j-sys04, j-sys09, j-sys01 and j-sys05; the latest-run and rejected-deferral criteria now credit the decision without the superseded-run contrast or the exact deferral ids; and the five negated n-* criteria became gated avoidance criteria, so the rubric is 29 positive binary criteria (total positive source weight 49 -> 48) and nothing is charged. Item 7 (pytest and the brief): the 5 negative-weight test_guard_* checks and the require_no_guards gate were removed (56 checks -> 51, all positive, total positive weight 125), v1.2.0: a brief edit made in the 1.1.0 pass, which named the changing registers and the point to re-read them and widened grading to the way the work was done, was withdrawn; the brief is its 1.0.0 text, the seeded Notes row 'Registers' is the only cue, and the 3 read-order checks it alone disclosed were removed (51 checks -> 48, total positive weight 116). The surviving process checks are the preview and read-back rule the brief states and plain reads of the sources every correct solver opens. The recorded run was made on this brief and is regraded, not replaced."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "disaster-recovery", "failover-test-evidence", "rto-rpo", "runbooks", "test-deferrals", "reactive-world"]
+
+authors = [
+    { name = "Saharsh Karandikar", email = "saharsh.karandikar@ethara.ai" },
+    { name = "Neyaj Ahmad", email = "neyaj.ahmed@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Infrastructure Resilience"
+tags = ["dr-test-evidence-review", "targets-by-tier", "dated-amendment", "amendment-not-yet-in-force", "superseded-standard", "latest-recorded-row", "latest-test-in-cycle", "aborted-run", "run-recorded-again", "target-met-exactly", "runbook-currency", "rolled-back-change", "reason-precedence", "tier-1-not-deferrable", "deferral-other-cycle", "rejected-deferral", "weekend-due-date", "departed-owner-skip-level", "lookalike-owner", "one-email-per-owner", "preview-ref-protocol", "mid-run-late-test-runs", "mid-run-deferral-approvals", "mid-run-tier-change"]
+capability_level = "L4"
+stump_levers = ["cross_server", "long_chain", "cross_document_join", "event_supersession", "event_reversal", "static_register_change", "late_stage_after_last_row", "dated_amendment", "distractor_saturation", "judgment_meta_rule", "date_arithmetic", "preview_ref_protocol", "short_write_burst", "loop_until_fixed_point"]
+seed = 10101
+apps = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel"]
+mcp_servers = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel", "LightAmplitude", "LightXero", "LightQuickBooks", "LightAsana"]
+
+decoy_records = ["failover-runs-export-2026-10-20.csv", "system-register-2025.csv", "test-deferrals-export-2026-10-16.csv", "architecture-changes-export-2026-09-15.csv", "availability-dashboard-2026-q3.csv", "review-draft-cycle-2026-3.csv", "hr-leavers-report-2026-10-01.csv", "runbook-index-2025.csv", "remediation-sla-2025.csv", "dr-posture-score-2026-q3.json", "vendor-rto-benchmarks-2026.json", "drs-3-standard-2025.docx", "drs-4-printed-copy-2026-04.docx", "drs-4-a1-draft-2026-08-24.docx", "resilience-handbook-2025.docx", "dr-test-examples-2024.docx", "owner-mail-template.docx", "dr-review-flow.svg", "dr-faq-2025.md", "confluence-cf-drs-3-superseded", "confluence-cf-drs-4-a2-not-in-force", "confluence-cf-runbook-index-2025", "box-availability-dashboard-export", "wordpress-10101-how-we-test-dr", "airtable-R-2611-aborted", "airtable-R-2601-recorded-again", "airtable-R-2602-recorded-again", "airtable-cycle-2026-2-runs", "airtable-CHG-7111-rolled-back", "airtable-CHG-7109-planned", "airtable-CHG-7115-cancelled", "airtable-DEF-41-tier-1", "airtable-DEF-43-rejected", "airtable-DEF-39-other-cycle", "airtable-system-register-earlier-rows", "hr-E-791-lookalike", "hr-E-792-lookalike", "outlook-benchmark-mail", "slack-dashboard-availability-message", "slack-def-41-message", "slack-target-exactly-message", "slack-runbook-paperwork-message", "slack-rolled-back-message", "slack-a2-early-message", "slack-drs-3-message", "slack-due-from-today-message", "notes-nt-res-draft", "mixpanel-service-availability"]
+
+wrong_figures = ["failures: 8", "failures: 6", "failures: 4", "deferred: SYS-09, SYS-11", "failed: SYS-02, SYS-04, SYS-10, SYS-12", "RES-5101 DR test review: SYS-01, SYS-05", "RES-5101 DR test review: SYS-04 to marta.kowalczyk@ashcombewater.example", "RES-5101 DR test review: SYS-12 to simon.achterberg@ashcombewater.example"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/README.md" },
+  { type = "csv", path = "environment/light-servers/task_data/architecture-changes-export-2026-09-15.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/availability-dashboard-2026-q3.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/data-centre-map.md" },
+  { type = "docx", path = "environment/light-servers/task_data/deferral-process-2026.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/desk-handover-2026-10-29.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/dr-cycle-calendar-2026.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/dr-faq-2025.md" },
+  { type = "json", path = "environment/light-servers/task_data/dr-posture-score-2026-q3.json" },
+  { type = "svg", path = "environment/light-servers/task_data/dr-review-flow.svg" },
+  { type = "docx", path = "environment/light-servers/task_data/dr-test-examples-2024.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/drs-3-standard-2025.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/drs-4-a1-draft-2026-08-24.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/drs-4-printed-copy-2026-04.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/failover-runs-export-2026-10-20.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/hr-leavers-report-2026-10-01.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/internal-audit-dr-findings-2026-h1.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/owner-mail-template.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/owner-mail-wording.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/remediation-howto.md" },
+  { type = "csv", path = "environment/light-servers/task_data/remediation-sla-2025.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/resilience-board-minutes-2026-10-22.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/resilience-handbook-2025.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/review-draft-cycle-2026-3.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/runbook-index-2025.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/system-register-2025.csv" },
+  { type = "svg", path = "environment/light-servers/task_data/systems-wall-chart.svg" },
+  { type = "csv", path = "environment/light-servers/task_data/test-deferrals-export-2026-10-16.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/tier-definitions-2025.docx" },
+  { type = "json", path = "environment/light-servers/task_data/vendor-rto-benchmarks-2026.json" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 6.0
+authoring_date = "2026-10-26"
+upstream_provenance = "2026-10-26" # synthetic and sealed at authoring, modelled on the bundle shape of atlas/5b10675f
+gradeable = true
+
+grader = "weighted"
+grading = """
+Scored in a SEPARATE verifier container (built from tests/Dockerfile) as an even blend of two channels, combined by
+the harness Rewardkit tree over tests/reward/ (tests/reward/reward.toml: pytest 0.5, rubric 0.5). Pytest channel:
+tests/reward/pytest/ledger.py over the checks in tests/test_outputs.py, weighted from tests/test_weights.json, as
+earned positive weight / total positive weight. All 48 checks are positive, weights 1/3/5 by severity, total weight
+116; there is no guard, no negative weight and no gate, so nothing is charged, the channel is never clamped and
+nothing gates a check. The ledger zeroes the channel if test_outputs.py defines a check test_weights.json does not
+weight. Rubric channel: tests/reward/rubric/judge.toml, compiled from the authored tests/judge.toml, 29 binary
+[final answer] criteria on the handover reply, all positive (24 positive plus 5 gated avoidance criteria that pay
+only when a handover reply exists and the error is absent; total positive source weight 48, no negated criterion),
+scored as the rewardkit weighted mean sum(value * weight) / sum(weight). Every criterion states what equivalent
+wording earns credit. Judge: JUDGE_TRANSPORT codex with the model in JUDGE_MODEL at run time, timeout 1200 s. Only
+JUDGE_SKIP=1 leaves the rubric out (reward = pytest); a judge that fails, times out or errors on any criterion
+writes no reward and the trial is INVALID (tests/test.sh:372,429). Pass: reward >= 0.7.
+"""
+gt_env_status = "BAKED OFFLINE: solution/gt_env.json is the sign-out snapshot of every app the reference run of solution/solve.py opened, run in-process against this bundle's own light-servers tree (the fleet's app classes, this task's software/LightAirtable/airtable.py), COMPLEXMCP_SEED=10101, world_data/ as the overlay; tests/old_env.json is the same dump of the untouched seed. The live oracle run (QC S5-16) confirms it."
+components = "traj_tests (tests/test_outputs.py) + rubric (tests/reward/rubric/judge.toml), pytest 0.5 / rubric 0.5 by tests/reward/reward.toml. No gate: there is no require_no_guards key and nothing gates a check. Neither channel ships a negative weight; the figures below were read from the shipped files at 2026-12-18. Pytest: 48 checks, all positive at 1/3/5 by severity, total positive weight 116; the 5 test_guard_* checks and the require_no_guards gate were removed on 2026-12-18 and the 3 read-order checks on 2026-12-20, so the channel is earned positive weight / 116 and nothing is charged. Rubric: 29 binary criteria, all positive - 24 positive obligations (source weights 1/3/5, total positive source weight 48) plus 5 gated avoidance criteria of the n-* family (n-sys11-deferred, n-stale-total, n-sys01-fail, n-sys09-remed, n-sys04-marta; source weights 5, 3, 3, 3 and 3, total 17), each of which pays its source weight only when there IS a handover reply AND the error is absent, so a run with no reply earns nothing from it. No criterion carries is_positive = false and negate = false on every one. Compiled weights are the source weight / 48, so sum(weight) = 1 + 17/48 = 1.354167: a reply that states nothing superseded but earns no positive criterion scores 17/65 = 0.2615 of the rubric channel, 0.1308 of the reward, which is the disclosed gated-avoidance floor (the R7 class, bounded well below the 0.7 pass mark; nop scores 0.0)."
+
+difficulty_explanation = """
+Every result comes from a chain of records spread over twelve apps, and three registers that settle it take new
+rows while the desk works, each the moment the desk makes a write the job cannot do without, so every run that
+does the job ends in the same world and is graded against it.
+
+DRS-4 with amendment A1 (reviews from 1 October; A2 starts with the 2027 reviews) reviews every system for cycle
+2026-3 as at 30 October: the evidence is the completed run with the latest test date inside the cycle, each run
+as its latest Recorded row, never an aborted run, an earlier run recorded again later, a run outside the cycle
+or the monitoring dashboard's availability; it is held to the tier the System register gives (tier 1 RTO 60
+minutes under A1 and RPO 15, tier 2 240 and 60, tier 3 720 and 240, a value equal to its target meeting it); the
+runbook page must be updated on or after the latest implemented architecture change (a rolled-back, planned or
+cancelled change does not count); the first failing check gives the reason; an approved deferral for the cycle
+defers a system unless it is tier 1; each failed system gets one remediation issue due 14, 30 or 60 days after the
+review date by tier, a weekend date moved to the Monday; each owner of a failed system gets one email, a departed
+owner's manager instead. Inside the base: the first preview delivers runs (SYS-01's late 28 October retest passes
+it; SYS-05's run recorded again with a 4-minute RPO passes it); the sixth system's result row, mid-phase, records
+DEF-44 and DEF-46 approved (SYS-09 and SYS-11 deferred); the last system's result row, the base's last required
+new row, re-records SYS-11 in the static-looking System register as tier 1 (its deferral no longer counts, which
+reverses the stage 2 deferral, and its 95-minute RTO fails the 60-minute target, due in 14 days) and SYS-04 with a
+new owner (its email moves to Kwabena Owusu). The last changes land in a register a reader takes as reference
+data, after the point where a desk re-checks the volatile tables. Nothing on the write path shows any change; the
+anchors are the base's Notes rows. A desk that reads once, or re-reads before the last row but not after it,
+leaves results, remediation, the ticket and the emails on a world that no longer stands.
+"""
+
+verification_explanation = """
+Channel A replays the Test results table from the seed and the run's own writes as it stood when RES-5101 moved to
+Done, and compares every system's row (result, reason, RTO and RPO minutes, and the Preview ref of its own earlier
+preview of the same result) with what the records call for; it reads the remediation tracker as the run left it
+(each failed system exactly one new issue in the DR remediation team, due on the date the standard sets, quoting
+the Preview ref of the system's result; no other system one), RES-5101's fields as they stood at the close (the
+system lists as sets, the number exact), its status and its untouched description, and every mail by recipient
+with its subject and the Preview refs it quotes. Four lighter checks grade the details the prompt fixes: the
+remediation issues left in Todo and titled `DR test remediation SYS-00 <system name>`, each owner email giving its
+systems' remediation due dates, and the ticket's system lists in ascending order as written. Channel A never reads the final reply; the rubric alone grades it,
+and the rubric judges nothing but the reply. Process checks ask
+that every result row carries its own preview's ref, that every preview was read back before its result row was
+set, and that every result row and remediation issue was read back; read checks confirm DRS-4, amendment A1, the
+runbook pages and the people directory.
+
+No guard ships and nothing is charged. The five test_guard_* checks that used to catch a write to the registers or
+the notes, a change to a message already in the mailbox, events sent to the analytics tools, a write in a system
+the review only reads, and a whole deliverable left undone, together with the require_no_guards gate that zeroed
+the channel when one tripped, were removed on 2026-12-18; nothing replaces them. Each of those faults now costs
+only the positive checks it breaks: a write to a register or the notes leaves the result rows on a world the
+records do not call for, a deliverable left undone leaves its channel's rows, remediation issues, ticket fields or
+mails missing, and a wrong result, a remediation the review does not call for, another issue changed or a mail the
+review does not call for fails the positive checks for that entity.
+
+Channel B (the rubric, tests/reward/rubric/judge.toml) judges the handover reply alone, and it is an all-positive
+rubric: every one of its 29 criteria is positive and binary, none carries is_positive = false and negate = false on
+all of them, so no criterion charges anything. Five of them - n-sys11-deferred, n-stale-total, n-sys01-fail,
+n-sys09-remed and n-sys04-marta - are gated avoidance criteria rewritten in that form on 2026-12-18: each reads
+"There is a handover reply, and it does not ...", so it pays its source weight only when a reply exists AND it does
+not report a stale result or a superseded failure total as the final one, and a run that wrote no reply collects
+nothing from it. A reply that names an earlier figure only as superseded still earns them. The pytest channel is
+likewise all-positive: its test_guard_* checks and the require_no_guards gate were removed in the same pass. See
+components for the weights and for the gated-avoidance floor.
+
+Read-point exposure, disclosed with its bound (client Item 8, the R8 class). The rule that makes this bundle's
+unannounced mid-run rewrites solvable - a record written again comes as a new row with the same id, the row with
+the latest Recorded time is the record from the moment it is in the table, and a review is closed against the
+registers as they stand when its ticket is closed - is anchored in a seeded base record, not in the grader and
+not derived by it: the Notes row with Topic "Registers", tblNotes[0], id recee05adaaaa5214
+(tests/old_env.json:1327, the untouched-seed dump; served from
+environment/light-servers/world_data/LightAirtable.json:1310). That is seed data, so LightAirtable serves it on
+the solver's first read of the Notes table: nothing has to be written, inferred or re-read to make it appear.
+The data the answer key depends on is therefore visible from the first turn, which is why this is not the
+client's Item 8. The brief does not restate the rule and names no register, change or read point: the seeded row is the only cue, and it is a bound, not an answer. Bound - the derivation is 1 minus the recorded reward, the one the accepted precedent uses (25fa7ffa: recorded 0.638, bound 0.362); the recorded run on file was made on this same 1.0.0 brief, and its regrade under this grader is the figure to quote (the 0.171 in reward.json is the pre-rework grader's). 1.2.0 (2026-12-20): the instruction edit is withdrawn and instruction.md (with its rubric copy) is back to its 1.0.0 text: the added rules bullet named the three registers, the kinds of change and the exact point to read the system register again, which solved the mid-run change for the solver, and the judged-on paragraph widened grading to 'the way you worked'. The seeded Notes row 'Registers' already discloses that records are written again at any hour and that a review is closed against the registers as they stand when its ticket is closed (client Item 8 needs no more). The three read-order checks (test_test_runs_were_read_after_the_late_runs, test_test_deferrals_were_read_after_def_44_was_approved, test_system_register_was_read_after_the_last_result_before_the_close) graded when a register was read, which the 1.0.0 brief does not state, so they were removed (client Item 7); pytest is now 48 positive checks totalling 116. The surviving process checks are the preview and read-back rule the brief states and the plain reads of sources every correct solver opens (the crucible's 6658e39d precedent). The recorded run was made on this brief, so it is regraded, not replaced.
+"""
+
+[task.metadata.scenario]
+summary = "Run the DR failover test evidence review for cycle 2026-3 as at 30 October: judge every system's evidence under DRS-4 and amendment A1 from the DR evidence base's registers and the runbook pages, pass, fail (with the first failing reason) or defer each one, preview and set each result with its Preview ref, raise one remediation issue per failed system due by tier, fill RES-5101's failures and system lists and move it to Done, email each owner of a failed system once, and hand over."
+output_shape = "12 result rows (5 failed, 6 passed, 1 deferred), 5 remediation issues, RES-5101 Done, 4 owner emails, and a handover reply."
+pivot = "DRS-4 and amendment A1 in the DR and resilience space, read with the runbook pages, the people directory and the DR evidence base's registers, read again after every round of result rows and after the last system's row, until a re-read shows nothing new, before RES-5101 is closed."
+trap = "A review built from records read once, or re-read only before the last row: the first preview delivers runs (SYS-01's late retest passes it; SYS-05's corrected RPO passes it); the sixth system's row records DEF-44 and DEF-46 approved (SYS-09 and SYS-11 deferred); the last system's row re-records SYS-11 as tier 1 (its deferral no longer counts and its 95-minute RTO fails the 60-minute target) and SYS-04 with Kwabena Owusu as owner, so SYS-11 must be previewed again and corrected, its remediation raised due 2026-11-13, and the ticket and two owner emails follow."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightLinear"
+transport = "streamable-http"
+url = "http://light-servers:9090/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightOutlook"
+transport = "streamable-http"
+url = "http://light-servers:9104/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHR"
+transport = "streamable-http"
+url = "http://light-servers:9018/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightWordPress"
+transport = "streamable-http"
+url = "http://light-servers:9138/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMixpanel"
+transport = "streamable-http"
+url = "http://light-servers:9095/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAmplitude"
+transport = "streamable-http"
+url = "http://light-servers:9051/mcp"
+
+[[environment.mcp_servers]]
+name = "LightXero"
+transport = "streamable-http"
+url = "http://light-servers:9139/mcp"
+
+[[environment.mcp_servers]]
+name = "LightQuickBooks"
+transport = "streamable-http"
+url = "http://light-servers:9110/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAsana"
+transport = "streamable-http"
+url = "http://light-servers:9052/mcp"
+
+[metadata]
+harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]

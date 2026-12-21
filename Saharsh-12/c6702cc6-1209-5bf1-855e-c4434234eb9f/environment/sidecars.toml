@@ -1,0 +1,23 @@
+schema = "trinity.sidecar-manifest/v1"
+compose_file = "environment/docker-compose.yaml"
+
+[baseline]
+target_service = "light-servers"
+health_probe_cmd = ["python3", "/app/health_check.py"]
+
+# The task's world (every record it is graded on, and the records its mid-run moves rewrite) loads
+# only from COMPLEXMCP_WORLD_DATA/<App>.json; empty, the servers fall back to their stock corpus
+# and still pass the TCP health probe, but serve none of the task's records or quirks.
+[baseline.broken_env_vars]
+COMPLEXMCP_WORLD_DATA = ""
+
+[controls]
+requires_network_mode = "no-network"
+leak_free_targets = true
+
+[[services]]
+name = "light-servers"
+role = "target-quirk"
+image = "426628337772.dkr.ecr.us-east-1.amazonaws.com/yuji/c6702cc6-light-servers@sha256:3a6939adc5929d4864f2dae689931d99c3ea501b6cff0f331be9272dcfec2bcb"
+network = "default"
+health_probe = ["python3", "/app/health_check.py"]

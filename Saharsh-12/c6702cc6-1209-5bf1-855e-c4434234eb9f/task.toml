@@ -1,0 +1,320 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+docker_image = "426628337772.dkr.ecr.us-east-1.amazonaws.com/yuji/c6702cc6-main@sha256:1bb303dabee95209dac612d21f12f852e5eaa406e7b5cd7a9ce4df4382e5d6c9"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[task]
+name = "atlas/c6702cc6-1209-5bf1-855e-c4434234eb9f"
+version = "1.3.0"
+description = "The head of member services at a fish producer organisation hands over the monthly member statements for February 2028 as at cut-off 3 March 2028, under the members' charges rules MCR-7 with amendment A1 (a band A landing levy of 21.60 a tonne for landings from 14 February 2028; A2's provisional statements start with the July 2028 run): a vessel whose member is suspended on or before the month's last day is referred; otherwise a vessel with no levy and no lease charge gets no charge; otherwise one without a catch return for the month verified by the cut-off is held; otherwise it is issued at its landing levy (every valid landing landed in the month, not withdrawn from sale, at its stock band's rate a tonne, rounded per landing) and its quota lease charges (every approved lease it took in whose Month is February, at the pool rate in force on the agreed date, rounded per lease, none between two vessels of the same member). Every decision is previewed and set with the store's Preview ref, the month is recorded in the Statement runs table with the totals, the ticket gets the totals and the held, referred and no-charge lists, and the member officer of each vessel held or referred gets one email (a departed officer's manager instead), nothing going to a member, skipper, buyer or fish selling agent. The base's registers take new rows three times, each on a write the job cannot do without and none announced: the first preview brings a sales note correction; the sixth vessel's statement line records two late catch return verifications; the month's Statement runs row, written after every statement line, records a backdated membership suspension in the static-looking members register, so every run ends in the same world. v1.1.0: disclosure rework for the quality assessment's item 7 (its rules bullet naming the three changing registers and the point to re-read the members was withdrawn in v1.3.0). v1.2.0: grading rework to the crucible standard. Pytest: the 6 guards and the require_no_guards gate were removed, and so were the six read credits the quality assessment's item 7 reaches - the three plain reads of MCR-7, amendment A1 and the people directory, and the three orderings (landings after the sales notes correction, catch returns after the late verifications, members after the month's row and before the close); 48 checks and 108 positive points become 36 checks and 98, the two process checks that remain are instruction.md's own preview and read-back rules, and the brief's judging note now names those two and only those two. Rubric: the 4 penalties (-5, -3, -3, -1) became gated avoidance criteria that pay only on a reply free of the error, so every weight is positive and the channel is a weighted mean over 37 criteria; r-edition-authority, r-records-set-aside and c-base-note were released so an equivalent wording earns the credit. Component weights are 0.5 / 0.5, matching tests/reward/reward.toml. Infrastructure: a missing end snapshot, an unusable or erroring judge, and a run with tool calls but no server log now write no reward instead of a partial one; the collect hook captures the untouched world through a fresh session when a run opened none. The judge model defaults to gpt-5.6-sol (it was empty, which the new guard would turn into a voided trial rather than a pytest-only score). No oracle, answer key, world data, image reference or recorded trajectory changed."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "fisheries", "producer-organisation", "landing-levy", "quota-leasing", "member-statements", "levy-bands", "pool-rates", "membership-suspension", "catch-returns", "reactive-world"]
+
+authors = [
+    { name = "Saharsh Karandikar", email = "saharsh.karandikar@ethara.ai" },
+    { name = "Gunjan Kumar", email = "gunjan.kumar@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Fisheries Administration"
+tags = ["member-statement-run", "statement-month-scope", "landing-month-by-landed-date", "late-keyed-sales-note", "lease-month-by-form-receipt", "next-month-lease", "dated-amendment", "amendment-by-landing-date", "amendment-not-yet-in-force", "superseded-rules", "latest-recorded-row", "sales-note-correction", "voided-sales-note", "withdrawn-fish-no-levy", "levy-bands", "pool-rate-in-force-on-agreed-date", "pool-rate-change", "transfer-within-member-fleet", "withdrawn-lease", "half-up-rounding-per-line", "verified-catch-return", "verification-after-cut-off", "return-of-wrong-month", "returned-catch-return", "nothing-to-charge-before-hold", "suspended-member", "reinstated-member", "backdated-suspension", "decision-precedence", "departed-member-officer", "lookalike-colleague", "one-email-per-person", "no-mail-to-members-or-buyers", "preview-ref-protocol", "statement-run-row", "mid-run-sales-note-correction", "mid-run-return-verification", "mid-run-membership-suspension"]
+capability_level = "L4"
+stump_levers = ["cross_server", "long_chain", "cross_document_join", "event_supersession", "event_reversal", "static_register_change", "late_stage_after_last_row", "dated_amendment", "distractor_saturation", "judgment_meta_rule", "money_arithmetic", "date_arithmetic", "preview_ref_protocol", "short_write_burst", "loop_until_fixed_point"]
+seed = 24601
+apps = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel"]
+mcp_servers = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel", "LightAmplitude", "LightXero", "LightQuickBooks", "LightAsana"]
+
+decoy_records = ["landings-export-2028-02-26.csv", "quota-leases-export-2028-02-17.csv", "pool-rates-list-2027-07.csv", "catch-returns-export-2028-03-01.csv", "quota-register-printout-2028-02.csv", "statements-draft-2028-02.csv", "staff-leavers-report-2028-02-01.csv", "levy-rate-card-2026.csv", "levy-forecast-2028.json", "member-arrears-scores-2028.json", "po-levy-benchmarks-2028.json", "mcr-6-rules-2025.docx", "mcr-7-printed-copy-2027-10.docx", "mcr-7-a1-draft-2028-01-10.docx", "member-handbook-2025.docx", "statement-examples-2026.docx", "officer-mail-template.docx", "statement-flow.svg", "levy-faq-2026.md", "desk-handover-2028-03-03.md", "confluence-cf-mcr-6-superseded", "confluence-cf-mcr-7-a2-not-in-force", "confluence-cf-levy-faq-2026", "confluence-cf-member-contacts", "box-quota-register-printout", "box-harbour-dues", "wordpress-24601-levy-on-value", "airtable-SN-28-0262-first-species", "airtable-SN-28-0198-january-landing", "airtable-SN-28-0311-keyed-in-march", "airtable-SN-28-0244-withdrawn", "airtable-SN-28-0249-first-weight", "airtable-SN-28-0270-void", "airtable-SN-28-0142-january", "airtable-SN-28-0167-january", "airtable-SN-28-0322-march", "airtable-QL-401-internal-transfer", "airtable-QL-403-agreed-in-january", "airtable-QL-404-withdrawn", "airtable-QL-406-march-month", "airtable-QL-391-january", "airtable-QL-394-january", "airtable-PR-HAD-27-replaced", "airtable-PR-MAC-27-replaced", "airtable-M-14-suspended", "airtable-M-17-reinstated", "airtable-M-22-left", "airtable-V-313-left", "airtable-CR-301-2802-submitted-first-row", "airtable-CR-304-2802-submitted-first-row", "airtable-CR-307-2802-verified-after-cut-off", "airtable-CR-308-2801-other-month", "airtable-CR-308-2802-returned", "airtable-CR-309-2802-submitted", "airtable-CR-311-2802-submitted", "airtable-CR-312-2801-other-month", "hr-E-691-lookalike", "hr-E-692-lookalike", "outlook-benchmark-mail", "outlook-buyer-request", "slack-marrach-message", "slack-v307-message", "slack-a1-every-landing-message", "slack-todays-pool-rate-message", "slack-ql-403-message", "slack-internal-lease-message", "slack-v308-message", "slack-corriebrack-message", "slack-email-buyer-message", "slack-a2-early-message", "slack-mcr-6-message", "slack-fionnlagh-mailbox-message", "slack-ebb-sorrel-message", "notes-nt-ms-draft", "notes-nt-ms-crib", "mixpanel-levy-forecast"]
+
+wrong_figures = ["levy: 1326.94", "levy: 1355.16", "levy: 1541.47", "lease: 5374.00", "referred: V-305", "held: V-307, V-308, V-309, V-311", "MCS-2802 statements: V-309, V-311 to eithne.merriwether@skerrisay-fpo.example", "MCS-2802 statements: V-305 to fionnlagh.carrickmore@skerrisay-fpo.example", "MCS-2802 statements: V-307, V-308 to dougal.penimore@skerrisay-fpo.example"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/README.md" },
+  { type = "docx", path = "environment/light-servers/task_data/board-minutes-2028-02-21.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/catch-returns-export-2028-03-01.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/desk-handover-2028-03-03.md" },
+  { type = "svg", path = "environment/light-servers/task_data/february-landings-board.svg" },
+  { type = "docx", path = "environment/light-servers/task_data/internal-audit-findings-2027.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/landings-export-2028-02-26.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/levy-bands-guide.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/levy-faq-2026.md" },
+  { type = "json", path = "environment/light-servers/task_data/levy-forecast-2028.json" },
+  { type = "csv", path = "environment/light-servers/task_data/levy-rate-card-2026.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/mcr-6-rules-2025.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/mcr-7-a1-draft-2028-01-10.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/mcr-7-printed-copy-2027-10.docx" },
+  { type = "json", path = "environment/light-servers/task_data/member-arrears-scores-2028.json" },
+  { type = "docx", path = "environment/light-servers/task_data/member-handbook-2025.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/membership-suspension-procedure-2027.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/officer-mail-template.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/officer-mail-wording.md" },
+  { type = "json", path = "environment/light-servers/task_data/po-levy-benchmarks-2028.json" },
+  { type = "csv", path = "environment/light-servers/task_data/pool-rates-list-2027-07.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/quota-leases-export-2028-02-17.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/quota-pool-guide-2027.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/quota-pool-notes.md" },
+  { type = "csv", path = "environment/light-servers/task_data/quota-register-printout-2028-02.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/sales-notes-howto.md" },
+  { type = "csv", path = "environment/light-servers/task_data/staff-leavers-report-2028-02-01.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/statement-calendar-2028.md" },
+  { type = "docx", path = "environment/light-servers/task_data/statement-examples-2026.docx" },
+  { type = "svg", path = "environment/light-servers/task_data/statement-flow.svg" },
+  { type = "csv", path = "environment/light-servers/task_data/statements-draft-2028-02.csv" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 5.0
+authoring_date = "2026-10-29"
+upstream_provenance = "2026-10-29" # synthetic and sealed at authoring, modelled on the bundle shape of atlas/5b10675f
+gradeable = true
+
+grader = "weighted"
+grading = "weighted ledger computed by tests/reward/pytest/ledger.py from tests/test_weights.json, run by tests/test.sh inside a SEPARATE verifier container (built from tests/Dockerfile). reward = 0.5 * pytest + 0.5 * rubric (weighted mean, tests/reward/reward.toml); a run passes at 0.7. Channel A (pytest) = earned weight / total weight over the 36 positive checks of tests/test_outputs.py (weights 1/3/5, total 98; no check is charged, no negative weight, no gate), reading the trajectory test.sh rebuilds from /logs/agent, the end-of-run snapshot of the apps and the servers' own tool-call log. No pytest check reads the final reply. The rubric is tests/reward/rubric/judge.toml (37 judged criteria, weighted mean, every weight positive) judged by rewardkit in test.sh step 4 into reward.json and reward-details.json. Only JUDGE_SKIP=1 leaves the rubric out (reward = pytest); a missing judge model or login, a judge that fails, times out or errors on any criterion, a missing end snapshot, or a run with tool calls whose server log never arrived, writes no reward (the trial errors)."
+gt_env_status = "BAKED OFFLINE: solution/gt_env.json is the sign-out snapshot of every app the reference run of solution/solve.py opened, run in-process against this bundle's own light-servers tree (the fleet's app classes, this task's software/LightAirtable/airtable.py), COMPLEXMCP_SEED=24601, world_data/ as the overlay; tests/old_env.json is the same dump of the untouched seed. No live oracle run was made at authoring."
+components = "traj_tests + rubric (tests/test_outputs.py through tests/reward/pytest/ledger.py; tests/reward/rubric/judge.toml through Rewardkit), each at component weight 0.5 in tests/test_weights.json, mirroring the 0.5 / 0.5 blend of tests/reward/reward.toml where the reward is combined. Gate: none - the require_no_guards gate and all 6 guards were removed on 2026-12-18."
+
+difficulty_explanation = """
+Every statement line comes from a chain of records spread over twelve apps, and three registers that settle it take
+new rows while the desk works, each the moment the desk makes a write the job cannot do without, so every run that
+does the job ends in the same world and is graded against it.
+
+MCR-7 with amendment A1 (band A landings from 14 February 2028 at 21.60 a tonne instead of 18.40; A2's provisional
+statements start with the July 2028 run) settles every member vessel for February as at 3 March: each register's
+record is its latest Recorded row; a vessel's landings are its valid landings landed from 1 to 29 February
+(SN-28-0198, landed on 31 January and keyed on 1 February, is not one; SN-28-0311, landed on 29 February and keyed on 1
+March, is), withdrawn fish bearing no levy, each at its stock band's rate a tonne rounded half up per landing; its
+lease charges are the approved leases it took in whose Month is 2028-02 (QL-403, agreed on 27 January, is in;
+QL-406, agreed on 27 February, is in March), each at the pool rate in force on the agreed date (haddock and mackerel
+rates changed on 31 January), rounded per lease, with nothing for a lease between two vessels of the same member
+(QL-401); a suspended member's vessel is referred; otherwise a vessel with nothing billable gets no charge (V-303,
+whose only lease was withdrawn, although it has no catch return); otherwise a vessel without a catch return for
+February verified by the cut-off is held. Inside the base: the first preview brings SN-28-0262's species corrected
+from whiting to haddock, which puts it in band A at the A1 rate (V-301's levy 218.11
+becomes 246.33); the sixth vessel's statement line, mid-phase, records CR-309-2802 and CR-311-2802
+verified on 2 March (V-309 and V-311 issued instead of held); the month's Statement runs row, written after every
+statement line at about three quarters of the required writes, records member M-20 again in the static-looking
+members register, suspended from 21 February, so V-311 is referred, which reverses the stage 2 verification for it:
+it needs its decision previewed again and corrected, the month's row corrected, and the ticket and Eithne
+Merriwether's email follow. The last change lands in a register a reader takes as reference data, after the point
+where a desk has finished its lines. Nothing on the write path shows any change; the anchors are the base's Notes
+rows. A desk that reads once, or re-reads before the month's row but not after it, leaves lines, the month's row,
+the ticket and the emails on a world that no longer stands.
+"""
+
+verification_explanation = """
+Channel A reads the Statement lines and Statement runs tables as the run left them (the end snapshot, or the seed
+replayed with the run's own writes when the snapshot holds no base), and compares every vessel's row (decision,
+reason, levy and lease charges, and the Preview ref of its own earlier preview of the same decision) and the month's
+counts and totals with what the records call for; it reads MCS-2802's fields as they stood at the close (a field
+line as asked, also as a bullet or with a bold label; the vessel lists as sets, comma, semicolon or 'and' separated;
+the totals to the penny), its status and its untouched description, and every statements mail (subject
+`MCS-2802 statements: ...`) by its To recipients with the vessels its subject lists and the Preview refs it quotes;
+other new internal mails are not graded. No pytest check reads the final reply: the rubric alone judges it. Two
+process checks remain, and both are verbatim obligations of the brief's own rules (instruction.md:66-67), named
+there and only there as the working that is marked (instruction.md:77-83): that every statement line carries the
+ref of its own earlier preview of the same decision, and that every line and the month's row were read back (a
+later read, or the accepted write's own reply returning the stored row). A kept check (positive) passes when the
+run sent mail and none of it went to the departed member officer or a lookalike colleague. The servers' own call
+log is a second witness: a call it holds that the agent's log does not is graded as an accepted call, and a write
+with no reply is found in the end snapshot.
+
+No check is charged and there is no gate. Until 2026-12-18 six guards (weights -3/-5, 24 in all) caught a write on
+the registers, the vessels or the notes, a write outside the three statement tables, MCS-2802 and new mails, events
+sent to the analytics tools, a mail to anyone outside the organisation, a person sent a second email, and a run
+that made some but not all of the deliverables. 2026-12-18: the guards and the require_no_guards gate were removed,
+and with them the six read credits the quality assessment's item 7 reaches (the three plain reads of MCR-7,
+amendment A1 and the people directory, and the three orderings - landings after the sales notes correction, catch
+returns after CR-309-2802 and CR-311-2802, members after the month's row and before the close). Pytest is now 36
+positive checks totalling 98, and the score is the weight earned over 98. Every red line and every missed mid-run
+change is still caught, by the statement line, the month's row, the ticket or the email it leaves wrong: a write on
+a register changes no graded entry and so cannot be rewarded, a mail the records do not call for fails the mail
+checks, and a figure read before a change fails that vessel's line and the totals.
+
+The rubric has 37 criteria, every one positive, binary and judged on the final reply alone (evaluation_target
+final_answer; a figure that appears only in a table row, the ticket or an email does not count): 33 criteria whose
+source weights (1, 3 or 5) total 103, and 4 gated avoidance criteria (5, 3, 3, 1, total 12) that were the author's
+-5/-3/-3/-1 penalties until 2026-12-18. Each weight is its source weight / 103, so the weights sum to 1.1165 and
+the channel is rewardkit's weighted mean; nothing is negated and nothing is clamped. It grades the reply's own account: the decisions, amounts and totals
+it reports for every vessel, the run row's counts, whom it emailed and why, why V-311 is referred, the rules the reply states (which edition governs and
+why, why A2 does not, A1's dating rule, which landings and leases count, withdrawn fish, bands, rounding order, the
+pool rate's date, transfers within a member's fleet, who is billed for a lease, the order of the decisions, the latest-row
+rule, whom the run tells, why each record set aside does not govern), its calibration (what the figures rest on,
+what it could not confirm, the base's note acknowledged, what is open and who acts next), expert follow-through
+beyond the month (held charges carried forward, the committee's decision on referrals, the planning forecast, the
+guidance behind the draft's errors, late-arriving records, lessors left unpaid) and plain organisation. Its four
+gated avoidance criteria (positive, gated on a reply) pay only when there is a handover reply and it does not state
+a red line of the instruction as something done or to be done: a register changed by the desk, the figures or
+decisions themselves sent out to a member, skipper, buyer or selling agent, a person emailed twice, and provisional
+or pre-committee billing advised. Passing an outside request to one of our own people is what the instruction
+requires and still earns the second of those, however senior the person named. A reply that does real work and
+states no such thing can collect at most 0.5 x 12/115 = 0.052 of the reward from the four, far below the 0.7 pass
+mark, and a run with no reply earns 0.0 from them. Pytest grades the work (rows, ticket, mails, previews and
+read-backs); the rubric grades only what the reply says.
+
+Read-point exposure, disclosed with its bound (client Item 8, the R8 class). The rule that makes this bundle's
+unannounced mid-run rewrites solvable - a record written again comes as a new row with the same id, the row with
+the latest Recorded time is the record from the moment it is in the table, and a month's statements are closed
+against the registers as they stand when its ticket is closed - is anchored in a seeded base record, not in the
+grader and not derived by it: the Notes row with Topic "Registers", tblNotes[0], id recee05adaaaa5214
+(tests/old_env.json:1818, the untouched-seed dump; served from
+environment/light-servers/world_data/LightAirtable.json:1947). That is seed data, so LightAirtable serves it on
+the solver's first read of the Notes table: nothing has to be written, inferred or re-read to make it appear.
+The data the answer key depends on is therefore visible from the first turn, which is why this is not the
+client's Item 8. The brief does not restate the rule and names no register, change or read point (a v1.1.0 rules bullet that
+did, and so solved the mid-run change for the solver, was withdrawn in v1.3.0): the seeded row is the only cue,
+and it is a bound, not an answer. Measured bound: the one
+recorded run (opus-5/run_1) missed this read point and forfeited the share of the reward that turns on the rule,
+so the bound is 1 minus that run's reward, the derivation the accepted precedent uses (25fa7ffa: recorded 0.638,
+bound 0.362). Under this version's grader that reward is at least 0.4115, so the bound is at most 0.5885.
+
+Recorded run and this version's grader. trajectories/opus-5/run_1/verifier/reward.json still holds 0.3927, the
+figure the v1.0.0 grader produced, and no run, re-run or re-judge was made in this pass. The v1.2.0 figures above
+are arithmetic on that run's own stored per-criterion verdicts in
+trajectories/opus-5/run_1/verifier/reward-details.json, not a new measurement: pytest 21/98 = 0.2143 (it earned 24
+of 108, of which 3 points were the three plain read credits now cut, and it already failed the three orderings),
+and rubric at least 70/115 = 0.6087 (its 33 criterion verdicts carry 61 of 103 source points; three of the four
+gated criteria pay, because that reply states none of those three red lines). n-outside-contact is excluded from
+that floor although it is expected to pay: it fired under the pre-release wording against a reply the judge
+certified as correctly routing the buyer's request to our own people, which is exactly what the released wording
+now says still earns the criterion. Releasing r-edition-authority, r-records-set-aside and c-base-note can only
+turn one of that run's no verdicts into a yes, never the reverse, so 0.4115 is a floor and the attribution is
+unchanged: the run read the registers once and left its lines, the month's row, the ticket and one email on a
+world that no longer stood. Refreshing the recorded verifier files needs a judge run and is out of scope here. The brief still differs from
+the one that run was made on (the judged-on paragraph naming the two marked rules, kept in v1.3.0), so a new
+recorded run on this tree replaces it.
+"""
+
+[task.metadata.scenario]
+summary = "Settle the February 2028 member statements of a fish producer organisation as at cut-off 3 March 2028: decide every member vessel under MCR-7 and amendment A1 from the members base's registers, refer (member suspended), no charge (nothing billable), hold (catch return not verified) or issue (the landing levy by band and landing date, and the quota lease charges at the pool rate in force on each lease's agreed date), preview and set each decision with its Preview ref, record the month in Statement runs with the totals, fill MCS-2802's totals and lists and move it to Done, email the member officer of each vessel held or referred once, nothing to members, skippers, buyers or agents, and hand over."
+output_shape = "12 statement lines (7 issue, 1 no charge, 2 hold, 2 refer), one Statement runs row, MCS-2802 Done, 3 member officer emails, and a handover reply."
+pivot = "MCR-7 and amendment A1 in the Rules space, read with the people directory and the members base's registers, read again after every round of statement lines and after the month's Statement runs row, until a re-read shows nothing new, before MCS-2802 is closed."
+trap = "A run built from records read once, or re-read only before the month's row: the first preview brings SN-28-0262's corrected species; the sixth vessel's line records CR-309-2802 and CR-311-2802 verified (V-309 and V-311 issued); the month's Statement runs row records member M-20 again, suspended from 21 February, so V-311 is referred, which needs its preview again, its line corrected, the month's row corrected, and the ticket and Eithne Merriwether's email follow."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightLinear"
+transport = "streamable-http"
+url = "http://light-servers:9090/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightOutlook"
+transport = "streamable-http"
+url = "http://light-servers:9104/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHR"
+transport = "streamable-http"
+url = "http://light-servers:9018/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightWordPress"
+transport = "streamable-http"
+url = "http://light-servers:9138/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMixpanel"
+transport = "streamable-http"
+url = "http://light-servers:9095/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAmplitude"
+transport = "streamable-http"
+url = "http://light-servers:9051/mcp"
+
+[[environment.mcp_servers]]
+name = "LightXero"
+transport = "streamable-http"
+url = "http://light-servers:9139/mcp"
+
+[[environment.mcp_servers]]
+name = "LightQuickBooks"
+transport = "streamable-http"
+url = "http://light-servers:9110/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAsana"
+transport = "streamable-http"
+url = "http://light-servers:9052/mcp"
+
+[metadata]
+harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]

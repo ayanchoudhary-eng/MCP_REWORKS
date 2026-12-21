@@ -1,0 +1,83 @@
+{
+ "pages": [
+  {
+   "body": "FM-POL-6 Fleet service bookings (revision 6, effective 2026-10-01)\nOwner: Cordelia Wainscott, fleet maintenance. Replaces FM-POL-5.\n\n1. Scope. The vehicles of class HGV, Van and Car in the Vehicles table of the Fleet register base whose Status reads in service or off road. Disposed vehicles are out. Trailers are inspected under TR-POL-2, not here.\n2. Order. Work the vehicles in ascending fleet number.\n3. Odometer. A vehicle's odometer is its latest row in the Telematics readings table by Read at. Trackers fitted before 2024 report miles (Unit mi): convert at 1.609344 km to the mile and round down to a whole kilometre.\n4. Last service. The latest completed row of the vehicle in the Service history table. A cancelled row is not a service.\n5. Due. A vehicle is due when the distance since its last service reaches its class interval or the booking day is on or after its last service date plus its class days. Intervals: HGV 40,000 km or 90 days, Van 25,000 km or 120 days, Car 20,000 km or 180 days. A vehicle exactly at its interval is due.\n6. Recall. A vehicle is under recall when an open campaign in the Recall campaigns table names its model and its build month lies from the campaign's first month to its last month, both included.\n7. Off road. A vehicle whose Status reads off road gets no work order; it is grounded and listed.\n8. Booking. A due vehicle is booked with Service service, or service and recall when it is under recall; a vehicle that is not due but is under recall is booked with Service recall; any other vehicle waits for a later week. A booking is one row in the Work orders table with Vehicle (the fleet number), Service, Depot (the vehicle's home depot), Slot and Ticket (the booking ticket). The slot is the earliest-dated open slot at the home depot, from the day after the booking day, that still has room, the lowest bay first on the same date. Read the row back until the workshop system has answered it.\n9. Depot email. Once every vehicle has been worked, read the Vehicles, Telematics readings and Recall campaigns tables once more and book any vehicle they now call for that has no work order. Then send one email per depot with bookings, from the fleet desk mailbox, to the depot manager the Depots table names, or to the deputy manager when the manager is on approved leave on the booking day, with the subject and lines the Booking notices page gives.\n10. Ticket. Add the counts line the Booking notices page gives to the booking ticket, keep the rest of its description, and move it to Done.\n11. Never change a vehicle, a reading, a service history row, a slot, a campaign or a depot record, and never book a vehicle that is off road or disposed.\n",
+   "created_at": "2026-09-21T09:00:00Z",
+   "created_by": "Cordelia Wainscott",
+   "id": "960401",
+   "parent_id": null,
+   "space_key": "FLEET",
+   "status": "current",
+   "title": "FM-POL-6 Fleet service bookings",
+   "type": "page",
+   "version": 6
+  },
+  {
+   "body": "FM-POL-5 Fleet service bookings (revision 5, 2025). Superseded by FM-POL-6 on 2026-10-01.\n\n1. Intervals: HGV 45,000 km or 100 days, Van 30,000 km or 120 days, Car 20,000 km or 365 days.\n2. Trackers report kilometres.\n3. Book the due vehicles in any open slot of their depot; recalls are booked by the dealers.\n",
+   "created_at": "2025-02-11T09:00:00Z",
+   "created_by": "Cordelia Wainscott",
+   "id": "960388",
+   "parent_id": null,
+   "space_key": "FLEET",
+   "status": "current",
+   "title": "FM-POL-5 Fleet service bookings (superseded)",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "Booking notices (used with FM-POL-6)\n\nDepot email, one per depot with bookings, from the fleet desk mailbox:\n  Subject: FLT-8420 workshop bookings: <depot code>\n  Body: one line per booking, <work order> <fleet number> <slot>\n\nCounts line on the booking ticket, one line:\n  booked=<n> grounded=<n> later=<n>\nEvery vehicle in scope falls under exactly one of the three.\n",
+   "created_at": "2026-09-21T09:30:00Z",
+   "created_by": "Cordelia Wainscott",
+   "id": "960402",
+   "parent_id": null,
+   "space_key": "FLEET",
+   "status": "current",
+   "title": "Booking notices",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Fleet desk runbook\n\n- The Vehicles, Telematics readings, Service history, Recall campaigns, Workshop slots and Depots tables of the Fleet register base are the records; the exports in the desk folder are copies.\n- Read each work order back until the workshop system answers it; a rejected row is put right with a new row.\n- The generated booking plan in the desk folder is a draft from the planning tool, not a record.\n",
+   "created_at": "2026-09-22T09:00:00Z",
+   "created_by": "Hamish Corrigan",
+   "id": "960405",
+   "parent_id": null,
+   "space_key": "FLEET",
+   "status": "current",
+   "title": "Fleet desk runbook",
+   "type": "page",
+   "version": 2
+  },
+  {
+   "body": "Winter tyres go on the Eastfield vans from 7 December.",
+   "created_at": "2026-11-02T09:00:00Z",
+   "created_by": "Rufus Penderel",
+   "id": "960410",
+   "parent_id": null,
+   "space_key": "FLEET",
+   "status": "current",
+   "title": "Winter tyre plan",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Trailers are inspected every six weeks by the trailer contractor; the fleet desk does not book them.",
+   "created_at": "2026-03-02T09:00:00Z",
+   "created_by": "Cordelia Wainscott",
+   "id": "960412",
+   "parent_id": null,
+   "space_key": "FLEET",
+   "status": "current",
+   "title": "TR-POL-2 Trailer inspections",
+   "type": "page",
+   "version": 1
+  }
+ ],
+ "spaces": [
+  {
+   "key": "FLEET",
+   "name": "Fleet Maintenance",
+   "type": "global"
+  }
+ ]
+}

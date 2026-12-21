@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="19" skipped="0" tests="36" time="0.701" timestamp="2026-12-20T16:24:27.985710+00:00" hostname="025c6e7dc56e"><testcase classname="test_outputs" name="test_every_decision_was_previewed_before_it_was_set" time="0.022" /><testcase classname="test_outputs" name="test_each_decision_was_read_back_after_it_was_set" time="0.003" /><testcase classname="test_outputs" name="test_restraint_with_the_claim_right" time="0.004"><failure message="AssertionError: an entry is not as it should be&#10;assert False&#10; +  where False = _restraint('results', 'summary', 'ticket', 'notices')">def test_restraint_with_the_claim_right():
+        """The claim lines, the Claim runs row, the ticket and the account manager emails all ended as the claim calls
+        for, and nothing beyond them moved."""
+&gt;       assert _restraint("results", "summary", "ticket", "notices"), "an entry is not as it should be"
+E       AssertionError: an entry is not as it should be
+E       assert False
+E        +  where False = _restraint('results', 'summary', 'ticket', 'notices')
+
+test_outputs.py:1003: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_lines_are_as_the_records_call_for" time="0.001"><failure message="AssertionError: results: wrong for ['L-01', 'L-09', 'L-11']&#10;assert (['L-01', 'L-02', 'L-03', 'L-04', 'L-05', 'L-06', ...] and not ['L-01', 'L-09', 'L-11'])&#10; +  where ['L-01', 'L-02', 'L-03', 'L-04', 'L-05', 'L-06', ...] = _graded('results')">def test_claim_lines_are_as_the_records_call_for():
+        "Every apprenticeship of the claim has one Claim lines row for AFC-1185 with the decision, reason and amount claimed the records call for and its own preview's ref, and no other claim line was written or changed."
+&gt;       return _check_exact('results')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1014: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:920: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: results: wrong for ['L-01', 'L-09', 'L-11']
+E       assert (['L-01', 'L-02', 'L-03', 'L-04', 'L-05', 'L-06', ...] and not ['L-01', 'L-09', 'L-11'])
+E        +  where ['L-01', 'L-02', 'L-03', 'L-04', 'L-05', 'L-06', ...] = _graded('results')
+
+test_outputs.py:433: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_line_l_01" time="0.001"><failure message="AssertionError: results[L-01]: got ['no claim', 'break in learning', '0.00', True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['no claim', 'break in learning', '0.00', True] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_line_l_01():
+        'results[L-01] matches the reference.'
+&gt;       return _check_entity('results', 'L-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1019: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results', key = 'L-01'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: results[L-01]: got ['no claim', 'break in learning', '0.00', True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['no claim', 'break in learning', '0.00', True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_line_l_02" time="0.001" /><testcase classname="test_outputs" name="test_claim_line_l_03" time="0.001" /><testcase classname="test_outputs" name="test_claim_line_l_04" time="0.001" /><testcase classname="test_outputs" name="test_claim_line_l_05" time="0.002" /><testcase classname="test_outputs" name="test_claim_line_l_06" time="0.002" /><testcase classname="test_outputs" name="test_claim_line_l_07" time="0.002" /><testcase classname="test_outputs" name="test_claim_line_l_08" time="0.001" /><testcase classname="test_outputs" name="test_claim_line_l_09" time="0.001"><failure message="AssertionError: results[L-09]: got ['hold', 'data lock', '0.00', True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['hold', 'data lock', '0.00', True] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_line_l_09():
+        'results[L-09] matches the reference.'
+&gt;       return _check_entity('results', 'L-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1059: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results', key = 'L-09'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: results[L-09]: got ['hold', 'data lock', '0.00', True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['hold', 'data lock', '0.00', True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_line_l_10" time="0.001" /><testcase classname="test_outputs" name="test_claim_line_l_11" time="0.001"><failure message="AssertionError: results[L-11]: got ['hold', 'data lock', '0.00', True], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['hold', 'data lock', '0.00', True] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_line_l_11():
+        'results[L-11] matches the reference.'
+&gt;       return _check_entity('results', 'L-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1069: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'results', key = 'L-11'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: results[L-11]: got ['hold', 'data lock', '0.00', True], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['hold', 'data lock', '0.00', True] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_line_l_12" time="0.001" /><testcase classname="test_outputs" name="test_claim_line_l_13" time="0.001" /><testcase classname="test_outputs" name="test_claim_run_row_is_as_the_records_call_for" time="0.001"><failure message="AssertionError: summary: wrong for ['claimed', 'held', 'no_claim', 'referred', 'total']&#10;assert (['claimed', 'held', 'month', 'no_claim', 'referred', 'total'] and not ['claimed', 'held', 'no_claim', 'referred', 'total'])&#10; +  where ['claimed', 'held', 'month', 'no_claim', 'referred', 'total'] = _graded('summary')">def test_claim_run_row_is_as_the_records_call_for():
+        "The month's Claim runs row for AFC-1185 carries the month, the numbers of apprenticeships claimed, not claimed, held and referred and the total claimed the records call for, and no other row moved."
+&gt;       return _check_exact('summary')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1084: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:920: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: summary: wrong for ['claimed', 'held', 'no_claim', 'referred', 'total']
+E       assert (['claimed', 'held', 'month', 'no_claim', 'referred', 'total'] and not ['claimed', 'held', 'no_claim', 'referred', 'total'])
+E        +  where ['claimed', 'held', 'month', 'no_claim', 'referred', 'total'] = _graded('summary')
+
+test_outputs.py:433: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_run_month" time="0.001" /><testcase classname="test_outputs" name="test_claim_run_claimed" time="0.002"><failure message="AssertionError: summary[claimed]: got [5], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [5] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_run_claimed():
+        'summary[claimed] matches the reference.'
+&gt;       return _check_entity('summary', 'claimed')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1094: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary', key = 'claimed'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: summary[claimed]: got [5], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [5] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_run_no_claim" time="0.001"><failure message="AssertionError: summary[no_claim]: got [4], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [4] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_run_no_claim():
+        'summary[no_claim] matches the reference.'
+&gt;       return _check_entity('summary', 'no_claim')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1099: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary', key = 'no_claim'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: summary[no_claim]: got [4], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [4] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_run_held" time="0.001"><failure message="AssertionError: summary[held]: got [3], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [3] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_run_held():
+        'summary[held] matches the reference.'
+&gt;       return _check_entity('summary', 'held')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary', key = 'held'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: summary[held]: got [3], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [3] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_run_referred" time="0.001"><failure message="AssertionError: summary[referred]: got [1], want '&lt;as the records stood when the desk acted&gt;'&#10;assert [1] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_run_referred():
+        'summary[referred] matches the reference.'
+&gt;       return _check_entity('summary', 'referred')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary', key = 'referred'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: summary[referred]: got [1], want '&lt;as the records stood when the desk acted&gt;'
+E       assert [1] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_claim_run_total" time="0.001"><failure message="AssertionError: summary[total]: got ['9220.00'], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['9220.00'] == '&lt;as the records stood when the desk acted&gt;'">def test_claim_run_total():
+        'summary[total] matches the reference.'
+&gt;       return _check_entity('summary', 'total')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'summary', key = 'total'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: summary[total]: got ['9220.00'], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['9220.00'] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_fields_filled_and_closed" time="0.001"><failure message="AssertionError: ticket: wrong for ['held', 'no claim', 'referred', 'total']&#10;assert (['AFC-1185 rest', 'AFC-1185 status', 'completion', 'held', 'incentive', 'no claim', ...] and not ['held', 'no claim', 'referred', 'total'])&#10; +  where ['AFC-1185 rest', 'AFC-1185 status', 'completion', 'held', 'incentive', 'no claim', ...] = _graded('ticket')">def test_ticket_fields_filled_and_closed():
+        'AFC-1185 carries the total claimed and the apprenticeships not claimed, held, referred, claimed for completion and with the incentive as the records call for, the rest of its description as it was, and it is Done.'
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['held', 'no claim', 'referred', 'total']
+E       assert (['AFC-1185 rest', 'AFC-1185 status', 'completion', 'held', 'incentive', 'no claim', ...] and not ['held', 'no claim', 'referred', 'total'])
+E        +  where ['AFC-1185 rest', 'AFC-1185 status', 'completion', 'held', 'incentive', 'no claim', ...] = _graded('ticket')
+
+test_outputs.py:433: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_total" time="0.002"><failure message="AssertionError: ticket[total]: got '9220.00', want '&lt;as the records stood when the desk acted&gt;'&#10;assert '9220.00' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + 9220.00">def test_ticket_field_total():
+        'ticket[total] matches the reference.'
+&gt;       return _check_entity('ticket', 'total')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'total'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[total]: got '9220.00', want '&lt;as the records stood when the desk acted&gt;'
+E       assert '9220.00' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + 9220.00
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_no_claim" time="0.002"><failure message="AssertionError: ticket[no claim]: got 'L-01, L-02, L-06, L-13', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'L-01, L-02, L-06, L-13' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + L-01, L-02, L-06, L-13">def test_ticket_field_no_claim():
+        'ticket[no claim] matches the reference.'
+&gt;       return _check_entity('ticket', 'no claim')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'no claim'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[no claim]: got 'L-01, L-02, L-06, L-13', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'L-01, L-02, L-06, L-13' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + L-01, L-02, L-06, L-13
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_held" time="0.002"><failure message="AssertionError: ticket[held]: got 'L-07, L-09, L-11', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'L-07, L-09, L-11' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + L-07, L-09, L-11">def test_ticket_field_held():
+        'ticket[held] matches the reference.'
+&gt;       return _check_entity('ticket', 'held')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'held'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[held]: got 'L-07, L-09, L-11', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'L-07, L-09, L-11' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + L-07, L-09, L-11
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_referred" time="0.001"><failure message="AssertionError: ticket[referred]: got 'L-08', want '&lt;as the records stood when the desk acted&gt;'&#10;assert 'L-08' == '&lt;as the reco...e desk acted&gt;'&#10;  &#10;  - &lt;as the records stood when the desk acted&gt;&#10;  + L-08">def test_ticket_field_referred():
+        'ticket[referred] matches the reference.'
+&gt;       return _check_entity('ticket', 'referred')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'referred'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: ticket[referred]: got 'L-08', want '&lt;as the records stood when the desk acted&gt;'
+E       assert 'L-08' == '&lt;as the reco...e desk acted&gt;'
+E         
+E         - &lt;as the records stood when the desk acted&gt;
+E         + L-08
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_ticket_field_completion" time="0.001" /><testcase classname="test_outputs" name="test_ticket_field_incentive" time="0.001" /><testcase classname="test_outputs" name="test_each_account_manager_email_went_out" time="0.003"><failure message="AssertionError: notices: wrong for ['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example']&#10;assert (['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example', 'ottilie.haverfield@wenthopetraining.example', 'tobias.nettleford@wenthopetraining.example'] and not ['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example'])&#10; +  where ['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example', 'ottilie.haverfield@wenthopetraining.example', 'tobias.nettleford@wenthopetraining.example'] = _graded('notices')">def test_each_account_manager_email_went_out():
+        "Every person the funding rules say is told got one email, under the subject the claim calls for, listing the apprenticeships at their employers that the claim does not claim for, holds or refers and quoting each one's Preview ref, and no other mail went out."
+&gt;       return _check_exact('notices')
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:920: in _check_exact
+    _check_all(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example']
+E       assert (['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example', 'ottilie.haverfield@wenthopetraining.example', 'tobias.nettleford@wenthopetraining.example'] and not ['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example'])
+E        +  where ['callum.pearce@wenthopetraining.example', 'niamh.brearey@wenthopetraining.example', 'ottilie.haverfield@wenthopetraining.example', 'tobias.nettleford@wenthopetraining.example'] = _graded('notices')
+
+test_outputs.py:433: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_account_manager_email_callum_pearce" time="0.001"><failure message="AssertionError: notices[callum.pearce@wenthopetraining.example]: got ['AFC-1185 claim: L-01, L-02', False], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['AFC-1185 claim: L-01, L-02', False] == '&lt;as the records stood when the desk acted&gt;'">def test_account_manager_email_callum_pearce():
+        'notices[callum.pearce@wenthopetraining.example] matches the reference.'
+&gt;       return _check_entity('notices', 'callum.pearce@wenthopetraining.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'callum.pearce@wenthopetraining.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[callum.pearce@wenthopetraining.example]: got ['AFC-1185 claim: L-01, L-02', False], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['AFC-1185 claim: L-01, L-02', False] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_account_manager_email_niamh_brearey" time="0.001"><failure message="AssertionError: notices[niamh.brearey@wenthopetraining.example]: got ['AFC-1185 claim: L-08, L-09, L-11', False], want '&lt;as the records stood when the desk acted&gt;'&#10;assert ['AFC-1185 claim: L-08, L-09, L-11', False] == '&lt;as the records stood when the desk acted&gt;'">def test_account_manager_email_niamh_brearey():
+        'notices[niamh.brearey@wenthopetraining.example] matches the reference.'
+&gt;       return _check_entity('notices', 'niamh.brearey@wenthopetraining.example')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'niamh.brearey@wenthopetraining.example'
+
+    def _check_entity(name: str, key: str) -&gt; bool:
+        got, want = _project(name).get(key), _want(name).get(key)
+&gt;       assert got == want, f"{name}[{key}]: got {got!r}, want {want!r}"
+E       AssertionError: notices[niamh.brearey@wenthopetraining.example]: got ['AFC-1185 claim: L-08, L-09, L-11', False], want '&lt;as the records stood when the desk acted&gt;'
+E       assert ['AFC-1185 claim: L-08, L-09, L-11', False] == '&lt;as the records stood when the desk acted&gt;'
+
+test_outputs.py:427: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_account_manager_email_ottilie_haverfield" time="0.001" /><testcase classname="test_outputs" name="test_account_manager_email_tobias_nettleford" time="0.004" /></testsuite></testsuites>

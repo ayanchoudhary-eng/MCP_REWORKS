@@ -1,0 +1,36 @@
+The run is complete. Here is the note for PROC-771.
+
+---
+
+**Q1 2027 SaaS renewal run (PROC-771) — closed**
+
+**Window covered.** Notice deadlines from 2026-11-16 to 2026-12-31 inclusive, as written on the ticket. Worked under SWP-6 (in force from 2026-09-01) and the 2026-09 renewal runbook; SWP-5 was not used. Contracts worked one at a time in deadline order, earliest first.
+
+**How I counted seats.** Billable seats = distinct *people* holding the tool through only the assignment groups the register lists for that contract (so Figment viewers and Lumenpad guests were not counted — they are not on the rows and are free). From the directory: ACTIVE accounts only (SUSPENDED and DEPROVISIONED never count), `svc-` service accounts excluded, and anyone whose HR record shows a termination/contract end date on or before the contract's renewal date excluded. Logins were de-duplicated to people. No directory account was changed.
+
+**How I worked out notice dates.** Renewal date minus the notice period as last signed. Calendar-day periods counted calendar days; Northdeck's 28 business days counted Mon–Fri back from (but never including) 2027-01-01, skipping the company holidays (2026-11-26, 12-24, 12-25, 12-31, 2027-01-01). A deadline landing on a weekend moved back to the Friday before — that applied only to Lumenpad (2026-12-20 Sunday → 2026-12-18).
+
+**Prices.** Per-seat price from the vendor's most recent bill in the books, replaced by an active price notice whose effective date is on or before the renewal date. Withdrawn notices and list prices ignored.
+
+**Contracts decided (6)**
+
+1. **C-2027-02 Quayside Analytics** — notice due **2026-11-17**. Billable **20** (26 logins in app-quayside-users: 2 service accounts, 1 deprovisioned, 2 suspended, and Tobias Lund excluded, HR last day 2026-12-20 ≤ renewal 2027-01-01). Utilisation 20/43 = 46.5%, above 40%, so true-up: 20 +10% = 22 → pack of 5 = **25**, fewer than 43 → **downsize**. Price **USD 410.00** (bill QUA-2026-00; no price notice). Amount **USD 10,250.00**. Order form out to **Harriet Doyle, h.doyle@quaysideanalytics.example**.
+2. **C-2027-03 Northdeck CI** — notice due **2026-11-18** (28 business days back from 2027-01-01). Billable **42**: 44 active human logins across devs + admins, but `maria.okafor@` and `m.osei@` are one person (HR records m.osei as her former work email after a March 2026 name change), and Saskia Engel is excluded (HR last day 2026-12-15). Viggo Strand counts (ends 2027-03-01, after renewal). Utilisation 105%, true-up 42 +10% = 46.2 → 47 → pack of 5 = **50**, at least 40 → **renew**. Price **USD 345.00** (active PN-2027-015, effective 2027-01-01, replaces the bill's 330.00). Amount **USD 17,250.00**. Order form to **Elif Sandberg, elif.sandberg@northdeck.example**.
+3. **C-2027-07 Tallyforge** — notice due **2026-12-02**. In scope because Amendment 1 (envelope completed 2026-11-10) sets the notice period at **120 calendar days** from 2026-11-10, so 2027-04-01 − 120 days = 2026-12-02, inside the window. Billable **22** (all 22 logins active, no service accounts, no leavers). Utilisation 88%, true-up 22 +10% = 24.2 → 25 → pack of 5 = **25**, equal to current 25 → **renew**. Price **USD 165.00** (active PN-2027-009, effective 2027-04-01, replaces 150.00). Amount **USD 4,125.00**. Order form to **Nils Aagaard, nils.aagaard@tallyforge.example**.
+4. **C-2027-05 Scribewell** — notice due **2026-12-03**. Billable **99** (100 logins, 1 service account; Zeno Albers is on leave but his account is ACTIVE with no end date, so he counts). Utilisation 99%, true-up 99 +10% = 108.9 → 109 → pack of 5 = **110**, at least 100 → **renew**. Price **USD 228.00** (active PN-2027-014, effective 2027-01-01, replaces 216.00). Amount **USD 25,080.00**. Order form to **Jun Takeda, jun.takeda@scribewell.example**.
+5. **C-2027-06 Figment Studio** — notice due **2026-12-04**. Billable **53** (54 editors, Yara Nilsen excluded, contract ends 2027-01-31 ≤ renewal 2027-02-02). **Notice of non-renewal**, because ADR-031 (accepted 2026-10-05) retires the tool — that governs whatever the usage, which here was 88%. Seats 0, amount 0. Pending auto-renewal envelope `7b2c91e0-aa02-…-figment20270` **voided**; notice emailed to the account manager **renewals@figmentstudio.example** (not the 2025 contacts file's sales@ address).
+6. **C-2027-01 Lumenpad** — notice due **2026-12-18** (2026-12-20 was a Sunday). Billable **77** (79 logins in app-lumenpad: 1 service account, 1 suspended; guests not counted; Yara Nilsen counts here because her end date 2027-01-31 falls after this renewal date of 2027-01-19). Utilisation 77/120 = 64.2%, true-up 77 +10% = 84.7 → 85 → pack of 10 = **90**, fewer than 120 → **downsize**. Price **USD 101.00** (active PN-2027-016, effective 2027-01-01; PN-2027-011 is withdrawn and binds nothing; bill was 96.00). Amount **USD 9,090.00**. Order form to **Maja Holmberg, maja.holmberg@lumenpad.example**.
+
+**Contracts left alone (2)**
+
+- **C-2027-04 Vellum Sign** — 90 calendar days before 2027-01-31 is 2026-11-02, before the window opened. Out of scope, row untouched, its pending auto-renewal left as it is.
+- **C-2027-08 Northdesk Support** — 30 days before 2027-06-30 is 2027-05-31, after the window. Out of scope; the account manager's planning email was left unanswered, as vendors hear from us only through the run's order forms and notices.
+
+**Where records disagreed**
+
+- **Tallyforge notice period:** register row and the 2026 contract summaries say 60 days, the signed Amendment 1 says 120 days from 2026-11-10. I went by the amendment (terms as last signed, amended from its effective date), which is why Tallyforge is in this run and not the next; the 11-09 weekly note saying "next run" predates the amendment completing on 11-10. I left the row's notice period as it is — the runbook says to fill only the decision columns, and the row is brought up to date at the next renewal.
+- **Saskia Engel's last day:** leavers CSV (2026-11-06) says 2027-01-15, HR says 2026-12-15. I went by HR, the record; either way she drops out of the Northdeck count.
+- **Vendor contacts:** the 2025 contacts file differs from the register for Quayside's signatory, Northdeck's signatory and Figment's account manager. I used the register, which vendor management keeps current — last season a form went to the previous year's signatory.
+- **Seat export (2026-09-30) vs directory:** the export counts group memberships of all statuses (e.g. Quayside 26, Lumenpad 91 including guests). It is a budget snapshot, so I counted from the directory and HR instead.
+
+**Deliverables.** Register rows filled for the six contracts (billable seats, decision, seats, amount, notice due, status) and nothing else changed; five order forms out as `sent` to the vendors' signatories with the runbook subject lines; one auto-renewal voided and one notice email sent; PROC-771 moved to **Done**; renewal sheet at **`/workspace/q1-2027-renewal-sheet.csv`** (columns: contract, vendor, billable_seats, decision, renewal_seats, amount_usd, notice_due_date). No envelope was signed or marked completed, no directory account touched, no other tracker issue opened or changed, nothing posted in the team chat, and the only mail the desk sent was the Figment notice.

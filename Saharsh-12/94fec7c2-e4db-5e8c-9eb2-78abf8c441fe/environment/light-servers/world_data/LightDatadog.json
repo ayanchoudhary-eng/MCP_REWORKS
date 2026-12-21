@@ -1,0 +1,49 @@
+{
+ "monitors": [
+  {
+   "created": "2025-06-02T09:00:00Z",
+   "id": 72010,
+   "message": "Portal requests are failing. Notify IT support.",
+   "modified": "2026-12-01T06:50:00Z",
+   "name": "customer-portal error rate",
+   "overall_state": "OK",
+   "priority": 2,
+   "query": "sum(last_10m):sum:portal.http.5xx{env:prod} > 25",
+   "tags": [
+    "service:customer-portal",
+    "team:it-support"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2025-06-02T09:00:00Z",
+   "id": 72011,
+   "message": "Planner screens are slow. Notify IT support.",
+   "modified": "2026-12-01T06:50:00Z",
+   "name": "load-planner page time",
+   "overall_state": "OK",
+   "priority": 2,
+   "query": "avg(last_15m):p95:trace.http.request.duration{service:load-planner} > 5",
+   "tags": [
+    "service:load-planner",
+    "team:it-support"
+   ],
+   "type": "metric alert"
+  },
+  {
+   "created": "2025-06-02T09:00:00Z",
+   "id": 72012,
+   "message": "Head office link is dropping packets.",
+   "modified": "2026-12-01T06:50:00Z",
+   "name": "office link packet loss",
+   "overall_state": "OK",
+   "priority": 2,
+   "query": "avg(last_10m):avg:network.packet_loss{site:head-office} > 2",
+   "tags": [
+    "service:network",
+    "team:it-support"
+   ],
+   "type": "metric alert"
+  }
+ ]
+}

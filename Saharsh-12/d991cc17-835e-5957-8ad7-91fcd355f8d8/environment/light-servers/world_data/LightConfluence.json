@@ -1,0 +1,71 @@
+{
+ "pages": [
+  {
+   "body": "NET-IPAM-5 Rack subnet allocation (revision 5, effective 2026-11-01; replaces NET-IPAM-4)\n\n1. Scope: every request of the batch named on the allocation ticket whose Status in the Rack requests table is open. Cancelled and duplicate requests get no block and are counted as skipped.\n2. Work the requests in ascending request number.\n3. Block size: take the host count, add a quarter for growth and round up, then add three addresses for the network, the broadcast and the gateway. The block is the smallest power of two that holds that many addresses, and never smaller than eight (a /29). A count that is exactly a power of two fits that block.\n4. Placement: the lowest block of that size, aligned on its own size, inside the site's active pool, that overlaps no allocated row of the Allocations table and no active reserved range. Released rows and expired reservations hold nothing.\n5. Write one row in the Allocations table per request (Request, Rack, Site, Prefix as a CIDR, Ticket) and read it back until the IPAM integration answers. A rejected row is put right in place.\n6. Tell the requesting team: one email per allocated request to the team lead named in the team's directory group, or to the deputy when the lead's account is not active, in the format of the Allocation notices page. Each email goes to the person the directory names at the moment it is sent.\n7. When every request is done, add the counts line to the allocation ticket and move it to Done.\n8. Never write the pools, the reserved ranges or the requests, and never allocate outside a site's active pool or over an active reservation.",
+   "created_at": "2026-10-26T10:00:00Z",
+   "created_by": "Isadora Penwarden",
+   "id": "980401",
+   "parent_id": null,
+   "space_key": "NET",
+   "status": "current",
+   "title": "NET-IPAM-5 Rack subnet allocation",
+   "type": "page",
+   "version": 5
+  },
+  {
+   "body": "NET-IPAM-4 Rack subnet allocation (revision 4, superseded 2026-11-01)\n\nBlock size: the host count plus two addresses (network and broadcast), rounded up to a power of two, never smaller than four (a /30). No growth margin. Placement: any free block in the site's pools.",
+   "created_at": "2025-06-10T10:00:00Z",
+   "created_by": "Isadora Penwarden",
+   "id": "980388",
+   "parent_id": null,
+   "space_key": "NET",
+   "status": "archived",
+   "title": "NET-IPAM-4 Rack subnet allocation (revision 4)",
+   "type": "page",
+   "version": 4
+  },
+  {
+   "body": "Allocation notices\n\nEmail to the requesting team:\nSubject: <allocation ticket> subnet allocated: <request>\nBody: one line, prefix=<allocated CIDR>, followed by the rack in plain words.\n\nCounts line for the allocation ticket:\nallocated=<n> skipped=<n> addresses=<total addresses of the allocated blocks>",
+   "created_at": "2026-10-26T10:30:00Z",
+   "created_by": "Isadora Penwarden",
+   "id": "980402",
+   "parent_id": null,
+   "space_key": "NET",
+   "status": "current",
+   "title": "Allocation notices",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "IPAM desk runbook\n\nThe planner's generated allocation plan is a starting point made overnight; it is not an allocation. The IPAM export in the desk folder is a copy taken on 1 December. Team leads and deputies are kept in the directory groups named team-<team>.",
+   "created_at": "2026-09-14T09:00:00Z",
+   "created_by": "Ottilie Vaughan",
+   "id": "980405",
+   "parent_id": null,
+   "space_key": "NET",
+   "status": "current",
+   "title": "IPAM desk runbook",
+   "type": "page",
+   "version": 1
+  },
+  {
+   "body": "Northgate hall 2 is capped at 18 kW per rack from January.",
+   "created_at": "2026-11-12T09:00:00Z",
+   "created_by": "Tobiah Wren",
+   "id": "980410",
+   "parent_id": null,
+   "space_key": "NET",
+   "status": "current",
+   "title": "Hall power budgets 2027",
+   "type": "page",
+   "version": 1
+  }
+ ],
+ "spaces": [
+  {
+   "key": "NET",
+   "name": "Network engineering",
+   "type": "global"
+  }
+ ]
+}

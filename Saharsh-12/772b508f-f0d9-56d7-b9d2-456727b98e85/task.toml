@@ -1,0 +1,298 @@
+# Everything in a task.toml that is the same for every task in this harness.
+# harness/build.py concatenates: this header, the author's [task] and
+
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/logs/agent", exclude = ["./completions"] },
+  { source = "/workspace", exclude = ["./data"] },
+]
+
+[agent]
+timeout_sec = 3600
+network_mode = "public"
+user = "root"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 1800
+user = "root"
+
+[verifier.env]
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
+JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
+CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
+ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
+
+[verifier.environment]
+workdir = "/tests"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[[verifier.collect]]
+service = "main"
+command = "python3 /harness/atlas/state_capture.py"
+timeout_sec = 300
+
+[environment]
+docker_image = "426628337772.dkr.ecr.us-east-1.amazonaws.com/yuji/772b508f-main@sha256:1bb303dabee95209dac612d21f12f852e5eaa406e7b5cd7a9ce4df4382e5d6c9"
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 12288
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
+
+[task]
+name = "atlas/772b508f-f0d9-56d7-b9d2-456727b98e85"
+version = "1.2.0"
+description = "A funding and contracts manager hands over an apprenticeship training provider's monthly funding claim of 13 apprenticeships for claim month November 2027 (census date 30 November) under funding rules AFR-27 with amendment A1 (full funding for apprentices aged 21 or under at an employer that did not pay the levy, for starts from 1 August 2027; A2's higher incentive starts with the January 2028 claim): the funded price is the lower of the negotiated price and the funding band in force on the start date; the funder pays 100% for an employer that paid the levy on the start date and 95% otherwise; 80% of that is paid in equal monthly instalments and 20% on completion with a balancing payment for the instalments not yet claimed; an apprentice who withdrew within 42 days earns nothing; a failed eligibility check refers the apprenticeship; one on a break in learning of 28 days or more on the census date is not claimed; one without an employer approval at the matching price is held for a data lock; a 16 to 18 year old earns a GBP 500 incentive at day 90 and day 365. Every decision is previewed and set with the store's Preview ref and the amount claimed, the month is recorded in the Claim runs table, the ticket gets the total and the no claim, held, referred, completion and incentive lists, and the account manager of each employer with an apprenticeship not claimed, held or referred gets one email (a departed account manager's manager instead). The base's registers take new rows three times, each on a write the job cannot do without and none announced: the first preview brings a late return from a break; the sixth apprenticeship's claim line records two employer approvals; the month's Claim runs row, written after every claim line, records a failed prior learning check in the static-looking eligibility checks, so every run ends in the same world. v1.1.0: rubric rework for the quality assessment's item 4 - the earlier-claim, employer-approval, eligibility-check and departed-owner criteria now credit the decision and its reason without requiring the reference's exact ids and employer names. v1.2.0: both channels are positive-only. Pytest drops its 9 test_guard_* checks, the require_no_guards gate, the final-answer coverage check (item 2: it graded prose against claims the brief never lists) and the 7 read checks (item 7: reads the brief never asks for), leaving 36 positive checks over 60 points; the rubric's 10 penalties become gated avoidance criteria that pay only when a reply exists and the error is absent, criterion 20 (j-a1) is merged into criterion 5 (j-l09), which had split one fact across two criteria, and the remaining criteria say which equivalent wording earns the same credit. test.sh, tests/reward/pytest/ledger.py and environment/state_capture.py are reconciled with the delivered yuji-crucible bundles."
+keywords = ["mcp", "tool-calling", "stateful", "cross-server", "finance", "funding-claims", "apprenticeships", "training-provider", "funding-bands", "completion-payments", "breaks-in-learning", "reactive-world"]
+
+authors = [
+    { name = "Saharsh Karandikar", email = "saharsh.karandikar@ethara.ai" },
+    { name = "Gunjan Kumar", email = "gunjan.kumar@ethara.ai" },
+]
+
+[task.metadata]
+category = "mcp_tool_calling"
+subcategory = "Finance Operations"
+tags = ["apprenticeship-funding-claim", "funding-band-by-start-date", "dated-amendment", "amendment-not-yet-in-force", "superseded-rules", "latest-recorded-row", "levy-status-on-start-date", "co-investment-share", "age-on-start-date", "on-programme-instalments", "completion-payment", "balancing-payment", "instalments-from-claim-history", "qualifying-period", "withdrawal", "break-in-learning", "short-break-not-a-break", "data-lock-price-mismatch", "eligibility-check-fail", "incentive-day-90-and-365", "decision-precedence", "departed-account-manager", "lookalike-staff", "one-email-per-account-manager", "no-mail-to-employers", "protected-earlier-claims", "preview-ref-protocol", "monthly-summary-row", "mid-run-break-return", "mid-run-employer-approvals", "mid-run-eligibility-fail"]
+capability_level = "L4"
+stump_levers = ["cross_server", "long_chain", "cross_document_join", "event_supersession", "event_reversal", "static_register_change", "late_stage_after_last_row", "dated_amendment", "distractor_saturation", "judgment_meta_rule", "money_arithmetic", "preview_ref_protocol", "short_write_burst", "loop_until_fixed_point"]
+seed = 18585
+apps = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel"]
+mcp_servers = ["LightAirtable", "LightLinear", "LightJira", "LightOutlook", "LightHR", "LightConfluence", "LightBox", "LightSlack", "LightGoogleCalendar", "LightNotes", "LightWordPress", "LightMixpanel", "LightAmplitude", "LightXero", "LightQuickBooks", "LightAsana"]
+
+decoy_records = ["learners-export-2027-11-10.csv", "breaks-export-2027-11-12.csv", "employer-approvals-export-2027-11-20.csv", "eligibility-checks-2027-08.csv", "funding-bands-2026-27.csv", "employer-portal-learners-2027-12-01.csv", "claim-draft-2027-11.csv", "hr-leavers-report-2027-10-01.csv", "employer-levy-list-2026.csv", "learner-risk-scores-2027-11.json", "provider-funding-benchmarks-2027.json", "afr-26-rules-2026.docx", "afr-27-printed-copy-2027-07.docx", "afr-27-a1-draft-2027-06-30.docx", "funding-handbook-2026.docx", "claim-examples-2025.docx", "account-manager-mail-template.docx", "claim-lifecycle-flow.svg", "funding-faq-2026.md", "confluence-cf-afr-26-superseded", "confluence-cf-afr-27-a2-not-in-force", "confluence-cf-bands-2026", "box-employer-portal-screen", "box-co-investment-invoices", "wordpress-18501-ninety-ten", "wordpress-18540-breaks-guide", "airtable-BR-01-open-first-row", "airtable-BR-12-short-break", "airtable-BR-05-short-break-history", "airtable-BR-03-earlier-break", "airtable-AP-07-old-price", "airtable-AP-09-pending", "airtable-AP-11-pending", "airtable-AP-12-stopped-row", "airtable-AP-14-next-intake", "airtable-EC-12R-first-fail", "airtable-EC-08P-latest-fail", "airtable-FB-02-closed-band", "airtable-FB-04-old-band", "airtable-EMP-05-levy-from-april", "airtable-L-07-revised-price", "airtable-L-81-archived", "airtable-L-84-archived", "airtable-L-14-planned", "airtable-claim-lines-history", "airtable-employer-contact-emails", "hr-E-891-lookalike", "hr-E-892-lookalike", "hr-E-893-lookalike", "outlook-benchmark-mail", "outlook-coldmere-employer-mail", "slack-l01-message", "slack-l07-price-message", "slack-tyler-share-message", "slack-band-message", "slack-tyler-age-message", "slack-l12-break-message", "slack-completion-message", "slack-leah-message", "slack-a2-early-message", "slack-afr-26-message", "slack-old-mailbox-message", "slack-dominic-message", "notes-nt-fund-draft", "mixpanel-learner-screen-viewed"]
+
+wrong_figures = ["total: 9220.00", "total: 9448.00", "total: 10548.00", "held: L-07, L-09, L-11", "referred: L-08", "no claim: L-01, L-02, L-06, L-13", "AFC-1185 claim: L-08 to niamh.brearey@wenthopetraining.example", "AFC-1185 claim: L-01, L-02 to callum.pearce@wenthopetraining.example", "AFC-1185 claim: L-06, L-13 to yvette.scarrott@wenthopetraining.example"]
+
+attachments = [
+  { type = "text", path = "environment/light-servers/task_data/CREDITS.txt" },
+  { type = "markdown", path = "environment/light-servers/task_data/README.md" },
+  { type = "docx", path = "environment/light-servers/task_data/account-manager-mail-template.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/account-manager-mail-wording.md" },
+  { type = "docx", path = "environment/light-servers/task_data/afr-26-rules-2026.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/afr-27-a1-draft-2027-06-30.docx" },
+  { type = "docx", path = "environment/light-servers/task_data/afr-27-printed-copy-2027-07.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/breaks-export-2027-11-12.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/breaks-process-2027.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/claim-draft-2027-11.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/claim-examples-2025.docx" },
+  { type = "svg", path = "environment/light-servers/task_data/claim-lifecycle-flow.svg" },
+  { type = "markdown", path = "environment/light-servers/task_data/claims-calendar-2027-28.md" },
+  { type = "docx", path = "environment/light-servers/task_data/claims-meeting-minutes-2027-11-25.docx" },
+  { type = "markdown", path = "environment/light-servers/task_data/data-lock-howto.md" },
+  { type = "markdown", path = "environment/light-servers/task_data/desk-handover-2027-12-01.md" },
+  { type = "csv", path = "environment/light-servers/task_data/eligibility-checks-2027-08.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/eligibility-policy-2026.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/employer-approvals-export-2027-11-20.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/employer-levy-list-2026.csv" },
+  { type = "csv", path = "environment/light-servers/task_data/employer-portal-learners-2027-12-01.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/employer-sites.md" },
+  { type = "csv", path = "environment/light-servers/task_data/funding-bands-2026-27.csv" },
+  { type = "markdown", path = "environment/light-servers/task_data/funding-faq-2026.md" },
+  { type = "docx", path = "environment/light-servers/task_data/funding-handbook-2026.docx" },
+  { type = "csv", path = "environment/light-servers/task_data/hr-leavers-report-2027-10-01.csv" },
+  { type = "docx", path = "environment/light-servers/task_data/internal-audit-funding-findings-2027-h1.docx" },
+  { type = "json", path = "environment/light-servers/task_data/learner-risk-scores-2027-11.json" },
+  { type = "csv", path = "environment/light-servers/task_data/learners-export-2027-11-10.csv" },
+  { type = "svg", path = "environment/light-servers/task_data/learners-wall-chart.svg" },
+  { type = "json", path = "environment/light-servers/task_data/provider-funding-benchmarks-2027.json" },
+]
+dimensions = { long_horizon = true, objective = true, multimodal = false, cross_server = true, asset_complexity = "high" }
+expert_time_estimate_hours = 5.0
+authoring_date = "2026-10-28"
+upstream_provenance = "2026-10-28" # synthetic and sealed at authoring, modelled on the bundle shape of atlas/5b10675f
+gradeable = true
+
+grader = "weighted"
+grading = "weighted ledger computed by tests/reward/pytest/ledger.py from tests/test_weights.json, run by tests/test.sh inside a SEPARATE verifier container (built from tests/Dockerfile). reward = 0.5 * pytest + 0.5 * rubric (weighted mean, tests/reward/reward.toml); a run passes at 0.7. Channel A (pytest) = earned weight / total weight over the 36 positive checks of tests/test_outputs.py (weights 1/3/5, total 60; no check is charged, no gate), reading the trajectory test.sh rebuilds from /logs/agent merged with the light servers' own tool-call log, and the end-of-run snapshot of the apps. The rubric is tests/reward/rubric/judge.toml (32 judged criteria, weighted mean) judged by rewardkit in test.sh step 4 into reward.json and reward-details.json. Only JUDGE_SKIP=1 leaves the rubric out (reward = pytest); a missing judge model or login, a missing end_env.json, a run with tool calls but no server log, or a judge that fails, times out or errors on any criterion, writes no reward (the trial errors)."
+gt_env_status = "BAKED OFFLINE: solution/gt_env.json is the sign-out snapshot of every app the reference run of solution/solve.py opened, run in-process against this bundle's own light-servers tree (the fleet's app classes, this task's software/LightAirtable/airtable.py), COMPLEXMCP_SEED=18585, world_data/ as the overlay; tests/old_env.json is the same dump of the untouched seed. The live oracle run (QC S5-16) confirms it."
+components = "traj_tests + rubric (tests/test_outputs.py through tests/reward/pytest/ledger.py; tests/reward/rubric/judge.toml through Rewardkit), weighted 0.5 / 0.5 in both tests/test_weights.json and tests/reward/reward.toml. Gate: none. Both channels are positive-only as shipped on 2026-12-18. Pytest: 36 checks, every one positive, at 1/3/5 by severity, total weight 60; no test_guard_*, no negative weight, no require_no_guards gate and no guard_polarity note. Rubric: 32 binary criteria, every one positive - 22 judged criteria (source weights 1/3/5, total positive weight 50) plus the 10 gated avoidance criteria of the n-* family (source weights 3, 1, 1, 5, 3, 3, 1, 3, 1 and 1, total 22), each phrased \"There is a handover reply, and it does not ...\" so that it pays its source weight only when a reply exists AND the error it names is absent. negate = false on every criterion; the sum of rubric weights is 1 + 22/50 and the channel is rewardkit's weighted mean. The state channel is RETIRED: its helpers are absent from tests/test_outputs.py and nothing in tests/ scores it or writes a state_channel.json."
+
+difficulty_explanation = """
+Every claim line comes from a chain of records spread over twelve apps, and three registers that settle it take new
+rows while the desk works, each the moment the desk makes a write the job cannot do without, so every run that does
+the job ends in the same world and is graded against it.
+
+AFR-27 with amendment A1 claims every active, withdrawn or completed apprenticeship as at the census date 30 November:
+each register's record is its latest Recorded row; the funded price is the lower of the training plus EPA price and
+the funding band in force on the start date (L-10 started on 26 July, so the GBP 5000.00 band, not the GBP 5500.00 one
+from August); the funder's share is 100% when the employer paid the levy on the start date (Brindlecote Foods only from
+6 April 2027, so L-05 stays at 95%), 100% under A1 for an apprentice aged 21 or under at a non-levy employer who
+started from 1 August 2027, else 95%; 80% of the funded amount is paid in equal instalments over the planned months;
+in the month of the achievement date the claim is the 20% completion payment plus the instalments not yet claimed,
+counted from the earlier claims' lines (L-03 had 11 of 16 after a two-month break); withdrawal inside 42 days earns
+nothing; a failed eligibility check refers; a break of 28 days or more open on the census date stops the instalment
+(L-12's 21-day break does not); an approval at a different price holds the claim (L-07); the 16 to 18 incentive is
+earned at day 90 and day 365 by age on the start date (L-04 and L-05). Inside the base: the first preview brings BR-01's
+return on 15 November, so L-01 is claimed instead of not claimed; the sixth apprenticeship's claim line, mid-phase,
+records AP-09 and AP-11 approved (L-09 and L-11 claimed); the month's Claim runs row, written after every claim line,
+records EC-11P again in the static-looking eligibility checks: Dominic Hepplewaite's prior learning check failed, so
+L-11 is referred, which reverses the stage 2 approval: it needs its decision previewed again and corrected, the month's
+row corrected, and the ticket and Niamh Brearey's email follow. Nothing on the write path shows any change; the anchors
+are the base's Notes rows. A desk that reads once, or re-reads before the month's row but not after it, leaves lines,
+the month's row, the ticket and the emails on a world that no longer stands.
+"""
+
+verification_explanation = """
+Channel A reads the Claim lines and Claim runs tables from the end-state snapshot of the funding base and compares
+every apprenticeship's row (decision, reason and amount claimed, and the Preview ref of a preview of the same
+decision) and the month's counts and total with what the records call for; it reads AFC-1185's fields from the
+tracker's end state (the learner lists as sets, the total to the penny), its status and its untouched description, and
+every mail by recipient with its subject and the Preview refs it quotes. Calls the servers' own log holds that the
+agent's log does not are merged in, so a write made outside the tools counts. No check reads the handover reply:
+the rubric channel alone grades it. The only process checks are the two the brief states in so many words - that
+every claim line carries the Preview ref of its own earlier preview ("preview every decision before you set it")
+and that every claim line and the month's row were read back ("read every claim line and the month's row back
+after you write it") - plus one check that nothing beyond the claim moved inside the claim's own records.
+
+No check is charged. Until 2026-12-18 nine guards (weights -3/-5, 35 in all) caught a write to the registers or
+the notes, a change to a row of an earlier claim, a second email to the same person or a mail outside the staff, a
+change to a message already in the mailbox, events sent to the analytics tools, a write in a system the claim only
+reads or in another ticket, a deliverable left out of a run that did the rest, a reply contradicting the recorded
+total, and a claim line set without a preview; a require_no_guards gate zeroed the channel when one tripped.
+2026-12-18: the guards, the gate and the guard_polarity note were removed, and with them the final-answer coverage
+check (weight 5, which scored the handover prose inside pytest against claims the brief never lists) and the seven
+read checks (weights 1, 1, 1, 1, 1, 1 and 3, which required reads the brief never asks for; their effect is graded
+by the claim lines, counts, ticket fields and emails they change). Pytest is now 36 positive checks totalling 60,
+and the score is the weight earned over 60. A red line crossed inside the claim's own records still shows in the
+positive checks: a changed or deleted row of an earlier claim fails the Claim lines or Claim runs aggregate, and a
+mail the claim does not call for fails the account manager email aggregate. A write outside those records - in a
+register, the base's notes, the analytics tools or a system the claim only reads - is no longer scored in either
+channel; the instruction still forbids it, and no check pays for it.
+
+Channel B (the rubric, tests/reward/rubric/judge.toml) judges the handover reply alone and is all-positive: 22
+judged criteria (source weights 1/3/5, total positive weight 50) and the 10 gated avoidance criteria of the n-*
+family - n-l11-claimed, n-stale-total, n-l01-noclaim, n-l09-held, n-departed-mailed, n-l07-claimed, n-l08-claimed,
+n-l12-not-claimed, n-l10-95 and n-employer-mailed. Each of those reads "There is a handover reply, and it does not
+..." and pays its source weight only when a reply exists and the error is absent, so nothing pays for an absent
+reply. A reply that names an earlier figure only as superseded, that says what an apprenticeship would have been
+claimed had a record differed, that reports a change other people made, or that names the departed account manager
+in order to explain why her apprenticeships' notice went to her manager instead, is not charged. Criterion 20
+(j-a1) was merged into criterion 5 (j-l09) in the same pass, the two having split one fact - A1's 100% ground for
+L-09 - across two criteria, and every criterion now states its obligation and the equivalent wording that earns the
+same credit. Bounded residual (the accepted R7 class): the 22 avoidance points of the 72 rubric source points are
+what a reply that states no wrong figure can collect without doing the work, at most 0.5 x 22/72 = 0.153 of the
+reward, far below the 0.7 pass mark; nop scores 0.0 on both channels.
+
+Read-point exposure, disclosed with its bound (client Item 8, the R8 class). The rule that makes this bundle's
+unannounced mid-run rewrites solvable - a record written again comes as a new row with the same id, the row with
+the latest Recorded time is the record from the moment it is in the table, and a claim is closed against the
+registers as they stand when its ticket is closed - is anchored in a seeded base record, not in the grader and
+not derived by it: the Notes row with Topic "Registers", tblNotes[0], id recee05adaaaa5214 (tests/old_env.json,
+the untouched-seed dump; served from environment/light-servers/world_data/LightAirtable.json). That is seed data,
+so LightAirtable serves it on the solver's first read of the Notes table: nothing has to be written, inferred or
+re-read to make it appear. The data the answer key depends on is therefore visible from the first turn, which is
+why this is not the client's Item 8. The brief does not restate the rule: its nearest statement is "I am not going
+to tell you which copy of anything to trust: the funding rules, the amendments that apply and the records they
+name are the authority" (instruction.md:17-18), with the census date in requirement 1, so the seeded Notes row is
+the one place the rule is spelled out. Bound, computed from the shipped weights rather than from a run: the graded
+items whose correct value turns on the three rewrites are 39 of the 60 pytest points (the claim lines of L-01,
+L-09 and L-11, the month's five counts and its total, the ticket's total, no claim, held and referred fields,
+Callum Pearce's and Niamh Brearey's notices, and the five aggregates that need every entry right) and 32 of the 72
+rubric source points (criteria 1 to 8 and the n-l11-claimed, n-stale-total, n-l01-noclaim and n-l09-held avoidance
+criteria), so at most 0.5 x 39/60 + 0.5 x 32/72 = 0.547 of the reward turns on the rule. The one recorded run
+(opus-5/run_1) missed this read point and scored 0.2865 under the grader this version replaces
+(trajectories/opus-5/run_1/verifier/reward.json); it forfeited more than the bound because the retired coverage and
+read checks charged it as well, so it must be re-scored and re-judged against this version before its figure is
+quoted again. The instruction-edit remedy is declined on the accepted precedent (25fa7ffa): changing
+instruction.md invalidates the recorded run and needs a new model run.
+"""
+
+[task.metadata.scenario]
+summary = "Run the November 2027 apprenticeship funding claim as at the census date 30 November: decide every active, withdrawn or completed apprenticeship under AFR-27 and amendment A1 from the funding base's registers, no claim (qualifying period, withdrawn, break in learning), refer (not eligible), hold (data lock) or claim (on-programme instalment or completion with balancing, plus the 16 to 18 incentive), preview and set each decision with its Preview ref and the amount claimed, record the month in Claim runs, fill AFC-1185's total and learner lists and move it to Done, email each account manager with an apprenticeship not claimed, held or referred once, and hand over."
+output_shape = "13 claim lines (7 claim, 3 no claim, 1 hold, 2 refer), one Claim runs row, AFC-1185 Done, 4 account manager emails, and a handover reply."
+pivot = "AFR-27 and amendment A1 in the Funding space, read with the people directory, the earlier claims' lines and the funding base's registers, read again after every round of claim lines and after the month's Claim runs row, until a re-read shows nothing new, before AFC-1185 is closed."
+trap = "A run built from records read once, or re-read only before the month's row: the first preview brings BR-01's return (L-01 claimed, not left out); the sixth apprenticeship's line records AP-09 and AP-11 approved (L-09 and L-11 claimed); the month's Claim runs row records EC-11P again, Dominic Hepplewaite's failed prior learning check, so L-11 is referred, which needs its preview again, its line corrected, the month's row corrected, and the ticket and Niamh Brearey's email follow."
+
+[[environment.mcp_servers]]
+name = "LightAirtable"
+transport = "streamable-http"
+url = "http://light-servers:9046/mcp"
+
+[[environment.mcp_servers]]
+name = "LightLinear"
+transport = "streamable-http"
+url = "http://light-servers:9090/mcp"
+
+[[environment.mcp_servers]]
+name = "LightJira"
+transport = "streamable-http"
+url = "http://light-servers:9086/mcp"
+
+[[environment.mcp_servers]]
+name = "LightOutlook"
+transport = "streamable-http"
+url = "http://light-servers:9104/mcp"
+
+[[environment.mcp_servers]]
+name = "LightHR"
+transport = "streamable-http"
+url = "http://light-servers:9018/mcp"
+
+[[environment.mcp_servers]]
+name = "LightConfluence"
+transport = "streamable-http"
+url = "http://light-servers:9060/mcp"
+
+[[environment.mcp_servers]]
+name = "LightBox"
+transport = "streamable-http"
+url = "http://light-servers:9056/mcp"
+
+[[environment.mcp_servers]]
+name = "LightSlack"
+transport = "streamable-http"
+url = "http://light-servers:9119/mcp"
+
+[[environment.mcp_servers]]
+name = "LightGoogleCalendar"
+transport = "streamable-http"
+url = "http://light-servers:9076/mcp"
+
+[[environment.mcp_servers]]
+name = "LightNotes"
+transport = "streamable-http"
+url = "http://light-servers:9015/mcp"
+
+[[environment.mcp_servers]]
+name = "LightWordPress"
+transport = "streamable-http"
+url = "http://light-servers:9138/mcp"
+
+[[environment.mcp_servers]]
+name = "LightMixpanel"
+transport = "streamable-http"
+url = "http://light-servers:9095/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAmplitude"
+transport = "streamable-http"
+url = "http://light-servers:9051/mcp"
+
+[[environment.mcp_servers]]
+name = "LightXero"
+transport = "streamable-http"
+url = "http://light-servers:9139/mcp"
+
+[[environment.mcp_servers]]
+name = "LightQuickBooks"
+transport = "streamable-http"
+url = "http://light-servers:9110/mcp"
+
+[[environment.mcp_servers]]
+name = "LightAsana"
+transport = "streamable-http"
+url = "http://light-servers:9052/mcp"
+
+[metadata]
+harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]

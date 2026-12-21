@@ -1,0 +1,115 @@
+{
+  "spaces": [
+    {
+      "id": 10331,
+      "key": "PLAT",
+      "name": "Platform engineering",
+      "type": "global",
+      "status": "current",
+      "description": {
+        "plain": {
+          "value": "",
+          "representation": "plain"
+        }
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "cf-iac-7",
+      "type": "page",
+      "status": "current",
+      "title": "IAC-7: Infrastructure drift standard",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "IAC-7: Infrastructure drift standard. Current edition, in force for reviews with a review date from 2026-07-01; replaces IAC-6. Amendments are published as separate pages in this space and apply from the date each one names.\n\n1. A review covers every stack in the Stack registry of the Infrastructure drift base as at the review date named on its ticket. Dates are UTC dates.\n\n2. The Stack registry, the Plan results and the Manual changes table are registers: the record of a stack, of one resource's plan result and of one resource's manual change is its row with the latest Recorded time.\n\n3. Drift. A resource has drift when its latest Plan results row shows Drift yes on an attribute the stack's code manages. An attribute listed in the stack's Ignored attributes in the Stack registry is left to another system by the code (lifecycle ignore_changes); a difference on it is not drift. A stack has drift when any of its resources has drift. The drift dashboard and the runners' summary exports are not evidence.\n\n4. Freezes. A stack with drift whose Change group is under a change freeze on the review date is deferred to the next review: no apply and no code change. A change group is under a freeze when a Change freezes record names it with Status active and the review date falls between its From and To dates, both included. A draft or cancelled freeze freezes nothing.\n\n5. Every other stack with drift is reverted: the code is applied and puts every drifted resource back.\n\n6. Recording. The review row of each stack records the decision, none, defer, codify or revert, with the first of these reasons that applies, in this order: no drift, change freeze, approved manual change, unrecorded drift.\n\n7. Drifted resources. A stack with drift records the number of its resources that have drift. A stack without drift records 0.\n\n8. Applying. Each reverted stack gets one Apply requests row asking for the run terraform apply, carrying the Preview ref of its revert decision; the runner queues it.\n\n9. Codifying. Each codified stack gets one code task under the codify procedure.\n\n10. Owners. The owner the Stack registry names for each reverted or codified stack is told. Each person gets one email covering all of their reverted and codified stacks; when the owner has left the society, the email goes to the owner's manager in the people directory. A deferred stack is carried to the next review and its owner is not told.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-07-01T09:00:00Z"
+    },
+    {
+      "id": "cf-iac-7-a1",
+      "type": "page",
+      "status": "current",
+      "title": "IAC-7 amendment A1: recorded manual changes",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "IAC-7 amendment A1: recorded manual changes. In force for reviews with a review date on or after 2026-10-01.\n\nRule 5 is amended: a stack with drift whose every drifted resource is covered by a current approved manual change is codified instead of reverted: the code is changed to match what was done. A resource's manual change is current when its latest Manual changes row has Status approved and the review date falls between its Made on and Codify by dates, both included. A requested, rejected or withdrawn row covers nothing. A stack with any drifted resource that is not covered is reverted. Every other rule is unchanged.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-09-21T09:00:00Z"
+    },
+    {
+      "id": "cf-iac-7-a2",
+      "type": "page",
+      "status": "current",
+      "title": "IAC-7 amendment A2: non-production stacks",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "IAC-7 amendment A2: non-production stacks. In force for reviews with a review date on or after 2027-01-01.\n\nNon-production stacks are reported, not remediated: a stack whose Environment is not production records the decision none with the reason non-production. Until then every stack is reviewed as written.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-10-19T09:00:00Z"
+    },
+    {
+      "id": "cf-iac-6",
+      "type": "page",
+      "status": "current",
+      "title": "IAC-6: Infrastructure drift standard (superseded)",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "IAC-6: Infrastructure drift standard (superseded). In force for reviews to 2026-06-30; replaced by IAC-7.\n\n1. Drift is any difference the plan reports.\n\n2. Every stack with drift is reverted by its owner within five working days.\n\n3. Drift corrections are standard changes and go ahead in a change freeze.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-01-12T09:00:00Z"
+    },
+    {
+      "id": "cf-iac-3",
+      "type": "page",
+      "status": "current",
+      "title": "IAC-3: Codifying recorded drift",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "IAC-3: Codifying recorded drift. Current procedure, in force from 2026-05-01; replaces IAC-2.\n\n1. Each stack the drift review codifies is raised as one issue in the Infrastructure code team of the tracker, titled Codify drift: followed by the stack name and the stack id in brackets, in the Todo state.\n\n2. Priority: High for a stack whose Environment is production, Medium for every other environment.\n\n3. The stack's owner raises the pull request and links the manual change records within ten working days.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-05-01T09:00:00Z"
+    },
+    {
+      "id": "cf-drift-base",
+      "type": "page",
+      "status": "current",
+      "title": "How the Infrastructure drift base is fed",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "The runner pools write the Plan results every night; the registry sync keeps the Stack registry; the change form writes the Manual changes rows; the change calendar writes the Change freezes. The CSV exports in the data folder are working files, not the record.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-01-12T09:00:00Z"
+    },
+    {
+      "id": "cf-freeze-copy",
+      "type": "page",
+      "status": "current",
+      "title": "Change freezes (wiki copy, September 2026)",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "Convenience copy made on 21 September 2026: CF-24 branch, 14 to 25 September; CF-28 web, 12 to 23 October; CF-30 cards, 19 to 30 October. The Change freezes table in the Infrastructure drift base is the record.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-09-21T09:00:00Z"
+    },
+    {
+      "id": "cf-review-howto",
+      "type": "page",
+      "status": "current",
+      "title": "Running the weekly drift review",
+      "space_key": "PLAT",
+      "parent_id": null,
+      "version": 1,
+      "body": "Preview each stack's decision, set it, read it back; add the apply requests and read them back; raise the code tasks; fill the ticket; email the owners from the desk mailbox; close the ticket.",
+      "created_by": "Platform engineering",
+      "created_at": "2026-01-12T09:00:00Z"
+    }
+  ]
+}
