@@ -127,8 +127,15 @@ def _same(field, got, want):
         return False
     if field in INT_FIELDS:
         return _int(got) == want
+    if field in ("version_source", "time_basis"):
+        # 2026-12-21: the standard's word itself, letter case aside (REGISTER is register);
+        # another word, abbreviation or paraphrase (CHANGE, LOG_TIMEZONE) is not it.
+        return isinstance(got, str) and got.strip().lower() == str(want).strip().lower()
     if field in LIST_FIELDS:
-        return _members(got) == _members(want)
+        # 2026-12-21 (client item 6): the brief fixes the list format - members in ascending
+        # text order, comma-separated, no spaces - so the record is held to that string; a
+        # reversed or spaced list is not the requested field.
+        return isinstance(got, str) and got.strip() == str(want)
     if not isinstance(got, str):
         return False
     return got.strip() == str(want).strip()

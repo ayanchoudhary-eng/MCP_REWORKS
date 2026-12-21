@@ -56,7 +56,8 @@ has the paper, and neither does anyone working this return, in any channel.
     one step at a time, every step the standard provides for, down to the figure for the fund.
 14. Give each department's share on the basis settled for this return, and name that basis.
 15. Rank the departments from the largest down and cumulate the shares in that order.
-16. State how many departments, counted from the largest, make three quarters of the departmental total.
+16. State how many departments, counted from the largest, make three quarters of the total taken on the same
+    basis as the shares in item 14, the basis settled for this return.
 17. Give each department's positions on the basis settled for this return, and name that basis.
 18. Give each department's cost for each of those positions.
 19. Give each department's prior-year figure exactly as the committee asked for it, with the change in dollars and as a

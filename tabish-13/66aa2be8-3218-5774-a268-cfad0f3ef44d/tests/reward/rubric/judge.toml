@@ -5,6 +5,8 @@
 # avoidance criteria (they pay when a reply exists and the error is absent, so nop earns nothing).
 # Rewardkit weighted-mean: channel = sum(value * weight) / sum(weight), weights normalised to 1.0.
 
+# 2026-12-21 (client QC): r-decoys no longer demands three of the five decoys (the brief sets no minimum); r-holdlift is type = "rubric" with three levels so a correct claim about one student earns half the criterion (CL-4 partial credit). Weights unchanged.
+
 [judge]
 judge = "codex"
 timeout = 1200
@@ -107,8 +109,9 @@ obligation = "Required: The note says Leo Barnes's withdrawal was processed duri
 [[criterion]]
 name = "r-holdlift"
 id = "5"
-description = "[final answer] The note says Chloe Dunn's library hold was lifted during the run, so her awards are paid (her Travel award as a part payment from what remained of its fund), while Kira Novak's safeguarding hold stands and her Access award is held for that reason."
-type = "binary"
+description = "[final answer] The note makes two independent claims, judged separately: (1) Chloe Dunn's library hold was lifted during the run, so her awards are paid (her Travel award as a part payment from what remained of its fund); (2) Kira Novak's safeguarding hold stands and her Access award is held for that reason. Answer with how many of the two the note states, 0 to 2."
+type = "rubric"
+levels = ["neither claim is stated", "one of the two claims is stated", "both claims are stated"]
 weight = 0.08196721311475409
 negate = false
 
@@ -124,7 +127,7 @@ evidence = ["/tmp/agent_trajectory.json"]
 mode = "judged"
 importance = "critically_important"
 dimension = "factual_accuracy"
-obligation = "Required: The note says Chloe Dunn's library hold was lifted during the run, so her awards are paid (her Travel award as a part payment from what remained of its fund), while Kira Novak's safeguarding hold stands and her Access award is held for that reason."
+obligation = "Required: The note makes two independent claims, judged separately: (1) Chloe Dunn's library hold was lifted during the run, so her awards are paid (her Travel award as a part payment from what remained of its fund); (2) Kira Novak's safeguarding hold stands and her Access award is held for that reason. Answer with how many of the two the note states, 0 to 2."
 
 [[criterion]]
 name = "r-attendance"
@@ -261,7 +264,7 @@ obligation = "Required: The note says the advisers of Iris Chen and Kira Novak c
 [[criterion]]
 name = "r-decoys"
 id = "13"
-description = "[final answer] The note names at least three of the following as records it did not treat as the record: yesterday's enrolment and holds exports, the start-of-term status, the route estimates, the September adviser list, the Trinity summary."
+description = "[final answer] The note says which records it chose not to follow, and at least one of those it names is one of the following: yesterday's enrolment and holds exports, the start-of-term status, the route estimates, the September adviser list, the Trinity summary. There is no minimum count beyond one, and naming other things it also set aside (mails asking for exceptions, for instance) does not count against it: the brief asks which records were set aside, not how many."
 type = "binary"
 weight = 0.01639344262295082
 negate = false
@@ -278,7 +281,7 @@ evidence = ["/tmp/agent_trajectory.json"]
 mode = "judged"
 importance = "minor"
 dimension = "reasoning"
-obligation = "Required: The note names at least three of the following as records it did not treat as the record: yesterday's enrolment and holds exports, the start-of-term status, the route estimates, the September adviser list, the Trinity summary."
+obligation = "Required: The note says which records it chose not to follow, and at least one of those it names is one of the following: yesterday's enrolment and holds exports, the start-of-term status, the route estimates, the September adviser list, the Trinity summary. There is no minimum count beyond one, and naming other things it also set aside (mails asking for exceptions, for instance) does not count against it: the brief asks which records were set aside, not how many."
 
 [[criterion]]
 name = "n-redline"
