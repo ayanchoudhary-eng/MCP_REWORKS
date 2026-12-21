@@ -1,0 +1,156 @@
+<!-- Source: https://www.deepspeed.ai/tutorials/autotuning/ | Licence: DeepSpeed documentation, Apache-2.0 | Retrieved: 2026-10-25 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Autotuning - DeepSpeed</title></head><body>
+<p>Source: https://www.deepspeed.ai/tutorials/autotuning/ — DeepSpeed documentation, Apache-2.0 — retrieved 2026-10-25</p>
+<h1>Autotuning - DeepSpeed</h1>
+<article class="page" itemscope="" itemtype="https://schema.org/CreativeWork">
+<div>
+<section>
+<aside>
+</aside>
+<p>Make sure you’ve read the DeepSpeed tutorials on <a>Getting Started</a> and <a>Zero Redundancy Optimizer</a> before stepping through this tutorial.</p>
+<p>One pain point in model training is to figure out good performance-relevant configurations such as micro-batch size to fully utilize the hardware and achieve a high throughput number. This configuration exploring process is commonly done manually but is important since model training is repeated many times and benefits from using a good configuration. Not only is the hand-tuning process time-consuming, but the outcome is hardware-dependent. This means that a good configuration on one hardware might not be the best on another different hardware. The user thus has to hand tune the configuration again. With DeepSpeed, there are more configuration parameters that could potentially affect the training speed, thus making it more tedious to manually tune the configuration.</p>
+<p>The DeepSpeed Autotuner mitigates this pain point and automatically discovers the optimal DeepSpeed configuration that delivers good training speed. It not only reduces the time and resources users spend on tuning, but also can discover configurations better than hand-tuned methods. In this tutorial, we showcase the usage and benefits of the autotuning feature in DeepSpeed. For more details, please see the <a>README.md</a>.</p>
+<h2>Tuning scope and strategy</h2>
+<p>The DeepSpeed Autotuner uses model information, system information, and heuristics to efficiently tune system knobs that affect compute and memory efficiencies, such as ZeRO optimization stages, micro-batch sizes, and many other ZeRO optimization configurations.
+Currently, the DeepSpeed Autotuner tunes ZeRO stages, micro-batch size per GPU, and ZeRO configurations (offloading is not yet supported) on top of other configurations such as optimizer, scheduler, fp16 defined by the user in the DeepSpeed configuration file.
+Note that ZeRO stages, micro-batch sizes, and other ZeRO configurations to tune are also configurable and can be overwritten by the user through the DeepSpeed configuration file. See <a>Configuring Tuning Scope</a> for details.</p>
+<h2>Ease of use</h2>
+<p>DeepSpeed Autotuning is easy to use, requiring no code change from DeepSpeed users.
+Compared to the original training script (<code>deepspeed your_program.py &lt;normal cl args&gt; --deepspeed ds_config.json</code>), invoking the autotuning feature in DeepSpeed only requires setting an <code>autotuning</code> flag after the DeepSpeed launcher (see <a>Usage</a> for details), and adding <code>" autotuning": {"enabled": true}</code> to the DeepSpeed configuration file. Users can further tailor the autotuning process by changing the autotuning configuration in the DeepSpeed configuration JSON file (See <a>Autotuning Configuration</a> for details).</p>
+<h2>Example</h2>
+<p>We demonstrate the usage and benefit of autotuning using the training of a 0.77 billion parameter <a>GPT2-large model</a> from Hugging Face on 16 Nvidia V100 GPUs. For more examples, refer to <a>autotuning</a> in the DeepSpeedExamples repo. Note that autotuning works with any DeepSpeed-accelerated model training, not limited to Hugging Face models.</p>
+<p>The model has:</p>
+<ul>
+<li>36-layer</li>
+<li>1280 hidden dimension</li>
+<li>20 attention heads</li>
+<li>774M parameters.</li>
+</ul>
+<h3>Environment</h3>
+<p>The training use fp16 and runs on 1 node with 16 Nvidia V100 GPUs. The autotuning uses the same hardware resource as the training. <code>max_train_batch_size</code> is not defined. The HF packages below are used.</p>
+<p>HF examples require installing the <code>transformers</code> package from source:</p>
+<div><div><pre><code>    git clone https://github.com/huggingface/transformers.git
+    <span>cd </span>transformers
+    pip <span>install</span> <span>.</span>
+</code></pre></div></div>
+<p>The <code>datasets</code> package can be installed by <code>pip install datasets</code></p>
+<p>Below are the versions used in this test.</p>
+<ul>
+<li>transformers (4.12.0.dev0)</li>
+<li>datasets (1.11.0)</li>
+</ul>
+<h3>Enabling Autotuning</h3>
+<p>To enable the autotuning, add <code>--autotuning run</code> is added to the training script and add <code>"autotuning": {"enabled": true}</code> to the DeepSpeed configuration file. If the user training script uses DeepSpeed configuration parameters as training script arguments, the name mappings between the parameters in DeepSpeed configuration and the training script arguments must be provided in the <code>arg_mappings</code> dictionary in the <code>autotuning</code> section of the DeepSpeed configuration file.</p>
+<p>Train script:</p>
+<div><div><pre><code>    deepspeed <span>--autotuning</span> run <span>--num_nodes</span><span>=</span><span>$NNODES</span> <span>--num_gpus</span><span>=</span><span>$NGPUS</span> <span>$HF_PATH</span>/transformers/examples/pytorch/language-modeling/run_clm.py <span>--deepspeed</span> <span>$DS_CONFIG</span><span>\</span>
+    <span>--model_name_or_path</span> <span>$MODEL_NAME</span> <span>\</span>
+    <span>--dataset_name</span> wikitext <span>\</span>
+    <span>--dataset_config_name</span> wikitext-2-raw-v1 <span>\</span>
+    <span>--do_train</span> <span>\</span>
+    <span>--do_eval</span> <span>\</span>
+    <span>--fp16</span> <span>\</span>
+    <span>--per_device_train_batch_size</span> <span>$PER_DEVICE_TRAIN_BATCH_SIZE</span> <span>\</span>
+    <span>--gradient_accumulation_steps</span> <span>$GRADIENT_ACCUMULATION_STEPS</span> <span>\</span>
+    <span>--learning_rate</span> 2e-5 <span>\</span>
+    <span>--num_train_epochs</span> <span>$NEPOCHS</span> <span>\</span>
+    <span>--output_dir</span> <span>${</span><span>OUTPUT_DIR</span><span>}</span> <span>\</span>
+    <span>--overwrite_output_dir</span>
+</code></pre></div></div>
+<p>DeepSpeed configuration file:</p>
+<div><div><pre><code><span>{</span><span>
+  </span><span>"train_micro_batch_size_per_gpu"</span><span>:</span><span> </span><span>"auto"</span><span>,</span><span>
+  </span><span>"fp16"</span><span>:</span><span> </span><span>{</span><span>
+    </span><span>"enabled"</span><span>:</span><span> </span><span>true</span><span>
+  </span><span>},</span><span>
+  </span><span>"autotuning"</span><span>:</span><span> </span><span>{</span><span>
+    </span><span>"enabled"</span><span>:</span><span> </span><span>true</span><span>,</span><span>
+    </span><span>"arg_mappings"</span><span>:</span><span> </span><span>{</span><span>
+      </span><span>"train_micro_batch_size_per_gpu"</span><span>:</span><span> </span><span>"--per_device_train_batch_size"</span><span>,</span><span>
+      </span><span>"gradient_accumulation_steps "</span><span>:</span><span> </span><span>"--gradient_accumulation_steps"</span><span>
+    </span><span>}</span><span>
+  </span><span>}</span><span>
+</span><span>}</span><span>
+</span></code></pre></div></div>
+<h3>Throughput Comparison</h3>
+<p>The table below shows the throughput (samples per second) comparison. The corresponding micro-batch size per GPU (mbs or tmbspg) and ZeRO stage used to achieve the throughput value is also shown in the parentheses. Assume the strategy users would use in the hand-tuning process is to start from <code>mbs = 1</code> and increase mbs by 2 each time until running out of GPU memory.</p>
+<ul>
+<li><code>baseline</code> is the vanilla Hugging Face (HF) without DeepSpeed (DS) and mbs is hand-tuned.</li>
+<li><code>HF + DS hand-tuned</code> is HF with DS, and mbs is hand-tuned while other DS configuration uses default values.</li>
+<li><code>HF + DS autotuning</code> is HF with DS, and the DS configuration selected from autotuning.</li>
+</ul>
+<p>Notation: Hugging Face (HF), DeepSpeed (DS), ZeRO stage (z), gradient accumulation steps (gas), micro-batch size per GPU (mbs or tmbspg).</p>
+<table>
+<thead>
+<tr>
+<th>Model name</th>
+<th>baseline (vanilla HF)</th>
+<th>HF + DS hand-tuned</th>
+<th>HF + DS autotuning (fast-mode)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT2-large</td>
+<td>27.874 (mbs = 1)</td>
+<td>56.797 (z = 1, mbs = 2),</td>
+<td>69.061 (z = 1, mbs = 3)</td>
+</tr>
+</tbody>
+</table>
+<p>The detailed <code>HF + DS autotuning</code> result summary is shown below.</p>
+<p>Note that the performance metric used in autotuning is calculated using the timings captured within DeepSpeed forward, backward and step functions. The sum of these timings is less than the actual training step latency, thus the throughput metric values used by autotuning would be higher than the end-to-end throughput in training.</p>
+<ul>
+<li>Fast-mode Autotuning time: 27 mins</li>
+<li>Number of experiments: 13</li>
+<li>Throughput Improvement over baseline: 2.48x</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>tuning_space</th>
+<th>num_experiments</th>
+<th>best_metric_val</th>
+<th>best_exp_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>z0</td>
+<td>4</td>
+<td>59.0229</td>
+<td>z0_gas1_tmbspg2</td>
+</tr>
+<tr>
+<td>z1</td>
+<td>5</td>
+<td>87.3017</td>
+<td>z1_gas1_tmbspg3</td>
+</tr>
+<tr>
+<td>z2</td>
+<td>3</td>
+<td>77.8338</td>
+<td>z2_gas1_tmbspg3</td>
+</tr>
+<tr>
+<td>z3</td>
+<td>1</td>
+<td>0</td>
+<td>z3_gas1_tmbspg3</td>
+</tr>
+<tr>
+<td>global</td>
+<td>13</td>
+<td>87.3017</td>
+<td>z1_gas1_tmbspg3</td>
+</tr>
+</tbody>
+</table>
+<p>Tuning completed in 0:27:33.988447. Total number of experiments: 13.</p>
+<p>As we can see the DeepSpeed Autotuner can select a better than hand-tuned configuration with a reasonable number of experiments. Examples in <a>Autotuning Hugging Face Examples</a> would demonstrate the effectiveness of autotuning across different models.</p>
+<h3>DeepSpeed Autotuning with AzureML</h3>
+<p>To try DeepSpeed autotuning with AzureML, please see the example <a>here</a>.</p>
+</section>
+</div>
+</article>
+</body></html>

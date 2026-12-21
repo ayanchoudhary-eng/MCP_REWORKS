@@ -1,0 +1,792 @@
+<!-- Source: https://docs.pytorch.org/docs/2.14/distributed.pipelining.html | Licence: PyTorch documentation, BSD-3-Clause | Retrieved: 2026-10-23 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pipeline Parallelism — PyTorch 2.14 documentation</title></head><body>
+<p>Source: https://docs.pytorch.org/docs/2.14/distributed.pipelining.html — PyTorch documentation, BSD-3-Clause — retrieved 2026-10-23</p>
+<h1>Pipeline Parallelism — PyTorch 2.14 documentation</h1>
+<article>
+<section>
+<h1>Pipeline Parallelism</h1>
+<p>Created On: Jun 16, 2025 | Last Updated On: Jul 24, 2026</p>
+<div>
+<p>Note</p>
+<p><code>torch.distributed.pipelining</code> is currently in alpha state and under
+development. API changes may be possible. It was migrated from the PiPPy project.</p>
+</div>
+<section>
+<h2>Why Pipeline Parallel?</h2>
+<p>Pipeline Parallelism is one of the primitive forms of parallelism for deep learning.
+It allows the <strong>execution</strong> of a model to be partitioned such that multiple
+<strong>micro-batches</strong> can execute different parts of the model code concurrently.
+Pipeline parallelism can be an effective technique for:</p>
+<ul>
+<li><p>large-scale training</p></li>
+<li><p>bandwidth-limited clusters</p></li>
+<li><p>large model inference</p></li>
+</ul>
+<p>The above scenarios share a commonality that the computation per device cannot
+hide the communication of conventional parallelism, for example, the weight
+all-gather of FSDP.</p>
+</section>
+<section>
+<h2>What is <code>torch.distributed.pipelining</code>?</h2>
+<p>While promising for scaling, pipelining is often difficult to implement because
+it needs to <strong>partition the execution</strong> of a model in addition to model weights.
+The partitioning of execution often requires intrusive code changes to your
+model. Another aspect of complexity comes from <strong>scheduling micro-batches in a
+distributed environment</strong>, with <strong>data flow dependency</strong> considered.</p>
+<p>The <code>pipelining</code> package provides a toolkit that does said things
+<strong>automatically</strong> which allows easy implementation of pipeline parallelism
+on <strong>general</strong> models.</p>
+<p>It consists of two parts: a
+<strong>splitting frontend</strong> and a <strong>distributed runtime</strong>.
+The splitting frontend takes your model code as-is, splits it up into “model
+partitions”, and captures the data-flow relationship. The distributed runtime
+executes the pipeline stages on different devices in parallel, handling things
+like micro-batch splitting, scheduling, communication, and gradient propagation,
+etc.</p>
+<p>Overall, the <code>pipelining</code> package provides the following features:</p>
+<ul>
+<li><p>Splitting of model code based on simple specification.</p></li>
+<li><p>Rich support for pipeline schedules, including GPipe, 1F1B,
+Interleaved 1F1B and Looped BFS, and providing the infrastructure for writing
+customized schedules.</p></li>
+<li><p>First-class support for cross-host pipeline parallelism, as this is where PP
+is typically used (over slower interconnects).</p></li>
+<li><p>Composability with other PyTorch parallel techniques such as data parallel
+(DDP, FSDP) or tensor parallel. The TorchTitan project demonstrates a “3D parallel”
+application on the Llama model.</p></li>
+</ul>
+</section>
+<section>
+<h2>Step 1: build <code>PipelineStage</code></h2>
+<p>Before we can use a <code>PipelineSchedule</code>, we need to create <code>PipelineStage</code>
+objects that wrap the part of the model running in that stage. The
+<code>PipelineStage</code> is responsible for allocating communication buffers and
+creating send/recv ops to communicate with its peers. It manages intermediate
+buffers e.g. for the outputs of forward that have not been consumed yet, and it
+provides a utility for running the backwards for the stage model.</p>
+<p>A <code>PipelineStage</code> needs to know the input and output shapes for the stage
+model, so that it can correctly allocate communication buffers. The shapes must
+be static, e.g. at runtime the shapes can not change from step to step. A class
+<code>PipeliningShapeError</code> will be raised if runtime shapes do not match the
+expected shapes. When composing with other parallelisms or applying mixed
+precision, these techniques must be taken into account so the <code>PipelineStage</code>
+knows the correct shape (and dtype) for the output of the stage module at
+runtime.</p>
+<p>Users may construct a <code>PipelineStage</code> instance directly, by passing in an
+<code>nn.Module</code> representing the portion of the model that should run on the
+stage. This may require changes to the original model code. See the example
+in Option 1: splitting a model manually.</p>
+<p>Alternatively, the splitting frontend can use graph partitioning to split your
+model into a series of <code>nn.Module</code> automatically. This technique requires the
+model is traceable with <code>torch.Export</code>. Composability of the resulting
+<code>nn.Module</code> with other parallelism techniques is experimental, and may require
+some workarounds. Usage of this frontend may be more appealing if the user
+cannot easily change the model code. See Option 2: splitting a model automatically for more
+information.</p>
+</section>
+<section>
+<h2>Step 2: use <code>PipelineSchedule</code> for execution</h2>
+<p>We can now attach the <code>PipelineStage</code> to a pipeline schedule, and run the
+schedule with input data. Here is a GPipe example:</p>
+<div><div><pre>from torch.distributed.pipelining import ScheduleGPipe
+# Create a schedule
+schedule = ScheduleGPipe(stage, n_microbatches)
+# Input data (whole batch)
+x = torch.randn(batch_size, in_dim, device=device)
+# Run the pipeline with input `x`
+# `x` will be divided into microbatches automatically
+if rank == 0:
+    schedule.step(x)
+else:
+    output = schedule.step()
+</pre></div>
+</div>
+<p>If your input pipeline already produces microbatches, pass them directly:</p>
+<div><div><pre>arg_mbs = [(x0,), (x1,)]
+kwarg_mbs = [{"mask": mask0}, {"mask": mask1}]
+target_mbs = [target0, target1]
+schedule.step(
+    arg_mbs=arg_mbs,
+    kwarg_mbs=kwarg_mbs,
+    target_mbs=target_mbs,
+)
+</pre></div>
+</div>
+<p>Note that the above code needs to be launched for each worker, thus we use a
+launcher service to launch multiple processes:</p>
+<div><div><pre>torchrun --nproc_per_node=2 example.py
+</pre></div>
+</div>
+</section>
+<section>
+<h2>Options for Splitting a Model</h2>
+<section>
+<h3>Option 1: splitting a model manually</h3>
+<p>To directly construct a <code>PipelineStage</code>, the user is responsible for providing
+a single <code>nn.Module</code> instance that owns the relevant <code>nn.Parameters</code> and
+<code>nn.Buffers</code>, and defines a <code>forward()</code> method that executes the operations
+relevant for that stage. For example, a condensed version of the Transformer
+class defined in Torchtitan shows a pattern of building an easily partitionable
+model.</p>
+<div><div><pre>class Transformer(nn.Module):
+    def __init__(self, model_args: ModelArgs):
+        super().__init__()
+        self.tok_embeddings = nn.Embedding(...)
+        # Using a ModuleDict lets us delete layers without affecting names,
+        # ensuring checkpoints will correctly save and load.
+        self.layers = torch.nn.ModuleDict()
+        for layer_id in range(model_args.n_layers):
+            self.layers[str(layer_id)] = TransformerBlock(...)
+        self.output = nn.Linear(...)
+    def forward(self, tokens: torch.Tensor):
+        # Handling layers being 'None' at runtime enables easy pipeline splitting
+        h = self.tok_embeddings(tokens) if self.tok_embeddings else tokens
+        for layer in self.layers.values():
+            h = layer(h, self.freqs_cis)
+        h = self.norm(h) if self.norm else h
+        output = self.output(h).float() if self.output else h
+        return output
+</pre></div>
+</div>
+<p>A model defined in this manner can be easily configured per stage by first
+initializing the whole model (using meta-device to avoid OOM errors), deleting
+undesired layers for that stage, and then creating a PipelineStage that wraps
+the model. For example:</p>
+<div><div><pre>with torch.device("meta"):
+    assert num_stages == 2, "This is a simple 2-stage example"
+    # we construct the entire model, then delete the parts we do not need for this stage
+    # in practice, this can be done using a helper function that automatically divides up layers across stages.
+    model = Transformer()
+    if stage_index == 0:
+        # prepare the first stage model
+        del model.layers["1"]
+        model.norm = None
+        model.output = None
+    elif stage_index == 1:
+        # prepare the second stage model
+        model.tok_embeddings = None
+        del model.layers["0"]
+    from torch.distributed.pipelining import PipelineStage
+    stage = PipelineStage(
+        model,
+        stage_index,
+        num_stages,
+        device,
+    )
+</pre></div>
+</div>
+<p>When composing with other Data or Model parallelism techniques, <code>output_args</code>
+may also be required, if the output shape/dtype of the model chunk will be
+affected.</p>
+</section>
+<section>
+<h3>Option 2: splitting a model automatically</h3>
+<p>If you have a full model and do not want to spend time on modifying it into a
+sequence of “model partitions”, the <code>pipeline</code> API is here to help.
+Here is a brief example:</p>
+<div><div><pre>class Model(torch.nn.Module):
+    def __init__(self) -&gt; None:
+        super().__init__()
+        self.emb = torch.nn.Embedding(10, 3)
+        self.layers = torch.nn.ModuleList(
+            Layer() for _ in range(2)
+        )
+        self.lm = LMHead()
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        x = self.emb(x)
+        for layer in self.layers:
+            x = layer(x)
+        x = self.lm(x)
+        return x
+</pre></div>
+</div>
+<p>If we print the model, we can see multiple hierarchies, which makes it hard to split by hand:</p>
+<div><div><pre>Model(
+  (emb): Embedding(10, 3)
+  (layers): ModuleList(
+    (0-1): 2 x Layer(
+      (lin): Linear(in_features=3, out_features=3, bias=True)
+    )
+  )
+  (lm): LMHead(
+    (proj): Linear(in_features=3, out_features=3, bias=True)
+  )
+)
+</pre></div>
+</div>
+<p>Let us see how the <code>pipeline</code> API works:</p>
+<div><div><pre>from torch.distributed.pipelining import pipeline, SplitPoint
+# An example micro-batch input
+x = torch.LongTensor([1, 2, 4, 5])
+pipe = pipeline(
+    module=mod,
+    mb_args=(x,),
+    split_spec={
+        "layers.1": SplitPoint.BEGINNING,
+    }
+)
+</pre></div>
+</div>
+<p>The <code>pipeline</code> API splits your model given a <code>split_spec</code>, where
+<code>SplitPoint.BEGINNING</code> stands for adding a split point
+<em>before</em> execution of certain submodule in the <code>forward</code> function, and
+similarly, <code>SplitPoint.END</code> for split point <em>after</em> such.</p>
+<p>If we <code>print(pipe)</code>, we can see:</p>
+<div><div><pre>GraphModule(
+  (submod_0): GraphModule(
+    (emb): InterpreterModule()
+    (layers): Module(
+      (0): InterpreterModule(
+        (lin): InterpreterModule()
+      )
+    )
+  )
+  (submod_1): GraphModule(
+    (layers): Module(
+      (1): InterpreterModule(
+        (lin): InterpreterModule()
+      )
+    )
+    (lm): InterpreterModule(
+      (proj): InterpreterModule()
+    )
+  )
+)
+def forward(self, x):
+    submod_0 = self.submod_0(x);  x = None
+    submod_1 = self.submod_1(submod_0);  submod_0 = None
+    return (submod_1,)
+</pre></div>
+</div>
+<p>The “model partitions” are represented by submodules (<code>submod_0</code>,
+<code>submod_1</code>), each of which is reconstructed with original model operations, weights
+and hierarchies. In addition, a “root-level” <code>forward</code> function is
+reconstructed to capture the data flow between those partitions. Such data flow
+will be replayed by the pipeline runtime later, in a distributed fashion.</p>
+<p>The <code>Pipe</code> object provides a method for retrieving the “model partitions”:</p>
+<div><div><pre>stage_mod : nn.Module = pipe.get_stage_module(stage_idx)
+</pre></div>
+</div>
+<p>The returned <code>stage_mod</code> is a <code>nn.Module</code>, with which you can create an
+optimizer, save or load checkpoints, or apply other parallelisms.</p>
+<p><code>Pipe</code> also allows you to create a distributed stage runtime on a device given
+a <code>ProcessGroup</code>:</p>
+<div><div><pre>stage = pipe.build_stage(stage_idx, device, group)
+</pre></div>
+</div>
+<p>Alternatively, if you would like to build the stage runtime later after some
+modification to the <code>stage_mod</code>, you can use a functional version of the
+<code>build_stage</code> API. For example:</p>
+<div><div><pre>from torch.distributed.pipelining import build_stage
+from torch.nn.parallel import DistributedDataParallel
+dp_mod = DistributedDataParallel(stage_mod)
+info = pipe.info()
+stage = build_stage(dp_mod, stage_idx, info, device, group)
+</pre></div>
+</div>
+<div>
+<p>Note</p>
+<p>The <code>pipeline</code> frontend uses a tracer (<code>torch.export</code>) to capture your
+model into a single graph. If your model is not full-graph’able, you can use
+our manual frontend below.</p>
+</div>
+</section>
+</section>
+<section>
+<h2>Hugging Face Examples</h2>
+<p>In the PiPPy repo where this package was
+original created, we kept examples based on unmodified Hugging Face models.
+See the examples/huggingface directory.</p>
+<p>Examples include:</p>
+<ul>
+<li><p>GPT2</p></li>
+<li><p>Llama</p></li>
+</ul>
+</section>
+<section>
+<h2>Technical Deep Dive</h2>
+<section>
+<h3>How does the <code>pipeline</code> API split a model?</h3>
+<p>First, the <code>pipeline</code> API turns our model into a directed acyclic graph (DAG)
+by tracing the model. It traces the model using <code>torch.export</code> – a PyTorch 2
+full-graph capturing tool.</p>
+<p>Then, it groups together the <strong>operations and parameters</strong> needed by a stage
+into a reconstructed submodule: <code>submod_0</code>, <code>submod_1</code>, …</p>
+<p>Different from conventional submodule access methods like <code>Module.children()</code>,
+the <code>pipeline</code> API does not only cut the module structure of your model, but
+also the <strong>forward</strong> function of your model.</p>
+<p>This is necessary because model structure like <code>Module.children()</code> merely
+captures information during <code>Module.__init__()</code>, and does not capture any
+information about <code>Module.forward()</code>. Said differently, <code>Module.children()</code>
+lacks information about the following aspects key to pipelininig:</p>
+<ul>
+<li><p>Execution order of child modules in <code>forward</code></p></li>
+<li><p>Activation flows between child modules</p></li>
+<li><p>Whether there are any functional operators between child modules (for example,
+<code>relu</code> or <code>add</code> operations will not be captured by <code>Module.children()</code>).</p></li>
+</ul>
+<p>The <code>pipeline</code> API, on the contrary, makes sure that the <code>forward</code> behavior
+is truly preserved. It also captures the activation flow between the partitions,
+helping the distributed runtime to make correct send/receive calls without human
+intervention.</p>
+<p>Another flexibility of the <code>pipeline</code> API is that split points can be at
+arbitrary levels within your model hierarchy. In the split partitions, the original model
+hierarchy related to that partition will be reconstructed at no cost to you.
+At a result, fully-qualified names (FQNs) pointing to a submodule or parameter
+would be still valid, and services that relies on FQNs (such as FSDP, TP or
+checkpointing) can still run with your partitioned modules with almost zero code
+change.</p>
+</section>
+</section>
+<section>
+<h2>Implementing Your Own Schedule</h2>
+<p>You can implement your own pipeline schedule by extending one of the following two classes:</p>
+<ul>
+<li><p><code>PipelineScheduleSingle</code></p></li>
+<li><p><code>PipelineScheduleMulti</code></p></li>
+</ul>
+<p><code>PipelineScheduleSingle</code> is for schedules that assigns <em>only one</em> stage per rank.
+<code>PipelineScheduleMulti</code> is for schedules that assigns multiple stages per rank.</p>
+<p>For example, <code>ScheduleGPipe</code> and <code>Schedule1F1B</code> are subclasses of <code>PipelineScheduleSingle</code>.
+Whereas, <code>ScheduleInterleaved1F1B</code>, <code>ScheduleLoopedBFS</code>, <code>ScheduleInterleavedZeroBubble</code>, and <code>ScheduleZBVZeroBubble</code>
+are subclasses of <code>PipelineScheduleMulti</code>.</p>
+</section>
+<section>
+<h2>Logging</h2>
+<p>You can turn on additional logging using the <code>TORCH_LOGS</code> environment variable from torch._logging:</p>
+<ul>
+<li><p><code>TORCH_LOGS=+pp</code> will display <code>logging.DEBUG</code> messages and all levels above it.</p></li>
+<li><p><code>TORCH_LOGS=pp</code> will display <code>logging.INFO</code> messages and above.</p></li>
+<li><p><code>TORCH_LOGS=-pp</code> will display <code>logging.WARNING</code> messages and above.</p></li>
+</ul>
+</section>
+<section>
+<h2>API Reference</h2>
+<section>
+<h3>Model Split APIs</h3>
+<p>The following set of APIs transform your model into a pipeline representation.</p>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.SplitPoint(<em>value</em>)[source]</dt>
+<dd><p>Enum representing the points at which a split can occur in the execution of a submodule.
+:ivar BEGINNING: Represents adding a split point <em>before</em> the execution of a certain submodule in the <cite>forward</cite> function.
+:ivar END: Represents adding a split point <em>after</em> the execution of a certain submodule in the <cite>forward</cite> function.</p>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.pipelining.pipeline(<em>module</em>, <em>mb_args</em>, <em>mb_kwargs=None</em>, <em>split_spec=None</em>, <em>split_policy=None</em>)[source]</dt>
+<dd><p>Split a module based on a specification.</p>
+<p>See <cite>Pipe</cite> for more details.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>module</strong> (<em>Module</em>) – The module to be split.</p></li>
+<li><p><strong>mb_args</strong> (<em>tuple</em><em>[</em><em>Any</em><em>, </em><em>...</em><em>]</em>) – Example positional inputs, in micro-batch form.</p></li>
+<li><p><strong>mb_kwargs</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>) – Example keyword inputs, in micro-batch form. (default: <cite>None</cite>)</p></li>
+<li><p><strong>split_spec</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>SplitPoint</em><em>] </em><em>| </em><em>None</em>) – A dictionary using submodule names as split marker. (default: <cite>None</cite>)</p></li>
+<li><p><strong>split_policy</strong> (<em>Callable</em><em>[</em><em>[</em><em>GraphModule</em><em>]</em><em>, </em><em>GraphModule</em><em>] </em><em>| </em><em>None</em>) – The policy to use for splitting the module. (default: <cite>None</cite>)</p></li>
+</ul>
+</dd>
+<dt>Return type:</dt>
+<dd><p>A pipeline representation of class <cite>Pipe</cite>.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.Pipe(<em>split_gm</em>, <em>num_stages</em>, <em>has_loss_and_backward</em>, <em>loss_spec</em>)[source]</dt>
+<dd><dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.pipelining.pipe_split()[source]</dt>
+<dd><p>pipe_split is a special operator that is used to mark the boundary between
+stages in a module. It is used to split the module into stages. It is a
+no-op if your annotated module is run eagerly.</p>
+<p>Example</p>
+<div><div><pre>&gt;&gt;&gt; def forward(self, x):
+&gt;&gt;&gt;     x = torch.mm(x, self.mm_param)
+&gt;&gt;&gt;     x = torch.relu(x)
+&gt;&gt;&gt;     pipe_split()
+&gt;&gt;&gt;     x = self.lin(x)
+&gt;&gt;&gt;     return x
+</pre></div>
+</div>
+<p>The above example will be split into two stages.</p>
+</dd></dl>
+</section>
+<section>
+<h3>Microbatch Utilities</h3>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.microbatch.TensorChunkSpec(<em>split_dim</em>)[source]</dt>
+<dd><p>Class used to specify chunking of inputs</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.pipelining.microbatch.split_args_kwargs_into_chunks(<em>args</em>, <em>kwargs</em>, <em>chunks</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>)[source]</dt>
+<dd><p>Given a sequence of args and kwargs, split them into a number of chunks
+according to  their respective chunking specs.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>args</strong> (<em>tuple</em><em>[</em><em>Any</em><em>, </em><em>...</em><em>]</em>) – Tuple of args</p></li>
+<li><p><strong>kwargs</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>) – Dict of kwargs</p></li>
+<li><p><strong>chunks</strong> (<em>int</em>) – Number of chunks to split the args and kwargs into</p></li>
+<li><p><strong>args_chunk_spec</strong> (<em>tuple</em><em>[</em><em>TensorChunkSpec</em><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – chunking specs for args, in same shape as args</p></li>
+<li><p><strong>kwargs_chunk_spec</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>TensorChunkSpec</em><em>] </em><em>| </em><em>None</em>) – chunking specs for kwargs, in same shape as kwargs</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>List of sharded args
+kwargs_split: List of sharded kwargs</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p>args_split</p>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.pipelining.microbatch.merge_chunks(<em>chunks</em>, <em>chunk_spec</em>)[source]</dt>
+<dd><p>Given a list of chunks, merge them into a single value according to
+the chunk spec.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>chunks</strong> (<em>list</em><em>[</em><em>Any</em><em>]</em>) – list of chunks</p></li>
+<li><p><strong>chunk_spec</strong> – Chunking spec for the chunks</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>Merged value</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p>value</p>
+</dd>
+</dl>
+</dd></dl>
+</section>
+<section>
+<h3>Pipeline Stages</h3>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.stage.PipelineStage(<em>submodule</em>, <em>stage_index</em>, <em>num_stages</em>, <em>device</em>, <em>input_args=None</em>, <em>output_args=None</em>, <em>output_grads=None</em>, <em>input_grads=None</em>, <em>group=None</em>, <em>dw_builder=None</em>, <em>get_mesh=None</em>)[source]</dt>
+<dd><p>A pipeline stage for pipeline parallelism with sequential model partitioning.</p>
+<p>Supports both <strong>static</strong> and <strong>dynamic</strong> metadata inference:</p>
+<dl>
+<dt>Static mode:</dt><dd><p>All of <code>input_args</code>, <code>output_args</code> (and <code>input_grads</code>/<code>output_grads</code>
+when DTensors are present) are provided at construction time.</p>
+</dd>
+<dt>Dynamic mode:</dt><dd><p>Metadata is inferred from the first microbatch at runtime; any
+statically provided args are used for validation only.</p>
+</dd>
+</dl>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>submodule</strong> (<em>Module</em>) – The <code>nn.Module</code> wrapped by this stage.</p></li>
+<li><p><strong>stage_index</strong> (<em>int</em>) – Zero-based stage ID.</p></li>
+<li><p><strong>num_stages</strong> (<em>int</em>) – Total number of stages in the pipeline.</p></li>
+<li><p><strong>device</strong> (<em>device</em>) – Device this stage runs on.</p></li>
+<li><p><strong>input_args</strong> (<em>Tensor</em><em> | </em><em>tuple</em><em>[</em><em>Tensor</em><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – Example input tensors (single tensor or tuple). Optional.</p></li>
+<li><p><strong>output_args</strong> (<em>Tensor</em><em> | </em><em>tuple</em><em>[</em><em>Tensor</em><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – Example output tensors. Optional.</p></li>
+<li><p><strong>output_grads</strong> (<em>Tensor</em><em> | </em><em>tuple</em><em>[</em><em>Tensor</em><em> | </em><em>None</em><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – Example output gradients (received from next stage). Optional.</p></li>
+<li><p><strong>input_grads</strong> (<em>Tensor</em><em> | </em><em>tuple</em><em>[</em><em>Tensor</em><em> | </em><em>None</em><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – Example input gradients (sent to previous stage). Optional.</p></li>
+<li><p><strong>group</strong> (<em>ProcessGroup</em><em> | </em><em>None</em>) – Process group for P2P communication. Defaults to the
+world process group.</p></li>
+<li><p><strong>dw_builder</strong> (<em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>...</em><em>]</em><em>, </em><em>None</em><em>]</em><em>] </em><em>| </em><em>None</em>) – Builder for deferred weight-update runners used by
+zero-bubble (F/I/W) schedules.</p></li>
+<li><p><strong>get_mesh</strong> (<em>GetMeshCallback</em><em> | </em><em>None</em>) – <cite>GetMeshCallback</cite> used during
+dynamic DTensor inference. Ignored in fully static DTensor mode.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.pipelining.stage.build_stage(<em>stage_module</em>, <em>stage_index</em>, <em>pipe_info</em>, <em>device</em>, <em>group=None</em>)[source]</dt>
+<dd><p>Create a pipeline stage given a stage_module to be wrapped by this stage
+and pipeline information.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>stage_module</strong> (<em>torch.nn.Module</em>) – the module to be wrapped by this stage</p></li>
+<li><p><strong>stage_index</strong> (<em>int</em>) – the index of this stage in the pipeline</p></li>
+<li><p><strong>pipe_info</strong> (<em>PipeInfo</em>) – information about the pipeline, can be retrieved by <cite>pipe.info()</cite></p></li>
+<li><p><strong>device</strong> (<em>torch.device</em>) – the device to be used by this stage</p></li>
+<li><p><strong>group</strong> (<em>Optional</em><em>[</em><em>dist.ProcessGroup</em><em>]</em>) – the process group to be used by this stage</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p>a pipeline stage that can run with <cite>PipelineSchedules</cite>.</p>
+</dd>
+<dt>Return type:</dt>
+<dd><p>_PipelineStage</p>
+</dd>
+</dl>
+</dd></dl>
+</section>
+<section>
+<h3>Pipeline Schedules</h3>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.ScheduleGPipe(<em>stage</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>)[source]</dt>
+<dd><p>The GPipe schedule.
+Will go through all the microbatches in a fill-drain manner.</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.Schedule1F1B(<em>stage</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>)[source]</dt>
+<dd><p>The 1F1B schedule.
+Will perform one forward and one backward on the microbatches in steady state.</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.ScheduleInterleaved1F1B(<em>stages</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>, <em>backward_requires_autograd=True</em>, <em>defer_pp_recv=False</em>)[source]</dt>
+<dd><p>The Interleaved 1F1B schedule.
+See https://arxiv.org/pdf/2104.04473 for details.
+Will perform one forward and one backward on the microbatches in steady
+state and supports multiple stages per rank. When microbatches are ready for
+multiple local stages, Interleaved 1F1B prioritizes the earlier microbatch
+(also called “depth first”).</p>
+<p>This schedule is mostly similar to the original paper.
+It differs by being relaxing the requirement of num_microbatch % pp_size == 0.
+Using the flex_pp schedule, we will have num_rounds = max(1, n_microbatches // pp_group_size) and
+it works as long as n_microbatches % num_rounds is 0. As a few examples, support</p>
+<ol>
+<li><p>pp_group_size = 4, n_microbatches = 10. We will have num_rounds = 2 and n_microbatches % 2 is 0.</p></li>
+<li><p>pp_group_size = 4, n_microbatches = 3. We will have num_rounds = 1 and n_microbatches % 1 is 0.</p></li>
+</ol>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.ScheduleLoopedBFS(<em>stages</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>, <em>backward_requires_autograd=True</em>, <em>defer_pp_recv=False</em>)[source]</dt>
+<dd><p>Breadth-First Pipeline Parallelism.
+See https://arxiv.org/abs/2211.05953 for details.
+Similar to Interleaved 1F1B, Looped BFS supports multiple stages per rank.
+What is different is that when microbatches are ready for multiple local
+stages, Loops BFS will prioritizes the earlier stage, running all available
+microbatches at once.</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.ScheduleInterleavedZeroBubble(<em>stages</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>, <em>backward_requires_autograd=True</em>, <em>defer_pp_recv=False</em>)[source]</dt>
+<dd><p>The Interleaved Zero Bubble schedule.
+See https://arxiv.org/pdf/2401.10241 for details.
+Will perform one forward and one backward on inputs for the microbatches in steady
+state and supports multiple stages per rank. Uses the backward for weights to fill in
+the pipeline bubble.</p>
+<p>In particular this is implementing the ZB1P schedule in the paper.</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.ScheduleZBVZeroBubble(<em>stages</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>, <em>backward_requires_autograd=True</em>, <em>defer_pp_recv=False</em>)[source]</dt>
+<dd><p>The Zero Bubble schedule (ZBV variant).
+See https://arxiv.org/pdf/2401.10241 Section 6 for details.</p>
+<p>This schedules requires exactly two stages per rank.</p>
+<p>This schedule will perform one forward and one backward on inputs for the microbatches in steady
+state and supports multiple stages per rank. Uses backward with respect to weights to fill in
+the pipeline bubble.</p>
+<p>This ZB-V schedule would have the “zero bubble” property only if time forward == time backward input == time backward weights.
+In practice, this is not likely true for real models so alternatively
+a greedy scheduler could be implemented for unequal/unbalanced time.</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.ScheduleDualPipeV(<em>stages</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>, <em>backward_requires_autograd=True</em>, <em>defer_pp_recv=False</em>)[source]</dt>
+<dd><p>The DualPipeV schedule. A more efficient schedule variant based on the
+DualPipe schedule introduced by DeepSeek in https://arxiv.org/pdf/2412.19437</p>
+<p>Based on the open sourced code from deepseek-ai/DualPipe</p>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.PipelineScheduleSingle(<em>stage</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>scale_grads=True</em>)[source]</dt>
+<dd><p>Base class for single-stage schedules.
+Implements the <cite>step</cite> method.
+Derived classes should implement <cite>_step_microbatches</cite>.</p>
+<p>Gradients are scaled by num_microbatches depending on the <cite>scale_grads</cite> argument, defaulting to True.  This setting
+should match the configuration of your loss_fn, which may either average losses (scale_grads=True)
+or sum losses (scale_grads=False).</p>
+<dl>
+</dl>
+<dl>
+<dt>
+step(<em>*args</em>, <em>target=None</em>, <em>losses=None</em>, <em>return_outputs=True</em>, <em>loss_kwargs=None</em>, <em>arg_mbs=None</em>, <em>kwarg_mbs=None</em>, <em>target_mbs=None</em>, <em>**kwargs</em>)[source]</dt>
+<dd><p>Run one training iteration of a single-stage pipeline schedule.</p>
+<p>By default, <code>args</code>, <code>kwargs</code>, and <code>target</code> are full-batch values
+that the schedule splits into microbatches. When the caller has already
+split inputs into microbatches, pass them through <code>arg_mbs</code>,
+<code>kwarg_mbs</code>, and <code>target_mbs</code> instead.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>*args</strong> (<em>Any</em>) – Whole-batch positional inputs for the first pipeline
+stage. Do not pass positional inputs with pre-split inputs.</p></li>
+<li><p><strong>target</strong> (<em>Any</em><em>, </em><em>optional</em>) – Whole-batch target for loss computation.
+When passing pre-split inputs, pass targets through
+<code>target_mbs</code> instead. Default: <code>None</code>.</p></li>
+<li><p><strong>losses</strong> (<em>list</em><em>, </em><em>optional</em>) – Mutable list populated with one loss per
+microbatch when this schedule owns the last stage and a
+<code>loss_fn</code> was configured. Default: <code>None</code>.</p></li>
+<li><p><strong>return_outputs</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to merge and return output
+chunks on the last stage. Default: <code>True</code>.</p></li>
+<li><p><strong>loss_kwargs</strong> (<em>dict</em><em>, </em><em>optional</em>) – Extra keyword arguments forwarded to
+the configured <code>loss_fn</code>. Default: <code>None</code>.</p></li>
+<li><p><strong>arg_mbs</strong> (<em>list</em><em>[</em><em>tuple</em><em>]</em><em>, </em><em>optional</em>) – Pre-split positional inputs, one
+tuple per microbatch. Default: <code>None</code>.</p></li>
+<li><p><strong>kwarg_mbs</strong> (<em>list</em><em>[</em><em>dict</em><em>]</em><em>, </em><em>optional</em>) – Pre-split keyword inputs, one
+dict per microbatch. Default: <code>None</code>.</p></li>
+<li><p><strong>target_mbs</strong> (<em>list</em><em>, </em><em>optional</em>) – Pre-split targets, one entry per
+microbatch. Default: <code>None</code>.</p></li>
+<li><p><strong>**kwargs</strong> (<em>Any</em>) – Whole-batch keyword inputs for the first pipeline
+stage. Do not pass keyword inputs with pre-split inputs.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p></p><dl>
+<dt>The merged output from the last stage when this rank</dt><dd><p>owns the last stage and <code>return_outputs=True</code>; otherwise
+<code>None</code>.</p>
+</dd>
+</dl>
+</dd>
+<dt>Return type:</dt>
+<dd><p>Any or None</p>
+</dd>
+<dt>Raises:</dt>
+<dd><ul>
+<li><p><strong>RuntimeError</strong> – If backward computation is enabled and <code>step</code> is
+    called under <code>torch.no_grad()</code>. Use <code>eval()</code> for
+    forward-only execution.</p></li>
+<li><p><strong>TypeError</strong> – If a pre-split microbatch container has the wrong type.</p></li>
+<li><p><strong>ValueError</strong> – If whole-batch and pre-split inputs are mixed, or if a
+    pre-split container does not have one entry per microbatch.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Examples:</p>
+<div><div><pre>&gt;&gt;&gt; output = schedule.step(x, mask=mask, target=target)
+&gt;&gt;&gt; arg_mbs = [(x0,), (x1,)]
+&gt;&gt;&gt; kwarg_mbs = [{"mask": mask0}, {"mask": mask1}]
+&gt;&gt;&gt; target_mbs = [target0, target1]
+&gt;&gt;&gt; output = schedule.step(
+...     arg_mbs=arg_mbs,
+...     kwarg_mbs=kwarg_mbs,
+...     target_mbs=target_mbs,
+... )
+</pre></div>
+</div>
+</dd></dl>
+</dd></dl>
+<dl>
+<dt>
+<em>class </em>torch.distributed.pipelining.schedules.PipelineScheduleMulti(<em>stages</em>, <em>n_microbatches</em>, <em>loss_fn=None</em>, <em>args_chunk_spec=None</em>, <em>kwargs_chunk_spec=None</em>, <em>output_merge_spec=None</em>, <em>use_full_backward=None</em>, <em>scale_grads=True</em>, <em>backward_requires_autograd=True</em>)[source]</dt>
+<dd><p>Base class for multi-stage schedules.
+Implements the <cite>step</cite> method.</p>
+<p>Gradients are scaled by num_microbatches depending on the <cite>scale_grads</cite> argument, defaulting to True.  This setting
+should match the configuration of your loss_fn, which may either average losses (scale_grads=True)
+or sum losses (scale_grads=False).</p>
+<dl>
+</dl>
+<dl>
+<dt>
+step(<em>*args</em>, <em>target=None</em>, <em>losses=None</em>, <em>return_outputs=True</em>, <em>loss_kwargs=None</em>, <em>arg_mbs=None</em>, <em>kwarg_mbs=None</em>, <em>target_mbs=None</em>, <em>**kwargs</em>)[source]</dt>
+<dd><p>Run one training iteration of a multi-stage pipeline schedule.</p>
+<p>By default, <code>args</code>, <code>kwargs</code>, and <code>target</code> are full-batch values
+that the schedule splits into microbatches. When the caller has already
+split inputs into microbatches, pass them through <code>arg_mbs</code>,
+<code>kwarg_mbs</code>, and <code>target_mbs</code> instead.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><ul>
+<li><p><strong>*args</strong> (<em>Any</em>) – Whole-batch positional root inputs when this rank owns
+the first pipeline stage. Do not pass positional inputs with
+pre-split inputs.</p></li>
+<li><p><strong>target</strong> (<em>Any</em><em>, </em><em>optional</em>) – Whole-batch target for loss computation.
+When passing pre-split inputs, pass targets through
+<code>target_mbs</code> instead. Default: <code>None</code>.</p></li>
+<li><p><strong>losses</strong> (<em>list</em><em>, </em><em>optional</em>) – Mutable list populated with one loss per
+microbatch when this schedule owns the last stage and a
+<code>loss_fn</code> was configured. Default: <code>None</code>.</p></li>
+<li><p><strong>return_outputs</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to merge and return output
+chunks on the last stage. Default: <code>True</code>.</p></li>
+<li><p><strong>loss_kwargs</strong> (<em>dict</em><em>, </em><em>optional</em>) – Extra keyword arguments forwarded to
+the configured <code>loss_fn</code>. Default: <code>None</code>.</p></li>
+<li><p><strong>arg_mbs</strong> (<em>list</em><em>[</em><em>tuple</em><em>]</em><em>, </em><em>optional</em>) – Pre-split positional inputs, one
+tuple per microbatch. Default: <code>None</code>.</p></li>
+<li><p><strong>kwarg_mbs</strong> (<em>list</em><em>[</em><em>dict</em><em>]</em><em>, </em><em>optional</em>) – Pre-split keyword inputs, one
+dict per microbatch. Default: <code>None</code>.</p></li>
+<li><p><strong>target_mbs</strong> (<em>list</em><em>, </em><em>optional</em>) – Pre-split targets, one entry per
+microbatch. Default: <code>None</code>.</p></li>
+<li><p><strong>**kwargs</strong> (<em>Any</em>) – Whole-batch keyword root inputs when this rank owns
+the first pipeline stage. Do not pass keyword inputs with
+pre-split inputs.</p></li>
+</ul>
+</dd>
+<dt>Returns:</dt>
+<dd><p></p><dl>
+<dt>The merged output from the last stage when this rank</dt><dd><p>owns the last stage and <code>return_outputs=True</code>; otherwise
+<code>None</code>.</p>
+</dd>
+</dl>
+</dd>
+<dt>Return type:</dt>
+<dd><p>Any or None</p>
+</dd>
+<dt>Raises:</dt>
+<dd><ul>
+<li><p><strong>RuntimeError</strong> – If backward computation is enabled and <code>step</code> is
+    called under <code>torch.no_grad()</code>. Use <code>eval()</code> for
+    forward-only execution.</p></li>
+<li><p><strong>TypeError</strong> – If a pre-split microbatch container has the wrong type.</p></li>
+<li><p><strong>ValueError</strong> – If whole-batch and pre-split inputs are mixed, or if a
+    pre-split container does not have one entry per microbatch.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Examples:</p>
+<div><div><pre>&gt;&gt;&gt; output = schedule.step(x, mask=mask, target=target)
+&gt;&gt;&gt; arg_mbs = [(x0,), (x1,)]
+&gt;&gt;&gt; kwarg_mbs = [{"mask": mask0}, {"mask": mask1}]
+&gt;&gt;&gt; target_mbs = [target0, target1]
+&gt;&gt;&gt; output = schedule.step(
+...     arg_mbs=arg_mbs,
+...     kwarg_mbs=kwarg_mbs,
+...     target_mbs=target_mbs,
+... )
+</pre></div>
+</div>
+</dd></dl>
+</dd></dl>
+<dl>
+<dt>
+torch.distributed.pipelining.schedules.get_schedule_class(<em>schedule_name</em>)[source]</dt>
+<dd><p>Maps a schedule name (case insensitive) to its corresponding class object.</p>
+<dl>
+<dt>Parameters:</dt>
+<dd><p><strong>schedule_name</strong> (<em>str</em>) – The name of the schedule.</p>
+</dd>
+</dl>
+</dd></dl>
+</section>
+</section>
+</section>
+</article>
+</body></html>

@@ -1,0 +1,268 @@
+<!-- Source: https://en.wikipedia.org/wiki/Bfloat16_floating-point_format | Licence: CC BY-SA 4.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bfloat16 floating-point format (Wikipedia)</title></head><body>
+<p>Source: https://en.wikipedia.org/wiki/Bfloat16_floating-point_format — CC BY-SA 4.0 — retrieved 2026-10-21</p>
+<h1>Bfloat16 floating-point format (Wikipedia)</h1>
+<section>
+<table><tbody><tr><th>Floating-point formats</th></tr><tr><th>
+IEEE 754</th></tr><tr><td>
+<ul><li>16-bit: Half (binary16)</li>
+<li>32-bit: Single (binary32), decimal32</li>
+<li>64-bit: Double (binary64), decimal64</li>
+<li>128-bit: Quadruple (binary128), decimal128</li>
+<li>256-bit: Octuple (binary256)</li>
+<li>Extended precision</li></ul></td>
+</tr><tr><th>
+Other</th></tr><tr><td>
+<ul><li>Minifloat</li>
+<li>bfloat16</li>
+<li>TensorFloat-32</li>
+<li>Microsoft Binary Format</li>
+<li>IBM hexadecimal floating-point</li>
+<li>PMBus Linear-11</li>
+<li>G.711 8-bit floats</li></ul></td>
+</tr><tr><th>
+Alternatives</th></tr><tr><td>
+<ul><li>Arbitrary precision</li>
+<li>Block floating point</li>
+<li>Posit</li>
+<li>Tapered floating point</li>
+<li>Logarithmic number system</li>
+<li>Level-index arithmetic</li></ul></td>
+</tr><tr><td><div><ul><li><abbr>v</abbr></li><li><abbr>t</abbr></li><li><abbr>e</abbr></li></ul></div></td></tr></tbody></table>
+<p>The <b>bfloat16</b> (<b>brain floating point</b>) floating-point format is a computer number format occupying 16 bits in computer memory; it represents a wide dynamic range of numeric values by using a floating radix point. This format is a shortened (16-bit) version of the 32-bit IEEE 754 single-precision floating-point format (binary32) with the intent of accelerating machine learning and near-sensor computing. It preserves the approximate dynamic range of 32-bit floating-point numbers by retaining 8 exponent bits, but supports only an 8-bit precision rather than the 24-bit significand of the binary32 format. More so than single-precision 32-bit floating-point numbers, bfloat16 numbers are unsuitable for integer calculations, but this is not their intended use. Bfloat16 is used to reduce the storage requirements and increase the calculation speed of machine learning algorithms.</p>
+<p>The bfloat16 format was developed by Google Brain, an artificial intelligence research group at Google, for use in its TPU v2, released in 2017. It is utilized in many CPUs, GPUs, and AI processors, such as Intel Xeon processors (AVX-512 BF16 extensions), Intel Data Center GPU, Intel Nervana NNP-L1000, Intel FPGAs, AMD Zen, AMD Instinct, NVIDIA GPUs, Google Cloud TPUs, AWS Inferentia, AWS Trainium, ARMv8.6-A, and Apple's M2 and therefore A15 chips and later. Many libraries support bfloat16, such as CUDA, Intel oneAPI Math Kernel Library, AMD ROCm, AMD Optimizing CPU Libraries, PyTorch, and TensorFlow. On these platforms, bfloat16 may also be used in mixed-precision arithmetic, where bfloat16 numbers may be operated on and expanded to wider data types.</p>
+</section><section><h2>bfloat16 floating-point format</h2>
+<!-- "significand", with a d at the end, is a technical term, please do not confuse with "significant" -->
+<p><b>bfloat16</b> has the following format:</p>
+<ul><li>Sign bit: 1 bit</li>
+<li>Exponent width: 8 bits</li>
+<li>Significand precision: 8 bits (7 explicitly stored, with an implicit leading bit), as opposed to 24 bits in a classical single-precision floating-point format</li></ul>
+<p>The bfloat16 format, being a shortened IEEE 754 single-precision 32-bit float, allows for fast conversion to and from an IEEE 754 single-precision 32-bit float; in conversion to the bfloat16 format, the exponent bits are preserved while the significand field can be reduced by truncation (thus corresponding to round toward 0) or other rounding mechanisms, ignoring the NaN special case. Preserving the exponent bits maintains the 32-bit float's range of ≈ 10<sup>−38</sup> to ≈ 3 × 10<sup>38</sup>.</p>
+<p>The bits are laid out as follows:</p>
+<table>
+<tbody><tr>
+<td colspan="17"><b>IEEE half-precision 16-bit float</b></td></tr>
+<tr>
+<td colspan="2">sign</td>
+<td colspan="5">exponent (5 bit)</td>
+<td colspan="10">fraction (10 bit)</td></tr>
+<tr>
+<td colspan="2">  ┃</td>
+<td colspan="5">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td>
+<td colspan="10">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td></tr>
+<tr>
+<td></td><td> 0 </td><td> 0 </td><td> 1 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td></tr>
+<tr>
+<td></td><td>15</td><td>14</td><td colspan="3"></td><td>10</td><td>9</td><td colspan="8"></td><td>0</td></tr>
+<tr>
+<td> </td></tr>
+<tr>
+<td colspan="17"><b>bfloat16</b></td></tr>
+<tr>
+<td colspan="2">sign</td>
+<td colspan="8">exponent (8 bit)</td>
+<td colspan="7">fraction (7 bit)</td></tr>
+<tr>
+<td colspan="2">  ┃</td>
+<td colspan="8">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td>
+<td colspan="7">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td></tr>
+<tr>
+<td></td><td> 0 </td><td> 0 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td></tr>
+<tr>
+<td></td><td>15</td><td>14</td><td colspan="6"></td><td>7</td><td>6</td><td colspan="5"></td><td>0</td></tr>
+<tr>
+<td> </td></tr>
+<tr>
+<td colspan="17"><b>IBM's DLFloat (16 bits)</b></td></tr>
+<tr>
+<td colspan="2">sign</td>
+<td colspan="6">exponent (6 bit)</td>
+<td colspan="9">fraction (9 bit)</td></tr>
+<tr>
+<td colspan="2">  ┃</td>
+<td colspan="6">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td>
+<td colspan="9">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td></tr>
+<tr>
+<td></td><td> 0 </td><td> 0 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td></tr>
+<tr>
+<td></td><td>15</td><td>14</td><td colspan="4"></td><td>9</td><td>8</td><td colspan="7"></td><td>0</td></tr>
+<tr>
+<td> </td></tr>
+<tr>
+<td colspan="20"><b>Nvidia's TensorFloat-32 (19 bits)</b></td></tr>
+<tr>
+<td colspan="2">sign</td>
+<td colspan="8">exponent (8 bit)</td>
+<td colspan="10">fraction (10 bit)</td></tr>
+<tr>
+<td colspan="2">  ┃</td>
+<td colspan="8">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td>
+<td colspan="10">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td></tr>
+<tr>
+<td></td><td> 0 </td><td> 0 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td></tr>
+<tr>
+<td></td><td>18</td><td>17</td><td colspan="6"></td><td>10</td><td>9</td><td colspan="8"></td><td>0</td></tr>
+<tr>
+<td> </td></tr>
+<tr>
+<td colspan="25"><b>ATI's fp24 format</b></td></tr>
+<tr>
+<td colspan="2">sign</td>
+<td colspan="7">exponent (7 bit)</td>
+<td colspan="16">fraction (16 bit)</td></tr>
+<tr>
+<td colspan="2">  ┃</td>
+<td colspan="7">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td>
+<td colspan="16">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td></tr>
+<tr>
+<td></td><td> 0 </td><td> 0 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td></tr>
+<tr>
+<td></td><td>23</td><td>22</td><td colspan="5"></td><td>16</td><td>15</td><td colspan="14"></td><td>0</td></tr>
+<tr>
+<td> </td></tr>
+<tr>
+<td colspan="25"><b>Pixar's PXR24 format</b></td></tr>
+<tr>
+<td colspan="2">sign</td>
+<td colspan="8">exponent (8 bit)</td>
+<td colspan="15">fraction (15 bit)</td></tr>
+<tr>
+<td colspan="2">  ┃</td>
+<td colspan="8">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td>
+<td colspan="15">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td></tr>
+<tr>
+<td></td><td> 0 </td><td> 0 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td></tr>
+<tr>
+<td></td><td>23</td><td>22</td><td colspan="6"></td><td>15</td><td>14</td><td colspan="13"></td><td>0</td></tr>
+<tr>
+<td> </td></tr>
+<tr>
+<td colspan="33"><b>IEEE 754 single-precision 32-bit float</b></td></tr>
+<tr>
+<td colspan="2">sign</td>
+<td colspan="8">exponent (8 bit)</td>
+<td colspan="23">fraction (23 bit)</td></tr>
+<tr>
+<td colspan="2">  ┃</td>
+<td colspan="8">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td>
+<td colspan="23">
+<table>
+<tbody><tr><td></td></tr>
+</tbody></table></td></tr>
+<tr>
+<td></td><td> 0 </td><td> 0 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 1 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td><td> 0 </td></tr>
+<tr>
+<td></td><td>31</td><td>30</td><td colspan="6"></td><td>23</td><td>22</td><td colspan="21"></td><td>0</td></tr>
+</tbody></table>
+<section><h3>Exponent encoding</h3>
+<p>The bfloat16 binary floating-point exponent is encoded using an offset-binary representation, with the zero offset being 127; also known as exponent bias in the IEEE 754 standard.</p>
+<ul><li>E<sub>min</sub> = 01<sub>H</sub>−7F<sub>H</sub> = −126</li>
+<li>E<sub>max</sub> = FE<sub>H</sub>−7F<sub>H</sub> = 127</li>
+<li>Exponent bias = 7F<sub>H</sub> = 127</li></ul>
+<p>Thus, in order to get the true exponent as defined by the offset-binary representation, the offset of 127 has to be subtracted from the value of the exponent field.</p>
+<p>The minimum and maximum values of the exponent field (00<sub>H</sub> and FF<sub>H</sub>) are interpreted specially, like in the IEEE 754 standard formats.</p>
+<table>
+<tbody><tr><th>Exponent</th>
+<th>Significand zero</th>
+<th>Significand non-zero</th>
+<th>Equation</th></tr>
+<tr>
+<td>00<sub>H</sub></td>
+<td>zero, −0</td>
+<td>subnormal numbers</td>
+<td>(−1)<sup>signbit</sup>×2<sup>−126</sup>× 0.significandbits</td></tr>
+<tr>
+<td>01<sub>H</sub>, ..., FE<sub>H</sub></td>
+<td colspan="2">normalized value</td>
+<td>(−1)<sup>signbit</sup>×2<sup>exponentbits−127</sup>× 1.significandbits</td></tr>
+<tr>
+<td>FF<sub>H</sub></td>
+<td>±infinity</td>
+<td>NaN (quiet, signaling)</td>
+<td></td></tr>
+</tbody></table>
+<p>The minimum positive normal value is 2<sup>−126</sup> ≈ 1.18 × 10<sup>−38</sup> and the minimum positive (subnormal) value is 2<sup>−126−7</sup> = 2<sup>−133</sup> ≈ 9.2 × 10<sup>−41</sup>.</p>
+</section><section><h3>Rounding and conversion</h3>
+<p>The most common use case is the conversion between IEEE 754 binary32 and bfloat16. The following section describes the conversion process and its rounding scheme in the conversion. Note that there are other possible scenarios of format conversions to or from bfloat16. For example, int16 and bfloat16. </p>
+<ul><li>From binary32 to bfloat16. When bfloat16 was first introduced as a storage format, the conversion from IEEE 754 binary32 (32-bit floating point) to bfloat16 is truncation (round toward 0). Later on, when it becomes the input of matrix multiplication units, the conversion can have various rounding mechanisms depending on the hardware platforms. For example, for Google TPU, the rounding scheme in the conversion is round-to-nearest-even; ARM uses the non-IEEE Round-to-Odd mode; for NVIDIA, it supports converting float number to bfloat16 precision in round-to-nearest-even mode.</li>
+<li>From bfloat16 to binary32. Since binary32 can represent all exact values in bfloat16, the conversion simply pads 16 zeros in the significand bits.</li></ul>
+</section></section><section><h2>Encoding of special values</h2>
+<section><h3>Positive and negative infinity</h3><p>
+Just as in IEEE 754, positive and negative infinity are represented with their corresponding sign bits, all 8 exponent bits set (FF<sub>hex</sub>) and all significand bits zero. Explicitly,</p><div><pre>val    s_exponent_signcnd
++inf = 0_11111111_0000000
+-inf = 1_11111111_0000000
+</pre></div>
+</section><section><h3>Not a Number</h3><p>
+Just as in IEEE 754, NaN values are represented with either sign bit, all 8 exponent bits set (FF<sub>hex</sub>) and not all significand bits zero. Explicitly,</p><div><pre>val    s_exponent_signcnd
++NaN = 0_11111111_klmnopq
+-NaN = 1_11111111_klmnopq
+</pre></div><p>where at least one of <i>k, l, m, n, o, p,</i> or <i>q</i> is 1. As with IEEE 754, NaN values can be quiet or signaling, although there are no known uses of signaling bfloat16 NaNs.</p>
+</section></section><section><h2>Range and precision</h2>
+<p>Bfloat16 is designed to maintain the number range from the 32-bit IEEE 754 single-precision floating-point format (binary32), while reducing the precision from 24 bits to 8 bits. This means that the precision is between two and three decimal digits, and bfloat16 can represent finite values up to about 3.4 × 10<sup>38</sup>.</p>
+</section><section><h2>Examples</h2>
+<p>These examples are given in bit <i>representation</i>, in hexadecimal and binary, of the floating-point value. This includes the sign, (biased) exponent, and significand.</p>
+<pre>3f80 = 0 01111111 0000000 = 1
+c000 = 1 10000000 0000000 = −2</pre>
+<pre>7f7f = 0 11111110 1111111 = (2<sup>8</sup> − 1) × 2<sup>−7</sup> × 2<sup>127</sup> ≈ 3.38953139 × 10<sup>38</sup> (max finite positive value in bfloat16 precision)
+0080 = 0 00000001 0000000 = 2<sup>−126</sup> ≈ 1.175494351 × 10<sup>−38</sup> (min normalized positive value in bfloat16 precision and single-precision floating point)</pre>
+<p>The maximum positive finite value of a normal bfloat16 number is 3.38953139 × 10<sup>38</sup>, slightly below (2<sup>24</sup> − 1) × 2<sup>−23</sup> × 2<sup>127</sup> = 3.402823466 × 10<sup>38</sup>, the max finite positive value representable in single precision.</p>
+<section><h3>Zeros and infinities</h3>
+<pre>0000 = 0 00000000 0000000 = 0
+8000 = 1 00000000 0000000 = −0</pre>
+<pre>7f80 = 0 11111111 0000000 = infinity
+ff80 = 1 11111111 0000000 = −infinity</pre>
+</section><section><h3>Special values</h3>
+<pre>4049 = 0 10000000 1001001 = 3.140625 ≈ π ( pi )
+3eab = 0 01111101 0101011 = 0.333984375 ≈ 1/3</pre>
+</section><section><h3>NaNs</h3>
+<pre>ffc1 = x 11111111 1000001 =&gt; qNaN
+ff81 = x 11111111 0000001 =&gt; sNaN</pre>
+</section></section><section><h2>See also</h2>
+<ul><li>Half-precision floating-point format: 16-bit float w/ 1-bit sign, 5-bit exponent, and 11-bit significand, as defined by IEEE 754</li>
+<li>ISO/IEC 10967, Language Independent Arithmetic</li>
+<li>Primitive data type</li>
+<li>Minifloat</li>
+<li>Google Brain</li>
+<li>Lawsuit against Google for its use of bfloat16 in TPU</li>
+<li>DLFloat, a 16-bit floating-point format with 1 sign bit, 6 exponent bits, and 9 fraction bits, designed for deep learning.</li></ul>
+</section>
+</body></html>

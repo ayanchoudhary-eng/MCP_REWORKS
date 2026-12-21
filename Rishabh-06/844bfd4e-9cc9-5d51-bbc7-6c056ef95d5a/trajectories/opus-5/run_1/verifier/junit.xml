@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="7" time="0.156" timestamp="2026-12-19T16:56:06.081657+00:00" hostname="9bf3343e2b63"><testcase classname="test_outputs" name="test_each_run_gets_the_decision_the_records_call_for" time="0.018"><failure message="AssertionError: cover: NF-22 AM: got {'decision': 'merge', 'into': 'NF-23 AM'}, want {'decision': 'cover'}&#10;assert not [&quot;NF-22 AM: got {'decision': 'merge', 'into': 'NF-23 AM'}, want {'decision': 'cover'}&quot;]">def test_each_run_gets_the_decision_the_records_call_for():
+        """Every open run has exactly one Cover log row: a cover where a driver meets the policy on the records as they stood when the ticket was closed, otherwise a merge into its neighbouring run; no row for any other run."""
+&gt;       return _check_channel("cover")
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'cover'
+
+    def _check_channel(name: str) -&gt; bool:
+        want, got = _due(name), _project(name)
+        assert _graded(name), f"nothing graded under {name}"
+        keys = sorted(set(_graded(name)) | set(got))
+        wrong = [f"{k}: got {got.get(k)!r}, want {want.get(k)!r}" for k in keys if got.get(k) != want.get(k)]
+&gt;       assert not wrong, f"{name}: " + "; ".join(wrong[:6])
+E       AssertionError: cover: NF-22 AM: got {'decision': 'merge', 'into': 'NF-23 AM'}, want {'decision': 'cover'}
+E       assert not ["NF-22 AM: got {'decision': 'merge', 'into': 'NF-23 AM'}, want {'decision': 'cover'}"]
+
+test_outputs.py:1230: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_cover_driver_meets_the_policy_on_the_records_at_closing" time="0.003" /><testcase classname="test_outputs" name="test_each_covered_run_has_a_vehicle_the_policy_allows" time="0.001"><failure message="AssertionError: vehicle fails the policy on ['NF-31 AM', 'NF-31 PM']&#10;assert not ['NF-31 AM', 'NF-31 PM']">def test_each_covered_run_has_a_vehicle_the_policy_allows():
+        """Every run due a cover and logged as one keeps its scheduled vehicle where that vehicle can run, otherwise names an available spare with the seats and wheelchair spaces it needs and on no other run at the same time."""
+        wrong = _aspect("vehicles", "vehicle_ok")
+&gt;       assert not wrong, f"vehicle fails the policy on {wrong}"
+E       AssertionError: vehicle fails the policy on ['NF-31 AM', 'NF-31 PM']
+E       assert not ['NF-31 AM', 'NF-31 PM']
+
+test_outputs.py:1293: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_row_gives_the_times_the_run_keeps" time="0.001"><failure message="AssertionError: times: NF-12 PM: got {'end': '16:25', 'start': '15:30'}, want {'start': '15:50', 'end': '16:45'}&#10;assert not [&quot;NF-12 PM: got {'end': '16:25', 'start': '15:30'}, want {'start': '15:50', 'end': '16:45'}&quot;]">def test_each_row_gives_the_times_the_run_keeps():
+        """Every open run whose row has the right decision gives the start and end due: the run's own times (moved with its school's day change) or, for a merge, the merged run's times. A run with a wrong decision is charged by the decision check alone."""
+        due, got = _due("cover"), _project("cover")
+        keys = [k for k in _graded("times") if got.get(k) == due.get(k)]
+        assert keys, "no open run holds a row with the right decision"
+        want, have = _due("times"), _project("times")
+        wrong = [f"{k}: got {have.get(k)!r}, want {want.get(k)!r}" for k in keys if have.get(k) != want.get(k)]
+&gt;       assert not wrong, "times: " + "; ".join(wrong[:6])
+E       AssertionError: times: NF-12 PM: got {'end': '16:25', 'start': '15:30'}, want {'start': '15:50', 'end': '16:45'}
+E       assert not ["NF-12 PM: got {'end': '16:25', 'start': '15:30'}, want {'start': '15:50', 'end': '16:45'}"]
+
+test_outputs.py:1304: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_run_has_its_roster_entry" time="0.002" /><testcase classname="test_outputs" name="test_each_school_and_family_list_holds_a_notice_that_matches" time="0.004" /><testcase classname="test_outputs" name="test_cover_ticket_closed_with_its_lines" time="0.001" /></testsuite></testsuites>

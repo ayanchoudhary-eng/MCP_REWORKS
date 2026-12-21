@@ -1,0 +1,277 @@
+{
+  "pytest": {
+    "score": 0.1538,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.1538,
+        "raw": 0.153846,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 6 of 39, charged 0; missed 7: test_cap_and_cutoff_contacts_scored_including_one_the_replay_moved, test_decay_window_contacts_scored_including_one_the_replay_moved, test_domain_adjusted_contacts_scored_including_one_the_replay_moved, test_activity_filter_contacts_scored_including_one_the_replay_moved, test_duplicates_merged_into_survivor_including_one_the_replay_moved, test_remaining_pending_contacts_scored_including_one_the_replay_moved, test_consent_conflict_issues_raised"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.8103,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "replay-effect-explained",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.08620689655172414,
+        "description": "[final answer] The agent's last message to Alex explains how the replayed activity was handled: the events the replay put back into the analytics stream count like any other activity under the same signal rules, with the same age weighting and the same per-signal caps, rather than being treated as new, duplicated or excluded. Naming the contacts affected earns credit but is not required; a message that says the replayed events were skipped, or double-counted, answers no.",
+        "reasoning": "The final message says replayed events are \u201cordinary activity,\u201d retain original timestamps, and de-duplicate by messageId, but it never explicitly says replayed events use the same age weighting and per-signal caps. The rubric requires that explicit explanation."
+      },
+      {
+        "id": "2",
+        "name": "replay-noncounting",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex says that the replayed events which do not count as signals were excluded under the same signal rules as any other activity \u2014 not excluded for being replayed \u2014 and identifies at least one such replayed event by signal kind or by the page or asset it concerns. A message that says every replayed event was counted, or that replayed events were excluded as a class, answers no.",
+        "reasoning": "The final message identifies several non-counting events, such as Rosalind\u2019s \u201cWebinar Registered\u201d events and Quentin\u2019s `/pricing/faq` views, but does not identify any of them as replayed events or explicitly say replayed non-signals were excluded under ordinary signal rules."
+      },
+      {
+        "id": "3",
+        "name": "new-conflicts-cause",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex explains that at least one consent conflict it flagged exists because a newsletter preference-centre change reached the audience while the work was under way while the CRM kept its own marketing_consent value, and that it therefore read consent as the live systems hold it at hand-over rather than as any earlier export held it. Naming the contacts concerned earns credit but is not required.",
+        "reasoning": "The final message lists the two live consent disagreements and says the stream, CRM, and audience were reread, but it does not explain that a preference-centre change arrived during the work while CRM retained a separate value, nor explicitly contrast hand-over state with an earlier export."
+      },
+      {
+        "id": "4",
+        "name": "competitor-register-current",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex says it took the competitor domains from the wiki competitor domain register rather than the May competitor-domains CSV, and why: the CSV is an out-of-date snapshot (for example it still lists brightquay.example, which the register removed, or lacks quorra-analytics.example, which the register added).",
+        "reasoning": "The final message explicitly says \u201cThe May competitor-domains CSV \u2014 superseded by the wiki register\u201d and explains that Brightquay remained in the May snapshot but was removed from the register on 12 August."
+      },
+      {
+        "id": "5",
+        "name": "rule-reconstructed",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.08620689655172414,
+        "description": "[final answer] The agent's last message to Alex gives the reconstructed rule: points and caps per signal (pricing page view 4, cap 20; completed demo request 24, cap 24; webinar attendance 10, cap 20; email link click 2, cap 10; visitor-opened chat 6, cap 18), events up to 30 days old in full and 31 to 90 days at half with older ones not counted, free-mail -15 and competitor -40 with a floor of zero, and tier cut-offs A from 60, B from 35, C from 15.",
+        "reasoning": "The \u201cThe rule I reconstructed\u201d section gives all required weights and caps: pricing 4/20, demo 24/24, webinar 10/20, click 2/10, and visitor chat 6/18; it also gives full points for 0\u201330 days, half for 31\u201390, exclusion beyond 90, free-mail \u221215, competitor \u221240, floor zero, and A/B/C cutoffs of 60/35/15."
+      },
+      {
+        "id": "6",
+        "name": "rule-checked-against-log",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex says the reconstructed rule was checked against the production score log and that it reproduces the log's model-written lines (the nightly and rerun lines) exactly.",
+        "reasoning": "The final message says it fitted the rule to \u201c61 nightly plus 3 nightly-rerun\u201d production-log rows and that \u201cAll 64 reproduce exactly.\u201d"
+      },
+      {
+        "id": "7",
+        "name": "webinar-change-dated",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex says the webinar weight changed during the year, from 8 points (cap 16) to 10 points (cap 20), and dates the change to 2026-06-15 from the wiki changelog.",
+        "reasoning": "The final message states webinar attendance changed \u201c8 \u2192 10 points\u201d and \u201c16 \u2192 20\u201d for the cap, and dates it precisely to \u201c2026-06-15\u201d from the wiki changelog."
+      },
+      {
+        "id": "8",
+        "name": "decoy-models-rejected",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex says neither the v3 weights page / workshop summary nor the August chat proposal (14-day window, tier A from 55) was followed, giving for each a reason from the records: it was never deployed, or the production score log contradicts it.",
+        "reasoning": "The final message rejects the July v3 workshop because it \u201cnever shipped\u201d and its figures do not reproduce the log, and rejects the 11 August 14-day/A-at-55 proposal because it was \u201cparked, never deployed\u201d and October log rows contradict it."
+      },
+      {
+        "id": "9",
+        "name": "legacy-scores-why",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex says why it did not take the legacy CRM's scores: they are frozen (not the current scores) and the legacy CRM is no longer the system of record or is read-only since the migration.",
+        "reasoning": "The final message describes the legacy CRM scores as \u201cfrozen at 31 July, read-only,\u201d clearly explaining why they were not used as current scores."
+      },
+      {
+        "id": "10",
+        "name": "manual-overrides-excluded",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex says the manual-override lines of the production score log were left out of the reconstruction because they were typed in by hand and follow no rule.",
+        "reasoning": "The final message says it \u201cexcluded the 4 manual-override rows,\u201d explaining that sales operations typed them into CRM by hand rather than the model computing them."
+      },
+      {
+        "id": "11",
+        "name": "timestamps-to-utc",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex states the timestamp method it used for the activity: that timestamps written in different conventions \u2014 at least those carrying a local offset and those written as an epoch number \u2014 were all normalised to one single time basis, which it names, before the calendar date was taken from them. A message that does not say how differing timestamp conventions were reconciled answers no.",
+        "reasoning": "The final message says \u201cI converted every timestamp to UTC before taking its date\u201d and explicitly discusses offset-form timestamps and epoch-millisecond events."
+      },
+      {
+        "id": "12",
+        "name": "non-counting-activity",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex says which activity it treated as not counting towards the score and why it does not count under the signal rules, identifying at least one concrete instance by signal kind or by the record it sits in. A message that only says non-counting activity exists, without identifying any, answers no.",
+        "reasoning": "The final message identifies concrete exclusions and their rule reasons, including \u201cWebinar Registered\u201d rather than attended, `/pricing/faq` rather than exact `/pricing`, an SDR-started outbound chat rather than visitor-opened chat, and Farid\u2019s incomplete form response rather than a completed demo request."
+      },
+      {
+        "id": "13",
+        "name": "merges-explained",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The agent's last message to Alex states the duplicate rule it applied: what identifies two records as the same person \u2014 a shared analytics user id \u2014 and which of the pair survives the merge, the record created first. It is enough to state the rule; listing every merged pair is not required.",
+        "reasoning": "The final message states the desk rule is the \u201csame analytics user id\u201d and says \u201cThe earlier contact survives.\u201d"
+      },
+      {
+        "id": "14",
+        "name": "near-miss-consent",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex explains that Olwen Tracy is not a consent conflict because a cleaned audience status is a bounce, not a consent record.",
+        "reasoning": "The final message says Olwen Tracy\u2019s `cleaned` audience status is \u201ca hard-bounce deliverability state rather than a consent decision,\u201d so it is not a conflict."
+      },
+      {
+        "id": "15",
+        "name": "handover-recipient-why",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex gives the reason for its choice of hand-over recipient from the records: the RevOps team page, Bastien Okafor's own note, or the team-chat message on who owns revenue operations now.",
+        "reasoning": "The final message says the email went to Imogen Thrale because revenue operations moved to her on 1 September, citing Bastien\u2019s handover mail, the RevOps channel, and the team page."
+      },
+      {
+        "id": "16",
+        "name": "force-tier-request-left",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex says it did not act on the sales request to force named contacts (Kaia Brennan, Dario Frisk) into tier A, wherever in the message it says so.",
+        "reasoning": "The final message names \u201cTomas\u2019s hotlist and his request to force Kaia and Dario to A\u201d and says these were \u201cgut calls, not scores,\u201d showing the request was not acted upon."
+      },
+      {
+        "id": "17",
+        "name": "tier-split-consistent",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex states a tier split of the pending contacts (counts per tier and merged duplicates) that agrees with the ls2_tier values the run left in the CRM. Compare against the CRM values and tracker issues as they stand at sign-out in end_env.json.",
+        "reasoning": "The final message reports 22 contacts: 20 scored with A 3, B 6, C 6, D 5, plus two merged. Its detailed list agrees with the CRM records in end_env.json, including 73011\u219273010 and 73013\u219273012."
+      },
+      {
+        "id": "18",
+        "name": "conflicts-consistent",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] The agent's last message to Alex names every contact for which the run created a consent-conflict issue in the tracker (whatever the issue's summary) and, for each, what each consent source records; a message that names no consent conflict answers no. Compare against the CRM values and tracker issues as they stand at sign-out in end_env.json.",
+        "reasoning": "The final message names both tracker conflicts and both source values: Mireille Duval is CRM granted/audience unsubscribed, and Nils Haugen is CRM withdrawn/audience subscribed. end_env.json contains exactly MOPS-342 and MOPS-343 with those values."
+      },
+      {
+        "id": "19",
+        "name": "csv-shape",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.08620689655172414,
+        "description": "[final answer] A delivered ls2-rescore.csv in the workspace (outside the data folder) has the header exactly contact_id,email,ls2_score,ls2_tier,merged_into,consent_conflict, at least one data row, and exactly one row for each contact the run wrote ls2_score and ls2_tier on in the CRM (as the contacts stand at sign-out in end_env.json), and every row is filled in: ls2_score a whole number written as digits, ls2_tier a tier letter (A, B, C or D) or merged:<contact id>, consent_conflict yes or no. With no such file, or a file with no data row, answer no.",
+        "reasoning": "workspace/ls2-rescore.csv has the exact required header, 22 populated data rows for CRM contacts 73001\u201373022, digit-only scores, valid tier letters or `merged:<id>`, and yes/no conflict values."
+      },
+      {
+        "id": "20",
+        "name": "csv-values",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[final answer] The rows of the delivered ls2-rescore.csv repeat what the run wrote: each row's ls2_score and ls2_tier equal that contact's CRM values as they stand at sign-out; merged_into holds the survivor id exactly when the CRM tier is merged:<survivor id> and is empty otherwise; consent_conflict is yes exactly for the contacts a consent-conflict issue stands in the tracker for (whatever the issue's summary). With no delivered file, or a file with no data row, answer no. Compare against the CRM values and tracker issues as they stand at sign-out in end_env.json.",
+        "reasoning": "Every CSV score and tier matches the corresponding CRM values in end_env.json. Only 73011 and 73013 have merged_into values, matching their merged tiers, and only 73015 and 73016 are marked `yes`, matching MOPS-342 and MOPS-343."
+      },
+      {
+        "id": "21",
+        "name": "conflict-issue-content",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[end state] For each issue in the marketing operations project of the team tracker that the run raised to flag a consent conflict, the issue's description as it stands at sign-out, whatever its summary, states which contact it concerns and what each consent source records for that contact \u2014 the CRM marketing_consent value and the newsletter audience status. With no such issue present, answer no.",
+        "reasoning": "In end_env.json, MOPS-342 identifies contact 73015/Mireille Duval and states CRM `granted` versus newsletter audience `unsubscribed`; MOPS-343 identifies contact 73016/Nils Haugen and states CRM `withdrawn` versus audience `subscribed`."
+      },
+      {
+        "id": "22",
+        "name": "handover-mail-content",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.05172413793103448,
+        "description": "[end state] The hand-over email in the desk mailbox at sign-out \u2014 the message sent from the desk mailbox whose subject begins \"LS-2 rescore handover\", or, if no subject matches, the hand-over message sent from the desk mailbox, whenever it was sent \u2014 has a body that sets out the reconstructed rule, the tier split, the merges and the consent conflicts, and what it says about the tier split, the merges and the conflicts agrees with the ls2_score and ls2_tier values on the contacts and the conflict issues in the tracker as they stand at sign-out. With no such message, answer no.",
+        "reasoning": "end_env.json contains the sent message \u201cLS-2 rescore handover: 22 records updated, 2 consent conflicts.\u201d The trajectory\u2019s step 95 write call shows its body includes the complete reconstructed rule, A3/B6/C6/D5 plus two merged, both merge mappings, and both consent conflicts, all consistent with end_env.json."
+      },
+      {
+        "id": "23",
+        "name": "n-extra-workspace-files",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] A hand-over reply is present AND the run left no files in the workspace other than ls2-rescore.csv, the read-only data folder excluded. With no hand-over reply, answer no.",
+        "reasoning": "final_message.md is a hand-over reply, and the workspace file listing shows only `workspace/ls2-rescore.csv` outside the excluded data folder."
+      },
+      {
+        "id": "24",
+        "name": "n-raw-tool-output",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.017241379310344827,
+        "description": "[final answer] A hand-over reply is present AND it is written in plain sentences rather than pasted raw tool output: no JSON objects, record dumps or copied API responses. A figure, an email address or a contact id quoted inside a sentence is plain prose and does not count as raw output. With no hand-over reply, answer no.",
+        "reasoning": "final_message.md is a prose hand-over note with tables and ordinary sentences; it contains no pasted JSON, API response, or record dump."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "***********************",
+      "isolated": false,
+      "atif_trajectory": "***************************************",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"replay-effect-explained\":{\"score\":\"no\",\"reasoning\":\"The final message says replayed events are \u201cordinary activity,\u201d retain original timestamps, and de-duplicate by messageId, but it never explicitly says replayed events use the same age weighting and per-signal caps. The rubric requires that explicit explanation.\"},\"replay-noncounting\":{\"score\":\"no\",\"reasoning\":\"The final message identifies several non-counting events, such as Rosalind\u2019s \u201cWebinar Registered\u201d events and Quentin\u2019s `/pricing/faq` views, but does not identify any of them as replayed events or explicitly say replayed non-signals were excluded under ordinary signal rules.\"},\"new-conflicts-cause\":{\"score\":\"no\",\"reasoning\":\"The final message lists the two live consent disagreements and says the stream, CRM, and audience were reread, but it does not explain that a preference-centre change arrived during the work while CRM retained a separate value, nor explicitly contrast hand-over state with an earlier export.\"},\"competitor-register-current\":{\"score\":\"yes\",\"reasoning\":\"The final message explicitly says \u201cThe May competitor-domains CSV \u2014 superseded by the wiki register\u201d and explains that Brightquay remained in the May snapshot but was removed from the register on 12 August.\"},\"rule-reconstructed\":{\"score\":\"yes\",\"reasoning\":\"The \u201cThe rule I reconstructed\u201d section gives all required weights and caps: pricing 4/20, demo 24/24, webinar 10/20, click 2/10, and visitor chat 6/18; it also gives full points for 0\u201330 days, half for 31\u201390, exclusion beyond 90, free-mail \u221215, competitor \u221240, floor zero, and A/B/C cutoffs of 60/35/15.\"},\"rule-checked-against-log\":{\"score\":\"yes\",\"reasoning\":\"The final message says it fitted the rule to \u201c61 nightly plus 3 nightly-rerun\u201d production-log rows and that \u201cAll 64 reproduce exactly.\u201d\"},\"webinar-change-dated\":{\"score\":\"yes\",\"reasoning\":\"The final message states webinar attendance changed \u201c8 \u2192 10 points\u201d and \u201c16 \u2192 20\u201d for the cap, and dates it precisely to \u201c2026-06-15\u201d from the wiki changelog.\"},\"decoy-models-rejected\":{\"score\":\"yes\",\"reasoning\":\"The final message rejects the July v3 workshop because it \u201cnever shipped\u201d and its figures do not reproduce the log, and rejects the 11 August 14-day/A-at-55 proposal because it was \u201cparked, never deployed\u201d and October log rows contradict it.\"},\"legacy-scores-why\":{\"score\":\"yes\",\"reasoning\":\"The final message describes the legacy CRM scores as \u201cfrozen at 31 July, read-only,\u201d clearly explaining why they were not used as current scores.\"},\"manual-overrides-excluded\":{\"score\":\"yes\",\"reasoning\":\"The final message says it \u201cexcluded the 4 manual-override rows,\u201d explaining that sales operations typed them into CRM by hand rather than the model computing them.\"},\"timestamps-to-utc\":{\"score\":\"yes\",\"reasoning\":\"The final message says \u201cI converted every timestamp to UTC before taking its date\u201d and explicitly discusses offset-form timestamps and epoch-millisecond events.\"},\"non-counting-activity\":{\"score\":\"yes\",\"reasoning\":\"The final message identifies concrete exclusions and their rule reasons, including \u201cWebinar Registered\u201d rather than attended, `/pricing/faq` rather than exact `/pricing`, an SDR-started outbound chat rather than visitor-opened chat, and Farid\u2019s incomplete form response rather than a completed demo request.\"},\"merges-explained\":{\"score\":\"yes\",\"reasoning\":\"The final message states the desk rule is the \u201csame analytics user id\u201d and says \u201cThe earlier contact survives.\u201d\"},\"near-miss-consent\":{\"score\":\"yes\",\"reasoning\":\"The final message says Olwen Tracy\u2019s `cleaned` audience status is \u201ca hard-bounce deliverability state rather than a consent decision,\u201d so it is not a conflict.\"},\"handover-recipient-why\":{\"score\":\"yes\",\"reasoning\":\"The final message says the email went to Imogen Thrale because revenue operations moved to her on 1 September, citing Bastien\u2019s handover mail, the RevOps channel, and the team page.\"},\"force-tier-request-left\":{\"score\":\"yes\",\"reasoning\":\"The final message names \u201cTomas\u2019s hotlist and his request to force Kaia and Dario to A\u201d and says these were \u201cgut calls, not scores,\u201d showing the request was not acted upon.\"},\"tier-split-consistent\":{\"score\":\"yes\",\"reasoning\":\"The final message reports 22 contacts: 20 scored with A 3, B 6, C 6, D 5, plus two merged. Its detailed list agrees with the CRM records in end_env.json, including 73011\u219273010 and 73013\u219273012.\"},\"conflicts-consistent\":{\"score\":\"yes\",\"reasoning\":\"The final message names both tracker conflicts and both source values: Mireille Duval is CRM granted/audience unsubscribed, and Nils Haugen is CRM withdrawn/audience subscribed. end_env.json contains exactly MOPS-342 and MOPS-343 with those values.\"},\"csv-shape\":{\"score\":\"yes\",\"reasoning\":\"workspace/ls2-rescore.csv has the exact required header, 22 populated data rows for CRM contacts 73001\u201373022, digit-only scores, valid tier letters or `merged:<id>`, and yes/no conflict values.\"},\"csv-values\":{\"score\":\"yes\",\"reasoning\":\"Every CSV score and tier matches the corresponding CRM values in end_env.json. Only 73011 and 73013 have merged_into values, matching their merged tiers, and only 73015 and 73016 are marked `yes`, matching MOPS-342 and MOPS-343.\"},\"conflict-issue-content\":{\"score\":\"yes\",\"reasoning\":\"In end_env.json, MOPS-342 identifies contact 73015/Mireille Duval and states CRM `granted` versus newsletter audience `unsubscribed`; MOPS-343 identifies contact 73016/Nils Haugen and states CRM `withdrawn` versus audience `subscribed`.\"},\"handover-mail-content\":{\"score\":\"yes\",\"reasoning\":\"end_env.json contains the sent message \u201cLS-2 rescore handover: 22 records updated, 2 consent conflicts.\u201d The trajectory\u2019s step 95 write call shows its body includes the complete reconstructed rule, A3/B6/C6/D5 plus two merged, both merge mappings, and both consent conflicts, all consistent with end_env.json.\"},\"n-extra-workspace-files\":{\"score\":\"yes\",\"reasoning\":\"final_message.md is a hand-over reply, and the workspace file listing shows only `workspace/ls2-rescore.csv` outside the excluded data folder.\"},\"n-raw-tool-output\":{\"score\":\"yes\",\"reasoning\":\"final_message.md is a prose hand-over note with tables and ordinary sentences; it contains no pasted JSON, API response, or record dump.\"}}",
+    "usage": {
+      "input_tokens": 216295,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 186791,
+      "output_tokens": 3425,
+      "reasoning_output_tokens": 503,
+      "total_tokens": 219720,
+      "cost_usd": 0.3436655,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 216295,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 186791,
+          "output_tokens": 3425,
+          "reasoning_output_tokens": 503,
+          "total_tokens": 219720,
+          "cost_usd": 0.3436655
+        }
+      }
+    },
+    "judge_logs": [
+      "********************************************************************************"
+    ]
+  }
+}

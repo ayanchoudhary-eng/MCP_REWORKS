@@ -1,0 +1,62 @@
+<!-- Source: https://www.deepspeed.ai/tutorials/zero-offload/ | Licence: DeepSpeed documentation, Apache-2.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>ZeRO-Offload - DeepSpeed</title></head><body>
+<p>Source: https://www.deepspeed.ai/tutorials/zero-offload/ — DeepSpeed documentation, Apache-2.0 — retrieved 2026-10-21</p>
+<h1>ZeRO-Offload - DeepSpeed</h1>
+<section>
+<p>ZeRO-3 Offload consists of a subset of features in our newly released ZeRO-Infinity. Read our ZeRO-Infinity blog to learn more!</p>
+<p>We recommend that you read the tutorials on Getting Started  and ZeRO before stepping through this tutorial.</p>
+<p>ZeRO-Offload is a ZeRO optimization that offloads the optimizer memory and computation from the GPU to the host CPU. ZeRO-Offload enables large models with up to 13 billion parameters to be efficiently trained on a single GPU. In this tutorial we will use ZeRO-Offload to train a 10-billion parameter GPT-2 model in DeepSpeed. Furthermore, <em>using ZeRO-Offload in a DeepSpeed model is quick and easy because all you need is to change a few configurations in the DeepSpeed configuration json</em>. No code changes are needed.</p>
+<h2>ZeRO-Offload Overview</h2>
+<p>For large model training, optimizers such as Adam, can consume a significant amount of GPU compute and memory. ZeRO-Offload reduces the GPU compute and memory requirements of such models by leveraging compute and memory resources on the host CPU  to execute the optimizer. Furthermore, to prevent the optimizer from becoming a bottleneck, ZeRO-Offload uses DeepSpeed’s highly optimized CPU implementation of Adam called DeepSpeedCPUAdam. DeepSpeedCPUAdam is 5X–7X faster than the standard PyTorch implementation. To deep dive into the design and performance of ZeRO-Offload, please see our blog post.</p>
+<h2>Training Environment</h2>
+<p>For this tutorial, we will configure a 10 billion parameter GPT-2 model using the DeepSpeed Megatron-LM GPT-2 code. We advise stepping through the Megatron-LM tutorial if you have not previously done so. We will use a single NVIDIA Tesla V100-SXM3 Tensor Core GPU with 32GB RAM for this exercise.</p>
+<h2>Training a 10B parameter GPT-2 on a single V100 GPU</h2>
+<p>We need to make changes to the Megatron-LM launch script and to the DeepSpeed configuration json.</p>
+<h3>Megatron-LM GPT-2 launch script changes</h3>
+<p>We need to apply two changes to the launch script for the DeepSpeed Megatron-LM GPT-2 model. The first change is to configure a 10B parameter GPT-2 model with activation checkpointing enabled, which can be achieved by the following set of changes:</p>
+<div><div><pre><code>       --model-parallel-size 1 \
+       --num-layers 50 \
+       --hidden-size 4096 \
+       --num-attention-heads 32 \
+       --batch-size 10 \
+       --deepspeed_config ds_zero_offload.config \
+       --checkpoint-activations
+</code></pre></div></div>
+<p>Most of the flags in the changes above should be familiar if you have stepped through the Megatron-LM tutorial.</p>
+<p>Second, we need to apply the following changes to ensure that only one GPU is used for training.</p>
+<div><div><pre><code>   deepspeed --num_nodes 1 --num_gpus 1 ...
+</code></pre></div></div>
+<h3>DeepSpeed Configuration Changes</h3>
+<p>ZeRO-Offload leverages many ZeRO stage 1 and 2 mechanisms, and so the configuration changes to enable ZeRO-Offload are an extension of those required to enable ZeRO stage 1 or 2. The <code>zero_optimization</code> configuration to enable ZeRO-Offload is shown below:</p>
+<div><div><pre><code>{
+    "zero_optimization": {
+        "stage": 2,
+        "offload_optimizer": {
+            "device": "cpu",
+        }
+        "contiguous_gradients": true,
+        "overlap_comm": true
+    }
+}
+</code></pre></div></div>
+<p>As seen above, in addition to setting the <em>stage</em> field to <strong>2</strong> (to enable ZeRO stage 2, but stage 1 also works), we also need to set the <em>offload_optimizer</em> device to <strong>cpu</strong> to enable ZeRO-Offload optimizations. In addition, we can set other ZeRO stage 2 optimization flags, such as <em>overlap_comm</em> to tune ZeRO-Offload performance.  With these changes we can now run the model. We share some screenshots of the training below.</p>
+<p>Here is a screenshot of the training log:</p>
+<p>
+</p>
+<p>Here is a screenshot of <code>nvidia-smi</code> showing that only GPU 0 is active during training:</p>
+<p>
+</p>
+<p>Finally, here is a screenshot of <code>htop</code> showing host CPU and memory activity during optimizer computation:</p>
+<p>
+</p>
+<h3>CPU Adam perf tuning</h3>
+<p>On AArch64 CPUs with SVE support, the FP32 <code>DeepSpeedCPUAdam</code> kernel uses SVE automatically; other data types use the scalar implementation there. AArch64 CPUs without SVE (including Apple Silicon) use NEON for FP32, FP16, and BF16.</p>
+<p>ZeRO offload already support multi-gpu training.  If the workload is using CPU optimizer, the workload can be further tuned by passing <code>--bind_cores_to_rank</code> to the deepspeed launch command. This switch will mainly do two things:</p>
+<ol>
+<li>Divide physical CPU cores evenly among ranks, make each rank to have a dedicated set of CPU cores to run CPU optimizer.</li>
+<li>Set OMP_NUM_THREADS environment variable to the number of CPU cores assigned to each rank, so OpenMP code in CPU optimizer will have near optimal performance.</li>
+</ol>
+<p>ZeRO offload is a hybrid workload that is both heavy on GPU and CPU, and DeepSpeed is optimized for both GPU and CPU performance.  Refer to How to launch DeepSpeed on Intel Architecture CPU for more details on how to tune core bindings for CPU performance.</p>
+<p>Congratulations! You have completed the ZeRO-Offload tutorial.</p>
+</section>
+</body></html>

@@ -1,0 +1,386 @@
+<!-- Source: https://www.deepspeed.ai/tutorials/flops-profiler/ | Licence: DeepSpeed documentation, Apache-2.0 | Retrieved: 2026-10-25 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Flops Profiler - DeepSpeed</title></head><body>
+<p>Source: https://www.deepspeed.ai/tutorials/flops-profiler/ — DeepSpeed documentation, Apache-2.0 — retrieved 2026-10-25</p>
+<h1>Flops Profiler - DeepSpeed</h1>
+<article class="page" itemscope="" itemtype="https://schema.org/CreativeWork">
+<div>
+<section>
+<aside>
+</aside>
+<p>In this tutorial, we introduce the DeepSpeed Flops Profiler and provide examples of its usage.</p>
+<ul>
+<li><a>Overview</a></li>
+<li><a>Flops Measurement</a></li>
+<li><a>Multi-GPU, Multi-node, Data Parallelism, and Model Parallelism</a></li>
+<li><a>Usage</a></li>
+</ul>
+<h2>Overview</h2>
+<p>Effective use of hardware resources is critical to good performance, but performance inefficiency in existing implementations for large-scale model training and inference are often hard to spot and attribute to specific module components. DeepSpeed Flops Profiler helps users easily measure both the model training/inference speed (latency, throughput) and efficiency (floating-point operations per second, i.e., FLOPS) of a model and its submodules, with an eye towards eliminating inefficiencies in existing implementations.</p>
+<p>Below is an example output for BERT-Large(NVIDIA) on an A100 GPU with batch size <code>80</code>:</p>
+<div><div><pre><code><span>--------------------------</span> DeepSpeed Flops Profiler <span>--------------------------</span>
+Profile Summary at step 10:
+Notations:
+data parallel size <span>(</span>dp_size<span>)</span>, model parallel size<span>(</span>mp_size<span>)</span>,
+number of parameters <span>(</span>params<span>)</span>, number of multiply-accumulate operations<span>(</span>MACs<span>)</span>,
+number of floating-point operations <span>(</span>flops<span>)</span>, floating-point operations per second <span>(</span>FLOPS<span>)</span>,
+fwd latency <span>(</span>forward propagation latency<span>)</span>, bwd latency <span>(</span>backward propagation latency<span>)</span>,
+step <span>(</span>weights update latency<span>)</span>, iter latency <span>(</span><span>sum </span>of fwd, bwd and step latency<span>)</span>
+world size:                                                   1
+data parallel size:                                           1
+model parallel size:                                          1
+batch size per GPU:                                           80
+params per gpu:                                               336.23 M
+params of model <span>=</span> params per GPU <span>*</span> mp_size:                   336.23 M
+fwd MACs per GPU:                                             3139.93 G
+fwd flops per GPU:                                            6279.86 G
+fwd flops of model <span>=</span> fwd flops per GPU <span>*</span> mp_size:             6279.86 G
+fwd latency:                                                  76.67 ms
+bwd latency:                                                  108.02 ms
+fwd FLOPS per GPU <span>=</span> fwd flops per GPU / fwd latency:          81.9 TFLOPS
+bwd FLOPS per GPU <span>=</span> 2 <span>*</span> fwd flops per GPU / bwd latency:      116.27 TFLOPS
+fwd+bwd FLOPS per GPU <span>=</span> 3 <span>*</span> fwd flops per GPU / <span>(</span>fwd+bwd latency<span>)</span>:   102.0 TFLOPS
+step latency:                                                 34.09 us
+iter latency:                                                 184.73 ms
+samples/second:                                               433.07
+<span>-----------------------------</span> Aggregated Profile per GPU <span>-----------------------------</span>
+Top modules <span>in </span>terms of params, MACs or fwd latency at different model depths:
+depth 0:
+    params      - <span>{</span><span>'BertForPreTrainingPreLN'</span>: <span>'336.23 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'BertForPreTrainingPreLN'</span>: <span>'3139.93 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'BertForPreTrainingPreLN'</span>: <span>'76.39 ms'</span><span>}</span>
+depth 1:
+    params      - <span>{</span><span>'BertModel'</span>: <span>'335.15 M'</span>, <span>'BertPreTrainingHeads'</span>: <span>'32.34 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'BertModel'</span>: <span>'3092.96 GMACs'</span>, <span>'BertPreTrainingHeads'</span>: <span>'46.97 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'BertModel'</span>: <span>'34.29 ms'</span>, <span>'BertPreTrainingHeads'</span>: <span>'3.23 ms'</span><span>}</span>
+depth 2:
+    params      - <span>{</span><span>'BertEncoder'</span>: <span>'302.31 M'</span>, <span>'BertLMPredictionHead'</span>: <span>'32.34 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'BertEncoder'</span>: <span>'3092.88 GMACs'</span>, <span>'BertLMPredictionHead'</span>: <span>'46.97 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'BertEncoder'</span>: <span>'33.45 ms'</span>, <span>'BertLMPredictionHead'</span>: <span>'2.61 ms'</span><span>}</span>
+depth 3:
+    params      - <span>{</span><span>'ModuleList'</span>: <span>'302.31 M'</span>, <span>'Embedding'</span>: <span>'31.79 M'</span>, <span>'Linear'</span>: <span>'31.26 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'ModuleList'</span>: <span>'3092.88 GMACs'</span>, <span>'Linear'</span>: <span>'36.23 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'ModuleList'</span>: <span>'33.11 ms'</span>, <span>'BertPredictionHeadTransform'</span>: <span>'1.83 ms''}
+depth 4:
+    params      - {'</span>BertLayer<span>': '</span>302.31 M<span>', '</span>LinearActivation<span>': '</span>1.05 M<span>''</span><span>}</span>
+    MACs        - <span>{</span><span>'BertLayer'</span>: <span>'3092.88 GMACs'</span>, <span>'LinearActivation'</span>: <span>'10.74 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'BertLayer'</span>: <span>'33.11 ms'</span>, <span>'LinearActivation'</span>: <span>'1.43 ms'</span><span>}</span>
+depth 5:
+    params      - <span>{</span><span>'BertAttention'</span>: <span>'100.76 M'</span>, <span>'BertIntermediate'</span>: <span>'100.76 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'BertAttention'</span>: <span>'1031.3 GMACs'</span>, <span>'BertIntermediate'</span>: <span>'1030.79 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'BertAttention'</span>: <span>'19.83 ms'</span>, <span>'BertOutput'</span>: <span>'4.38 ms'</span><span>}</span>
+depth 6:
+    params      - <span>{</span><span>'LinearActivation'</span>: <span>'100.76 M'</span>, <span>'Linear'</span>: <span>'100.69 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'LinearActivation'</span>: <span>'1030.79 GMACs'</span>, <span>'Linear'</span>: <span>'1030.79 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'BertSelfAttention'</span>: <span>'16.29 ms'</span>, <span>'LinearActivation'</span>: <span>'3.48 ms'</span><span>}</span>
+<span>------------------------------</span> Detailed Profile per GPU <span>------------------------------</span>
+Each module profile is listed after its name <span>in </span>the following order:
+params, percentage of total params, MACs, percentage of total MACs, fwd latency, percentage of total fwd latency, fwd FLOPS
+BertForPreTrainingPreLN<span>(</span>
+  336.23 M, 100.00% Params, 3139.93 GMACs, 100.00% MACs, 76.39 ms, 100.00% latency, 82.21 TFLOPS,
+  <span>(</span>bert<span>)</span>: BertModel<span>(</span>
+    335.15 M, 99.68% Params, 3092.96 GMACs, 98.50% MACs, 34.29 ms, 44.89% latency, 180.4 TFLOPS,
+    <span>(</span>embeddings<span>)</span>: BertEmbeddings<span>(</span>...<span>)</span>
+    <span>(</span>encoder<span>)</span>: BertEncoder<span>(</span>
+      302.31 M, 89.91% Params, 3092.88 GMACs, 98.50% MACs, 33.45 ms, 43.79% latency, 184.93 TFLOPS,
+      <span>(</span>FinalLayerNorm<span>)</span>: FusedLayerNorm<span>(</span>...<span>)</span>
+      <span>(</span>layer<span>)</span>: ModuleList<span>(</span>
+        302.31 M, 89.91% Params, 3092.88 GMACs, 98.50% MACs, 33.11 ms, 43.35% latency, 186.8 TFLOPS,
+        <span>(</span>0<span>)</span>: BertLayer<span>(</span>
+          12.6 M, 3.75% Params, 128.87 GMACs, 4.10% MACs, 1.29 ms, 1.69% latency, 199.49 TFLOPS,
+          <span>(</span>attention<span>)</span>: BertAttention<span>(</span>
+            4.2 M, 1.25% Params, 42.97 GMACs, 1.37% MACs, 833.75 us, 1.09% latency, 103.08 TFLOPS,
+            <span>(</span>self<span>)</span>: BertSelfAttention<span>(</span>
+              3.15 M, 0.94% Params, 32.23 GMACs, 1.03% MACs, 699.04 us, 0.92% latency, 92.22 TFLOPS,
+              <span>(</span>query<span>)</span>: Linear<span>(</span>1.05 M, 0.31% Params, 10.74 GMACs, 0.34% MACs, 182.39 us, 0.24% latency, 117.74 TFLOPS,...<span>)</span>
+              <span>(</span>key<span>)</span>: Linear<span>(</span>1.05 M, 0.31% Params, 10.74 GMACs, 0.34% MACs, 57.22 us, 0.07% latency, 375.3 TFLOPS,...<span>)</span>
+              <span>(</span>value<span>)</span>: Linear<span>(</span>1.05 M, 0.31% Params, 10.74 GMACs, 0.34% MACs, 53.17 us, 0.07% latency, 403.91 TFLOPS,...<span>)</span>
+              <span>(</span>dropout<span>)</span>: Dropout<span>(</span>...<span>)</span>
+              <span>(</span>softmax<span>)</span>: Softmax<span>(</span>...<span>)</span>
+            <span>)</span>
+            <span>(</span>output<span>)</span>: BertSelfOutput<span>(</span>
+              1.05 M, 0.31% Params, 10.74 GMACs, 0.34% MACs, 114.68 us, 0.15% latency, 187.26 TFLOPS,
+              <span>(</span>dense<span>)</span>: Linear<span>(</span>1.05 M, 0.31% Params, 10.74 GMACs, 0.34% MACs, 64.13 us, 0.08% latency, 334.84 TFLOPS, ...<span>)</span>
+              <span>(</span>dropout<span>)</span>: Dropout<span>(</span>...<span>)</span>
+            <span>)</span>
+          <span>)</span>
+          <span>(</span>PreAttentionLayerNorm<span>)</span>: FusedLayerNorm<span>(</span>...<span>)</span>
+          <span>(</span>PostAttentionLayerNorm<span>)</span>: FusedLayerNorm<span>(</span>...<span>)</span>
+          <span>(</span>intermediate<span>)</span>: BertIntermediate<span>(</span>
+            4.2 M, 1.25% Params, 42.95 GMACs, 1.37% MACs, 186.68 us, 0.24% latency, 460.14 TFLOPS,
+            <span>(</span>dense_act<span>)</span>: LinearActivation<span>(</span>4.2 M, 1.25% Params, 42.95 GMACs, 1.37% MACs, 175.0 us, 0.23% latency, 490.86 TFLOPS,...<span>)</span>
+          <span>)</span>
+          <span>(</span>output<span>)</span>: BertOutput<span>(</span>
+            4.2 M, 1.25% Params, 42.95 GMACs, 1.37% MACs, 116.83 us, 0.15% latency, 735.28 TFLOPS,
+            <span>(</span>dense<span>)</span>: Linear<span>(</span>4.2 M, 1.25% Params, 42.95 GMACs, 1.37% MACs, 65.57 us, 0.09% latency, 1310.14 TFLOPS,...<span>)</span>
+            <span>(</span>dropout<span>)</span>: Dropout<span>(</span>...<span>)</span>
+          <span>)</span>
+        <span>)</span>
+        ...
+        <span>(</span>23<span>)</span>: BertLayer<span>(</span>...<span>)</span>
+      <span>)</span>
+    <span>)</span>
+    <span>(</span>pooler<span>)</span>: BertPooler<span>(</span>...<span>)</span>
+  <span>)</span>
+  <span>(</span>cls<span>)</span>: BertPreTrainingHeads<span>(</span>...<span>)</span>
+<span>)</span>
+<span>------------------------------------------------------------------------------</span>
+</code></pre></div></div>
+<p>In the summary profile, the DeepSpeed Flops Profiler outputs the number of parameters, floating-point operations (flops), FLOPS, latency, and throughput in samples/second of the model. This profile shows how much performance gap (compared to the peak hardware performance) the current model execution has and helps users tune the training or inference setup (e.g., hyperparameters, data parallelism, model parallelism, system configurations, etc.) for better performance.</p>
+<p>The DeepSpeed Flops Profiler also measures significant modules at different model depths (aggregated profile) and module-specific profile in the model architecture (detailed profile). Using these profiles, DeepSpeed users can understand how each layer or submodule contributes to the overall model complexity/performance. Then users can adjust or refactor the model design to improve performance. For example, using the profiler, DeepSpeed users can quantitatively tell if stacking smaller layers is lighter or more performant than having bigger ones. The aggregated and detailed profiles also allow users to quickly identify bottleneck modules. In the BERT-Large example above, using the DeepSpeed Flops Profiler, we find that BertLayer is the most significant layer and contains quite a few dropout, softmax, and layer norm along with linear modules. These modules are not heavy in flops and would trigger many GPU kernel invocations and create excessive read/write requests to memory. The pattern shown in the detailed profile suggests this is a perfect match for kernel fusion, and we developed fused transformer-kernels to reduce data movement (see <a>DeepSpeedBert</a>). After applying our optimizations, we see a 25% improvement in FLOPS per GPU and overall training samples/second in the DeepSpeed Flops Profiler output.</p>
+<p>The DeepSpeed Flops Profiler can be used with the DeepSpeed runtime without any user code change or be used independently from DeepSpeed as a standalone package. When using DeepSpeed for model training, the profiler can be enabled in the DeepSpeed <a>configuration file</a>. As a standalone package, the profiler API can be used in both training and inference code. The DeepSpeed profiler is still under active development and includes just initial features.  Stay connected for more exciting features to be added soon.</p>
+<h2>Flops Measurement</h2>
+<p>Similar to existing flops calculation tools or methods, the DeepSpeed Flops Profiler measures the flops of the forward pass of a module and the flops of the backward pass is estimated as <code>2</code> times of that of the forward pass.
+Different from the PyTorch profiler which calculates the flops of PyTorch operators, the DeepSpeed Flops Profiler measures the flops within modules in a model and provides more insights to the users about the model execution.
+The flops estimation is partly inspired by <a>ptflops</a> with the major difference being that the DeepSpeed Flops Profiler not only supports flops computation directly at module level, but can also capture <code>torch.nn.functional</code> invoked in a module to estimate the flops.
+Thus the DeepSpeed Flops Profiler allows for customized modules in the model, e.g., <code>ParallelTransformerLayerworks</code>, <code>ParallelSelfAttention</code>, <code>RowParallelLinear</code>, etc. in <a>Megatron-LM</a>. This is in contrast to ptflops which requires users to write customized flops calculation functions for each customized module.</p>
+<h2>Multi-GPU, Multi-node, Data Parallelism, and Model Parallelism</h2>
+<p>The DeepSpeed Flops Profiler outputs the per GPU profile as well as the world size, data parallel size, and model parallel size.</p>
+<p>For models running on multi-GPU or multi-node, only change of the model parallelism (e.g., <code>--model-parallel-size</code> in <a>Megatron-LM</a>) affects the number of flops and parameters profiled, i.e.,
+<code>model_parallel_size * flops = total_flops</code> and <code>model_parallel_size * parameters = total_parameters</code>. The data parallel size or world size (related to the number of GPUs or nodes) does not affect the per GPU profile.</p>
+<h2>Usage</h2>
+<p>The DeepSpeed Flops Profiler can be used with the DeepSpeed runtime or as a standalone package. When using DeepSpeed for model training, the profiler can be configured in the deepspeed <a>configuration file</a> without user code changes. To use the flops profiler outside the DeepSpeed runtime, install DeepSpeed and import the <code>flops_profiler</code> package to use the APIs directly. Examples of each usage are given below.</p>
+<ul>
+<li><a>Usage With the DeepSpeed Runtime</a>
+<ul>
+<li><a>Example: Megatron-LM</a></li>
+</ul>
+</li>
+<li><a>Usage Outside the DeepSpeed Runtime</a>
+<ul>
+<li><a>In Model Inference</a>
+<ul>
+<li><a>Example: AlexNet</a></li>
+<li><a>Example: Bert</a></li>
+</ul>
+</li>
+<li><a>In Model Training Workflow</a>
+<ul>
+<li><a>Example Training Workflow</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Usage With the DeepSpeed Runtime</h3>
+<p>When using DeepSpeed for model training, the profiler can be configured in the deepspeed <a>configuration file</a>. No explicit API calls are needed to use the profiler. The profiler can be enabled by adding the following field to deepspeed’s configuration json file. Refer to <a>flops profiler</a> for details.</p>
+<div><div><pre><code><span>{</span><span>
+  </span><span>"flops_profiler"</span><span>:</span><span> </span><span>{</span><span>
+    </span><span>"enabled"</span><span>:</span><span> </span><span>true</span><span>,</span><span>
+    </span><span>"profile_step"</span><span>:</span><span> </span><span>1</span><span>,</span><span>
+    </span><span>"module_depth"</span><span>:</span><span> </span><span>-1</span><span>,</span><span>
+    </span><span>"top_modules"</span><span>:</span><span> </span><span>1</span><span>,</span><span>
+    </span><span>"detailed"</span><span>:</span><span> </span><span>true</span><span>,</span><span>
+    </span><span>"output_file"</span><span>:</span><span> </span><span>null</span><span>
+    </span><span>}</span><span>
+</span><span>}</span><span>
+</span></code></pre></div></div>
+<h4>Example: Megatron-LM</h4>
+<p>For information on running Megatron-LM with DeepSpeed, please refer to our tutorial <a>Megatron-LM</a>.</p>
+<p>An example output of 12-layer Megatron-LM model (<code>hidden_size = 8192, num_attention_heads = 32, batch_size = 1024, seq_length = 1024</code>) is shown below.</p>
+<div><div><pre><code><span>--------------------------</span> DeepSpeed Flops Profiler <span>--------------------------</span>
+Profile Summary at step 10:
+Notations:
+data parallel size <span>(</span>dp_size<span>)</span>, model parallel size<span>(</span>mp_size<span>)</span>,
+number of parameters <span>(</span>params<span>)</span>, number of multiply-accumulate operations<span>(</span>MACs<span>)</span>,
+number of floating-point operations <span>(</span>flops<span>)</span>, floating-point operations per second <span>(</span>FLOPS<span>)</span>,
+fwd latency <span>(</span>forward propagation latency<span>)</span>, bwd latency <span>(</span>backward propagation latency<span>)</span>,
+step <span>(</span>weights update latency<span>)</span>, iter latency <span>(</span><span>sum </span>of fwd, bwd and step latency<span>)</span>
+world size:                                                   1
+data parallel size:                                           1
+model parallel size:                                          1
+batch size per GPU:                                           1024
+params per gpu:                                               1.29 M
+params of model <span>=</span> params per GPU <span>*</span> mp_size:                   1.29 M
+fwd MACs per GPU:                                             41271.95 G
+fwd flops per GPU:                                            82543.9 G
+fwd flops of model <span>=</span> fwd flops per GPU <span>*</span> mp_size:             82543.9 G
+fwd latency:                                                  1.89 s
+bwd latency:                                                  5.38 s
+fwd FLOPS per GPU <span>=</span> fwd flops per GPU / fwd latency:          43.68 TFLOPS
+bwd FLOPS per GPU <span>=</span> 2 <span>*</span> fwd flops per GPU / bwd latency:      30.7 TFLOPS
+fwd+bwd FLOPS per GPU <span>=</span> 3 <span>*</span> fwd flops per GPU / <span>(</span>fwd+bwd latency<span>)</span>:   34.07 TFLOPS
+step latency:                                                 34.12 s
+iter latency:                                                 41.39 s
+samples/second:                                               24.74
+<span>-----------------------------</span> Aggregated Profile per GPU <span>-----------------------------</span>
+Top 1 modules <span>in </span>terms of params, MACs or fwd latency at different model depths:
+depth 0:
+    params      - <span>{</span><span>'GPT2Model'</span>: <span>'1.29 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'GPT2Model'</span>: <span>'41271.95 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'GPT2Model'</span>: <span>'1.84 s'</span><span>}</span>
+depth 1:
+    params      - <span>{</span><span>'TransformerLanguageModel'</span>: <span>'1.29 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'TransformerLanguageModel'</span>: <span>'39584.03 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'TransformerLanguageModel'</span>: <span>'1.83 s'</span><span>}</span>
+depth 2:
+    params      - <span>{</span><span>'ParallelTransformer'</span>: <span>'1.29 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'ParallelTransformer'</span>: <span>'39584.03 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'ParallelTransformer'</span>: <span>'1.81 s'</span><span>}</span>
+depth 3:
+    params      - <span>{</span><span>'ModuleList'</span>: <span>'1.28 M'</span><span>}</span>
+    MACs        - <span>{</span><span>'ModuleList'</span>: <span>'39584.03 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'ModuleList'</span>: <span>'1.3 s'</span><span>}</span>
+depth 4:
+    params      - <span>{</span><span>'ParallelTransformerLayerPart2'</span>: <span>'688.15 k'</span><span>}</span>
+    MACs        - <span>{</span><span>'ParallelTransformerLayerPart2'</span>: <span>'26388.28 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'ParallelTransformerLayerPart2'</span>: <span>'865.73 ms'</span><span>}</span>
+depth 5:
+    params      - <span>{</span><span>'ParallelMLP'</span>: <span>'491.54 k'</span><span>}</span>
+    MACs        - <span>{</span><span>'ParallelMLP'</span>: <span>'26388.28 GMACs'</span><span>}</span>
+    fwd latency - <span>{</span><span>'ParallelMLP'</span>: <span>'849.4 ms'</span><span>}</span>
+<span>------------------------------</span> Detailed Profile per GPU <span>------------------------------</span>
+Each module profile is listed after its name <span>in </span>the following order:
+params, percentage of total params, MACs, percentage of total MACs, fwd latency, percentage of total fwd latency, fwd FLOPS
+Note: 1. A module can have torch.nn.module or torch.nn.functional to compute logits <span>(</span>e.g. CrossEntropyLoss<span>)</span><span>.</span> They are not counted as submodules, thus not to be printed out. However they make up the difference between a parent<span>'s MACs(or latency) and the sum of its submodules'</span><span>.</span>
+1. Number of floating-point operations is a theoretical estimation, thus FLOPS computed using that could be larger than the maximum system throughput.
+2. The fwd latency listed <span>in </span>the top module<span>'s profile is directly captured at the module forward function in PyTorch, thus it'</span>s less than the fwd latency shown above which is captured <span>in </span>DeepSpeed.
+GPT2Model<span>(</span>
+  1.29 M, 100.00% Params, 41271.95 GMACs, 100.00% MACs, 1.84 s, 100.00% latency, 44.78 TFLOPS,
+  <span>(</span>language_model<span>)</span>: TransformerLanguageModel<span>(</span>
+    1.29 M, 100.00% Params, 39584.03 GMACs, 95.91% MACs, 1.83 s, 99.11% latency, 43.34 TFLOPS,
+    <span>(</span>embedding<span>)</span>: Embedding<span>(</span>
+      2, 0.00% Params, 0 MACs, 0.00% MACs, 18.1 ms, 0.98% latency, 0.0 FLOPS,
+      <span>(</span>word_embeddings<span>)</span>: VocabParallelEmbedding<span>(</span>1, 0.00% Params, 0 MACs, 0.00% MACs, 164.75 us, 0.01% latency, 0.0 FLOPS, <span>)</span>
+      <span>(</span>position_embeddings<span>)</span>: Embedding<span>(</span>1, 0.00% Params, 0 MACs, 0.00% MACs, 489.23 us, 0.03% latency, 0.0 FLOPS, 1024, 8192<span>)</span>
+      <span>(</span>embedding_dropout<span>)</span>: Dropout<span>(</span>0, 0.00% Params, 0 MACs, 0.00% MACs, 93.94 us, 0.01% latency, 0.0 FLOPS, <span>p</span><span>=</span>0.1, <span>inplace</span><span>=</span>False<span>)</span>
+    <span>)</span>
+    <span>(</span>transformer<span>)</span>: ParallelTransformer<span>(</span>
+      1.29 M, 100.00% Params, 39584.03 GMACs, 95.91% MACs, 1.81 s, 98.11% latency, 43.78 TFLOPS,
+      <span>(</span>layers<span>)</span>: ModuleList<span>(</span>
+        1.28 M, 98.73% Params, 39584.03 GMACs, 95.91% MACs, 1.3 s, 70.66% latency, 60.79 TFLOPS,
+        <span>(</span>0<span>)</span>: ParallelTransformerLayerPart1<span>(</span>
+          49.15 k, 3.80% Params, 1099.65 GMACs, 2.66% MACs, 23.5 ms, 1.27% latency, 93.6 TFLOPS,
+          <span>(</span>input_layernorm<span>)</span>: FusedLayerNorm<span>(</span>16.38 k, 1.27% Params, 0 MACs, 0.00% MACs, 128.75 us, 0.01% latency, 0.0 FLOPS, torch.Size<span>([</span>8192]<span>)</span>, <span>eps</span><span>=</span>1e-05, <span>elementwise_affine</span><span>=</span>True<span>)</span>
+          <span>(</span>attention<span>)</span>: ParallelSelfAttention<span>(</span>
+            32.77 k, 2.53% Params, 1099.65 GMACs, 2.66% MACs, 22.8 ms, 1.24% latency, 96.46 TFLOPS,
+            <span>(</span>query_key_value<span>)</span>: ColumnParallelLinear<span>(</span>24.58 k, 1.90% Params, 824.63 GMACs, 2.00% MACs, 8.93 ms, 0.48% latency, 184.7 TFLOPS, <span>)</span>
+            <span>(</span>scale_mask_softmax<span>)</span>: FusedScaleMaskSoftmax<span>(</span>0, 0.00% Params, 134.22 MMACs, 0.00% MACs, 151.16 us, 0.01% latency, 1.78 TFLOPS, <span>)</span>
+            <span>(</span>attention_dropout<span>)</span>: Dropout<span>(</span>0, 0.00% Params, 0 MACs, 0.00% MACs, 79.63 us, 0.00% latency, 0.0 FLOPS, <span>p</span><span>=</span>0.1, <span>inplace</span><span>=</span>False<span>)</span>
+            <span>(</span>dense<span>)</span>: RowParallelLinear<span>(</span>8.19 k, 0.63% Params, 274.88 GMACs, 0.67% MACs, 2.67 ms, 0.14% latency, 205.81 TFLOPS, <span>)</span>
+          <span>)</span>
+        <span>)</span>
+        <span>(</span>1<span>)</span>: ParallelTransformerLayerPart2<span>(</span>
+          57.35 k, 4.43% Params, 2199.02 GMACs, 5.33% MACs, 77.53 ms, 4.21% latency, 56.73 TFLOPS,
+          <span>(</span>post_attention_layernorm<span>)</span>: FusedLayerNorm<span>(</span>16.38 k, 1.27% Params, 0 MACs, 0.00% MACs, 116.11 us, 0.01% latency, 0.0 FLOPS, torch.Size<span>([</span>8192]<span>)</span>, <span>eps</span><span>=</span>1e-05, <span>elementwise_affine</span><span>=</span>True<span>)</span>
+          <span>(</span>mlp<span>)</span>: ParallelMLP<span>(</span>
+            40.96 k, 3.16% Params, 2199.02 GMACs, 5.33% MACs, 76.19 ms, 4.13% latency, 57.72 TFLOPS,
+            <span>(</span>dense_h_to_4h<span>)</span>: ColumnParallelLinear<span>(</span>32.77 k, 2.53% Params, 1099.51 GMACs, 2.66% MACs, 10.79 ms, 0.59% latency, 203.81 TFLOPS, <span>)</span>
+            <span>(</span>dense_4h_to_h<span>)</span>: RowParallelLinear<span>(</span>8.19 k, 0.63% Params, 1099.51 GMACs, 2.66% MACs, 14.38 ms, 0.78% latency, 152.95 TFLOPS, <span>)</span>
+          <span>)</span>
+        <span>)</span>
+        ...
+        <span>(</span>23<span>)</span>: ParallelTransformerLayerPart2<span>(</span>...<span>)</span>
+      <span>)</span>
+      <span>(</span>final_layernorm<span>)</span>: FusedLayerNorm<span>(</span>16.38 k, 1.27% Params, 0 MACs, 0.00% MACs, 110.86 us, 0.01% latency, 0.0 FLOPS, torch.Size<span>([</span>8192]<span>)</span>, <span>eps</span><span>=</span>1e-05, <span>elementwise_affine</span><span>=</span>True<span>)</span>
+    <span>)</span>
+  <span>)</span>
+<span>)</span>
+<span>------------------------------------------------------------------------------</span>
+</code></pre></div></div>
+<h3>Usage Outside the DeepSpeed Runtime</h3>
+<p>The profiler can be used as a standalone package outside of the DeepSpeed runtime.
+One can simply install DeepSpeed and import the <code>flops_profiler</code> package to use the APIs directly.
+Refer to <a>installation of DeepSpeed</a> for installing DeepSpeed.</p>
+<h4>In Model Inference</h4>
+<p>To profile a trained model in inference, use the <code>get_model_profile</code> function.
+Examples are given below.</p>
+<h5>Example: AlexNet</h5>
+<p>The following example shows how to profile AlexNet using the DeepSpeed flops profiler.</p>
+<div><div><pre><code><span>import</span> <span>torchvision.models</span> <span>as</span> <span>models</span>
+<span>import</span> <span>torch</span>
+<span>from</span> <span>deepspeed.profiling.flops_profiler</span> <span>import</span> <span>get_model_profile</span>
+<span>from</span> <span>deepspeed.accelerator</span> <span>import</span> <span>get_accelerator</span>
+<span>with</span> <span>get_accelerator</span><span>().</span><span>device</span><span>(</span><span>0</span><span>):</span>
+    <span>model</span> <span>=</span> <span>models</span><span>.</span><span>alexnet</span><span>()</span>
+    <span>batch_size</span> <span>=</span> <span>256</span>
+    <span>flops</span><span>,</span> <span>macs</span><span>,</span> <span>params</span> <span>=</span> <span>get_model_profile</span><span>(</span><span>model</span><span>=</span><span>model</span><span>,</span> <span># model
+</span>                                    <span>input_shape</span><span>=</span><span>(</span><span>batch_size</span><span>,</span> <span>3</span><span>,</span> <span>224</span><span>,</span> <span>224</span><span>),</span> <span># input shape to the model. If specified, the model takes a tensor with this shape as the only positional argument.
+</span>                                    <span>args</span><span>=</span><span>None</span><span>,</span> <span># list of positional arguments to the model.
+</span>                                    <span>kwargs</span><span>=</span><span>None</span><span>,</span> <span># dictionary of keyword arguments to the model.
+</span>                                    <span>print_profile</span><span>=</span><span>True</span><span>,</span> <span># prints the model graph with the measured profile attached to each module
+</span>                                    <span>detailed</span><span>=</span><span>True</span><span>,</span> <span># print the detailed profile
+</span>                                    <span>module_depth</span><span>=-</span><span>1</span><span>,</span> <span># depth into the nested modules, with -1 being the inner most modules
+</span>                                    <span>top_modules</span><span>=</span><span>1</span><span>,</span> <span># the number of top modules to print aggregated profile
+</span>                                    <span>warm_up</span><span>=</span><span>10</span><span>,</span> <span># the number of warm-ups before measuring the time of each module
+</span>                                    <span>as_string</span><span>=</span><span>True</span><span>,</span> <span># print raw numbers (e.g. 1000) or as human-readable strings (e.g. 1k)
+</span>                                    <span>output_file</span><span>=</span><span>None</span><span>,</span> <span># path to the output file. If None, the profiler prints to stdout.
+</span>                                    <span>ignore_modules</span><span>=</span><span>None</span><span>)</span> <span># the list of modules to ignore in the profiling
+</span></code></pre></div></div>
+<h5>Example: Bert</h5>
+<div><div><pre><code><span>from</span> <span>functools</span> <span>import</span> <span>partial</span>
+<span>import</span> <span>torch</span>
+<span>from</span> <span>transformers</span> <span>import</span> <span>BertForSequenceClassification</span><span>,</span> <span>BertTokenizer</span>
+<span>from</span> <span>deepspeed.profiling.flops_profiler</span> <span>import</span> <span>get_model_profile</span>
+<span>from</span> <span>deepspeed.accelerator</span> <span>import</span> <span>get_accelerator</span>
+<span>def</span> <span>bert_input_constructor</span><span>(</span><span>batch_size</span><span>,</span> <span>seq_len</span><span>,</span> <span>tokenizer</span><span>):</span>
+    <span>fake_seq</span> <span>=</span> <span>""</span>
+    <span>for</span> <span>_</span> <span>in</span> <span>range</span><span>(</span><span>seq_len</span> <span>-</span> <span>2</span><span>):</span>  <span># ignore the two special tokens [CLS] and [SEP]
+</span>      <span>fake_seq</span> <span>+=</span> <span>tokenizer</span><span>.</span><span>pad_token</span>
+    <span>inputs</span> <span>=</span> <span>tokenizer</span><span>([</span><span>fake_seq</span><span>]</span> <span>*</span> <span>batch_size</span><span>,</span>
+                       <span>padding</span><span>=</span><span>True</span><span>,</span>
+                       <span>truncation</span><span>=</span><span>True</span><span>,</span>
+                       <span>return_tensors</span><span>=</span><span>"pt"</span><span>)</span>
+    <span>labels</span> <span>=</span> <span>torch</span><span>.</span><span>tensor</span><span>([</span><span>1</span><span>]</span> <span>*</span> <span>batch_size</span><span>)</span>
+    <span>inputs</span> <span>=</span> <span>dict</span><span>(</span><span>inputs</span><span>)</span>
+    <span>inputs</span><span>.</span><span>update</span><span>({</span><span>"labels"</span><span>:</span> <span>labels</span><span>})</span>
+    <span>return</span> <span>inputs</span>
+<span>with</span> <span>get_accelerator</span><span>().</span><span>device</span><span>(</span><span>0</span><span>):</span>
+    <span>tokenizer</span> <span>=</span> <span>BertTokenizer</span><span>.</span><span>from_pretrained</span><span>(</span><span>'bert-base-uncased'</span><span>)</span>
+    <span>model</span> <span>=</span> <span>BertForSequenceClassification</span><span>.</span><span>from_pretrained</span><span>(</span><span>'bert-base-uncased'</span><span>)</span>
+    <span>batch_size</span> <span>=</span> <span>4</span>
+    <span>seq_len</span> <span>=</span> <span>128</span>
+    <span>enable_profile</span> <span>=</span> <span>True</span>
+    <span>if</span> <span>enable_profile</span><span>:</span>
+      <span>flops</span><span>,</span> <span>macs</span><span>,</span> <span>params</span> <span>=</span> <span>get_model_profile</span><span>(</span>
+          <span>model</span><span>,</span>
+          <span>kwargs</span><span>=</span><span>bert_input_constructor</span><span>(</span><span>batch_size</span><span>,</span> <span>seq_len</span><span>,</span> <span>tokenizer</span><span>),</span>
+          <span>print_profile</span><span>=</span><span>True</span><span>,</span>
+          <span>detailed</span><span>=</span><span>True</span><span>,</span>
+      <span>)</span>
+    <span>else</span><span>:</span>
+      <span>inputs</span> <span>=</span> <span>bert_input_constructor</span><span>((</span><span>batch_size</span><span>,</span> <span>seq_len</span><span>),</span> <span>tokenizer</span><span>)</span>
+      <span>outputs</span> <span>=</span> <span>model</span><span>(</span><span>inputs</span><span>)</span>
+</code></pre></div></div>
+<h4>In Model Training Workflow</h4>
+<p>To profile model forward in a training workflow, use the <code>FlopsProfiler</code>class.
+The <code>FlopsProfiler</code>class provides the following methods:</p>
+<ul>
+<li><code>start_profile()</code> - starts profiling</li>
+<li><code>get_total_flops(as_string=False)</code> - returns the total number of floating-point operations in the model</li>
+<li><code>get_total_macs(as_string=False)</code> - returns the total number of MACs in the model</li>
+<li><code>get_total_params(as_string=False)</code> - returns the total number of parameters in the model</li>
+<li><code>print_model_profile(profile_step=1, module_depth=-1, top_modules=3, detailed=True, output_file=None)</code> - prints the model profile</li>
+<li><code>stop_profile()</code> - stops profiling. This stops the flops counting in the model.</li>
+<li><code>end_profile()</code> - cleans up. This cleans up the profile attributes added to the model during the profiling. This should be invoked at the end of the profiling and AFTER <code>get_total_flops</code>, <code>get_total_params</code> or <code>print_model_profile</code>.</li>
+</ul>
+<h5>Example Training Workflow</h5>
+<p>Below is an example of this usage in a typical training workflow.</p>
+<div><div><pre><code><span>from</span> <span>deepspeed.profiling.flops_profiler</span> <span>import</span> <span>FlopsProfiler</span>
+<span>model</span> <span>=</span> <span>Model</span><span>()</span>
+<span>prof</span> <span>=</span> <span>FlopsProfiler</span><span>(</span><span>model</span><span>)</span>
+<span>profile_step</span> <span>=</span> <span>5</span>
+<span>print_profile</span><span>=</span> <span>True</span>
+<span>for</span> <span>step</span><span>,</span> <span>batch</span> <span>in</span> <span>enumerate</span><span>(</span><span>data_loader</span><span>):</span>
+  <span># start profiling at training step "profile_step"
+</span>  <span>if</span> <span>step</span> <span>==</span> <span>profile_step</span><span>:</span>
+    <span>prof</span><span>.</span><span>start_profile</span><span>()</span>
+  <span># forward() method
+</span>  <span>loss</span> <span>=</span> <span>model</span><span>(</span><span>batch</span><span>)</span>
+  <span># end profiling and print output
+</span>  <span>if</span> <span>step</span> <span>==</span> <span>profile_step</span><span>:</span> <span># if using multi nodes, check global_rank == 0 as well
+</span>    <span>prof</span><span>.</span><span>stop_profile</span><span>()</span>
+    <span>flops</span> <span>=</span> <span>prof</span><span>.</span><span>get_total_flops</span><span>()</span>
+    <span>macs</span> <span>=</span> <span>prof</span><span>.</span><span>get_total_macs</span><span>()</span>
+    <span>params</span> <span>=</span> <span>prof</span><span>.</span><span>get_total_params</span><span>()</span>
+    <span>if</span> <span>print_profile</span><span>:</span>
+        <span>prof</span><span>.</span><span>print_model_profile</span><span>(</span><span>profile_step</span><span>=</span><span>profile_step</span><span>)</span>
+    <span>prof</span><span>.</span><span>end_profile</span><span>()</span>
+  <span># runs backpropagation
+</span>  <span>loss</span><span>.</span><span>backward</span><span>()</span>
+  <span># weight update
+</span>  <span>optimizer</span><span>.</span><span>step</span><span>()</span>
+</code></pre></div></div>
+</section>
+</div>
+</article>
+</body></html>

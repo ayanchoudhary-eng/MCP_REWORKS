@@ -1,0 +1,314 @@
+<!-- Source: https://docs.pytorch.org/docs/2.9/torch_cuda_memory.html | Licence: BSD-3-Clause (PyTorch documentation) | Retrieved: 2026-10-25 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Understanding CUDA Memory Usage — PyTorch 2.9 documentation</title></head><body>
+<p>Source: https://docs.pytorch.org/docs/2.9/torch_cuda_memory.html — BSD-3-Clause (PyTorch documentation) — retrieved 2026-10-25</p>
+<h1>Understanding CUDA Memory Usage — PyTorch 2.9 documentation</h1>
+<main class="bd-main" id="main-content" role="main">
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+</div>
+</div>
+<div>
+<div>
+<div>
+    Rate this Page
+    <div>
+<span>★</span>
+<span>★</span>
+<span>★</span>
+<span>★</span>
+<span>★</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div></div>
+<article>
+<!-- Hidden breadcrumb schema for SEO only -->
+<div>
+<div>
+</div>
+<div>
+</div>
+</div>
+<div></div>
+<article>
+<div>
+<span></span><h1>Understanding CUDA Memory Usage<a>#</a></h1>
+<p>Created On: Aug 23, 2023 | Last Updated On: Sep 02, 2025</p>
+<p>To debug CUDA memory use, PyTorch provides a way to generate memory snapshots that record the state of allocated CUDA memory
+at any point in time, and optionally record the history of allocation events that led up to that snapshot.</p>
+<p>The generated snapshots can then be drag and dropped onto the interactiver viewer hosted at <a>pytorch.org/memory_viz</a> which
+can be used to explore the snapshot.</p>
+<div>
+<p>Note</p>
+<p>The memory profiler and visualizer described in this document only have visibility into the CUDA memory that is
+allocated and managed through the PyTorch allocator.  Any memory allocated directly from CUDA APIs will not be
+visible in the PyTorch memory profiler.</p>
+<p>NCCL (used for distributed communication on CUDA devices) is a common example of a library that allocates some
+GPU memory that is invisible to the PyTorch memory profiler.  See <a><span>Identifying Non-PyTorch allocations</span></a> for more info.</p>
+</div>
+<div>
+<h2>Generating a Snapshot<a>#</a></h2>
+<p>The common pattern for recording a snapshot is to enable memory history, run the code to be observed, and then save a file with a pickled snapshot:</p>
+<div><div><pre><span></span><span># enable memory history, which will</span>
+<span># add tracebacks and event history to snapshots</span>
+<span>torch</span><span>.</span><span>cuda</span><span>.</span><span>memory</span><span>.</span><span>_record_memory_history</span><span>()</span>
+<span>run_your_code</span><span>()</span>
+<span>torch</span><span>.</span><span>cuda</span><span>.</span><span>memory</span><span>.</span><span>_dump_snapshot</span><span>(</span><span>"my_snapshot.pickle"</span><span>)</span>
+</pre></div>
+</div>
+</div>
+<div>
+<h2>Using the visualizer<a>#</a></h2>
+<p>Open <a>https://pytorch.org/memory_viz</a> and drag/drop the pickled snapshot file into the visualizer.
+The visualizer is a javascript application that runs locally on your computer. It does not upload any snapshot data.</p>
+</div>
+<div>
+<h2>Active Memory Timeline<a>#</a></h2>
+<p>The Active Memory Timeline shows all the live tensors over time in the snapshot on a particular GPU. Pan/Zoom over the plot to look at smaller allocations.
+Mouse over allocated blocks to see a stack trace for when that block was allocated, and details like its address. The detail slider can be adjusted to
+render fewer allocations and improve performance when there is a lot of data.</p>
+</div>
+<div>
+<h2>Allocator State History<a>#</a></h2>
+<p>The Allocator State History shows individual allocator events in a timeline on the left. Select an event in the timeline to see a visual summary of the
+allocator state at that event. This summary shows each individual segment returned from cudaMalloc and how it is split up into blocks of individual allocations
+or free space. Mouse over segments and blocks to see the stack trace when the memory was allocated. Mouse over events to see the stack trace when the event occurred,
+such as when a tensor was freed. Out of memory errors are reported as OOM events. Looking at the state of memory during an OOM may provide insight into why
+an allocation failed even though reserved memory still exists.</p>
+<p>The stack trace information also reports the address at which an allocation occurred.
+The address b7f064c000000_0 refers to the (b)lock at address 7f064c000000 which is the “_0”th time this address was allocated.
+This unique string can be looked up in the Active Memory Timeline and searched
+in the Active State History to examine the memory state when a tensor was allocated or freed.</p>
+</div>
+<div>
+<span></span><h2>Identifying Non-PyTorch allocations<a>#</a></h2>
+<p>If you suspect CUDA memory is being allocated outside of PyTorch, you can collect the raw CUDA allocation info using
+the pynvml package, and compare that to the allocation reported by pytorch.</p>
+<p>To collect raw memory usage outside pytorch, use <code><span>device_memory_used()</span></code></p>
+<div><div><pre><span></span><span>import</span> <span>torch</span>
+<span>device_idx</span> <span>=</span> <span>...</span>
+<span>print</span><span>(</span><span>torch</span><span>.</span><span>cuda</span><span>.</span><span>device_memory_used</span><span>(</span><span>device_idx</span><span>))</span>
+</pre></div>
+</div>
+</div>
+<div>
+<h2>Snapshot API Reference<a>#</a></h2>
+<dl>
+<dt>
+<span><span>torch.cuda.memory.</span></span><span><span>_record_memory_history</span></span><span>(</span><em><span><span>enabled</span></span><span><span>=</span></span><span><span>'all'</span></span></em>, <em><span><span>context</span></span><span><span>=</span></span><span><span>'all'</span></span></em>, <em><span><span>stacks</span></span><span><span>=</span></span><span><span>'all'</span></span></em>, <em><span><span>max_entries</span></span><span><span>=</span></span><span><span>9223372036854775807</span></span></em>, <em><span><span>device</span></span><span><span>=</span></span><span><span>None</span></span></em>, <em><span><span>clear_history</span></span><span><span>=</span></span><span><span>False</span></span></em>, <em><span><span>compile_context</span></span><span><span>=</span></span><span><span>False</span></span></em>, <em><span><span>global_record_annotations</span></span><span><span>=</span></span><span><span>False</span></span></em><span>)</span><a><span><span>[source]</span></span></a><a>#</a></dt>
+<dd><p>Enable recording of stack traces associated with memory
+allocations, so you can tell what allocated any piece of memory in
+<a><code><span>torch.cuda.memory._snapshot()</span></code></a>.</p>
+<p>In addition to keeping stack traces with each current allocation and free,
+this will also enable recording of a history of all alloc/free events.</p>
+<p>Use <a><code><span>torch.cuda.memory._snapshot()</span></code></a> to retrieve this information,
+and the tools in <cite>_memory_viz.py</cite> to visualize snapshots.</p>
+<div>
+<h3>Buffer behavior<a>#</a></h3>
+<p>This will store up to <cite>max_entries</cite> instances of <cite>TraceEntry</cite> when enabled.
+Python trace collection defaults to <cite>sys.maxsize</cite>, meaning long-running
+or indefinitely running jobs should set a reasonable limit to avoid excessive
+memory use. Expect each entry to be several KB.</p>
+<p>Longer running workflows or those with smaller <cite>max_entries</cite> values will only
+store the last accumulated <cite>max_entries</cite> entries, meaning new entries overwrite
+older entries.</p>
+<p>C++ implementation for reference to ring buffer implementation:</p>
+<div><div><pre><span></span><span>if</span><span> </span><span>(</span><span>record_history</span><span>)</span><span> </span><span>{</span>
+<span>  </span><span>if</span><span> </span><span>(</span><span>alloc_trace</span><span>-&gt;</span><span>size</span><span>()</span><span> </span><span>&lt;</span><span> </span><span>alloc_trace_max_entries_</span><span>)</span><span> </span><span>{</span>
+<span>    </span><span>alloc_trace</span><span>-&gt;</span><span>emplace_back</span><span>(</span><span>te</span><span>);</span>
+<span>  </span><span>}</span><span> </span><span>else</span><span> </span><span>{</span>
+<span>    </span><span>(</span><span>*</span><span>alloc_trace</span><span>)[</span><span>alloc_trace_next</span><span>++</span><span>]</span><span> </span><span>=</span><span> </span><span>te</span><span>;</span>
+<span>    </span><span>if</span><span> </span><span>(</span><span>alloc_trace_next</span><span> </span><span>==</span><span> </span><span>alloc_trace_max_entries_</span><span>)</span><span> </span><span>{</span>
+<span>      </span><span>alloc_trace_next</span><span> </span><span>=</span><span> </span><span>0</span><span>;</span>
+<span>    </span><span>}</span>
+<span>  </span><span>}</span>
+<span>}</span>
+</pre></div>
+</div>
+</div>
+<div>
+<h3>Latency impact<a>#</a></h3>
+<p>The Python trace collection is fast (2us per trace), so you may consider
+enabling this on production jobs if you anticipate ever having to debug
+memory issues.</p>
+<p>C++ trace collection is also fast (~50ns/frame), which for many typical programs
+works out to ~2us per trace, but can vary depending on stack depth.</p>
+<dl>
+<dt>param enabled</dt>
+<dd><p><cite>None</cite>, disable recording memory history.
+<cite>“state”</cite>, keep information for currently allocated memory.
+<cite>“all”</cite>, additionally keep a history of all alloc/free calls.
+Defaults to “all”.</p>
+</dd>
+<dt>type enabled</dt>
+<dd><p>Literal[None, “state”, “all”], optional</p>
+</dd>
+<dt>param context</dt>
+<dd><p><cite>None</cite>, Do not record any tracebacks.
+<cite>“state”</cite>, Record tracebacks for currently allocated memory.
+<cite>“alloc”</cite>, additionally keep tracebacks for alloc calls.
+<cite>“all”</cite>, additionally keep tracebacks for free calls.
+Defaults to “all”.</p>
+</dd>
+<dt>type context</dt>
+<dd><p>Literal[None, “state”, “alloc”, “all”], optional</p>
+</dd>
+<dt>param stacks</dt>
+<dd><p><cite>“python”</cite>, include Python, TorchScript, and inductor frames in tracebacks
+<cite>“all”</cite>, additionally include C++ frames
+Defaults to “all”.</p>
+</dd>
+<dt>type stacks</dt>
+<dd><p>Literal[“python”, “all”], optional</p>
+</dd>
+<dt>param max_entries</dt>
+<dd><p>Keep a maximum of <cite>max_entries</cite>
+alloc/free events in the recorded history recorded.</p>
+</dd>
+<dt>type max_entries</dt>
+<dd><p>int, optional</p>
+</dd>
+</dl>
+</div>
+<dl>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<span><span>torch.cuda.memory.</span></span><span><span>_snapshot</span></span><span>(</span><em><span><span>device</span></span><span><span>=</span></span><span><span>None</span></span></em><span>)</span><a><span><span>[source]</span></span></a><a>#</a></dt>
+<dd><p>Save a snapshot of CUDA memory state at the time it was called.</p>
+<p>The state is represented as a dictionary with the following structure.</p>
+<div><div><pre><span></span><span>class</span> <span>Snapshot</span><span>(</span><span>TypedDict</span><span>):</span>
+    <span>segments</span><span>:</span> <span>List</span><span>[</span><span>Segment</span><span>]</span>
+    <span>device_traces</span><span>:</span> <span>List</span><span>[</span><span>List</span><span>[</span><span>TraceEntry</span><span>]]</span>
+<span>class</span> <span>Segment</span><span>(</span><span>TypedDict</span><span>):</span>
+    <span># Segments are memory returned from a cudaMalloc call.</span>
+    <span># The size of reserved memory is the sum of all Segments.</span>
+    <span># Segments are cached and reused for future allocations.</span>
+    <span># If the reuse is smaller than the segment, the segment</span>
+    <span># is split into more then one Block.</span>
+    <span># empty_cache() frees Segments that are entirely inactive.</span>
+    <span>address</span><span>:</span> <span>int</span>
+    <span>total_size</span><span>:</span> <span>int</span>  <span>#  cudaMalloc'd size of segment</span>
+    <span>stream</span><span>:</span> <span>int</span>
+    <span>segment_type</span><span>:</span> <span>Literal</span><span>[</span><span>"small"</span><span>,</span> <span>"large"</span><span>]</span>  <span># 'large' (&gt;1MB)</span>
+    <span>allocated_size</span><span>:</span> <span>int</span>  <span># size of memory in use</span>
+    <span>active_size</span><span>:</span> <span>int</span>  <span># size of memory in use or in active_awaiting_free state</span>
+    <span>blocks</span><span>:</span> <span>List</span><span>[</span><span>Block</span><span>]</span>
+<span>class</span> <span>Block</span><span>(</span><span>TypedDict</span><span>):</span>
+    <span># A piece of memory returned from the allocator, or</span>
+    <span># current cached but inactive.</span>
+    <span>size</span><span>:</span> <span>int</span>
+    <span>requested_size</span><span>:</span> <span>int</span>  <span># size requested during malloc, may be smaller than</span>
+    <span># size due to rounding</span>
+    <span>address</span><span>:</span> <span>int</span>
+    <span>state</span><span>:</span> <span>Literal</span><span>[</span>
+        <span>"active_allocated"</span><span>,</span>  <span># used by a tensor</span>
+        <span>"active_awaiting_free"</span><span>,</span>  <span># waiting for another stream to finish using</span>
+        <span># this, then it will become free</span>
+        <span>"inactive"</span><span>,</span>
+    <span>]</span>  <span># free for reuse</span>
+    <span>frames</span><span>:</span> <span>List</span><span>[</span><span>Frame</span><span>]</span>  <span># stack trace from where the allocation occurred</span>
+<span>class</span> <span>Frame</span><span>(</span><span>TypedDict</span><span>):</span>
+    <span>filename</span><span>:</span> <span>str</span>
+    <span>line</span><span>:</span> <span>int</span>
+    <span>name</span><span>:</span> <span>str</span>
+<span>class</span> <span>TraceEntry</span><span>(</span><span>TypedDict</span><span>):</span>
+    <span># When `torch.cuda.memory._record_memory_history()` is enabled,</span>
+    <span># the snapshot will contain TraceEntry objects that record each</span>
+    <span># action the allocator took.</span>
+    <span>action</span><span>:</span> <span>Literal</span><span>[</span>
+        <span>"alloc"</span>  <span># memory allocated</span>
+        <span>"free_requested"</span><span>,</span>  <span># the allocated received a call to free memory</span>
+        <span>"free_completed"</span><span>,</span>  <span># the memory that was requested to be freed is now</span>
+        <span># able to be used in future allocation calls</span>
+        <span>"segment_alloc"</span><span>,</span>  <span># the caching allocator ask cudaMalloc for more memory</span>
+        <span># and added it as a segment in its cache</span>
+        <span>"segment_free"</span><span>,</span>  <span># the caching allocator called cudaFree to return memory</span>
+        <span># to cuda possibly trying free up memory to</span>
+        <span># allocate more segments or because empty_caches was called</span>
+        <span>"oom"</span><span>,</span>  <span># the allocator threw an OOM exception. 'size' is</span>
+        <span># the requested number of bytes that did not succeed</span>
+        <span>"snapshot"</span><span>,</span>  <span># the allocator generated a memory snapshot</span>
+        <span># useful to coorelate a previously taken</span>
+        <span># snapshot with this trace</span>
+    <span>]</span>
+    <span>addr</span><span>:</span> <span>int</span>  <span># not present for OOM</span>
+    <span>frames</span><span>:</span> <span>List</span><span>[</span><span>Frame</span><span>]</span>
+    <span>size</span><span>:</span> <span>int</span>
+    <span>stream</span><span>:</span> <span>int</span>
+    <span>device_free</span><span>:</span> <span>int</span>  <span># only present for OOM, the amount of</span>
+    <span># memory cuda still reports to be free</span>
+</pre></div>
+</div>
+<dl>
+<dt>Returns</dt>
+<dd><p>The Snapshot dictionary object</p>
+</dd>
+</dl>
+</dd></dl>
+<dl>
+<dt>
+<span><span>torch.cuda.memory.</span></span><span><span>_dump_snapshot</span></span><span>(</span><em><span><span>filename</span></span><span><span>=</span></span><span><span>'dump_snapshot.pickle'</span></span></em><span>)</span><a><span><span>[source]</span></span></a><a>#</a></dt>
+<dd><p>Save a pickled version of the <cite>torch.memory._snapshot()</cite> dictionary to a file.</p>
+<p>This file can be opened by the interactive snapshot viewer at pytorch.org/memory_viz</p>
+<p>Snapshot file sizes scale with <cite>max_entries</cite> and stack trace depth per entry,
+with several KB per entry. These can easily be in the GB range for longer running
+workflows with large <cite>max_entries</cite>.</p>
+<dl>
+<dt>Parameters</dt>
+<dd><p><strong>filename</strong> (<a><em>str</em></a><em>, </em><em>optional</em>) – Name of the file to create. Defaults to “dump_snapshot.pickle”.</p>
+</dd>
+</dl>
+</dd></dl>
+</div>
+</div>
+</article>
+</article>
+</div>
+<div>
+<div>
+<div>
+<div>
+<i></i> On this page
+  </div>
+</div>
+<div>
+<div>
+<a>
+<i></i>
+          Edit on GitHub
+    </a>
+</div>
+</div>
+<div>
+<div>
+<a>
+<i></i> Show Source
+      </a>
+</div>
+</div>
+<div>
+<div>PyTorch Libraries</div>
+<ul>
+<li><a>torchao</a></li>
+<li><a>torchrec</a></li>
+<li><a>torchft</a></li>
+<li><a>TorchCodec</a></li>
+<li><a>torchvision</a></li>
+<li><a>ExecuTorch</a></li>
+<li><a>PyTorch on XLA Devices</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

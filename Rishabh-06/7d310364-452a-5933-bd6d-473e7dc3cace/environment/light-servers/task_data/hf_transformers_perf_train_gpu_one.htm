@@ -1,0 +1,69 @@
+<!-- Source: https://huggingface.co/docs/transformers/perf_train_gpu_one | Licence: Hugging Face Transformers documentation, Apache-2.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Overview · Hugging Face</title></head><body>
+<p>Source: https://huggingface.co/docs/transformers/perf_train_gpu_one — Hugging Face Transformers documentation, Apache-2.0 — retrieved 2026-10-21</p>
+<h1>Overview · Hugging Face</h1>
+<div><!-- --> 
+<!--m105cm--><!-- -->
+ <!--[--><!--[0--><!--[--><!--[0--><!--[--><p></p> <div><div> </div> <!--[-1--><!--]--></div><!-- --> <!--[0--><h1><!-- --> Overview</h1><!--]--><!-- --> <p>Transformers provides multiple inference optimization techniques to make models fast, affordable, and accessible. Options include alternative attention mechanisms for reduced memory traffic, code compilation for faster execution, and optimized kernels for throughput. Stack these techniques for maximum performance.</p> <p>For device setup and hardware-specific configuration, see the Hardware guides. Check which techniques are supported on your hardware before applying the optimizations below.</p> <blockquote><p>Memory and speed are closely related but not the same. Shrinking your memory footprint makes a model “faster” because there is less data to move around. Pure speed optimizations don’t always reduce memory and sometimes increase usage. Choose the appropriate optimization based on your use case and hardware.</p></blockquote> <p>Use the table below to pick an optimization technique.</p> <table><thead><tr><th>Technique</th><th>Speed</th><th>Memory</th></tr></thead><tbody><tr><td>Compilation</td><td>✅</td><td></td></tr><tr><td>Attention backends</td><td>✅</td><td>✅</td></tr><tr><td>Kernels</td><td>✅</td><td>✅</td></tr><tr><td>Quantization</td><td>✅</td><td>✅</td></tr><tr><td>Caching</td><td>✅</td><td>✅</td></tr><tr><td>Parallelism</td><td>✅</td><td></td></tr><tr><td>Continuous batching</td><td>✅</td><td></td></tr></tbody></table> <p>This guide gives you a quick start on Transformers optimizations.</p> <!--[1--><h2><!-- --> Compilation</h2><!--]--><!-- --> <p>torch.compile reduces Python overhead, fuses operations, and creates kernels tuned for your shapes and hardware. The first run warms it up and subsequent runs use the faster compiled path.</p> <p>Pass a fixed size cache to generate() to trigger <code>torch.compile</code> automatically.</p> <div><div><!-- --></div> <pre><!---->import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-0.6B", dtype=torch.float16, device_map="auto")
+input = tokenizer("The French Bread Law states", return_tensors="pt").to(model.device)
+output = model.generate(**input, do_sample=False, max_new_tokens=20, cache_implementation="static")
+tokenizer.batch_decode(output, skip_special_tokens=True)[0]<!----></pre></div><!-- --> <blockquote><p>Avoid calling <code>torch.compile(model)</code> outside of generate() to prevent the model from recompiling every step.</p></blockquote> <!--[1--><h2><!-- --> Attention backends</h2><!--]--><!-- --> <p>Alternative attention backends lower memory traffic. For example, FlashAttention tiles attention computations and avoids large intermediate tensors to reduce memory footprint.</p> <p>Set <code>attn_implementation</code> in from_pretrained() to load an optimized attention backend.</p> <div><div><!-- --></div> <pre><!---->from transformers import AutoModelForCausalLM
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-0.6B", attn_implementation="flash_attention_2")<!----></pre></div><!-- --> <!--[1--><h2><!-- --> Kernels</h2><!--]--><!-- --> <p>Kernels fuse operations to boost throughput and reduce memory usage. The Kernels library loads optimized compute kernels from the Hub in a flexible and version-safe way.</p> <p>The example below loads an optimized FlashAttention-2 kernel without installing the package.</p> <div><div><!-- --></div> <pre><!---->import torch
+from transformers import AutoModelForCausalLM
+model = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen3-0.6B", attn_implementation="kernels-community/flash-attn2"
+)<!----></pre></div><!-- --> <!--[1--><h2><!-- --> Quantization</h2><!--]--><!-- --> <p>Quantization shrinks the size of every parameter which lowers memory footprint and increases speed because you can do more operations.</p> <p>Pass a quantization config to the <code>quantization_config</code> argument in from_pretrained(). Each quantization backend has a different config with different arguments. The example below quantizes a model to 4-bits and configures the computation dtype with the bitsandbytes backend.</p> <div><div><!-- --></div> <pre><!---->import torch
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+bnb_config = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16)
+model = AutoModelForCausalLM.from_pretrained(
+    "allenai/Olmo-3-7B-Think", quantization_config=bnb_config
+)<!----></pre></div><!-- --> <!--[1--><h2><!-- --> Caching</h2><!--]--><!-- --> <p>Caching speeds up generation by reusing past keys and values instead of recomputing them for every token. To offset and reduce the memory cost of storing past keys and values, Transformers
+supports offloading the cache to the CPU. Only the current layer remains on the GPU.</p> <p>Use the <code>cache_implementation</code> argument in generate() to set a cache strategy.</p> <div><div><!-- --></div> <pre><!---->import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+model = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen3-0.6B", attn_implementation="kernels-community/flash-attn2"
+)
+inputs = tokenizer("The Le Décret Pain states that a baguette must,", return_tensors="pt")
+outputs = model.generate(**inputs, do_sample=False, max_new_tokens=50, cache_implementation="offloaded")<!----></pre></div><!-- --> <!--[1--><h2><!-- --> Parallelism</h2><!--]--><!-- --> <p>Parallelism distributes a model across devices so models too big for one device run fast. This approach uses more memory due to sharding overhead and communication to sync results.</p> <p>Tensor parallelism splits a model layer across devices. Set the number of devices with <code>DistributedConfig(tp_size=N)</code> and pass it to from_pretrained() to enable it.</p> <div><div><!-- --></div> <pre><!---->from transformers import AutoModelForCausalLM, DistributedConfig
+distributed_config = DistributedConfig(tp_size=4)
+model = AutoModelForCausalLM.from_pretrained(
+    "meta-llama/Meta-Llama-3-8B-Instruct",
+    distributed_config=distributed_config,
+)
+print(model._tp_plan)<!----></pre></div><!-- --> <!--[1--><h2><!-- --> Continuous batching</h2><!--]--><!-- --> <p>Continuous batching maximizes throughput by keeping the GPU busy with dynamic scheduling and chunked prefill. Serving applications use it to process multiple incoming requests concurrently.</p> <p>Use generate_batch() to enable continuous batching.</p> <div><div><!-- --></div> <pre><!---->import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers.generation import ContinuousBatchingConfig, GenerationConfig
+model = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen3-0.6B",
+    attn_implementation="sdpa",
+    device_map="auto",
+    torch_dtype=torch.bfloat16,
+)
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+prompts = [
+    "The Le Décret Pain states that a baguette must",
+    "Explain gravity in one sentence.",
+    "Name the capital of France.",
+]
+inputs = [tokenizer.encode(p) for p in prompts]
+generation_config = GenerationConfig(
+    max_new_tokens=32,
+    eos_token_id=tokenizer.eos_token_id,
+    pad_token_id=tokenizer.pad_token_id,
+    do_sample=False,
+)
+continuous_batching_config = ContinuousBatchingConfig(max_batch_tokens=512)
+outputs = model.generate_batch(
+    inputs=inputs,
+    generation_config=generation_config,
+    continuous_batching_config=continuous_batching_config,
+)
+for request_id, output in outputs.items():
+    text = tokenizer.decode(output.generated_tokens, skip_special_tokens=True)
+    print(f"[{request_id}] {text}")<!----></pre></div><!-- --> <!-- --> Update on GitHub<!-- --> <p></p><!--]--><!-- --><!--]--><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+<!-- --></div>
+</body></html>

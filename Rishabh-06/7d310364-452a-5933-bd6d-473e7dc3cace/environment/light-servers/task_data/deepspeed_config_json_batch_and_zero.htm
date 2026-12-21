@@ -1,0 +1,3638 @@
+<!-- Source: https://www.deepspeed.ai/docs/config-json/ | Licence: DeepSpeed documentation, Apache-2.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>DeepSpeed Configuration JSON - DeepSpeed</title></head><body>
+<p>Source: https://www.deepspeed.ai/docs/config-json/ — DeepSpeed documentation, Apache-2.0 — retrieved 2026-10-21</p>
+<h1>DeepSpeed Configuration JSON - DeepSpeed</h1>
+<section>
+<h3>Batch Size Related Parameters</h3>
+<p><strong>Note:</strong> <i><strong>train_batch_size</strong></i> must be equal to  <i><strong>train_micro_batch_size_per_gpu</strong></i> * <i><strong>gradient_accumulation_steps</strong></i> * number of GPUs. For simplicity, you can choose to only specify two of the three parameters, the last one will be inferred automatically by DeepSpeed.</p>
+<p><i><strong>train_batch_size</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The effective training batch size. This is the amount of data samples that leads to one step of model update. <i><strong>train_batch_size</strong></i> is aggregated by the batch size that a single GPU processes in one forward/backward pass (a.k.a., <i><strong>train_micro_batch_size_per_gpu</strong></i>),  the gradient accumulation steps (a.k.a., <i><strong>gradient_accumulation_steps</strong></i>), and the number of GPUs. Can be omitted if both <i><strong>train_micro_batch_size_per_gpu</strong></i> and <i><strong>gradient_accumulation_steps</strong></i> are provided.</td>
+<td><code>32</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>train_micro_batch_size_per_gpu</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batch size to be processed by one GPU in one step (without gradient accumulation). Can be omitted if both <i><strong>train_batch_size</strong></i> and <i><strong>gradient_accumulation_steps</strong></i> are provided.</td>
+<td><i><strong>train_batch_size</strong></i> value</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>gradient_accumulation_steps</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of training steps to accumulate gradients before averaging and applying them. This feature is sometimes useful to improve scalability since it results in less frequent communication of gradients between steps. Another impact of this feature is the ability to train with larger batch sizes per GPU. Can be omitted if both <i><strong>train_batch_size</strong></i> and <i><strong>train_micro_batch_size_per_gpu</strong></i> are provided.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>managed_gradient_accumulation</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controls how gradient accumulation boundaries are managed. When <code>true</code>, DeepSpeed tracks micro-steps and applies the optimizer step only at the accumulation boundary, so <code>forward</code>/<code>backward</code>/<code>step</code> can be called symmetrically on every micro-batch. When <code>false</code>, micro-step tracking is disabled and the client is responsible for calling <code>step()</code> at the accumulation boundary; each <code>step()</code> finalizes the locally-accumulated gradients and applies an optimizer update. The <code>false</code> setting supports ZeRO stage 0/1/2/3 (and DDP), including ZeRO optimizer-state and parameter offload (CPU/NVMe). It is incompatible with pipeline parallelism and DeepCompile. ZeRO <code>overlap_comm</code> is supported only with ZeRO stage 2 (rejected for stage 0/1, where reduction is deferred to <code>step()</code>).</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Optimizer Parameters</h3>
+<p><i><strong>optimizer</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>type</td>
+<td>The optimizer name. DeepSpeed natively supports <strong>Adam</strong>, <strong>AdamW</strong>, <strong>Lamb</strong>, and <strong>Muon</strong> optimizers (See here for details) and will import other optimizers from torch.</td>
+<td><code>"Adam"</code></td>
+</tr>
+<tr>
+<td>params</td>
+<td>Dictionary of parameters to instantiate optimizer. The parameter names must match the optimizer constructor signature (e.g., for Adam).</td>
+<td><code>{"lr": 0.001, "eps": 1e-8}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Muon optimizer is supported with ZeRO Stage 1, 2, and 3. To use Muon, set the optimizer name to <code>Muon</code>. The parameters applied for Muon are automatically determined by the matrix shape and name. For ZeRO Stage 3 with NVMe offloading, set <code>save_muon_momentum_buffer_in_memory</code> to <code>true</code> under <code>zero_optimization</code> to keep the Muon momentum buffer in GPU/CPU memory instead of swapping to NVMe.</p>
+<p>Keeping Muon momentum in memory does not keep gradients resident: swappable ZeRO-3 subgroups still load their gradients from NVMe before computing Muon updates.</p>
+<p>With ZeRO Stage 1/2 CPU optimizer offload, Muon gathers only locally owned gradient and momentum slices. Communication is chunked to a 64 MiB combined send/receive scratch budget per rank, independently of the 256 MiB buffer-cache limit. Full gradients and momentum are processed in batches targeting 64 MiB; a matrix exceeding that target is processed alone because Newton-Schulz requires the full matrix. These limits exclude Newton-Schulz workspaces and other training memory.</p>
+<p>Muon supports the following params:</p>
+<table>
+<thead>
+<tr>
+<th>“params” key</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lr</td>
+<td>Learning rate for all parameters. Overridden by <code>muon_lr</code> / <code>adam_lr</code> if set.</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td>momentum</td>
+<td>Momentum coefficient for the Muon update.</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td>weight_decay</td>
+<td>Weight decay (AdamW-style).</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>muon_lr</td>
+<td>Learning rate override for Muon parameters. Defaults to <code>lr</code> if not set.</td>
+<td>-</td>
+</tr>
+<tr>
+<td>adam_lr</td>
+<td>Learning rate override for non-Muon (Adam) parameters. Defaults to <code>lr</code> if not set.</td>
+<td>-</td>
+</tr>
+<tr>
+<td>torch_adam</td>
+<td>Use torch Adam/AdamW for non-Muon parameters instead of the DeepSpeed Adam backend.</td>
+<td>false</td>
+</tr>
+<tr>
+<td>adam_w_mode</td>
+<td>Use AdamW rather than Adam for non-Muon parameters.</td>
+<td>true</td>
+</tr>
+<tr>
+<td>ns_method</td>
+<td>Newton-Schulz orthogonalization method: <code>"gram"</code> for Gram NS (~2x faster on rectangular matrices), <code>"standard"</code> for the original iteration. Use <code>"standard"</code> to fall back if you encounter convergence issues.</td>
+<td><code>"gram"</code></td>
+</tr>
+<tr>
+<td>per_head_muon</td>
+<td>Orthogonalize each attention head separately instead of the whole projection. See below.</td>
+<td>false</td>
+</tr>
+</tbody>
+</table>
+<h4>Per-head Muon</h4>
+<p>With <code>per_head_muon: true</code>, an attention projection shaped <code>[num_heads * head_dim, in_features]</code>
+is viewed as <code>[num_heads, head_dim, in_features]</code> and Newton-Schulz runs on that batch, so each
+head is orthogonalized against itself rather than sharing one update direction with every other
+head. This is the split described by Kimi K3 (“Per-Head Muon”) and GLM-5 (“Muon Split”). Off by
+default; communication volume is unchanged.</p>
+<p>What is tagged, and what deliberately is not:</p>
+<table>
+<thead>
+<tr>
+<th>matrix</th>
+<th>per-head</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q_proj</code> / <code>query</code> / <code>wq</code></td>
+<td>yes</td>
+<td>blocked by the query head count</td>
+</tr>
+<tr>
+<td><code>k_proj</code> / <code>v_proj</code> / <code>key</code> / <code>value</code> / <code>wk</code> / <code>wv</code></td>
+<td>yes</td>
+<td>blocked by the KV head count, which differs from the query count under GQA</td>
+</tr>
+<tr>
+<td>MLA <code>q_b_proj</code>, <code>kv_b_proj</code></td>
+<td>yes</td>
+<td>the two up-projections, whose per-head widths are <code>qk_nope + qk_rope</code> and <code>qk_nope + v_head_dim</code> rather than <code>head_dim</code></td>
+</tr>
+<tr>
+<td><code>o_proj</code> and other output projections</td>
+<td>no</td>
+<td>the head structure is on the input dimension, so splitting dim 0 would cut across the wrong axis</td>
+</tr>
+<tr>
+<td>fused <code>qkv_proj</code> / <code>query_key_value</code> / <code>c_attn</code> / <code>wqkv</code></td>
+<td>no</td>
+<td>the three sections do not share a head count under GQA</td>
+</tr>
+<tr>
+<td>MLA <code>q_a_proj</code>, <code>kv_a_proj_with_mqa</code></td>
+<td>no</td>
+<td>down-projections mixing latent and rope components, with no head structure</td>
+</tr>
+<tr>
+<td>linear-attention <code>q_proj</code> / <code>k_proj</code> / <code>v_proj</code> of a supported model (below)</td>
+<td>yes</td>
+<td>blocked by the head count the attention module was built with, which for hybrids such as Kimi-K3 is not <code>num_attention_heads * head_dim</code></td>
+</tr>
+<tr>
+<td>linear attention of any other model</td>
+<td>no</td>
+<td>not supported yet; see below</td>
+</tr>
+<tr>
+<td>sparse-attention indexers (e.g. GLM-5.2’s DSA indexer)</td>
+<td>no</td>
+<td>the indexer selects which keys attention will see; the split is defined on attention itself</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where the geometry comes from.</strong> For standard attention and MLA, from the config: head counts
+through <code>AutoTPMeta</code>, per-head widths from the fields the architecture defines. Linear attention
+often keeps its geometry outside those fields, so it is supported per module, listed in
+<code>_LINEAR_ATTENTION_OWNERS</code> in <code>deepspeed/__init__.py</code>. For a listed module, the head counts it was
+built with are used, and the config is not consulted, since a config geometry can match the same
+width by coincidence:</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>linear-attention module</th>
+<th>geometry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kimi-K3</td>
+<td><code>KimiDeltaAttention</code></td>
+<td><code>linear_attn_config</code> <code>num_heads</code> x <code>head_dim</code></td>
+</tr>
+</tbody>
+</table>
+<p>Linear attention in any other model stays on the full-matrix path. To enable it, add the module’s
+class name to <code>_LINEAR_ATTENTION_OWNERS</code> with the model it was checked on, after confirming the
+module exposes its head count and per-head width as attributes.</p>
+<p><strong>The shape confirms the name.</strong> A leaf name is treated as a claim about the layout, never as
+proof of it. Every geometry the config makes plausible for that name is evaluated, and a
+parameter is tagged only when its rows equal <code>num_heads * width</code> exactly for one of them. Two
+geometries that confirm and agree on the head count are not a conflict; two that confirm and
+disagree are, and the parameter is skipped with a warning.</p>
+<p><strong>Tensor parallelism.</strong> Column-parallel TP splits an attention projection on dim 0, which is
+the axis the heads are on, so a rank holds whole heads and the per-head width is unchanged. That
+makes the per-head split exact under TP: Newton-Schulz on a rank’s heads is the same computation
+whether the other ranks’ heads are present or not. The head <em>count</em> is not invariant, so with
+AutoTP the counts are re-resolved against the shards after partitioning; a shard whose rows are
+not a multiple of the per-head width does not hold whole heads and stays on the full-matrix path.
+A model that arrives already sharded by an external tensor-parallel implementation cannot be
+tagged at all, because the config then describes a width no parameter has.</p>
+<p><strong>The flag reports what it did.</strong> Because it is an explicit opt-in, DeepSpeed raises at
+<code>deepspeed.initialize</code> if it is enabled and no attention projection could be tagged, rather than
+training on without it. Parameters that match an attention name but confirm no geometry are
+reported as a warning and stay on the full-matrix path, so a hybrid model still gets per-head on
+its recognized layers.</p>
+<p>By default, non-Muon parameters use <code>FusedAdam</code>. When optimizer state is offloaded to the CPU, DeepSpeed selects <code>DeepSpeedCPUAdam</code>. This is the same backend selection used by the Adam and AdamW optimizer types.</p>
+<p>Example of <i><strong>optimizer</strong></i> with Adam</p>
+<div><div><pre><code>"optimizer": {
+    "type": "Adam",
+    "params": {
+      "lr": 0.001,
+      "betas": [
+        0.8,
+        0.999
+      ],
+      "eps": 1e-8,
+      "weight_decay": 3e-7
+    }
+  }
+</code></pre></div></div>
+<p>The Adam optimizer also supports the following two params keys/values in addition to the standard parameters from torch.optim.Adam:</p>
+<table>
+<thead>
+<tr>
+<th>“params” key</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>torch_adam</td>
+<td>Use torch’s implementation of adam instead of our fused adam implementation</td>
+<td>false</td>
+</tr>
+<tr>
+<td>adam_w_mode</td>
+<td>Apply L2 regularization (also known as AdamW)</td>
+<td>true</td>
+</tr>
+</tbody>
+</table>
+<p>Example of <i><strong>optimizer</strong></i> with Muon
+If not set, muon_lr will default to lr.</p>
+<div><div><pre><code>"optimizer": {
+    "type": "Muon",
+    "params": {
+      "lr": 0.001,
+      "momentum": 0.9,
+      "weight_decay": 0.0,
+      "muon_lr": 0.001,
+      "ns_method": "gram"
+    }
+  },
+  "zero_optimization": {
+    "stage": 3,
+    "save_muon_momentum_buffer_in_memory": true
+  }
+</code></pre></div></div>
+<h3>Scheduler Parameters</h3>
+<p>DeepSpeed calls the <code>step()</code> method of the scheduler at every training step when <code>model_engine.step()</code> is executed.</p>
+<p><strong><em>scheduler</em></strong>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>type</td>
+<td>The scheduler name. See here for list of support schedulers.</td>
+<td><code>"WarmupLR"</code></td>
+</tr>
+<tr>
+<td>params</td>
+<td>Dictionary of parameters to instantiate scheduler. The parameter names should match scheduler constructor signature.</td>
+<td><code>{"warmup_min_lr": 0, "warmup_max_lr": 0.001}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example of <i><strong>scheduler</strong></i></p>
+<div><div><pre><code> "scheduler": {
+      "type": "WarmupLR",
+      "params": {
+          "warmup_min_lr": 0,
+          "warmup_max_lr": 0.001,
+          "warmup_num_steps": 1000
+      }
+  }
+</code></pre></div></div>
+<h3>Communication options</h3>
+<p><i><strong>communication_data_type</strong></i>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>During gradient averaging perform communication with selected data type. By default it will be determined by selected regime</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>gradient_allreduce_op</strong></i>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Select <code>"mean"</code> to average gradients across data-parallel workers or <code>"sum"</code> to keep the unscaled sum. <code>"sum"</code> supports ZeRO stages 0, 1, and 2 when neither ZenFlow nor DeepCompile is enabled; ZeRO stage 3, ZenFlow, and DeepCompile reject this setting.</td>
+<td><code>"mean"</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>prescale_gradients</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scale gradients before doing mean allreduce</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>gradient_predivide_factor</strong></i>: [float]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before mean gradient allreduce, predivide gradients by a specified factor; this can sometimes help with fp16 stability when scaling to large numbers of GPUs</td>
+<td><code>1.0</code></td>
+</tr>
+</tbody>
+</table>
+<h3>FP16 training options</h3>
+<p><i><strong>fp16</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration for using DeepSpeed mixed precision/FP16 training. An example, including the available dictionary keys, is illustrated below.</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<div><div><pre><code>"fp16": {
+    "enabled": true,
+    "auto_cast": false,
+    "loss_scale": 0,
+    "initial_scale_power": 16,
+    "loss_scale_window": 1000,
+    "hysteresis": 2,
+    "consecutive_hysteresis": false,
+    "min_loss_scale": 1,
+    "fp16_master_weights_and_grads": false
+}
+</code></pre></div></div>
+<p><i><strong>fp16:enabled</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>enabled</strong></i> is a <strong>fp16</strong> parameter indicating whether or not FP16 training enabled.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:auto_cast</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>auto_cast</strong></i> automatically casts inputs to <strong>fp16</strong></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:loss_scale</strong></i>: [float]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>loss_scale</strong></i> is a <i><strong>fp16</strong></i> parameter representing the loss scaling value for FP16 training. The default value of 0.0 results in dynamic loss scaling, otherwise the value will be used for static fixed loss scaling.</td>
+<td><code>0.0</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:initial_scale_power</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>initial_scale_power</strong></i> is a <strong>fp16</strong> parameter representing the power of the initial dynamic loss scale value. The actual loss scale is computed as 2<sup><i><strong>initial_scale_power</strong></i></sup>.</td>
+<td><code>16</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:loss_scale_window</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>loss_scale_window</strong></i> is a <strong>fp16</strong> parameter representing the window over which to raise/lower the dynamic loss scale value.</td>
+<td><code>1000</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:hysteresis</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>hysteresis</strong></i> is a <strong>fp16</strong> parameter representing the delay shift in dynamic loss scaling.</td>
+<td><code>2</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:consecutive_hysteresis</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>consecutive_hysteresis</strong></i> is a <strong>fp16</strong> parameter representing whether to refill the hysteresis if we reach an iteration that doesn’t overflow</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:min_loss_scale</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>min_loss_scale</strong></i> is  a <strong>fp16</strong> parameter representing the minimum dynamic loss scale value.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fp16:fp16_master_weights_and_grads</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep master parameters/gradients in fp16 instead of fp32 for ZeRO optimizer state. Requires ZeRO Stage 2 or 3 with ZeRO-Offload and <code>DeepSpeedCPUAdam</code> so optimizer states can remain in fp32.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Support matrix (fp16 master weights/gradients)</strong></p>
+<table>
+<thead>
+<tr>
+<th>ZeRO stage</th>
+<th>Offload required?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Not supported</td>
+<td> </td>
+</tr>
+<tr>
+<td>1/2/3</td>
+<td>Yes (<code>offload_optimizer</code> with <code>DeepSpeedCPUAdam</code>)</td>
+<td>Optimizer states stay fp32 on CPU.</td>
+</tr>
+</tbody>
+</table>
+<h3>BFLOAT16 training options</h3>
+<p><strong>Note:</strong> this mode cannot be combined with the <code>fp16</code> mode described above.</p>
+<p><i><strong>bf16</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration for using bfloat16 floating-point format as an alternative to FP16. BFLOAT16 requires hardware support (e.g., NVIDIA A100). An example, including the available dictionary keys is illustrated below. Training with bfloat16 does not require loss scaling.</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<div><div><pre><code>"bf16": {
+   "enabled": true,
+   "bf16_master_weights_and_grads": true,
+   "bf16_optimizer_states": true
+ }
+</code></pre></div></div>
+<p><i><strong>bf16:enabled</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>enabled</strong></i> indicates whether BFLOAT16 training is enabled.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>bf16:immediate_grad_update</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When <code>BF16_Optimizer</code> is selected, accumulate each completed BF16 gradient in an autograd hook (in FP32 when <code>data_types.grad_accum_dtype="fp32"</code>). The consumed <code>param.grad</code> is released and may be <code>None</code> after backward. In that case, <code>deepspeed.utils.safe_get_full_grad(param)</code> reconstructs the accumulated gradient from the optimizer-owned fragments; all data-parallel ranks must call it before <code>engine.step()</code> in the same order. The default keeps the existing backward-epilogue accumulation.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>bf16:bf16_master_weights_and_grads</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep ZeRO master parameters/gradients in bf16 instead of fp32. Supported with ZeRO Stages 1, 2, or 3. If you leave optimizer states in fp32, ZeRO-Offload with <code>DeepSpeedCPUAdam</code> is required.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>bf16:bf16_optimizer_states</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep optimizer states in bf16 as well. Requires <code>bf16_master_weights_and_grads=true</code>. Offload is optional: without <code>offload_optimizer</code> the bf16 states stay on the GPU; with <code>offload_optimizer</code> (<code>DeepSpeedCPUAdam</code>) they are offloaded to CPU memory in bf16. The offloaded state (bf16 master weights plus the two bf16 Adam moments) is then ~6 bytes/param, versus ~10 bytes/param when the moments are kept in fp32.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Support matrix (bf16 master weights/gradients)</strong></p>
+<table>
+<thead>
+<tr>
+<th>ZeRO stage</th>
+<th>bf16_optimizer_states=False</th>
+<th>bf16_optimizer_states=True</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Not supported</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>1/2/3</td>
+<td>Requires ZeRO-Offload + <code>DeepSpeedCPUAdam</code> (optimizer states stay fp32 on CPU)</td>
+<td>On GPU without offload, or on CPU with <code>offload_optimizer</code> + <code>DeepSpeedCPUAdam</code>; optimizer states kept in bf16 either way</td>
+</tr>
+</tbody>
+</table>
+<h3>PyTorch Automatic Mixed Precision (torch.autocast) training options</h3>
+<p><i><strong>torch_autocast</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration for using PyTorch’s native automatic mixed precision training via torch.autocast. For detailed usage instructions, see the Mixed Precision Training documentation.</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<div><div><pre><code>"torch_autocast": {
+    "enabled": true,
+    "dtype": "bfloat16",
+    "lower_precision_safe_modules": ["torch.nn.Linear", "torch.nn.Conv2d"]
+}
+</code></pre></div></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>enabled</strong></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Enable torch.autocast (no manual <code>torch.autocast</code> call needed in your code).</td>
+</tr>
+<tr>
+<td><strong>dtype</strong></td>
+<td>string</td>
+<td><code>"bfloat16"</code></td>
+<td>Lower precision dtype (<code>"bfloat16"</code> or <code>"float16"</code>). Also used for gradient/parameter communication of <code>lower_precision_safe_modules</code>.</td>
+</tr>
+<tr>
+<td><strong>lower_precision_safe_modules</strong></td>
+<td>list</td>
+<td><code>["torch.nn.Linear", "torch.nn.Conv1d", "torch.nn.Conv2d", "torch.nn.Conv3d"]</code></td>
+<td>Module types for lower-precision communication (all-reduce/all-gather).</td>
+</tr>
+</tbody>
+</table>
+<h3>Gradient Clipping</h3>
+<p><i><strong>gradient_clipping</strong></i>: [float]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable gradient clipping with value</td>
+<td><code>1.0</code></td>
+</tr>
+</tbody>
+</table>
+<h3>ZeRO Optimizations for FP16 Training</h3>
+<p>Enabling and configuring ZeRO memory optimizations</p>
+<div><div><pre><code>  "zero_optimization": {
+    "stage": [0|1|2|3],
+    "allgather_partitions": [true|false],
+    "allgather_bucket_size": 5e8,
+    "compute_grad_norm": [true|false],
+    "overlap_comm": false,
+    "reduce_scatter": [true|false],
+    "reduce_bucket_size": 5e8,
+    "contiguous_gradients" : [true|false],
+    "offload_param": {
+      ...
+    },
+    "offload_optimizer": {
+      ...
+    },
+    "stage3_max_live_parameters" : 1e9,
+    "stage3_max_reuse_distance" : 1e9,
+    "stage3_prefetch_bucket_size" : 5e8,
+    "stage3_param_persistence_threshold" : 1e6,
+    "sub_group_size" : 1e9,
+    "elastic_checkpoint" : [true|false] (deprecated; use Universal Checkpointing for ZeRO-3),
+    "stage3_gather_16bit_weights_on_model_save": [true|false],
+    "ignore_unused_parameters": [true|false],
+    "round_robin_gradients": [true|false],
+    "parameter_alignment": [true|false],
+    "zero_hpz_partition_size": 1,
+    "zero_quantized_weights": [true|false],
+    "zero_quantized_gradients": [true|false],
+    "log_trace_cache_warnings": [true|false],
+    }
+</code></pre></div></div>
+<p><i><strong>zero_optimization</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable ZeRO memory optimizations, compatible with FP16/BF16/FP32 and the Adam optimizer.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>stage</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chooses different stages of ZeRO Optimizer. Stage 0, 1, 2, and 3 refer to disabled, optimizer state partitioning, and optimizer+gradient state partitioning, and optimizer+gradient+parameter partitioning, respectively.</td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>allgather_partitions</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chooses between allgather collective or a series of broadcast collectives to gather updated parameters from all the GPUs at the end of each step</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>allgather_bucket_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of elements allgathered at a time. Limits the memory required for the allgather for large model sizes</td>
+<td><code>5e8</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>compute_grad_norm</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compute and retain the global gradient norm during ZeRO Stage 1/2 optimizer steps. Set to <code>false</code> only with a GPU optimizer, without ZenFlow, gradient clipping, or ZeRO Stage 1 BF16 parameters with FP32 gradient accumulation, and when callers do not use <code>get_global_grad_norm()</code>; finite/overflow checking is unchanged.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>overlap_comm</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attempts to overlap the reduction of the gradients with backward computation</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>reduce_scatter</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uses reduce or reduce scatter instead of allreduce to average gradients</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>reduce_bucket_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of elements reduced/allreduced at a time. Limits the memory required for the allgather for large model sizes</td>
+<td><code>5e8</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>ZeRO offload gradient protections</em></strong></p>
+<p>ZeRO-1 and ZeRO-2 with optimizer offload (<code>cpu</code> or <code>nvme</code>) always protects gradient storage
+and stream ordering; there is no configuration option. Gradients larger than
+<code>reduce_bucket_size</code> are cloned into independent storage before reduction, and
+events order bucket producers, bucket reuse, successive offload copies, and CPU
+consumption, with or without <code>overlap_comm</code>. This adds a gradient-sized copy for
+oversized gradients plus event synchronization overhead. ZenFlow uses its own
+reduction and offload ordering and is not covered; a warning is logged.</p>
+<p><i><strong>contiguous_gradients</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copies the gradients to a contiguous buffer as they are produced. Avoids memory fragmentation during backward pass.</td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>load_from_fp32_weights</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialize fp32 master weights from fp32 copies in checkpoint (no precision loss) or from model’s fp16 copies (with precision loss). This can be used to initialize optimizer state even when checkpoint is missing optimizer state.</td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>round_robin_gradients</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 1 and 2 optimization for CPU offloading that parallelizes gradient copying to CPU memory among ranks by fine-grained gradient partitioning. Performance benefit grows with gradient accumulation steps (more copying between optimizer steps) or GPU count (increased parallelism).</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>parameter_alignment</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pad ZeRO Stage 1 and 2 flat buffers between parameters so every parameter starts at a 16-byte-aligned address. Enable this for operations such as grouped matrix multiplication that require aligned parameters. Padding increases flat-buffer and optimizer-state memory usage. Optimizer checkpoints must be resumed with a compatible effective padding layout; module-only warm starts may use either setting.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>offload_param</em></strong>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable offloading of model parameters to CPU or NVMe. This frees up GPU memory for larger models or batch sizes. Valid only with stage 3. See here for more details.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>offload_optimizer</em></strong>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable offloading of optimizer state to CPU or NVMe, and optimizer computation to CPU. This frees up GPU memory for larger models or batch sizes. Valid for ZeRO stage 1, 2, 3. See here for more details.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>stage3_max_live_parameters</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The maximum number of parameters resident per GPU before releasing. Smaller values use less memory, but perform more communication.</td>
+<td><code>1e9</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>stage3_max_reuse_distance</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Do not release a parameter if it will be reused within this threshold of parameters. Smaller values use less memory, but perform more communication.</td>
+<td><code>1e9</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>stage3_prefetch_bucket_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The size of the fixed buffer for prefetching parameters. Smaller values use less memory, but can increase stalls due to communication.</td>
+<td><code>5e8</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>stage3_param_persistence_threshold</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Do not partition parameters smaller than this threshold. Smaller values use less memory, but can greatly increase communication (especially latency-bound messages).</td>
+<td><code>1e5</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>sub_group_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tile size for parameter processing to fit massive models (with trillions of parameters). Parameters are grouped into buckets of <code>sub_group_size</code> and each bucket is updated one at a time. When used with NVMe offload in ZeRO-Infinity, <code>sub_group_size</code> therefore controls the granularity in which model states are moved in and out of CPU memory from NVMe during the optimizer step. This prevents running out of CPU memory for extremely large models.</td>
+<td><code>1e9</code></td>
+</tr>
+</tbody>
+</table>
+<p>Most users can leave <code>sub_group_size</code> at its default value when not using NVMe offload. Consider changing it in the following cases:</p>
+<ol>
+<li>Running into OOM during the optimizer step: reduce <code>sub_group_size</code> to lower the memory utilization of temporary buffers.</li>
+<li>The optimizer step is taking a long time: increase <code>sub_group_size</code> to improve bandwidth utilization as a result of the increased data size.</li>
+</ol>
+<p><strong><em>stage3_gather_16bit_weights_on_model_save</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consolidate the weights before saving the model by <code>save_16bit_model()</code>. Since the weights are partitioned across GPUs, they aren’t part of <code>state_dict</code>, so this function automatically gathers the weights when this option is enabled and then saves the fp16 model weights.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>stage3_module_granularity_threshold</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The granularity of a module is determined by the ratio of <code>parameter_count</code> / <code>(1 + descendant_count)</code>. ZeRO3 classifies modules with a granularity below the threshold as fine-grained, treating them as integral units during parameter fetching. This reduces host and communication overhead from separate hooks.</td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>zero_hpz_partition_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of ranks in hiearchical partitioning ZeRO (hpZ) secondary tensor group of ZeRO++, default is 1 meaning no hpZ, ideal is number of ranks (gpus) per node.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>zero_quantized_weights</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boolean indicating whether to enable communication efficient quantized weights of ZeRO++.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>zero_quantized_gradients</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boolean indicating whether to enable communication efficient quantized gradients of ZeRO++.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>log_trace_cache_warnings</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log warnings from trace cache optimization of parameter sharding, such as cache invalidation events.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>cpu_offload</em></strong>: [boolean]</p>
+<p><strong>Deprecated:</strong> <strong>cpu_offload</strong> is deprecated and will be removed in future, please use <code>offload_optimizer</code> instead.</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable offloading of optimizer memory and computation to CPU. This frees up GPU memory for larger models or batch sizes. Valid with stage 1 and 2.</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Parameter offloading</h3>
+<p>Enabling and configuring ZeRO optimization of parameter offloading to CPU/NVMe. Available only with ZeRO stage 3.
+Note that if the value of “device” is not specified or not supported, an assertion will be triggered.</p>
+<div><div><pre><code>  "offload_param": {
+    "device": "[cpu|nvme]",
+    "nvme_path": "/local_nvme",
+    "pin_memory": [true|false],
+    "buffer_count": 5,
+    "buffer_size": 1e8,
+    "max_in_cpu": 1e9
+  }
+</code></pre></div></div>
+<p><strong><em>device</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Device memory to offload model parameters. Supported options are <code>cpu</code> and <code>nvme</code>.</td>
+<td><code>cpu</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>nvme_path</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filesystem path for NVMe device for parameter offloading.</td>
+<td><code>/local_nvme</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>pin_memory</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offload to page-locked (pinned) CPU memory. Pinning enables asynchronous, full-bandwidth CPU&lt;-&gt;GPU DMA so parameter fetches during forward/backward overlap with compute. Pinned memory is non-swappable and counts against the host memlock limit (<code>ulimit -l</code>); on hosts with tight memlock limits this may fail at init or cause out-of-memory errors elsewhere — set to <code>false</code> in that case.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>buffer_count</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of buffers in buffer pool for parameter offloading to NVMe.</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>buffer_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size of buffers in buffer pool for parameter offloading to NVMe.</td>
+<td>1e8</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>max_in_cpu</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of parameter elements to maintain in CPU memory when offloading to NVMe is enabled.</td>
+<td>1e9</td>
+</tr>
+</tbody>
+</table>
+<h3>Optimizer offloading</h3>
+<p>Enabling and configuring ZeRO optimization of offloading optimizer computation to CPU and state to CPU/NVMe. CPU offloading is available with ZeRO stage 1, 2, 3. NVMe offloading is available only with ZeRO stage 3.
+Note that if the value of “device” is not specified or not supported, an assertion will be triggered.</p>
+<div><div><pre><code>  "offload_optimizer": {
+    "device": "[cpu|nvme]",
+    "nvme_path": "/local_nvme",
+    "pin_memory": [true|false],
+    "ratio": 0.3,
+    "buffer_count": 4,
+    "fast_init": false
+  }
+</code></pre></div></div>
+<p><strong><em>device</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Device memory to offload optimizer state. Supported options are <code>cpu</code> and <code>nvme</code>. Optimizer computation is offload to CPU regardless of device option.</td>
+<td><code>cpu</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>nvme_path</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filesystem path for NVMe device for optimizer state offloading.</td>
+<td><code>/local_nvme</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>pin_memory</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offload to page-locked (pinned) CPU memory. Pinning is required for the asynchronous GPU-&gt;CPU gradient offload to run as a full-bandwidth DMA that overlaps with backward compute (needs <code>overlap_comm: true</code>). Pinned memory is non-swappable and counts against the host memlock limit (<code>ulimit -l</code>); on hosts with tight memlock limits this may fail at init or cause out-of-memory errors elsewhere — set to <code>false</code> in that case.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> <code>pin_memory</code> now defaults to <code>true</code> for both <code>offload_param</code> and <code>offload_optimizer</code> (previously <code>false</code>). If you see out-of-memory errors after upgrading — especially on hosts with a low memlock limit (<code>ulimit -l</code>) — explicitly set <code>"pin_memory": false</code>.</p>
+<p><strong><em>ratio</em></strong>: [float]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the ratio of parameters updating (i.e. optimizer step) on CPU side.</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>buffer_count</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of buffers in buffer pool for optimizer state offloading to NVMe. This should be at least the number of states maintained per parameter by the optimizer. For example, Adam optimizer has 4 states (parameter, gradient, momentum, and variance).</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>fast_init</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable fast optimizer initialization when offloading to NVMe.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Asynchronous I/O</h3>
+<p>Configuring the asynchronous I/O module for offloading parameter and optimizer states to persistent (NVMe) storage. This module uses Linux native asynchronous I/O (libaio).</p>
+<div><div><pre><code>  "aio": {
+    "block_size": 1048576,
+    "queue_depth": 8,
+    "thread_count": 1,
+    "single_submit": false,
+    "overlap_events": true
+  }
+</code></pre></div></div>
+<p><strong><em>block_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I/O block size in bytes.</td>
+<td>1048576</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>queue_depth</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I/O queue depth.</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>thread_count</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intra-request parallelism for each read/write submitted by a user thread.</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>single_submit</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Submit requests to storage device as multiple individual requests as opposed to one block of requests.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>overlap_events</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Submit requests to storage device in an overlapped fashion without waiting for completion of earlier requests.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Tensor Parallel (AutoTP)</h3>
+<p>Configure AutoTP tensor parallelism for training via the DeepSpeed config and hybrid TP + ZeRO. AutoTP supports ZeRO stages 0, 1, 2, and 3, including checkpoint save/load and universal checkpoint conversion. <code>deepspeed.tp_model_init()</code> remains supported for backward compatibility but is not required when <code>tensor_parallel</code> is set in the config.</p>
+<p>When a HuggingFace model provides a built-in <code>tp_plan</code> (via <code>model.config.base_model_tp_plan</code>), DeepSpeed automatically detects and uses it. In this case, neither <code>preset_model</code> nor <code>partition_config</code> is required – just set <code>autotp_size</code>. If <code>partition_config</code> is also provided, it takes precedence over the model’s <code>tp_plan</code>.</p>
+<div><div><pre><code>  "tensor_parallel": {
+    "autotp_size": 4,
+    "preset_model": "llama",
+    "tp_overlap_comm": false,
+    "vocab_parallel_lm_head": false,
+    "partition_config": {
+      "use_default_specs": false,
+      "layer_specs": [
+        {
+          "patterns": [".*\\.o_proj\\.weight$", ".*\\.down_proj\\.weight$"],
+          "partition_type": "row"
+        }
+      ]
+    }
+  }
+</code></pre></div></div>
+<p><i><strong>tensor_parallel</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable AutoTP tensor parallelism and configure preset or custom partitioning rules.</td>
+<td><code>{}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>autotp_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tensor-parallel degree. Set to <code>0</code> to disable AutoTP.</td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>preset_model</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built-in model presets: <code>llama</code>, <code>bloom</code>, <code>chatglm</code>, <code>mixtral</code>, <code>deepseek_v2</code>, <code>qwen2</code>, <code>phi3</code>.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>tp_overlap_comm</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overlap tensor-parallel allreduce communication with computation (training only).</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>vocab_parallel_lm_head</em></strong>: [boolean or null]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>true</code> requires a vocabulary-sharded <code>lm_head</code>/<code>embed_out</code> and distributed causal-LM loss; <code>false</code> disables this path; <code>null</code> automatically follows supported HF tied-embedding plans.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p>When this field is omitted or <code>null</code>, an HF <code>embedding_rowwise</code> plan may enable tied
+vocabulary sharding automatically, returning rank-local rather than full-vocabulary
+logits. Set it to <code>false</code> to opt out. Unsupported implicit sharding, including the
+DeepCompile <code>autotp</code> pass, keeps the tied embedding/head replicated and logs a warning.
+Explicit <code>true</code> requests fail instead of silently downgrading. See
+Vocabulary-parallel LM Loss
+for supported embedding semantics and compiler limitations.</p>
+<p><strong><em>partition_config</em></strong>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Custom AutoTP layer partitioning rules. Use with or without <code>preset_model</code> to customize sharding patterns.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>use_default_specs</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merge custom <code>layer_specs</code> with preset defaults when <code>preset_model</code> is set; otherwise use only custom specs.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>layer_specs</em></strong>: [list]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordered list of pattern rules that define how to partition matching parameters.</td>
+<td><code>[]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>patterns</em></strong>: [list of strings]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regex patterns to match parameter names for this partition rule.</td>
+<td><code>[]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>partition_type</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Partition type for matching parameters: <code>row</code>, <code>column</code>, or <code>skip</code>.</td>
+<td><code>column</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>shape</em></strong>: [list]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optional sub-parameter shape for fused weights before TP partitioning (e.g., <code>[2, -1]</code>).</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>partition_dim</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dimension to split when <code>shape</code> is provided (e.g., <code>0</code> for fused QKV or gate/up).</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>model_types</em></strong>: [list of strings]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optional model type filters (from <code>model.config.model_type</code>) for shared configs.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>ignore_unused_parameters</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unused parameters in modules may be unexpected in static networks, but could be normal in dynamic networks. This controls whether or not training should terminate with an error message when unused parameters are detected. This is set to <code>True</code> by default, which means unused parameters are ignored and training continues. Now is just used in stage 2.</td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Hybrid Engine</h3>
+<p>The Hybrid Engine (<code>DeepSpeedHybridEngine</code>) switches a model between training mode and DeepSpeed’s inference kernels within a single training loop, which is what RLHF pipelines such as DeepSpeed-Chat use for the actor model.</p>
+<div><div><pre><code>  "hybrid_engine": {
+    "enabled": true,
+    "max_out_tokens": 512,
+    "inference_tp_size": 1,
+    "release_inference_cache": false,
+    "pin_parameters": true,
+    "tp_gather_partition_size": 8,
+    "enable_cuda_graph": false
+  }
+</code></pre></div></div>
+<p><strong><em>enable_cuda_graph</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capture token generation into CUDA graphs. Generation issues on the order of a thousand kernel launches per token and is bound by CPU launch overhead rather than by the GPU, so replaying a captured graph removes most of the per-token cost. One graph is captured per decode position, and generated tokens are unchanged.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>enable_cuda_graph</code> requires a pinned generation length (<code>min_new_tokens</code> equal to <code>max_new_tokens</code>) and <code>max_out_tokens</code> large enough to cover the longest generation. It is ignored, with a warning, when any of the following apply, since captured graphs would not stay valid:</p>
+<ul>
+<li>ZeRO stage 3, where parameters are gathered into fresh buffers for each generation</li>
+<li><code>release_inference_cache: true</code>, which frees the buffers the graphs write into</li>
+<li><code>inference_tp_size</code> greater than 1</li>
+</ul>
+<p>The first generation after enabling captures one graph per decode position and is therefore slower; subsequent generations replay them.</p>
+<h3>Expert Parallel (AutoEP)</h3>
+<p>Configure AutoEP expert parallelism for MoE models. AutoEP automatically detects MoE layers in HuggingFace models and replaces them with EP-enabled versions using TorchTitan’s grouped GEMM kernels. Requires zero model code changes. Supports ZeRO stages 0, 1, 2, and constrained ZeRO Stage 3.</p>
+<div><div><pre><code>  "expert_parallel": {
+    "enabled": true,
+    "autoep_size": 4,
+    "preset_model": "mixtral"
+  }
+</code></pre></div></div>
+<p><i><strong>expert_parallel</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable AutoEP expert parallelism and configure MoE layer detection and replacement.</td>
+<td><code>{}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>enabled</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable AutoEP. When <code>false</code>, all other expert_parallel settings are ignored.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>autoep_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expert-parallel degree (number of ranks sharing expert computation). Must divide <code>world_size / pp_size</code>. <code>1</code> = all experts local (no AllToAll), useful for testing.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>expert_tensor_parallel_size</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reserved for expert tensor parallelism. AutoEP currently accepts only <code>1</code>; non-1 values are rejected.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>async_split_plan</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overlap the pinned-memory split metadata transfer (device to host) with token sorting and packing. Expert-count AllToAll and split-size computation stay on the caller stream before packing; only the metadata copy uses a separate stream. The host waits for the metadata only immediately before payload dispatch. Requires CUDA, currently requires <code>tensor_parallel.autotp_size=1</code>, and has no effect when <code>autoep_size=1</code> or <code>comm_backend="deepep"</code>.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p>This option reduces the host synchronization exposed by reading split sizes; it does not hide the expert-count AllToAll. Benchmark it with your target model, token count, EP size, and hardware before enabling it. For small workloads, stream/event overhead can outweigh the overlap benefit.</p>
+<p><strong><em>preset_model</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built-in model preset for MoE detection: <code>mixtral</code>, <code>qwen3_moe</code>, <code>qwen3_5_moe</code>, <code>deepseek_v2</code>, <code>deepseek_v3</code>, <code>minimax_m3</code>. Determines router, expert, and weight naming patterns.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p>Built-in AutoEP presets describe DeepSpeed’s router/expert/weight-pattern support for a model family.
+Running a HuggingFace model also requires the installed Transformers package to expose the corresponding
+config/model classes, <code>model.config.model_type</code> value, and fused expert layout. The tiny HuggingFace
+smoke coverage used for this AutoEP surface produced the following version gates:</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Minimum Transformers version</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mixtral</code></td>
+<td><code>5.0.0</code></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>qwen3_moe</code></td>
+<td><code>5.0.0</code></td>
+<td>Also covers Qwen2-MoE when the installed Transformers build uses the validated fused expert layout. Qwen3-MoE classes appear in <code>4.51.3</code>, but the tested <code>4.x</code> builds do not match the validated AutoEP layout.</td>
+</tr>
+<tr>
+<td><code>qwen3_5_moe</code></td>
+<td><code>5.2.0</code></td>
+<td>Requires the Qwen3.5 text-backbone <code>qwen3_5_moe_text</code> model type. For performance on Qwen3.5’s Gated DeltaNet layers, install optimized kernels; see the Hugging Face Transformers kernel loading docs and the Qwen FlashQLA blog.</td>
+</tr>
+<tr>
+<td><code>deepseek_v2</code></td>
+<td><code>5.0.0</code></td>
+<td><code>load_balance_coeff</code> / expert-bias auxiliary-loss-free load balancing is not currently supported; non-null values are rejected.</td>
+</tr>
+<tr>
+<td><code>deepseek_v3</code></td>
+<td><code>5.0.0</code></td>
+<td><code>load_balance_coeff</code> / expert-bias auxiliary-loss-free load balancing is not currently supported; non-null values are rejected.</td>
+</tr>
+<tr>
+<td><code>minimax_m3</code></td>
+<td><code>5.15.0</code></td>
+<td>Requires the MiniMax-M3 text-backbone <code>minimax_m3_vl_text</code> model type. The expert MLP uses the clamped GPT-OSS activation (<code>swiglu_oai</code>), selected by the preset. <code>load_balance_coeff</code> / expert-bias auxiliary-loss-free load balancing is not currently supported; non-null values are rejected.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>use_grouped_mm</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable fused grouped GEMM for MoE expert computation. When enabled, the backend is selected automatically by device: on compute capability &gt;= 9.0 (Hopper and newer) it uses <code>torch._grouped_mm</code>, which has a fused grouped-GEMM kernel; on compute capability &lt; 9.0 (e.g. Ampere/Ada, where <code>torch._grouped_mm</code> falls back to a slow per-group loop) it uses a Triton grouped-GEMM kernel instead, when Triton is available. Set <code>use_grouped_mm=false</code> to use the sequential per-expert for-loop. <code>GroupedExperts</code> construction raises <code>RuntimeError</code> only if <code>use_grouped_mm=true</code> but neither <code>torch._grouped_mm</code> nor the Triton backend is available.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>disable_triton_grouped_mm</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controls the Triton grouped-GEMM backend selection when <code>use_grouped_mm=true</code>. When <code>false</code> (default), DeepSpeed uses the Triton grouped-GEMM kernel on devices where it is preferred (compute capability &lt; 9.0, e.g. Ampere/Ada, where <code>torch._grouped_mm</code> falls back to a slow per-group loop) and Triton is available. Set <code>disable_triton_grouped_mm=true</code> to force the <code>torch._grouped_mm</code> path even on compute capability &lt; 9.0 (falling back to the sequential for-loop if that operator is also unavailable). The Triton backend requires the <code>triton</code> package; when it is not installed, DeepSpeed uses <code>torch._grouped_mm</code> where available.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>moe_layer_pattern</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regex pattern matching MoE module names (e.g., <code>"model\\.layers\\.\\d+\\.mlp"</code>). When set, uses the custom preset path instead of auto-detecting from <code>model_type</code>.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>router_pattern</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct child attribute name for the router/gate module (e.g., <code>"gate"</code>, <code>"router"</code>). Not a regex.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>expert_pattern</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct child attribute name for the experts module (e.g., <code>"experts"</code>). Not a regex.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>score_func</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router scoring function: <code>"softmax"</code>, <code>"sigmoid"</code>, or <code>"auto"</code> (detect from <code>model.config.scoring_func</code> or use preset).</td>
+<td><code>"auto"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>score_apply</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When to apply router scores: <code>"pre"</code> (before experts), <code>"post"</code> (during combine), or <code>"auto"</code> (from preset).</td>
+<td><code>"auto"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>combine_impl</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How expert outputs are weighted by their router scores and reduced over top-k. <code>"auto"</code> resolves to <code>"weighted_sum"</code>. <code>"fused_weighted_sum"</code> is experimental and computes the same reduction in one Triton pass, without materializing the scattered assignment buffer or the <code>[tokens, top_k, hidden]</code> FP32 intermediate; it requires CUDA, Triton, bfloat16/float16 activations, <code>tensor_parallel.autotp_size=1</code>, <code>expert_tensor_parallel_size=1</code>, and a resolved <code>score_apply="post"</code>, and is rejected rather than silently ignored when any of those does not hold. <code>"legacy_bmm"</code> is a debug reduction retained for model-family verification.</td>
+<td><code>"auto"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>row_weighting_impl</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How the DeepEP route applies one FP32 routing weight to each received row at the existing <code>score_apply</code> boundary. <code>"auto"</code> resolves to <code>"eager"</code>, preserving <code>(rows.float() * weights).to(rows.dtype)</code>. <code>"fused"</code> is experimental and uses a separate Triton pointwise operator for that per-row product only; it does not perform the top-k reduction or move the BF16/FP16 rounding point. It requires <code>comm_backend="deepep"</code>, <code>autoep_size &gt; 1</code>, CUDA, Triton, contiguous bfloat16/float16 rows shaped <code>[N, H]</code>, and contiguous FP32 weights shaped <code>[N, 1]</code> on the same device; DeepEP dispatch currently supports BF16 rows only. Fused weight gradients can differ from eager due to FP32 summation order. Unsupported configurations fail rather than falling back.</td>
+<td><code>"auto"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>gate_up_impl</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How the grouped experts compute their gate and up projections. <code>"separate"</code> runs two grouped GEMMs. <code>"fused"</code> is experimental and runs one <code>torch._grouped_mm</code> over the gate and up weights concatenated on each call, followed by an activation that reads the two halves of its output in place; for <code>swiglu</code> this is a Triton kernel with first-order gradients only (<code>create_graph=True</code> raises). Parameters, checkpoints and optimizer state keep the separate <code>w1</code>/<code>w3</code> layout. The forward expression and parameter-gradient semantics are unchanged, but exact numerical equality is not guaranteed across GEMM shapes/backends; the input gradient accumulates both projections in one FP32 GEMM instead of adding two rounded results. Requires <code>use_grouped_mm=true</code> and the <code>torch._grouped_mm</code> path (set <code>disable_triton_grouped_mm=true</code> on devices that prefer the Triton grouped GEMM); unsupported configurations fail rather than falling back.</td>
+<td><code>"separate"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>route_norm</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Renormalize top-k router scores. <code>null</code> = auto-detect from <code>model.config.norm_topk_prob</code> or use preset default.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>route_scale</em></strong>: [float]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scale factor applied to router scores after computation.</td>
+<td><code>1.0</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<tbody>
+<tr>
+<td><strong><em>top_k</em></strong>: [integer</td>
+<td>string]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of experts each token is routed to. An explicit integer overrides <code>top_k_attr</code> lookup. <code>"auto"</code> = read from <code>model.config</code> using <code>top_k_attr</code>.</td>
+<td><code>"auto"</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<tbody>
+<tr>
+<td><strong><em>routed_scaling_factor</em></strong>: [float</td>
+<td>string]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scaling factor for routed expert outputs. <code>"auto"</code> = detect from <code>model.config</code> if available.</td>
+<td><code>"auto"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>num_expert_groups</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of expert groups for group-limited routing (DeepSeek-V3 style).</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>num_limited_groups</em></strong>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of groups to select from in group-limited routing. Must be &lt;= <code>num_expert_groups</code> when set.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>load_balance_coeff</em></strong>: [null]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reserved for future auxiliary-loss-free load balancing via <code>expert_bias</code>. Currently unsupported - must be unset or <code>null</code>; any other value is rejected.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>expert_w1</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expert weight name for gate (or fused gate+up) projection (e.g., <code>"gate_up_proj"</code>, <code>"w1"</code>). <code>null</code> = use preset default.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>expert_w2</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expert weight name for down projection (e.g., <code>"down_proj"</code>, <code>"w2"</code>). <code>null</code> = use preset default.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<tbody>
+<tr>
+<td><strong><em>expert_w3</em></strong>: [string</td>
+<td>null]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expert weight name for up projection (separate from gate). Three states: key absent = use preset default; <code>null</code> = fused gate+up (no separate w3); string = custom weight name.</td>
+<td>absent (preset default)</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>num_experts_attr</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name of <code>model.config</code> attribute for number of experts (e.g., <code>"num_local_experts"</code>). <code>null</code> = use preset default.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>top_k_attr</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name of <code>model.config</code> attribute for top-k value (e.g., <code>"num_experts_per_tok"</code>). <code>null</code> = use preset default. If <code>top_k</code> is explicitly set as an integer, <code>top_k_attr</code> is ignored.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>has_shared_experts</em></strong>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whether the MoE layer has shared (non-routed) experts. <code>null</code> = auto-detect from preset. Must be paired with <code>shared_experts_pattern</code>.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>shared_experts_pattern</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct child attribute name for shared experts (e.g., <code>"shared_expert"</code>). <code>null</code> = use preset default.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>expert_activation</em></strong>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How the expert MLP combines its gate and up projections, by a name registered in <code>deepspeed.moe.ep_experts.EXPERT_ACTIVATIONS</code>: <code>"swiglu"</code> (<code>silu(gate) * up</code>), <code>"geglu_tanh"</code> (<code>gelu_tanh(gate) * up</code>, Gemma-4), <code>"swiglu_clamped"</code> (<code>silu(clamp(gate)) * clamp(up)</code>, DeepSeek-V4) or <code>"swiglu_oai"</code> (<code>(clamp(up) + 1) * clamp(gate) * sigmoid(alpha * clamp(gate))</code>, GPT-OSS and MiniMax-M3). <code>null</code> = use preset default, which is <code>"swiglu"</code> for every built-in preset. AutoEP checks the name against the model: a clamp limit on the experts module or the model config, or an experts <code>act_fn</code> that is not the named form’s gate function, is an error unless this key is set. The clamp limit and alpha are taken from the model when it states them. <code>deepspeed.moe.ep_experts.register_expert_activation</code> adds a form.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<h4>Custom Model Example</h4>
+<p>For a model with non-standard naming conventions that is not covered by built-in presets:</p>
+<div><div><pre><code>{
+  "expert_parallel": {
+    "enabled": true,
+    "autoep_size": 4,
+    "moe_layer_pattern": "model\\.layers\\.\\d+\\.moe",
+    "router_pattern": "router",
+    "expert_pattern": "mlp_experts",
+    "expert_w1": "w1",
+    "expert_w2": "w2",
+    "expert_w3": "w3",
+    "num_experts_attr": "num_moe_experts",
+    "top_k_attr": "moe_top_k",
+    "has_shared_experts": false
+  }
+}
+</code></pre></div></div>
+<h4>Preset Override Example</h4>
+<p>Use a built-in preset but override specific naming/weight fields for a fine-tuned model with renamed module paths:</p>
+<div><div><pre><code>{
+  "expert_parallel": {
+    "enabled": true,
+    "preset_model": "mixtral",
+    "moe_layer_pattern": "model\\.layers\\.\\d+\\.moe",
+    "router_pattern": "router",
+    "expert_w1": "w1",
+    "expert_w2": "w2"
+  }
+}
+</code></pre></div></div>
+<blockquote>
+<p><strong>Note:</strong> <code>expert_storage</code> and <code>gate_bias</code> are auto-detected from model weights and cannot be overridden. <code>router_pattern</code>, <code>expert_pattern</code>, and <code>shared_experts_pattern</code> are direct child attribute names, not regex patterns.</p>
+</blockquote>
+<p><strong>Constraints:</strong></p>
+<ul>
+<li><code>autoep_size</code> must divide <code>num_experts</code> for all detected MoE layers</li>
+<li>AutoEP combines with AutoTP (<code>tensor_parallel.autotp_size &gt; 1</code>) by folding them onto the same ranks, at ZeRO stages 0 to 3, with <code>expert_tensor_parallel_size</code> 1 and without ZeRO offload or DeepCompile</li>
+<li>AutoEP with ZeRO Stage 3 is supported only without sequence parallelism, hpZeRO secondary tensor groups, non-1 <code>expert_tensor_parallel_size</code>, or quantized gradients</li>
+<li>ZeRO Stage 3 saves AutoEP checkpoints partition-natively and supports same-topology save/load, module-only loads, optimizer-state-skipping loads, and universal checkpoint conversion (not yet with AutoTP folding). Universal loads can resume at a different data-parallel world size, a different <code>autoep_size</code>, or both (when the target <code>autoep_size</code> divides the expert count), including weights-only/module-only loads from the converted <code>fp32.pt</code> parameter files</li>
+</ul>
+<h3>Python cyclic garbage collection</h3>
+<p><i><strong>disable_python_gc</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disable automatic Python cyclic garbage collection for the lifetime of a DeepSpeed engine. When <code>true</code>, DeepSpeed collects once after engine initialization, disables automatic cyclic GC, and restores the process’s original automatic-GC state when the last engine using this option is destroyed. When <code>false</code>, DeepSpeed leaves the existing Python GC state unchanged. Applications that create cyclic Python objects during training should call <code>engine.collect_python_gc()</code> at a safe boundary such as after checkpointing.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Logging</h3>
+<p><i><strong>steps_per_print</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Print progress report every N training steps. The report includes the number of training steps, number of skipped optimizer updates (likely due to overflows in mixed-precision training), current learning rate, and current momentum.</td>
+<td><code>10</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>wall_clock_breakdown</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable timing of the latency of forward/backward/update training phases</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>dump_state</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Print out state information of DeepSpeed object after initialization</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Autotuning</h3>
+<div><div><pre><code>{
+  "autotuning": {
+    "enabled": false,
+    "results_dir": "autotuning_results",
+    "exps_dir": "autotuning_exps",
+    "overwrite": false,
+    "metric": "throughput",
+    "start_profile_step": 3,
+    "end_profile_step": 5,
+    "fast": true,
+    "max_train_batch_size": null,
+    "mp_size": 1,
+    "num_tuning_micro_batch_sizes": 3,
+    "tuner_type": "model_based",
+    "tuner_early_stopping": 5,
+    "tuner_num_trials": 50,
+    "arg_mappings": null
+  }
+}
+</code></pre></div></div>
+<p><i><strong>enabled</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enables the autotuner.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>results_dir</strong></i>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Path to the autotuning experiment results directory.  The default appears in the working directory from which Deepspeed was launched.</td>
+<td>“autotuning_results”</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>exps_dir</strong></i>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Path to the auotuning experiment descriptions directory. The default appears in the working directory from which Deepspeed was launched.</td>
+<td>“autotuning_exps”</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>overwrite</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whether to run autotuning experiments whose results already exist. Setting it to true would overwrite the existing result.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>metric</strong></i>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The performance metric to use for ranking autotuning experiments. <code>latency</code>, <code>throughput</code>, and <code>FLOPS</code> are currently supported, referring to training step latency, training samples per second, and floating-point operations per second achieved per GPU respectively.</td>
+<td><code>throughput</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>start_profile_step</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The global training step at which to start profiling in an autotuning experiment. Note that warm-up is needed for accurate performance measurement.</td>
+<td><code>3</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>end_profile_step</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The global training step at which to end profiling in an autotuning experiment. Must not be less than start_profile_step.</td>
+<td><code>5</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>fast</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enables fast-model autotuning where only Zero stages and micro-batch sizes per GPU are tuned.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>max_train_batch_size</strong></i>: [int]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The maximum train batch size (global effective batch size) for the model training.</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>mp_size</strong></i>: [int]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model parallelism degree.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>num_tuning_micro_batch_sizes</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The number of micro-batch sizes to explore.</td>
+<td><code>3</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>tuner_type</strong></i>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The algorithm defines the order of autotuning space exploration within a ZeRO stage.</td>
+<td><code>model_based</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>tuner_early_stopping</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The number of experiments to run beyond the current best experiment. If no better experiment is found within that number, the Autotuner stops the exploration.</td>
+<td><code>5</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>tuner_num_trials</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The maximum number of experiments to explore in the tuning space within a ZeRO stage.</td>
+<td><code>50</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Flops Profiler</h3>
+<div><div><pre><code>{
+  "flops_profiler": {
+    "enabled": false,
+    "profile_step": 1,
+    "module_depth": -1,
+    "top_modules": 1,
+    "detailed": true,
+    "output_file": null,
+    }
+}
+</code></pre></div></div>
+<p><i><strong>enabled</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enables the flops profiler. This would also enables wall_clock_breakdown</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>profile_step</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The global training step at which to profile. Note that warm up steps are needed for accurate time measurement.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>module_depth</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The depth of the model at which to print the aggregated module information. When set to <code>-1</code>, it prints information from the top module to the innermost modules (the maximum depth).</td>
+<td><code>-1</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>top_modules</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Limits the aggregated profile output to the number of top modules specified.</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>detailed</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whether to print the detailed model profile.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>output_file</strong></i>: [string]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Path to the output file. If None, the profiler prints to stdout..</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Activation Checkpointing</h3>
+<div><div><pre><code>  "activation_checkpointing": {
+    "partition_activations": false,
+    "cpu_checkpointing": false,
+    "contiguous_memory_optimization": false,
+    "number_checkpoints": null,
+    "synchronize_checkpoint_boundary": false,
+    "profile": false
+    }
+</code></pre></div></div>
+<p><i><strong>partition_activations</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enables partition activation when used with model parallelism</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>cpu_checkpointing</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offloads activation checkpoint inputs to CPU. With <code>partition_activations</code> it offloads the partitioned activations; otherwise it uses an asynchronous pinned side-stream copy that overlaps the CPU transfer with compute.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p>The asynchronous side-stream copy matches the peak-memory reduction of a blocking copy at a fraction of the step-time cost. On a single H200 with Qwen3-8B full-parameter SFT (<code>use_reentrant=False</code>), it lowers the GPU activation peak by up to ~14% at 32K sequence length while staying within ~2% of the no-offload step time, whereas a blocking offload is 1.4–1.9x slower. For very long sequences, set <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> to avoid allocator fragmentation from the offload/restore cycle.</p>
+<p><i><strong>contiguous_memory_optimization</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copies partitioned activations so that they are contiguous in memory</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>number_checkpoints</strong></i>: [integer]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total number of activation checkpoints used to allocate memory buffer for contiguous_memory_optimization</td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>synchronize_checkpoint_boundary</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inserts get_accelerator().synchronize() at each checkpoint boundary.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>profile</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logs the forward and backward time for each checkpoint function</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Data Efficiency</h3>
+<p>DeepSpeed Data Efficiency Library includes two techniques: curriculum learning and random layerwise token dropping (random-LTD). Read more about how to use the DeepSpeed Data Efficiency Library in our tutorial.</p>
+<div><div><pre><code>"data_efficiency": {
+  "enabled": true,
+  "seed": 1234,
+  "data_routing": {
+    "enabled": true,
+    "random_ltd":{
+      "enabled": true,
+      "total_layer_num": 24,
+      "random_ltd_layer_num": 22,
+      "random_ltd_layer_id": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22],
+      "model_mask_name": "attention_mask",
+      "model_type": "decoder",
+      "hidden_state_order": "seq_batch_dim",
+      "random_ltd_schedule": {
+        "min_value": 128,
+        "max_value": 2048,
+        "schedule_type":"fixed_linear",
+        "schedule_config": {
+          "require_steps": 200000,
+          "seq_per_step": 16
+        }
+      }
+    }
+  },
+  "data_sampling": {
+    "enabled": true,
+    "num_epochs": 1,
+    "num_workers": 0,
+    "curriculum_learning": {
+      "enabled": true,
+      "data_cluster_path": "/path/to/data_clusters",
+      "curriculum_metrics": {
+        "vocabularyrarity": {
+          "index_to_sample_path": "/path/to/index_to_sample",
+          "index_to_metric_path": "/path/to/index_to_metric",
+          "difficulty_type": "percentile",
+          "clustering_type": "schedule_based",
+          "min_difficulty": 1,
+          "max_difficulty": 100,
+          "schedule_type": "fixed_root",
+          "schedule_config": {
+            "total_curriculum_step": 110000,
+            "difficulty_step": 1,
+            "root_degree": 2
+          }
+        }
+      }
+    }
+  }
+}
+</code></pre></div></div>
+<p><i><strong>data_efficiency</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>enabled</strong></i>: [boolean]</td>
+<td>Enable data efficiency or not.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><i><strong>seed</strong></i>: [integer]</td>
+<td>Random seed for data sampling.</td>
+<td>1234</td>
+</tr>
+<tr>
+<td><i><strong>data_routing</strong></i>: [dictionary]</td>
+<td>Configs for data routing techniques.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>data_sampling</strong></i>: [dictionary]</td>
+<td>Configs for data sampling techniques.</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>data_routing</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>enabled</strong></i>: [boolean]</td>
+<td>Enable data routing techniques or not.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><i><strong>random_ltd</strong></i>: [dictionary]</td>
+<td>Configs for random-LTD technique.</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>data_sampling</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>enabled</strong></i>: [boolean]</td>
+<td>Enable data sampling techniques or not.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><i><strong>num_epochs</strong></i>: [integer]</td>
+<td>At most how many epoches of the original dataset will be iterated.</td>
+<td>1000</td>
+</tr>
+<tr>
+<td><i><strong>num_workers</strong></i>: [integer]</td>
+<td>Data loader number of workers.</td>
+<td>0</td>
+</tr>
+<tr>
+<td><i><strong>curriculum_learning</strong></i>: [dictionary]</td>
+<td>Configs for curriculum learing technique.</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>random_ltd</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>enabled</strong></i>: [boolean]</td>
+<td>Enable random-LTD technique or not.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><i><strong>total_layer_num</strong></i>: [integer]</td>
+<td>The number of layer (or the depth) for the pretraining/fine-tuning model.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>random_ltd_layer_num</strong></i>: [integer]</td>
+<td>The number of layers that will be applied with random-LTD.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>random_ltd_layer_id</strong></i>: [list]</td>
+<td>The exact layer_id that will be applied with random-LTD. The length of this list must be the same as <code>random_ltd_layer_num</code>.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>model_mask_name</strong></i>: [str]</td>
+<td>The variable name of the attention_mask. Different libraries have different names, such as att_mask. For huggingface model, it’s named “attention_mask”. Users need to check the forward function in the original model files. If the attention mask input in the original model’s forward function is not a keyword/named argument (e.g., attention_mask=None), user would need to change it to a keyword/named argument and provide that keyword as <code>model_mask_name</code>.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>model_type</strong></i>: [str]</td>
+<td>Users need to identify whether the model is <code>decoder</code> or <code>encoder</code>. Currently we only support these two.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>hidden_state_order</strong></i>: [str]</td>
+<td>Users need to know the input order of the hidden state tensor. Normally, it’s batch, sequence and then the hidden dimension, which is <code>batch_seq_dim</code>. Somethings, the order between batch and sequence will be switch like <code>seq_batch_dim</code>. Currently, we support these two.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>random_ltd_schedule</strong></i>: [dictionary]</td>
+<td>The schedule of the effective sequence length after token dropping. It’s a linear function where random-LTD gradually drops less tokens and increases effective sequence length.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>min_value</strong></i>: [integer]</td>
+<td>The initial effective sequence length (after token dropping) at step/iteration 0.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>max_value</strong></i>: [integer]</td>
+<td>The max effective sequence length (usually the case without any token dropping). Usually this is set as baseline’s seqlen.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>schedule_type</strong></i>: [str]</td>
+<td>The sequence length follows a linear increasing function starting from <code>min_value</code> and reaching <code>max_value</code>. We currently only support this type.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>schedule_config</strong></i>: [dictionary]</td>
+<td>Configs for the linear increasing function.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>    <strong>require_steps</strong></i>: [integer]</td>
+<td>How many iterations will be needed to reach max_value from min_value.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>    <strong>seq_per_step</strong></i>: [integer]</td>
+<td>At any time, the effective sequence length be multiple of this <code>seq_per_step</code>. Set this to multiple of 8 (for FP16 data) or 16 (for INT8 data) to enable NVIDIA Tensor Core acceleration.</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>curriculum_learning</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><i><strong>enabled</strong></i>: [boolean]</td>
+<td>Enable curriculum learing technique or not.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><i><strong>data_cluster_path</strong></i>: [str]</td>
+<td>Path to directory where curriculum learning will store the indexes of data samples within the same difficulty ranges.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i><strong>curriculum_metrics</strong></i>: [dictionary]</td>
+<td>This dictionary includes all desired curriculum metrics and their configs. Each metric will be a separate sub-dictionary, where the key is the metric name and the values are configs below.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>index_to_sample_path</strong></i>: [str]</td>
+<td>Path to the index_to_sample file generated during offline data analysis. Note that data analysis will generate two kinds of index_to_sample files: The metric_name_index_to_sample_percentile_merged file is a concatenated index for perf improvement, but it only works when you set difficulty_type=<code>percentile</code>. If you use difficulty_type=<code>value</code>, you need to change this to use the metric_name_index_to_sample file.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>index_to_metric_path</strong></i>: [str]</td>
+<td>Path to the index_to_metric_path file generated during offline data analysis.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>difficulty_type</strong></i>: [str]</td>
+<td>During training, how to increase the max accepted difficulty. Currently support <code>value</code> (increase by absolute value) and <code>percentile</code> (increase by difficulty percentile).</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>clustering_type</strong></i>: [str]</td>
+<td>Currently support <code>schedule_based</code> (cluster data based on the difficulty schedule (pacing function) below) and <code>single_cluster</code> (no clustering required and probably CL is achieved by data postprocessing, such as sequence length truncation).</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>min_difficulty</strong></i>: [integer]</td>
+<td>Starting difficulty at first step. When difficulty_type=<code>value</code> the <code>min_difficulty</code> is an absolute difficulty value. When difficulty_type=<code>percentile</code> the <code>min_difficulty</code> is a difficulty percentile value.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>max_difficulty</strong></i>: [integer]</td>
+<td>Final max difficulty. When difficulty_type=<code>value</code> the <code>max_difficulty</code> is an absolute difficulty value. When difficulty_type=<code>percentile</code> the <code>max_difficulty</code> is a difficulty percentile value.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>schedule_type</strong></i>: [str]</td>
+<td>The difficulty schedule (pacing function) that defines how the max accepted difficulty increases from <code>min_difficulty</code> to <code>max_difficulty</code> during training. Currently support <code>fixed_linear</code>, <code>fixed_root</code>, <code>fixed_discrete</code>, and <code>custom</code>.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>  <strong>schedule_config</strong></i>: [dictionary]</td>
+<td>Configs for the pacing function. When schedule_type=<code>custom</code> this dictionary is not necessary. Instead user needs to provide a callback function (via the <code>set_custom_curriculum_learning_schedule</code> API in deepspeed/runtime/engine.py) which will update the max accepted difficulty during training. Configs below are all belongs to <code>schedule_config</code>.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>    <strong>total_curriculum_step</strong></i>: [integer]</td>
+<td>How many steps the curriculum learning takes to go from min difficulty to max difficulty. Used by <code>fixed_linear</code> and <code>fixed_root</code> schedule.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>    <strong>difficulty_step</strong></i>: [integer]</td>
+<td>The max accepted difficulty level determined every step must be a multiple of this <code>difficulty_step</code>. This is used to ensure the use of NVIDIA Tensor Core acceleration (requires multiple of 8 (FP16) or 16 (INT8)). Used by <code>fixed_linear</code> and <code>fixed_root</code> schedule.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>    <strong>root_degree</strong></i>: [integer]</td>
+<td>The degree of the root function. Degree of 2 means square root and degree of 3 means cube root. Degree of 1 is equivalent to linear. Used by <code>fixed_root</code> schedule.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>    <strong>difficulty</strong></i>: [list]</td>
+<td>List of max accepted difficulty levels to be used during schedule. Used by <code>fixed_discrete</code> schedule.</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td><i>    <strong>max_step</strong></i>: [list]</td>
+<td>List of which step to change max accepted difficulty level. Used by <code>fixed_discrete</code> schedule.</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<h3>Monitoring Module</h3>
+<p><strong>Note:</strong> Deepspeed logs to TensorBoard through PyTorch. Logging to TensorBoard requires that the <code>tensorboard</code> package is installed (read more in the PyTorch documentation).</p>
+<p><strong>Note:</strong> Logging to WandB requires that the <code>wandb</code> package is installed (read more in the WandB documentation).</p>
+<p><strong>Note:</strong> Logging to Comet requires that the <code>comet_ml</code> package is installed (read more in the Comet documentation).</p>
+<p>Deepspeed’s Monitor module can log training details into a Tensorboard-compatible file, to WandB, to Comet or to simple CSV files. Below is an overview of what DeepSpeed will log automatically.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+<th>Conditions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Train/Samples/train_loss</code></td>
+<td>The training loss.</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>Train/Samples/lr</code></td>
+<td>The learning rate during training.</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>Train/Samples/loss_scale</code></td>
+<td>The loss scale when training using <code>fp16</code>.</td>
+<td><code>fp16</code> must be enabled.</td>
+</tr>
+<tr>
+<td><code>Train/Samples/elapsed_time_ms_forward</code></td>
+<td>The global duration of the forward pass.</td>
+<td><code>flops_profiler.enabled</code> or <code>wall_clock_breakdown</code>.</td>
+</tr>
+<tr>
+<td><code>Train/Samples/elapsed_time_ms_backward</code></td>
+<td>The global duration of the forward pass.</td>
+<td><code>flops_profiler.enabled</code> or <code>wall_clock_breakdown</code>.</td>
+</tr>
+<tr>
+<td><code>Train/Samples/elapsed_time_ms_backward_inner</code></td>
+<td>The backward time that does not include the gradient reduction time. Only in cases where the gradient reduction is not overlapped, if it is overlapped then the inner time should be about the same as the entire backward time.</td>
+<td><code>flops_profiler.enabled</code> or <code>wall_clock_breakdown</code>.</td>
+</tr>
+<tr>
+<td><code>Train/Samples/elapsed_time_ms_backward_allreduce</code></td>
+<td>The global duration of the allreduce operation.</td>
+<td><code>flops_profiler.enabled</code> or <code>wall_clock_breakdown</code>.</td>
+</tr>
+<tr>
+<td><code>Train/Samples/elapsed_time_ms_step</code></td>
+<td>The optimizer step time</td>
+<td><code>flops_profiler.enabled</code> or <code>wall_clock_breakdown</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>tensorboard</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enabled</td>
+<td>Whether logging to Tensorboard is enabled.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>output_path</td>
+<td>Path to where the Tensorboard logs will be written. If None, the output path is set under the training script’s launching path.</td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td>job_name</td>
+<td>Name for the current job. This will become a new directory inside <code>output_path</code>.</td>
+<td><code>"DeepSpeedJobName"</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example of <i><strong>tensorboard</strong></i> configuration:</p>
+<div><div><pre><code>"tensorboard": {
+    "enabled": true,
+    "output_path": "output/ds_logs/",
+    "job_name": "train_bert"
+}
+</code></pre></div></div>
+<p><i><strong>wandb</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enabled</td>
+<td>Whether logging to WandB is enabled.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>group</td>
+<td>Name for the WandB group. This can be used to group together runs.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>team</td>
+<td>Name for the WandB team.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>project</td>
+<td>Name for the WandB project.</td>
+<td><code>deepspeed</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example of <i><strong>wandb</strong></i> configuration:</p>
+<div><div><pre><code>"wandb": {
+    "enabled": true,
+    "group": "my_group",
+    "team": "my_team",
+    "project": "my_project"
+}
+</code></pre></div></div>
+<p><i><strong>comet</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enabled</td>
+<td>Whether logging to Comet is enabled.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>workspace</td>
+<td>Comet workspace name.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>project</td>
+<td>Comet project name.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>samples_log_interval</td>
+<td>Metrics will be submitted to Comet after processing every <code>samples_log_intervas</code> samples.</td>
+<td><code>100</code></td>
+</tr>
+<tr>
+<td>experiment_name</td>
+<td>The name for comet experiment to be used for logging.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>api_key</td>
+<td>Comet API key. It’s not recommended to save the Comet API Key in code.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>experiment_key</td>
+<td>The key for comet experiment to be used for logging. Must be an alphanumeric string whose length is between 32 and 50 characters.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>online</td>
+<td>If True, the data will be logged to Comet server, otherwise it will be stored locally in offline experiment. Default is <code>True</code>.</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>mode</td>
+<td>Control how the Comet experiment is started. “get”: Continue logging to an existing experiment identified by the <code>experiment_key</code> value. “create”: Always creates of a new experiment, useful for HPO sweeps. “get_or_create” (default): Starts a fresh experiment if required, or persists logging to an existing one.</td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example of <i><strong>comet</strong></i> configuration:</p>
+<div><div><pre><code>"comet": {
+    "enabled": true,
+    "workspace": "my_workspace",
+    "project": "my_project",
+    "samples_log_interval": 50,
+    "experiment_name": "llama-fine-tuning",
+    "experiment_key": "0c4a1c4a90664f2a8084e600b19a9d7",
+    "online": false,
+    "mode": "get",
+}
+</code></pre></div></div>
+<p><i><strong>csv_monitor</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enabled</td>
+<td>Whether logging to local CSV files is enabled.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>output_path</td>
+<td>Path to where the csv files will be written. If None, the output path is set under the training script’s launching path.</td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td>job_name</td>
+<td>Name for the current job. This will become a new directory inside <code>output_path</code></td>
+<td><code>"DeepSpeedJobName"</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example of <i><strong>csv_monitor</strong></i> configuration:</p>
+<div><div><pre><code>"csv_monitor": {
+    "enabled": true,
+    "output_path": "output/ds_logs/",
+    "job_name": "train_bert"
+}
+</code></pre></div></div>
+<h3>Communication Logging</h3>
+<p>DeepSpeed provides a flexible communication logging tool which can automatically detect and record communication operations launched via <code>deepspeed.comm</code>. NOTE: All logging communication calls are synchronized in order to provide accurate timing information. This may hamper performance if your model heavily uses asynchronous communication operations.</p>
+<p>Once the logs are populated, they can be summarized with <code>deepspeed.comm.log_summary()</code>. For more detail and example usage, see the tutorial</p>
+<p><i><strong>comms_logger</strong></i>: [dictionary]</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enabled</td>
+<td>Whether communication logging is enabled.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>verbose</td>
+<td>Whether to immediately print every communication operation</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>prof_all</td>
+<td>Whether to profile all operations.</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>debug</td>
+<td>Appends the caller function to each communication operation’s <code>log_name</code>.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>prof_ops</td>
+<td>A list of communication operations to log (only the specified ops will be profiled).</td>
+<td><code>[]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example of recommended <i><strong>comms_logger</strong></i> configuration:</p>
+<div><div><pre><code>"comms_logger": {
+  "enabled": true,
+  "verbose": false,
+  "prof_all": true,
+  "debug": false
+}
+</code></pre></div></div>
+<p>Example of <i><strong>comms_logger</strong></i> configuration for logging specific operations only:</p>
+<div><div><pre><code>"comms_logger": {
+  "enabled": true,
+  "verbose": false,
+  "prof_all": false,
+  "debug": false,
+  "prof_ops": ["all_reduce", "all_gather"]
+}
+</code></pre></div></div>
+<h3>Checkpoint options</h3>
+<div><div><pre><code>"checkpoint": {
+    "tag_validation"="Warn",
+    "load_universal"=false,
+    "use_node_local_storage"=false,
+    "parallel_write":{
+        "pipeline_stage": false
+    }
+}
+</code></pre></div></div>
+<table>
+<tbody>
+<tr>
+<td><i><strong>tag_validation</strong></i>: [“Ignore”</td>
+<td>“Warn”</td>
+<td>“Fail”]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enables level of checking to ensure checkpoint tags are consistent across all ranks. Useful when restoring with different world sizes.</td>
+<td>“Warn”</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>load_universal</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load the latest checkpoint for all.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>use_node_local_storage</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>If <code>true</code> DeepSpeed will store model parameter states and checkpoint states based on local rank allowing checkpoints to be loaded without access to a shared filesystem.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>pipeline_stage</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use pipeline stages to parallelize the writing of checkpoints.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h3>AutoSP options</h3>
+<p>DeepSpeed provides compiler-based optimization passes through the <code>compile</code> configuration. This includes enabling Ulysses-styled sequence paralllelism and a custom heuristic selective activation checkpointing pass. To enable Automatic Sequence Parallelism (AutoSP), configure the <code>compile</code> section:</p>
+<div><div><pre><code>{
+    "zero_optimization": {"stage": 0},
+    "compile": {
+        "deepcompile": true,
+        "passes": ["autosp"],
+    }
+}
+</code></pre></div></div>
+<h3>AutoTP options</h3>
+<p>The <code>autotp</code> pass emits AutoTP’s tensor-parallel collectives into the compiled graph instead of
+running them from inside the injected <code>LinearLayer</code> / <code>LinearAllreduce</code> modules. The model is
+partitioned by the regular AutoTP path, so <code>tensor_parallel.autotp_size</code> must be greater than 1
+and the pass reuses the same tensor-parallel group.</p>
+<div><div><pre><code>{
+    "zero_optimization": {"stage": 0},
+    "tensor_parallel": {"autotp_size": 4},
+    "compile": {
+        "deepcompile": true,
+        "passes": ["autotp"],
+    }
+}
+</code></pre></div></div>
+<p><i><strong>passes</strong></i>: [array of strings]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List of compiler passes to apply. Currently supported: <code>["autosp", "autotp"]</code>.</td>
+<td><code>[]</code></td>
+</tr>
+</tbody>
+</table>
+<h3>DeepCompile activation offload</h3>
+<p>These fields live under <code>compile</code> and apply when DeepCompile activation offload is scheduled.
+The offload pass is <strong>not</strong> in the default DeepCompile schedule; enable it only via a custom
+<code>schedule=</code> when calling DeepCompile init. Setting <code>offload_activation</code> alone has no effect.</p>
+<p><i><strong>offload_activation</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Config field for DeepCompile activation offload. Requires a custom schedule that includes the offload pass; not enabled by the default <code>init_z3</code> / <code>init_z1</code> schedules.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>offload_activation_pin_memory</strong></i>: [boolean]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When activation offload runs, pin host buffers via ATen <code>pinned_memory</code> (Torch host pin). Does <strong>not</strong> use <code>DS_PIN_MEMORY_BACKEND</code>. Defaults to <code>true</code>; set <code>false</code> under tight memlock limits (<code>ulimit -l</code>).</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Data Type options</h3>
+<div><div><pre><code>"data_types": {
+    "grad_accum_dtype"=["fp32"|"fp16"|"bf16"],
+    "keep_in_fp32_modules"="auto"|[name patterns]
+    }
+}
+</code></pre></div></div>
+<table>
+<tbody>
+<tr>
+<td><i><strong>grad_accum_dtype</strong></i>: [“fp32”</td>
+<td>“fp16”</td>
+<td>“bf16”]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Specifies the data type in which to do gradient accumulation. If None the default is to match the model type.</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p><i><strong>keep_in_fp32_modules</strong></i>: [“auto” or a list of strings]</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buffers kept in fp32 while the model trains in bf16 or fp16. <code>"auto"</code> uses the model’s Hugging Face transformers lists: <code>_keep_in_fp32_modules_strict</code>, plus <code>_keep_in_fp32_modules</code> under fp16. An example is the MoE routing bias <code>e_score_correction_bias</code> of DeepSeek-V3, GLM-4.5 and GLM-5, whose values bf16 cannot tell apart. A list gives name patterns, matched the way transformers matches them: <code>*</code> stands for any characters and a pattern may match anywhere in the buffer name. <code>[]</code> keeps nothing in fp32. Under ZeRO-3, <code>deepspeed.zero.Init</code> converts the buffers when it finishes building each module, before a checkpoint is loaded into them. Listed buffers stay fp32 even when <code>buffer_dtype</code> is set. Parameters named by the lists still follow the training dtype.</td>
+<td><code>"auto"</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+</body></html>

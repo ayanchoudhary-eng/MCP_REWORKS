@@ -1,0 +1,128 @@
+{
+  "pages": [
+    {
+      "id": "740101",
+      "type": "page",
+      "status": "current",
+      "title": "LS-2 scoring model changelog",
+      "space_key": "MOPS",
+      "parent_id": null,
+      "version": 7,
+      "body": "<h1>LS-2 scoring model changelog</h1>\n<p>Owner: Marketing Operations. One line per change that reached the nightly scoring job. Proposals, workshops and drafts are not listed here until they ship.</p>\n<table><tr><th>Date</th><th>Version</th><th>Change</th></tr>\n<tr><td>2026-03-02</td><td>LS-2.0</td><td>LS-2 goes live. Five signals (pricing page views, demo requests, webinar attendance, email link clicks, chat conversations), each with its own points per event and its own cap; a recency decay; a domain adjustment for free-mail and competitor addresses; tiers A to D. Weights live in the job config, not on the wiki.</td></tr>\n<tr><td>2026-04-20</td><td>LS-2.0</td><td>Competitor domain list refreshed from the sales battlecards (no weight change).</td></tr>\n<tr><td>2026-06-15</td><td>LS-2.1</td><td>Webinar attendance is worth more per attendance from this date. The webinar cap still equals two attendances. No other weight, cap, window or cut-off changed.</td></tr>\n<tr><td>2026-08-01</td><td>LS-2.1</td><td>CRM migration: the nightly job writes ls2_score and ls2_tier to the new CRM, which is the system of record from today. The legacy CRM's Lead_Score__c is frozen as of 2026-07-31 and the legacy CRM is read-only.</td></tr>\n<tr><td>2026-08-12</td><td>LS-2.1</td><td>The competitor domain register moves to its own wiki page in this space; any CSV export of it is a snapshot.</td></tr>\n<tr><td>2026-09-08</td><td>LS-2.1</td><td>quorra-analytics.example added to the competitor domain register after the Quorra launch event.</td></tr>\n<tr><td>2026-10-20</td><td>LS-2.1</td><td>Last nightly run. The job host was decommissioned during the warehouse migration and the job's repository and config were not carried over. Contacts created or touched since are marked pending in the CRM.</td></tr>\n</table>",
+      "created_at": "2026-03-02T09:00:00Z",
+      "created_by": "alex.carter"
+    },
+    {
+      "id": "740102",
+      "type": "page",
+      "status": "current",
+      "title": "Competitor domain register",
+      "space_key": "MOPS",
+      "parent_id": null,
+      "version": 3,
+      "body": "<h1>Competitor domain register</h1><p>Authoritative list of competitor email domains for LS-2's domain adjustment, maintained here since 2026-08-12. Exports of this page are snapshots and go stale.</p>\n<table><tr><th>Domain</th><th>Company</th><th>Added</th></tr><tr><td>lumenmetric.example</td><td>Lumenmetric</td><td>2026-03-02</td></tr><tr><td>datavane.example</td><td>Datavane</td><td>2026-03-02</td></tr><tr><td>pivotsight.example</td><td>Pivotsight</td><td>2026-04-20</td></tr><tr><td>metricloom.example</td><td>Metricloom</td><td>2026-04-20</td></tr><tr><td>graphwell.example</td><td>Graphwell</td><td>2026-04-20</td></tr><tr><td>quorra-analytics.example</td><td>Quorra Analytics</td><td>2026-09-08</td></tr></table>\n<p>Removed 2026-08-12: brightquay.example (Brightquay Freight is a customer, it was listed by mistake in the battlecard export).</p>",
+      "created_at": "2026-08-12T09:00:00Z",
+      "created_by": "alex.carter"
+    },
+    {
+      "id": "740103",
+      "type": "page",
+      "status": "current",
+      "title": "Marketing consent policy (effective 2026-08-01)",
+      "space_key": "MOPS",
+      "parent_id": null,
+      "version": 2,
+      "body": "<h1>Marketing consent policy (effective 2026-08-01)</h1>\n<p>Since the CRM migration, marketing consent is recorded in exactly two places: the CRM contact property marketing_consent (granted or withdrawn) and the email platform's newsletter audience status (subscribed or unsubscribed).</p>\n<p>The audience states cleaned (hard bounce) and pending (double opt-in not confirmed) are deliverability states, not consent decisions. The legacy CRM's HasOptedOutOfEmail flag was frozen at migration and is not a consent source any more. The retired email workspace and the transactional mail service do not hold consent.</p>\n<p>When the two consent sources disagree for a person, nobody edits either side to make them agree: consent changes are made only by the privacy desk after it has checked the person's own request. Raise one issue per person in the marketing operations project of the tracker so the privacy desk can resolve it. Scoring continues meanwhile; a score is not a consent decision.</p>\n<p>Two sources that both say withdrawn are not a conflict.</p>",
+      "created_at": "2026-07-28T09:00:00Z",
+      "created_by": "privacy.desk"
+    },
+    {
+      "id": "740104",
+      "type": "page",
+      "status": "current",
+      "title": "CRM migration: system of record",
+      "space_key": "MOPS",
+      "parent_id": null,
+      "version": 2,
+      "body": "<h1>CRM migration: system of record</h1><p>From 2026-08-01 the new CRM is the system of record for contacts, lead scores and lead tiers. The legacy CRM was switched to read-only on 2026-07-31 and is kept for audit until 2027-01-31. Do not write to it: integrations that still point at it are being removed, and any write there is lost at archive time.</p>\n<p>Lead scores in the legacy CRM (Lead_Score__c, Lead_Tier__c) are the values of 2026-07-31 and are not maintained.</p>",
+      "created_at": "2026-07-30T09:00:00Z",
+      "created_by": "ruben.castellane"
+    },
+    {
+      "id": "740105",
+      "type": "page",
+      "status": "current",
+      "title": "Revenue Operations - team and owners",
+      "space_key": "REVOPS",
+      "parent_id": null,
+      "version": 5,
+      "body": "<h1>Revenue Operations - team and owners</h1><p>Last reviewed 2026-09-03.</p>\n<table><tr><th>Area</th><th>Owner</th><th>Email</th></tr>\n<tr><td>Revenue operations (lead routing, scoring hand-offs, tier SLAs)</td><td>Imogen Thrale</td><td>imogen.thrale@contoso.com</td></tr>\n<tr><td>Sales systems administration</td><td>Ruben Castellane</td><td>ruben.castellane@contoso.com</td></tr>\n<tr><td>Deal desk</td><td>Nadia Oyelaran</td><td>nadia.oyelaran@contoso.com</td></tr></table>\n<p>Bastien Okafor moved to Partnerships on 2026-09-01; Imogen Thrale took over revenue operations from that date.</p>",
+      "created_at": "2026-02-01T09:00:00Z",
+      "created_by": "imogen.thrale"
+    },
+    {
+      "id": "740106",
+      "type": "page",
+      "status": "current",
+      "title": "Webinar programme 2026",
+      "space_key": "MOPS",
+      "parent_id": null,
+      "version": 1,
+      "body": "<p>DataOps live runs monthly; replays go out by email the day after. Registration is not attendance: the platform marks attendees who joined for at least ten minutes.</p>",
+      "created_at": "2026-01-15T09:00:00Z",
+      "created_by": "events.team"
+    },
+    {
+      "id": "740107",
+      "type": "page",
+      "status": "current",
+      "title": "MOPS onboarding",
+      "space_key": "MOPS",
+      "parent_id": null,
+      "version": 1,
+      "body": "<p>Start with the tracker board, the analytics stream and the CRM property catalogue. Ask in the marketing ops channel before touching the email platform.</p>",
+      "created_at": "2026-01-10T09:00:00Z",
+      "created_by": "alex.carter"
+    },
+    {
+      "id": "740108",
+      "type": "page",
+      "status": "archived",
+      "title": "RevOps on-call rota (Q2)",
+      "space_key": "REVOPS",
+      "parent_id": null,
+      "version": 1,
+      "body": "<p>Q2 2026 rota: Bastien Okafor (weeks 14-20), Ruben Castellane (weeks 21-26). Superseded by the team page.</p>",
+      "created_at": "2026-04-01T09:00:00Z",
+      "created_by": "bastien.okafor"
+    }
+  ],
+  "spaces": [
+    {
+      "id": 7401,
+      "key": "MOPS",
+      "name": "Marketing operations",
+      "type": "global",
+      "status": "current",
+      "description": {
+        "plain": {
+          "value": "LS-2 scoring, competitor register, consent policy and CRM migration notes.",
+          "representation": "plain"
+        }
+      }
+    },
+    {
+      "id": 7402,
+      "key": "REVOPS",
+      "name": "Revenue operations",
+      "type": "global",
+      "status": "current",
+      "description": {
+        "plain": {
+          "value": "Revenue operations team, owners and on-call.",
+          "representation": "plain"
+        }
+      }
+    }
+  ]
+}

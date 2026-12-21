@@ -1,0 +1,248 @@
+<!-- Source: https://www.deepspeed.ai/tutorials/zero/ | Licence: DeepSpeed documentation, Apache-2.0 | Retrieved: 2026-10-21 | Navigation, images and scripts stripped; text, headings and tables kept. -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Zero Redundancy Optimizer - DeepSpeed</title></head><body>
+<p>Source: https://www.deepspeed.ai/tutorials/zero/ — DeepSpeed documentation, Apache-2.0 — retrieved 2026-10-21</p>
+<h1>Zero Redundancy Optimizer - DeepSpeed</h1>
+<section>
+<p>If you have not done so already, we advise that you read the DeepSpeed tutorials on Getting Started and Megatron-LM GPT-2 before stepping through this tutorial.</p>
+<p>In this tutorial, we will apply the ZeRO optimizer to the Megatron-LM GPT-2 model. ZeRO is a powerful set of memory optimization techniques that enable effective training of large models with trillions of parameters, such as GPT-2 and Turing-NLG 17B. Compared to the alternative model parallelism approaches for training large models, a key appeal of ZeRO is that no model code modifications are required. As this tutorial will demonstrate, <em>using ZeRO in a DeepSpeed model is quick and easy because all you need is to change a few configurations in the DeepSpeed configuration JSON</em>. No code changes are needed.</p>
+<h2>ZeRO Overview</h2>
+<p>ZeRO leverages the aggregate computation and memory resources of data parallelism to reduce the memory and compute requirements of each device (GPU) used for model training. ZeRO reduces the memory consumption of each GPU by partitioning the various model training states (weights, gradients, and optimizer states) across the available devices (GPUs and CPUs) in the distributed training hardware. Concretely, ZeRO is being implemented as incremental stages of optimizations, where optimizations in earlier stages are available in the later stages. To deep dive into ZeRO, please see our paper.</p>
+<ul>
+<li>
+<p><strong>Stage 1</strong>: The optimizer states (e.g., for Adam optimizer, 32-bit weights, and the first, and second moment estimates) are partitioned across the processes, so that each process updates only its partition.</p>
+</li>
+<li>
+<p><strong>Stage 2</strong>: The reduced 16-bit gradients for updating the model weights are also partitioned such that each process retains only the gradients corresponding to its portion of the optimizer states.</p>
+</li>
+<li>
+<p><strong>Stage 3</strong>: The 16-bit model parameters are partitioned across the processes. ZeRO-3 will automatically collect and partition them during the forward and backward passes.</p>
+</li>
+</ul>
+<p>In addition, ZeRO-3 includes the <em>infinity offload engine</em> to form ZeRO-Infinity (paper), which can offload to both CPU and NVMe memory for huge memory savings.</p>
+<h2>Training environment</h2>
+<p>We use the DeepSpeed Megatron-LM GPT-2 code for this exercise. You can step through the Megatron-LM tutorial to familiarize yourself with the code. We will train the models in this tutorial on NVIDIA Tesla V100-SXM3 Tensor Core GPUs with 32GB RAM.</p>
+<h2>Enabling ZeRO Optimization</h2>
+<p>To enable ZeRO optimizations for a DeepSpeed model, we simply add the <strong><em>zero_optimization</em></strong> key to the DeepSpeed JSON configuration. A full description of configuration knobs of the <strong>zero_optimization</strong> key is available here.</p>
+<h3>Training a 1.5B Parameter GPT-2 model</h3>
+<p>We demonstrate the benefits of ZeRO stage 1 by showing that it enables data parallel training of a 1.5 billion parameter GPT-2 model on eight V100 GPUs. We configure training to use a batch size of 1 per device to ensure that the memory consumption is primarily due to model parameters and optimizer states. We create this training scenario by applying the following modifications to the deepspeed launch script:</p>
+<div><div><pre><code>       --model-parallel-size 1 \
+       --num-layers 48 \
+       --hidden-size 1600 \
+       --num-attention-heads 16 \
+       --batch-size 1 \
+       --deepspeed_config ds_zero_stage_1.config \
+</code></pre></div></div>
+<p>Training this model without ZeRO fails with an out-of-memory (OOM) error as shown below:</p>
+<p>
+</p>
+<p>A key reason why this model does not fit in GPU memory is that the Adam optimizer states for the model consume 18GB; a significant portion of the 32GB RAM. By using ZeRO stage 1 to partition the optimizer state among eight data parallel ranks, the per-device memory consumption can be reduced to 2.25GB, thus making the model trainable. To enable ZeRO stage 1, we simply update the DeepSpeed JSON config file as below:</p>
+<div><div><pre><code>{
+    "zero_optimization": {
+        "stage": 1,
+        "reduce_bucket_size": 5e8
+    }
+}
+</code></pre></div></div>
+<p>As seen above, we set two fields in the <code>zero_optimization</code> key. Specifically we set the <code>stage</code> field to 1, and the optional <code>reduce_bucket_size</code> for gradient reduction to 500M. With ZeRO stage 1 enabled, the model can now train smoothly on 8 GPUs without running out of memory.   Below we provide some screenshots of the model training:</p>
+<p>
+</p>
+<p>
+</p>
+<p>From the <code>nvidia-smi</code> screenshot above we can see that only GPUs 6-7 are being used for training the model. With ZeRO stage 1 we can further reduce the per-device memory consumption by increasing the data parallelism degree. These memory savings can be leveraged to either increase model size and/or batch size. In contrast, such benefits are not possible with data parallelism alone.</p>
+<h3>Training a 10B Parameter GPT-2 model</h3>
+<p>ZeRO stage 2 optimizations further increases the size of models that can be trained using data parallelism. We show this by training a model with 10B parameters using 32 V100 GPUs.</p>
+<p>First, we need to configure a 10B parameter model with activation checkpointing enabled. This can be done by applying the following GPT-2 model configuration changes to the DeepSpeed launch script.</p>
+<div><div><pre><code>       --model-parallel-size 1 \
+       --num-layers 50 \
+       --hidden-size 4096 \
+       --num-attention-heads 32 \
+       --batch-size 1 \
+       --deepspeed_config ds_zero_stage_2.config \
+       --checkpoint-activations
+</code></pre></div></div>
+<p>Next, we need to update the DeepSpeed JSON configuration, as shown below, to enable ZeRO stage 2 optimizations:</p>
+<div><div><pre><code>{
+    "zero_optimization": {
+        "stage": 2,
+        "contiguous_gradients": true,
+        "overlap_comm": true,
+        "reduce_scatter": true,
+        "reduce_bucket_size": 5e8,
+        "allgather_bucket_size": 5e8
+    }
+}
+</code></pre></div></div>
+<p>In the above changes, we have set the <code>stage</code> field to 2, and configured other optimization knobs that are available in ZeRO stage 2. For example, we have enabled <code>contiguous_gradients</code> to reduce memory fragmentation during backward pass. A full description of these optimization knobs is available here. With these changes, we can now launch the training run.</p>
+<p>Here is a screenshot of the training log:</p>
+<p>
+</p>
+<p>Here is a screenshot of nvidia-smi showing GPU activity during training:</p>
+<p>
+</p>
+<h3>Training trillion-scale models with ZeRO-Infinity</h3>
+<p>ZeRO-3, the third stage of ZeRO, partitions the full model state (i.e.,
+weights, gradients, and optimizer states) to scale memory savings linearly
+with the degree of data parallelism. ZeRO-3 can be enabled in the JSON
+configuration. A full description of these configurations is available
+here.</p>
+<h4>Offloading to CPU and NVMe with ZeRO-Infinity</h4>
+<p>ZeRO-Infinity uses DeepSpeed’s infinity offload engine to offload the full
+model state to CPU or NVMe memory, allowing for even larger model sizes. Offloading
+can be enabled inside the DeepSpeed configuration:</p>
+<div><div><pre><code>{
+    "zero_optimization": {
+        "stage": 3,
+        "contiguous_gradients": true,
+        "stage3_max_live_parameters": 1e9,
+        "stage3_max_reuse_distance": 1e9,
+        "stage3_prefetch_bucket_size": 1e7,
+        "stage3_param_persistence_threshold": 1e5,
+        "reduce_bucket_size": 1e7,
+        "sub_group_size": 1e9,
+        "offload_optimizer": {
+            "device": "cpu"
+         },
+        "offload_param": {
+            "device": "cpu"
+       }
+   }
+}
+</code></pre></div></div>
+<p><strong>ZeRO-Infinity vs ZeRO-Offload:</strong>
+DeepSpeed first included offloading capabilities with ZeRO-Offload,
+a system for offloading optimizer and gradient states to CPU memory
+within ZeRO-2. ZeRO-Infinity is the next generation of offloading
+capabilities accessible to ZeRO-3. ZeRO-Infinity is able to offload
+more data than ZeRO-Offload and has more effective bandwidth utilization
+and overlapping of computation and communication.</p>
+<h4>Allocating Massive Megatron-LM Models</h4>
+<p>We make two further changes to model initialization in order to support models
+that exceed <em>local</em> system memory, but not <em>total</em> system memory.</p>
+<ol>
+<li>
+<p>Allocate the model in a memory-scalable fashion. The model parameters will
+be allocated and immediately partitioned across the data parallel group. If
+<code>remote_device</code> is  <code>"cpu"</code> or <code>"nvme"</code>, the model will also be allocated in CPU/NVMe memory
+instead of GPU memory. Please see the full
+ZeRO-3 Init docs
+for more details.</p>
+<div><div><pre><code> with deepspeed.zero.Init(data_parallel_group=mpu.get_data_parallel_group(),
+                          remote_device=get_args().remote_device,
+                          enabled=get_args().zero_stage==3):
+     model = GPT2Model(num_tokentypes=0, parallel_output=True)
+</code></pre></div> </div>
+</li>
+<li>
+<p>Gather the embeddings weight for initialization. DeepSpeed will automatically
+gather a module’s parameters during its constructor and for its forward and backward pass.
+However, additional accesses must coordinate with DeepSpeed to ensure that parameter data
+is gathered and subsequently partitioned. If the tensor is modified, the <code>modifier_rank</code>
+argument should also be used to ensure all ranks have a consistent view of
+the data. Please see the full
+GatheredParameters docs
+for more details.</p>
+<div><div><pre><code> self.position_embeddings = torch.nn.Embedding(...)
+ with deepspeed.zero.GatheredParameters(self.position_embeddings.weight,
+                                        modifier_rank=0):
+     # Initialize the position embeddings.
+     self.init_method(self.position_embeddings.weight)
+ ...
+ self.tokentype_embeddings = torch.nn.Embedding(...)
+ with deepspeed.zero.GatheredParameters(self.tokentype_embeddings.weight,
+                                     modifier_rank=0):
+     # Initialize the token-type embeddings.
+     self.init_method(self.tokentype_embeddings.weight)
+</code></pre></div> </div>
+</li>
+</ol>
+<h4>Memory-centric tiling</h4>
+<p>ZeRO-Infinity includes a replacement for <code>Linear</code> layers that further reduces memory.
+We optionally tile the model parallel linear layers found in each Transformer layer. Note
+that model parallelism and tiling can be combined by specifying the corresponding
+base class when building the layer.
+The <code>deepspeed.zero.TiledLinear</code> module exploits the data fetch and release
+pattern of ZeRO-3 to reduce the working memory requirements by breaking down
+a large operator into smaller tiles that can be executed sequentially.</p>
+<p>We include the changes for one example from Megatron-LM’s ParallelMLP. Three more
+model-parallel layers in <code>transformer.py</code> proceed similarly.</p>
+<p>The model parallel layers of Megatron-LM have a special form in which the
+additive <code>bias</code> of the layer is delayed and instead returned from <code>forward()</code>
+to be fused with a later operator. DeepSpeed’s
+<code>deepspeed.zero.TiledLinearReturnBias</code> subclass of <code>TiledLinear</code> simply also
+forwards the returned <code>bias</code> parameter without accumulating.</p>
+<div><div><pre><code>@@ -1,6 +1,9 @@
+-self.dense_h_to_4h = mpu.ColumnParallelLinear(
++self.dense_h_to_4h = deepspeed.zero.TiledLinearReturnBias(
+     args.hidden_size,
+     4 * args.hidden_size,
++    in_splits=args.tile_factor,
++    out_splits=4*args.tile_factor,
++    linear_cls=mpu.ColumnParallelLinear,
+     gather_output=False,
+     init_method=init_method,
+     skip_bias_add=True)
+</code></pre></div></div>
+<p>Note that we scale <code>in_splits</code> and <code>out_splits</code> proportionally with <code>input_size</code> and <code>output_size</code>.  This
+results in tiles of fixed size <code>[hidden/tile_factor, hidden/tile_factor]</code>.</p>
+<h4>Registering external parameters</h4>
+<p><strong>Deprecated:</strong>
+DeepSpeed version <code>0.3.15</code> introduced automatic external parameter
+registration and this step is no longer needed.</p>
+<h2>Extracting weights</h2>
+<p>If you need to take the pretrained weights out of Deepspeed here is what you can do for getting fp16 weights:</p>
+<ul>
+<li>under ZeRO-2, <code>state_dict</code> contains the fp16 model weights and these can be saved normally with <code>torch.save</code>.</li>
+<li>under ZeRO-3, <code>state_dict</code> contains just the placeholders since the model weights are partitioned across multiple GPUs. If you want to get to these weights enable:</li>
+</ul>
+<div><div><pre><code>    "zero_optimization": {
+        "stage3_gather_16bit_weights_on_model_save": true
+    },
+</code></pre></div></div>
+<p>And then save the model using:</p>
+<div><div><pre><code>            if self.deepspeed:
+                self.deepspeed.save_16bit_model(output_dir, output_file)
+</code></pre></div></div>
+<p>Because it requires consolidation of the weights on one GPU it can be slow and memory demanding, so only use this feature when needed.</p>
+<p>Note that if <code>stage3_gather_16bit_weights_on_model_save</code> is <code>False</code>, no weights will be saved (again, because <code>state_dict</code> doesn’t have them).
+You can use this method to save ZeRO-2 weights as well.</p>
+<p>If you’d like to get the fp32 weights, we supply a special script that can do offline consolidation. It requires no configuration files or GPUs. Here is an example of its usage:</p>
+<div><div><pre><code>$ cd /path/to/checkpoint_dir
+$ ./zero_to_fp32.py . pytorch_model.bin
+Processing zero checkpoint at global_step1
+Detected checkpoint of type zero stage 3, world_size: 2
+Saving fp32 state dict to pytorch_model.bin (total_numel=60506624)
+</code></pre></div></div>
+<p>The <code>zero_to_fp32.py</code> script gets created automatically when you save a checkpoint.</p>
+<p>To reduce the exported checkpoint size, use the accompanying <code>zero_to_torch.py</code>
+script and choose <code>float16</code> or <code>bfloat16</code>. The original <code>zero_to_fp32.py</code>
+behavior remains unchanged.</p>
+<div><div><pre><code>$ ./zero_to_torch.py . checkpoint-bf16 --dtype bfloat16
+</code></pre></div></div>
+<p>The conversion reconstructs the ZeRO master weights in fp32, casts each output
+shard immediately before it is saved, and plans shard sizes using the selected
+dtype. Shared parameters remain shared in the exported state dict. The same
+functionality is available from Python:</p>
+<div><div><pre><code>import torch
+from deepspeed.utils.zero_to_fp32 import convert_zero_checkpoint_to_state_dict
+convert_zero_checkpoint_to_state_dict(
+    checkpoint_dir,
+    output_dir,
+    dtype=torch.bfloat16,
+)
+</code></pre></div></div>
+<p>Questions and maintenance: @gaoxiaomo.</p>
+<p>Note: fp32 conversion currently uses about 2x the final checkpoint size in CPU
+memory. Lower-precision export still reconstructs the fp32 master weights, so
+its peak memory is larger than 2x the final fp16/bf16 checkpoint size.</p>
+<p>Alternatively, if you have plenty of spare CPU memory and instead of getting the file you want your model to be updated to its fp32 weights, you can do the following at the end of the training:</p>
+<div><div><pre><code>    from deepspeed.utils.zero_to_fp32 import load_state_dict_from_zero_checkpoint
+    fp32_model = load_state_dict_from_zero_checkpoint(deepspeed.module, checkpoint_dir)
+</code></pre></div></div>
+<p>Beware, that the model will be good for saving, but no longer good for continuing the training and will require a <code>deepspeed.initialize()</code> anew.</p>
+<p>If you just want the <code>state_dict</code>, you can do:</p>
+<div><div><pre><code>    from deepspeed.utils.zero_to_fp32 import get_fp32_state_dict_from_zero_checkpoint
+    state_dict = get_fp32_state_dict_from_zero_checkpoint(checkpoint_dir)
+</code></pre></div></div>
+<p>Congratulations! You have completed the ZeRO tutorial.</p>
+</section>
+</body></html>

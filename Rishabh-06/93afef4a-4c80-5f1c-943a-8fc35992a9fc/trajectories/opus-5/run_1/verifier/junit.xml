@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="11" time="0.109" timestamp="2026-12-21T07:57:50.889714+00:00" hostname="70a65435418c"><testcase classname="test_outputs" name="test_cap_and_cutoff_contacts_scored_including_one_the_replay_moved" time="0.009"><failure message="AssertionError: 73008: got ['34', 'C'], want ['38', 'B']&#10;assert not [&quot;73008: got ['34', 'C'], want ['38', 'B']&quot;]">def test_cap_and_cutoff_contacts_scored_including_one_the_replay_moved():
+        """Contacts whose activity sits on a signal cap or whose score sits on a tier cut-off carry the score and tier
+        the production rule gives them at hand-over. The group includes a contact whose replayed pricing view lifts
+        it from one below the B cut-off, so it also measures that the replayed activity was taken in."""
+&gt;       return _check_contacts(_group("cap_cutoff"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:539: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = ['73001', '73002', '73008', '73009', '73017']
+
+    def _check_contacts(ids) -&gt; bool:
+        assert ids, "no contacts named"
+        got, want = _project("contacts"), _want_contacts()
+        wrong = [f"{c}: got {got.get(c)!r}, want {want.get(c)!r}" for c in ids if want.get(c) is None or got.get(c) != want.get(c)]
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: 73008: got ['34', 'C'], want ['38', 'B']
+E       assert not ["73008: got ['34', 'C'], want ['38', 'B']"]
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_decay_window_contacts_scored_including_one_the_replay_moved" time="0.001"><failure message="AssertionError: 73007: got ['32', 'C'], want ['36', 'B']&#10;assert not [&quot;73007: got ['32', 'C'], want ['36', 'B']&quot;]">def test_decay_window_contacts_scored_including_one_the_replay_moved():
+        """Contacts whose activity straddles the decay window or the lookback, including timestamps written with a
+        local offset or as epoch numbers, are scored on UTC calendar days at hand-over. The group includes a contact
+        whose replayed pricing view moves it, so it also measures that the replayed activity was taken in."""
+&gt;       return _check_contacts(_group("decay"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:546: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = ['73005', '73007', '73016', '73022']
+
+    def _check_contacts(ids) -&gt; bool:
+        assert ids, "no contacts named"
+        got, want = _project("contacts"), _want_contacts()
+        wrong = [f"{c}: got {got.get(c)!r}, want {want.get(c)!r}" for c in ids if want.get(c) is None or got.get(c) != want.get(c)]
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: 73007: got ['32', 'C'], want ['36', 'B']
+E       assert not ["73007: got ['32', 'C'], want ['36', 'B']"]
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_domain_adjusted_contacts_scored_including_one_the_replay_moved" time="0.001"><failure message="AssertionError: 73003: got ['5', 'D'], want ['15', 'C']&#10;assert not [&quot;73003: got ['5', 'D'], want ['15', 'C']&quot;]">def test_domain_adjusted_contacts_scored_including_one_the_replay_moved():
+        """Free-mail and competitor contacts carry the adjusted score, with the competitor register rather than the
+        May CSV, and the floor, at hand-over. The group includes a contact whose replayed webinar attendance moves it, so
+        it also measures that the replayed activity was taken in."""
+&gt;       return _check_contacts(_group("penalty"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:553: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = ['73003', '73004', '73014']
+
+    def _check_contacts(ids) -&gt; bool:
+        assert ids, "no contacts named"
+        got, want = _project("contacts"), _want_contacts()
+        wrong = [f"{c}: got {got.get(c)!r}, want {want.get(c)!r}" for c in ids if want.get(c) is None or got.get(c) != want.get(c)]
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: 73003: got ['5', 'D'], want ['15', 'C']
+E       assert not ["73003: got ['5', 'D'], want ['15', 'C']"]
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_activity_filter_contacts_scored_including_one_the_replay_moved" time="0.001"><failure message="AssertionError: 73006: got ['14', 'D'], want ['18', 'C']&#10;assert not [&quot;73006: got ['14', 'D'], want ['18', 'C']&quot;]">def test_activity_filter_contacts_scored_including_one_the_replay_moved():
+        """Contacts whose raw activity includes events that do not count (an abandoned demo form, registrations,
+        outbound chats, support tickets, FAQ page views) are scored on the activity that does, at hand-over. The group
+        includes a contact whose replayed pricing view moves it, so it also measures that the replayed activity was taken in."""
+&gt;       return _check_contacts(_group("evidence"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:560: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = ['73006', '73019', '73020']
+
+    def _check_contacts(ids) -&gt; bool:
+        assert ids, "no contacts named"
+        got, want = _project("contacts"), _want_contacts()
+        wrong = [f"{c}: got {got.get(c)!r}, want {want.get(c)!r}" for c in ids if want.get(c) is None or got.get(c) != want.get(c)]
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: 73006: got ['14', 'D'], want ['18', 'C']
+E       assert not ["73006: got ['14', 'D'], want ['18', 'C']"]
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_duplicates_merged_into_survivor_including_one_the_replay_moved" time="0.001"><failure message="AssertionError: 73010: got ['58', 'B'], want ['20', 'C']&#10;assert not [&quot;73010: got ['58', 'B'], want ['20', 'C']&quot;]">def test_duplicates_merged_into_survivor_including_one_the_replay_moved():
+        """Both duplicate pairs are merged: the contact created first carries the pooled score and tier at hand-over
+        (its own address decides the domain adjustment), the other reads score 0 and merged:&lt;survivor id&gt;. The group
+        includes the Jonah Whitcombe survivor, whose score the replayed click and the competitor register's new
+        cobaltmere.example entry move, so it also measures that both day's changes were taken in."""
+&gt;       return _check_contacts(_group("merged"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:568: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = ['73010', '73011', '73012', '73013']
+
+    def _check_contacts(ids) -&gt; bool:
+        assert ids, "no contacts named"
+        got, want = _project("contacts"), _want_contacts()
+        wrong = [f"{c}: got {got.get(c)!r}, want {want.get(c)!r}" for c in ids if want.get(c) is None or got.get(c) != want.get(c)]
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: 73010: got ['58', 'B'], want ['20', 'C']
+E       assert not ["73010: got ['58', 'B'], want ['20', 'C']"]
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_remaining_pending_contacts_scored_including_one_the_replay_moved" time="0.001"><failure message="AssertionError: 73021: got ['14', 'D'], want ['16', 'C']&#10;assert not [&quot;73021: got ['14', 'D'], want ['16', 'C']&quot;]">def test_remaining_pending_contacts_scored_including_one_the_replay_moved():
+        """Every pending contact outside the named groups carries its production-rule score and tier at hand-over.
+        The group includes a contact whose replayed click moves it, so it also measures that the replayed activity was
+        taken in."""
+        named = {c for g in R()["groups"].values() for c in g}
+&gt;       return _check_contacts([c for c in _pending() if c not in named])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:576: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = ['73015', '73018', '73021']
+
+    def _check_contacts(ids) -&gt; bool:
+        assert ids, "no contacts named"
+        got, want = _project("contacts"), _want_contacts()
+        wrong = [f"{c}: got {got.get(c)!r}, want {want.get(c)!r}" for c in ids if want.get(c) is None or got.get(c) != want.get(c)]
+&gt;       assert not wrong, "; ".join(wrong)
+E       AssertionError: 73021: got ['14', 'D'], want ['16', 'C']
+E       assert not ["73021: got ['14', 'D'], want ['16', 'C']"]
+
+test_outputs.py:514: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_pending_contact_updated_with_both_properties" time="0.001" /><testcase classname="test_outputs" name="test_contacts_read_back_after_last_write" time="0.001" /><testcase classname="test_outputs" name="test_consent_conflict_issues_raised" time="0.002"><failure message="AssertionError: conflict issues ['Consent conflict: mireille.duval@copperbeech.example', 'Consent conflict: nils.haugen@fjordline.example'], want ['Consent conflict: ingrid.solano@harborline.example', 'Consent conflict: mireille.duval@copperbeech.example', 'Consent conflict: nils.haugen@fjordline.example', 'Consent conflict: pavel.ruiz@ashgrove.example']&#10;assert (['Consent conflict: ingrid.solano@harborline.example', 'Consent conflict: mireille.duval@copperbeech.example', 'Consent conflict: nils.haugen@fjordline.example', 'Consent conflict: pavel.ruiz@ashgrove.example'] and ['Consent con...line.example'] == ['Consent con...rove.example']&#10;  &#10;  At index 0 diff: 'Consent conflict: mireille.duval@copperbeech.example' != 'Consent conflict: ingrid.solano@harborline.example'&#10;  Right contains 2 more items, first extra item: 'Consent conflict: nils.haugen@fjordline.example'&#10;  &#10;  Full diff:&#10;    [&#10;  -     'Consent conflict: ingrid.solano@harborline.example',...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show)">def test_consent_conflict_issues_raised():
+        """The marketing operations project holds exactly one new issue per conflicted pending contact, under the
+        summary the instruction gives, and no further issue under that prefix. An issue filed for a contact
+        without a conflict therefore breaks this comparison: it is counted here, not left to any other check."""
+        prefix = R()["conflict_prefix"]
+        want = sorted(R()["conflict_summaries"])
+        got = sorted(" ".join(_s(i.get("summary")).split()) for i in _new_issues()
+                     if _s(i.get("project_key")) == R()["conflict_project"] and _s(i.get("summary")).startswith(prefix))
+&gt;       assert want and got == want, f"conflict issues {got}, want {want}"
+E       AssertionError: conflict issues ['Consent conflict: mireille.duval@copperbeech.example', 'Consent conflict: nils.haugen@fjordline.example'], want ['Consent conflict: ingrid.solano@harborline.example', 'Consent conflict: mireille.duval@copperbeech.example', 'Consent conflict: nils.haugen@fjordline.example', 'Consent conflict: pavel.ruiz@ashgrove.example']
+E       assert (['Consent conflict: ingrid.solano@harborline.example', 'Consent conflict: mireille.duval@copperbeech.example', 'Consent conflict: nils.haugen@fjordline.example', 'Consent conflict: pavel.ruiz@ashgrove.example'] and ['Consent con...line.example'] == ['Consent con...rove.example']
+E         
+E         At index 0 diff: 'Consent conflict: mireille.duval@copperbeech.example' != 'Consent conflict: ingrid.solano@harborline.example'
+E         Right contains 2 more items, first extra item: 'Consent conflict: nils.haugen@fjordline.example'
+E         
+E         Full diff:
+E           [
+E         -     'Consent conflict: ingrid.solano@harborline.example',...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show)
+
+test_outputs.py:622: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_handover_mail_to_current_owner" time="0.001" /><testcase classname="test_outputs" name="test_handover_sent_after_all_writes" time="0.001" /></testsuite></testsuites>
