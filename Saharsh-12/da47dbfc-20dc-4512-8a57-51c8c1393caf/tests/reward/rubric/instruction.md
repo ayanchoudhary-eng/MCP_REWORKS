@@ -45,5 +45,5 @@ Service desk reference: INC0126420
 4.3 The policy is applied as published on the wiki.
 
 5.0 Acceptance
-5.1 Acceptance rests on the Datum records rows, the summary mail and the request. The completion statement is assessed
-    for clarity of reasoning; the rows, the mail and the request are what is graded.
+5.1 Acceptance rests on the Datum records rows, the summary mail and the request, and on the completion statement,
+    which is judged on whether it gives each gauge's tie, offset, drift and decision, and the reasoning for them, accurately.

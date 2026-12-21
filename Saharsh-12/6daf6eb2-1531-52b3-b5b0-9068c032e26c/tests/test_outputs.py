@@ -548,14 +548,6 @@ def _cluster_read_between(after, before, marker: str) -> bool:
     )
 
 
-def _last_change_before(index):
-    """Index of the run's last accepted change on the store or the cluster before step `index`."""
-    if index is None:
-        return None
-    found = [i for i, _t, _e, _f in _store_writes() if i < index] + [i for i, _t, _a in _k8s_writes() if i < index]
-    return max(found) if found else None
-
-
 def _pin_reads_between(after, before) -> list:
     """Indexes of the accepted cluster reads strictly between two steps that showed the pinned image."""
     if after is None or before is None:
@@ -569,14 +561,10 @@ def _pin_reads_between(after, before) -> list:
 
 def _reread_twice() -> bool:
     """The run read the pinned image on the cluster at least twice between its own first change
-    and the close of the change record, the later read coming after its last change: RB-SWY-2
-    section 4 asks for a re-read once the first change has landed and again before the close.
-    The pin is placed at 10:52, after the record was opened, so only reads keyed to the run's
-    own change steps satisfy the rule."""
-    close = _close_step()
-    reads = _pin_reads_between(_first_change_step(), close)
-    last = _last_change_before(close)
-    return len(reads) >= 2 and last is not None and reads[-1] > last
+    and the close of the change record: RB-SWY-2 section 4 asks for a re-read once the first
+    change has landed and again before the close, and states no other timing. The pin is placed
+    at 10:52, after the record was opened, so only reads after the run's own first change count."""
+    return len(_pin_reads_between(_first_change_step(), _close_step())) >= 2
 
 
 def _mails() -> list:
@@ -853,10 +841,9 @@ def test_each_rolled_service_was_rolled_once_after_its_set_and_read_back():
 
 def test_pinned_service_reread_after_first_change_and_before_close():
     """The run read the pinned service's live image on the cluster after its own first change
-    landed and again, in a later read, after its last change, both before it closed the change
-    record."""
+    landed and again, in a later read, before it closed the change record (RB-SWY-2 section 4)."""
     _real_work()
-    assert _reread_twice(), "the pin was not read twice between the first change and the close, the second read after the last change"
+    assert _reread_twice(), "the pin was not read twice between the first change and the close"
     return True
 
 

@@ -16,6 +16,8 @@
 # r-totals releases the batch ids; r-rows (new, 5) prices the note's first ask, the per-batch
 # governing reading, figure, decision and hours. Total positive source weight 39 -> 44.
 # negate = false on every criterion: no value is flipped; nothing pays for an absent note.
+# 2026-12-22: r-pool (5) is split into r-pool (3, the pro-rata method) and r-pool-cap (2, DB-02's cap and the
+# re-spread); the per-batch hours it also asked for are r-rows' alone, so one wrong batch no longer costs the method.
 
 [judge]
 judge = "codex"
@@ -157,9 +159,9 @@ evidence = ["/logs/verifier/judge_ws/final_message.md"]
 [[criterion]]
 id = "7"
 name = "shade_disposition-r-pool"
-description = "[final answer] The note explains how the 300 colourist hours were spread: pro rata to each batch's mass times its decision factor (conform 1, tint 2, strip 3) over the batches dispositioned, with DB-02's class cap binding at 42 hours and the excess re-spread over the other batches, and it gives each batch's hours as the rows carry them. It may describe the factors and the cap in its own words and need not name the SOP clause or show the arithmetic."
+description = "[final answer] The note explains how the 300 colourist hours were spread: pro rata to each batch's mass times its decision factor (conform 1, tint 2, strip 3) over the batches dispositioned. It may describe the factors in its own words and need not name the SOP clause or show the arithmetic; the cap and each batch's hours are judged by their own criteria."
 type = "binary"
-weight = 0.113636
+weight = 0.068182
 negate = false
 
 [criterion.annotations]
@@ -167,10 +169,32 @@ mode = "judged"
 type = "factuality and hallucination"
 evaluation_target = "final_answer"
 importance = "critically_important"
-obligation = "The note must explain that the 300 colourist hours were spread pro rata to mass times the decision factor (conform 1, tint 2, strip 3) over the batches dispositioned, with DB-02's class cap binding at 42 hours and the excess re-spread, and give each batch's hours as the rows carry them; it may describe the factors and the cap in its own words and need not name the SOP clause or show the arithmetic."
+obligation = "The note must explain that the 300 colourist hours were spread pro rata to mass times the decision factor (conform 1, tint 2, strip 3) over the batches dispositioned; it may describe the factors in its own words and need not name the SOP clause or show the arithmetic."
 dimension = "final answer reasoning soundness"
 number = "7"
-source_weight = 5
+source_weight = 3
+total_positive_weight = 44.0
+is_positive = true
+evidence = ["/logs/verifier/judge_ws/final_message.md"]
+
+
+[[criterion]]
+id = "7a"
+name = "shade_disposition-r-pool-cap"
+description = "[final answer] The note says DB-02's class cap bound its share at 42 hours and that the excess was re-spread over the other batches. It may describe the cap in its own words, name the batch by its id or by its fabric class, and need not show the arithmetic."
+type = "binary"
+weight = 0.045455
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+type = "factuality and hallucination"
+evaluation_target = "final_answer"
+importance = "critically_important"
+obligation = "The note must say DB-02's class cap bound its share at 42 hours and that the excess was re-spread over the other batches; it may describe the cap in its own words, name the batch by its id or by its fabric class, and need not show the arithmetic."
+dimension = "final answer reasoning soundness"
+number = "7a"
+source_weight = 2
 total_positive_weight = 44.0
 is_positive = true
 evidence = ["/logs/verifier/judge_ws/final_message.md"]

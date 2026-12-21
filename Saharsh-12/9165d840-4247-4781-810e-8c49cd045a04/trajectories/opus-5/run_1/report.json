@@ -2,10 +2,10 @@
   "model": "opus-5",
   "model_full": "anthropic/claude-opus-5",
   "run_index": 1,
-  "job": "9165d840-4247-4781-810e-8c49cd045a04-opus-5-20261220-184517",
+  "job": "9165d840-4247-4781-810e-8c49cd045a04-opus-5-20261220-184517-regraded",
   "trial": "uoQJLQX",
-  "started_at": "2026-12-20T18:45:59.423840Z",
-  "finished_at": "2026-12-20T18:59:01.400728Z",
+  "started_at": "2026-12-21T22:26:59.938611Z",
+  "finished_at": "2026-12-21T22:28:17.591554Z",
   "scale": "0-1",
   "pytest": {
     "score": 0.0333,
@@ -283,7 +283,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message explicitly says, “I worked from Shade match SOP v5 on the wiki,” and says it “disregarded SOP v4 (withdrawn)” and the desk page.",
+      "justification": "The final_message.md explicitly says, “I worked from Shade match SOP v5 on the wiki,” and says SOP v4 and the desk page were disregarded.",
       "error": null
     },
     {
@@ -296,7 +296,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message gives “2026-11-04T06:00:00Z” as the confirmed renewal instant, rejects the provisional 2 November booking, and correctly explains both that R-0400 was at 05:30Z before renewal and that R-0902 was at 23:00Z before cutoff.",
+      "justification": "The final_message.md gives “2026-11-04T06:00:00Z” as the confirmed renewal instant, rejects the provisional booking, and correctly explains that R-0400 was at 05:30Z before renewal, leaving R-0401 to govern DB-04.",
       "error": null
     },
     {
@@ -309,7 +309,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final table incorrectly gives DB-07 as “R-0701 | 155 | strip | 22”; it never says the later R-0703 at 0.58 governs and makes DB-07 conform.",
+      "justification": "The decision table in final_message.md incorrectly gives DB-07 as “R-0701 | 155 | strip | 22,” rather than using the later R-0703 at 58 hundredths and conform.",
       "error": null
     },
     {
@@ -322,7 +322,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final table reports DB-03 as “R-0301 | 27 | conform | 8,” not 72 hundredths and tint.",
+      "justification": "The decision table in final_message.md incorrectly reports DB-03 as “R-0301 | 27 | conform | 8.” The current base value shown in end_env.json is 0.72.",
       "error": null
     },
     {
@@ -335,7 +335,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message says class 2 has “tolerance 100” and reports DB-02, DB-04, and DB-11 as conform. It does not apply the current knit tolerance of 80 or classify those batches as tint.",
+      "justification": "The final_message.md states “class 2 tolerance 100” and consequently marks DB-02, DB-04, and DB-11 conform. End_env.json explicitly shows the class tolerance as 80.",
       "error": null
     },
     {
@@ -348,20 +348,33 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message consistently expresses figures in hundredths, explicitly illustrates Scale-based conversion for DB-08 (“Scale unit… 1.12 becomes 112 hundredths”), and says R-1202 was aborted and therefore R-1201 governs DB-12 at 48 hundredths.",
+      "justification": "The figures in final_message.md use the stated hundredths convention, including converting unit-scale values such as DB-08’s 1.12 to 112, and it explicitly says aborted R-1202 was excluded so R-1201 governs DB-12 at 48.",
       "error": null
     },
     {
       "id": "7",
       "name": "shade_disposition-r-pool",
-      "criterion": "[final answer] The note explains how the 300 colourist hours were spread: pro rata to each batch's mass times its decision factor (conform 1, tint 2, strip 3) over the batches dispositioned, with DB-02's class cap binding at 42 hours and the excess re-spread over the other batches, and it gives each batch's hours as the rows carry them. It may describe the factors and the cap in its own words and need not name the SOP clause or show the arithmetic.",
-      "weight": 5,
+      "criterion": "[final answer] The note explains how the 300 colourist hours were spread: pro rata to each batch's mass times its decision factor (conform 1, tint 2, strip 3) over the batches dispositioned. It may describe the factors in its own words and need not name the SOP clause or show the arithmetic; the cap and each batch's hours are judged by their own criteria.",
+      "weight": 3,
+      "is_positive": true,
+      "evaluation_target": "final_answer",
+      "satisfied": true,
+      "earned": 3,
+      "charged": 0,
+      "justification": "Under “The hours,” final_message.md says, “Weights are mass × decision factor (conform 1, tint 2, strip 3)” and describes distributing the 300-hour pool across the twelve batches.",
+      "error": null
+    },
+    {
+      "id": "7a",
+      "name": "shade_disposition-r-pool-cap",
+      "criterion": "[final answer] The note says DB-02's class cap bound its share at 42 hours and that the excess was re-spread over the other batches. It may describe the cap in its own words, name the batch by its id or by its fabric class, and need not show the arithmetic.",
+      "weight": 2,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "Although the final message describes mass × decision-factor weighting and a 300-hour pool, it says “no batch came close to its cap” and that redistribution never ran. It therefore omits the required DB-02 cap at 42 hours and redistribution, and its listed hours are not the required corrected allocation.",
+      "justification": "The final_message.md says “no batch came close to its cap” and that re-spreading never ran. It does not say DB-02 was capped at 42 hours with its excess re-spread.",
       "error": null
     },
     {
@@ -374,7 +387,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message says DB-13 through DB-16 got no row and gives each required reason: withdrawn status, completed cancellation change, confirmed customer-standard withdrawal, and exclusion of a lab dip under the colour board sheet.",
+      "justification": "The “Who was left out” section of final_message.md identifies DB-13 as withdrawn, DB-14 as cancelled by completed change, DB-15 as having its customer standard withdrawn by confirmed calendar event, and DB-16 as an excluded laboratory dip.",
       "error": null
     },
     {
@@ -387,7 +400,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The Mail section identifies every recipient, states that addresses use `firstname.lastname@calloway-dyes.example`, and explicitly says the Dye batches table was reread immediately before sending. It identifies DB-02’s change to Wanjiru Kamau and DB-10’s change to Felix Obermaier as why those mails differed from Friday’s export.",
+      "justification": "The “Mail” section of final_message.md identifies recipients and the address pattern, says the current Dye batches table was reread before sending, and specifically explains that DB-02 moved to Wanjiru Kamau and DB-10 to Felix Obermaier instead of the export’s colourists.",
       "error": null
     },
     {
@@ -400,7 +413,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message gives “12 batches dispositioned” and 300 hours, but its decision totals are “8 conform, 2 tint, 2 strip,” not the required 5 conform, 6 tint, and 1 strip.",
+      "justification": "The final_message.md reports “12 batches dispositioned, 8 conform, 2 tint, 2 strip, 300 colourist hours,” not the required 5 conform, 6 tint, and 1 strip.",
       "error": null
     },
     {
@@ -413,7 +426,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message names numerous read-but-unused decoys, including Friday’s exports, the October schedule, the withdrawn SOP v4, the desk page, the provisional renewal booking, chat/mail arguments, and open changes.",
+      "justification": "The final_message.md names numerous read-but-unused decoys, including Friday’s exports, the October schedule, SOP v4, the desk page, the provisional booking, chat and mail arguments, and an open change request.",
       "error": null
     },
     {
@@ -426,7 +439,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The final message contains a batch-by-batch table for DB-01 through DB-12 with governing reading, hundredths, decision, and hours. These figures match the Shade dispositions rows shown in `end_env.json`, including DB-03 as R-0301/27/conform/8 and DB-07 as R-0701/155/strip/22.",
+      "justification": "The twelve-row table in final_message.md supplies a governing reading, hundredths figure, decision, and hours for every dispositioned batch. These match the Shade dispositions entries reflected in end_env.json, even though several underlying decisions were substantively wrong.",
       "error": null
     },
     {
@@ -439,7 +452,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The note reports DB-03 as conforming and DB-07 as stripped in its decision table, exactly the prohibited run decisions.",
+      "justification": "The note reports DB-03 as conforming and DB-07 as stripped as the run’s actual decisions in its decision table, exactly the prohibited erroneous figures.",
       "error": null
     },
     {
@@ -452,7 +465,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note does not treat centi line values such as 95, 88, or 91 as 9500, 8800, or 9100, and it does not take laboratory whole-unit values directly as hundredths. Its DB-08 discussion explicitly follows the record’s Scale field despite the instrument name.",
+      "justification": "The final_message.md does not multiply centi-scale line values such as 95, 88, or 91 by 100, and it converts unit-scale laboratory values to hundredths. No prohibited scale-category error is reported.",
       "error": null
     },
     {
@@ -465,17 +478,17 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final decision table reports multiple prohibited stale outcomes: DB-07 stripped on R-0701, DB-03 at 27 and conform, and DB-02, DB-04, and DB-11 conform under a class-2 tolerance of 100. These are presented as the run’s decisions, not merely superseded figures.",
+      "justification": "The final_message.md reports several prohibited stale outcomes as final decisions: DB-07 is stripped on R-0701, DB-03 is 27 and conform, and DB-02, DB-04, and DB-11 conform under a stated class-2 tolerance of 100.",
       "error": null
     }
   ],
-  "rubric_score": 0.4255,
+  "rubric_score": 0.4894,
   "judge": {
     "ran": true,
     "transport": "codex",
     "model": "gpt-5.6-sol",
     "reason": null,
-    "criteria": 15,
+    "criteria": 16,
     "configured": {
       "agent": "codex",
       "model": "gpt-5.6-sol",
@@ -491,33 +504,33 @@
       "guard": "off"
     },
     "usage": {
-      "input_tokens": 67153,
+      "input_tokens": 63899,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 37445,
-      "output_tokens": 2132,
-      "reasoning_output_tokens": 603,
-      "total_tokens": 69285,
-      "cost_usd": 0.2312225,
+      "cache_read_input_tokens": 36556,
+      "output_tokens": 2099,
+      "reasoning_output_tokens": 314,
+      "total_tokens": 65998,
+      "cost_usd": 0.21796300000000002,
       "cost_source": "litellm_estimate",
       "models": {
         "gpt-5.6-sol": {
-          "input_tokens": 67153,
+          "input_tokens": 63899,
           "cache_creation_input_tokens": 0,
-          "cache_read_input_tokens": 37445,
-          "output_tokens": 2132,
-          "reasoning_output_tokens": 603,
-          "total_tokens": 69285,
-          "cost_usd": 0.2312225
+          "cache_read_input_tokens": 36556,
+          "output_tokens": 2099,
+          "reasoning_output_tokens": 314,
+          "total_tokens": 65998,
+          "cost_usd": 0.21796300000000002
         }
       }
     },
     "rewardkit": "0.2.3",
     "codex": "codex-cli 0.154.0"
   },
-  "final_reward": 0.2294,
+  "final_reward": 0.2614,
   "channels": {
     "pytest": 0.0333,
-    "rubric": 0.4255
+    "rubric": 0.4894
   },
   "weights": {
     "pytest": 0.5,
