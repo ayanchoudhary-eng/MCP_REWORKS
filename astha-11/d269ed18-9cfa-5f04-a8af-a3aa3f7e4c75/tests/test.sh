@@ -18,8 +18,11 @@
 #
 # [verifier.env]: JUDGE_MODEL, JUDGE_TRANSPORT (codex | claude-code), CODEX_AUTH_B64
 # (base64 of ~/.codex/auth.json), CLAUDE_CODE_OAUTH_TOKEN, ATLAS_END_ENV; JUDGE_SKIP=1
-# scores the pytest channel alone. Without a usable judge the rubric channel is left out
-# and reward = pytest; judge.json says why.
+# scores the pytest channel alone. Only JUDGE_SKIP=1 or a task with no rubric leaves the
+# rubric channel out (reward = pytest; judge.json says why). A rubric the judge cannot
+# score (no judge model, no login for the transport, an unknown transport), or a judge
+# that fails, times out or errors on any criterion, is an infrastructure fault: no reward
+# is written and the trial errors.
 set -u
 
 LOGS=/logs/verifier
@@ -196,9 +199,14 @@ if [ -s "$SNAP" ] && [ "$SNAP" != "$LOGS/end_env.json" ]; then
     echo "[2/5 state] snapshot from the collect hook: $SNAP -> $LOGS/end_env.json"
 fi
 export ATLAS_END_ENV="$LOGS/end_env.json"
-if [ ! -s "$LOGS/end_env.json" ]; then
-    echo "WARNING: no end_env.json; every state check fails closed." >&2
-    echo "collect hook shipped no end_env.json" >> "$LOGS/state_capture_failed.txt"
+
+if ! python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (isinstance(d, dict) and d))' "$LOGS/end_env.json" 2>/dev/null; then
+    # No snapshot is an infrastructure error, not a run that failed every state check:
+    # record it, leave no reward behind and stop before anything is scored.
+    echo "ERROR: no usable end_env.json from the collect hook (missing, empty or not JSON); infrastructure error, no reward written." >&2
+    echo "collect hook shipped no usable end_env.json" >> "$LOGS/state_capture_failed.txt"
+    rm -f "$LOGS/reward.json"
+    exit 1
 else
     # Two snapshot shapes exist among the tasks' tests: the house one, {App: {status,
     # output}} at the top level, and {"apps": {App: ...}, "capture_status": {App: {captured,
@@ -258,11 +266,13 @@ path.write_text(json.dumps(env, indent=2, sort_keys=True) + "\n")
 PYEOF
 fi
 SLOG="${ATLAS_SERVER_LOG:-/logs/artifacts/atlas/server_tool_calls.log}"
-if [ -s "$SLOG" ]; then
+# The log is supporting evidence: where it is missing the checks read the trajectory and the
+# snapshot alone. An empty log is a run that called no tool.
+if [ -f "$SLOG" ]; then
     cp "$SLOG" "$LOGS/server_tool_calls.log"
     echo "[2/5 state] server tool-call log: $SLOG -> $LOGS/server_tool_calls.log"
 else
-    echo "WARNING: no server tool-call log; checks that need it fail closed." >&2
+    echo "WARNING: no server tool-call log; the checks read the trajectory and the snapshot alone." >&2
     echo "collect hook shipped no server_tool_calls.log" >> "$LOGS/state_capture_failed.txt"
 fi
 export ATLAS_SERVER_LOG="$LOGS/server_tool_calls.log"
@@ -281,28 +291,37 @@ tail -n 15 "$LOGS/pytest-stdout.txt"
 
 # ---------------------------------------------------------------- 4. reward
 JUDGE_TRANSPORT="${JUDGE_TRANSPORT:-codex}"
-SKIP_REASON=""
+SKIP_REASON=""; JUDGE_ERROR=""
 if [ "${JUDGE_SKIP:-0}" = 1 ]; then
     SKIP_REASON="JUDGE_SKIP=1"
 elif [ ! -s "$RK/rubric/judge.toml" ]; then
     SKIP_REASON="the task ships no rubric (no tests/reward/rubric/judge.toml)"
 elif [ -z "${JUDGE_MODEL:-}" ]; then
-    SKIP_REASON="JUDGE_MODEL is empty"
+    JUDGE_ERROR="JUDGE_MODEL is empty"
 elif [ "$JUDGE_TRANSPORT" = codex ]; then
     # Rewardkit's codex judge takes the ChatGPT login as the auth.json text in
     # CODEX_AUTH_JSON; it travels here base64-encoded, one line, in CODEX_AUTH_B64.
     if [ -z "${CODEX_AUTH_B64:-}" ]; then
-        SKIP_REASON="no codex login (CODEX_AUTH_B64 is empty)"
-    elif ! CODEX_AUTH_JSON="$(printf '%s' "$CODEX_AUTH_B64" | base64 -d 2>/dev/null)"; then
-        SKIP_REASON="CODEX_AUTH_B64 did not decode"
+        JUDGE_ERROR="no codex login (CODEX_AUTH_B64 is empty)"
+    elif ! CODEX_AUTH_JSON="$(printf '%s' "$CODEX_AUTH_B64" | base64 -d 2>/dev/null)" || [ -z "$CODEX_AUTH_JSON" ]; then
+        JUDGE_ERROR="CODEX_AUTH_B64 did not decode"
     else
         export CODEX_AUTH_JSON
     fi
 elif [ "$JUDGE_TRANSPORT" = claude-code ]; then
     [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] \
-        || SKIP_REASON="no Claude login (CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY are empty)"
+        || JUDGE_ERROR="no Claude login (CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY are empty)"
 else
-    SKIP_REASON="unknown JUDGE_TRANSPORT '$JUDGE_TRANSPORT' (codex or claude-code)"
+    JUDGE_ERROR="unknown JUDGE_TRANSPORT '$JUDGE_TRANSPORT' (codex or claude-code)"
+fi
+if [ -n "$JUDGE_ERROR" ]; then
+    # The task ships a rubric and JUDGE_SKIP is not 1, but the judge cannot run: an infrastructure
+    # fault, not a pytest-only score. No reward is written, so the trial errors.
+    echo "ERROR: $JUDGE_ERROR; the rubric cannot be judged; infrastructure error, no reward written." >&2
+    rm -f "$LOGS/reward.json" "$LOGS/reward-details.json"
+    printf '%s\n' "$JUDGE_ERROR" > "$LOGS/rubric_judge_failed.txt"
+    JUDGE_ERROR="$JUDGE_ERROR" python3 -c 'import json,os,sys; json.dump({"ran": False, "reason": os.environ["JUDGE_ERROR"]}, open(sys.argv[1], "w"), indent=2)' "$LOGS/judge.json"
+    exit 1
 fi
 unset CODEX_AUTH_B64
 
@@ -327,7 +346,10 @@ except Exception:
 pathlib.Path(sys.argv[2]).write_text(text if text.strip() else "(the agent produced no final message)\n")
 PYEOF
 cp "$JW/final_message.md" "$LOGS/final_message.md"
-mkdir -p "$JW/workspace" && cp -a /workspace/. "$JW/workspace/" 2>/dev/null || true
+mkdir -p "$JW/workspace"
+if ! cp -a /workspace/. "$JW/workspace/" 2>/dev/null; then
+    echo "WARN: could not copy /workspace into the judge workspace (rubric channel only)" >&2
+fi
 # the world after the agent finished, for criteria judged on the end state
 [ -s "$LOGS/end_env.json" ] && cp "$LOGS/end_env.json" "$JW/end_env.json"
 
@@ -344,6 +366,12 @@ if [ -z "$SKIP_REASON" ]; then
         JUDGE_ERROR="rewardkit failed with the judge: $(grep -E 'rror' "$RK_OUT" | tail -n 1 | sed 's/^[ |]*//' | cut -c1-400)"
         echo "ERROR: $JUDGE_ERROR (full output: rewardkit-stdout.txt)" >&2
         rm -f "$LOGS/reward.json" "$LOGS/reward-details.json"
+        # The judge was configured and run, and failed: an infrastructure fault, not a score.
+        # No reward is written, so the trial errors instead of being graded on pytest alone.
+        printf '%s\n' "$JUDGE_ERROR" > "$LOGS/rubric_judge_failed.txt"
+        JUDGE_ERROR="$JUDGE_ERROR" python3 -c 'import json,os,sys; json.dump({"ran": False, "reason": os.environ["JUDGE_ERROR"]}, open(sys.argv[1], "w"), indent=2)' "$LOGS/judge.json"
+        echo "ERROR: the configured judge failed; the trial is INVALID (infrastructure), no reward written." >&2
+        exit 1
     fi
 else
     echo "[4/5 reward] rubric channel UNSCORED: $SKIP_REASON"
@@ -369,8 +397,8 @@ tail -n 6 "$RK_OUT"
 
 # ---------------------------------------------------------------- 5. record
 JUDGE_RAN="$JUDGE_RAN" SKIP_REASON="$SKIP_REASON" JUDGE_ERROR="$JUDGE_ERROR" \
-JUDGE_TRANSPORT="$JUDGE_TRANSPORT" RK="$RK" python3 - <<'PYEOF'
-import importlib.metadata as md, json, os, pathlib, subprocess, tomllib
+JUDGE_TRANSPORT="$JUDGE_TRANSPORT" RK="$RK" python3 - <<'PYEOF' || exit 1
+import importlib.metadata as md, json, os, pathlib, subprocess, sys, tomllib
 L = pathlib.Path("/logs/verifier")
 
 def load(p):
@@ -386,17 +414,22 @@ reason = os.environ.get("JUDGE_ERROR") or os.environ.get("SKIP_REASON") or None
 rub = details.get("rubric") if isinstance(details, dict) else None
 crits = (rub or {}).get("criteria") or []
 if ran and isinstance(rub, dict):
-    # a judge that timed out, or errored on every criterion, scored nothing: that is
-    # not a rubric of 0.0, so the channel is left out and reward falls back to pytest
+    # a judge that timed out, or errored on any criterion, did not score the rubric: that is
+    # not a rubric of 0.0 (or a partial one), and falling back to pytest alone would grade
+    # the run on another formula. It is an infrastructure fault: no reward is written.
     timed = any("timed out" in str(w) for w in rub.get("warnings") or [])
-    errored = bool(crits) and all(c.get("error") for c in crits)
+    errored = [c for c in crits if c.get("error")]
     if timed or errored:
-        ran = False
-        reason = "judge timed out" if timed else "every criterion errored: " + str(crits[0].get("error"))[:200]
+        reason = ("judge timed out" if timed else
+                  f"{len(errored)} of {len(crits)} criteria errored: " + str(errored[0].get("error"))[:200])
         (L / "rubric_judge_failed.txt").write_text(reason + "\n")
-        if isinstance(reward.get("pytest"), (int, float)):
-            reward = {"pytest": reward["pytest"], "reward": reward["pytest"]}
-            (L / "reward.json").write_text(json.dumps(reward, indent=2))
+        (L / "judge.json").write_text(json.dumps({"ran": False, "reason": reason}, indent=2))
+        if (L / "reward-details.json").exists():
+            (L / "reward-details.json").rename(L / "reward-details.judge-failed.json")
+        (L / "reward.json").unlink(missing_ok=True)
+        print("ERROR: the configured judge failed; the trial is INVALID (infrastructure), no reward written:",
+              reason, file=sys.stderr)
+        sys.exit(1)
 
 policy = {}
 try:

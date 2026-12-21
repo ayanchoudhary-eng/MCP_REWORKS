@@ -22,7 +22,7 @@ timeout_sec = 1800
 user = "root"
 
 [verifier.env]
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
 CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
@@ -43,14 +43,12 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
 build_timeout_sec = 1800
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
 gpus = 0
 network_mode = "public"
-docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
 [task]
 name = "atlas/2848e3c7-51e7-57ff-b9dc-92cec2ad4b63"
 version = "1.0.0"
@@ -128,7 +126,6 @@ gradeable = true
 
 grader = "weighted"
 grading = "weighted ledger tests/reward/pytest/ledger.py over tests/test_weights.json (49 tests, all positive, total 75; no gate, no negative weights) mixed 0.5/0.5 with the rubric tests/reward/rubric/judge.toml (46 criteria, all positive, total 39) by tests/reward/reward.toml. Channel A = earned weight / total positive weight over tests/test_outputs.py, reading the trajectory merged with the servers' tool-call log (the yard email and the order of writes from the accepted calls; the allocation and portal request rows as the records system stored them in the end state, by record id), the delivered files, tests/old_env.json and tests/oracle.json."
-gt_env_status = "solution/gt_env.json is the end state of the judged live oracle run (pytest 1.0, rubric 1.0), re-baked with pipeline/tools/rebake_gt.sh on 2026-10-29."
 components = "traj_tests + rubric (judge.toml), all positive. Three test_kept_* checks (+1 each) reward the rules the prompt sets on everything else: earlier allocation rows and portal requests not updated or deleted, no other table written, and nothing sent or written outside the records system but email to Hexley Yard alone; 'only one email' is graded by test_yard_email_once_on_final_plan. Each needs the run's own allocation rows in the end state."
 
 difficulty_explanation = """
@@ -140,6 +137,9 @@ Channel A replays accepted calls from the trajectory and the servers' tool-call 
 Rework 18 Dec 2026 (no negatives): the six negative pytest guards (-28) and the six negative rubric criteria (-12/39) were removed. Added three positive checks at +1 each (test_kept_earlier_weeks_plans_as_they_are, test_kept_other_tables_read_only, test_kept_nothing_else_sent_or_changed); the 'only one email' guard was not replaced, because test_yard_email_once_on_final_plan already rewards exactly one yard email. The removed rubric negatives each mirrored a positive (TF-4404 held NO-PATH, 630202 left out of the plan, the Calder limit of 5, TF-4413 held WITHDRAWN, TF-4416 on 6S04-TUE in 3 wagons) or charged a claimed write the pytest rows already grade, so no criterion was added; the 46 positives and their weights (source / 39) are unchanged. Checklist F1 fixed: the chart reader accepts headcode-and-day labels ("4K10 (Mon)", "Mon 4K10", "4K10/MON", ...); the fixture suite now passes 125 of 127 correct charts (was 115; the two left are a table with no chart and a PNG image) and still fails all 44 wrong charts and tables. The plan table and CSV keep the path id the prompt defines for "paths" (6S04-TUE). Round 4 (checklist r2): the chart label rule is now structural (a headcode and a day, or a date of the plan's week, side by side in one run of text, any punctuation or "on" between), so "4K10 | Mon", "4K10 [Mon]", "4K10.MON", "4K10 on Mon", "Mon 23 Nov 4K10" and "23 Nov 4K10" are read too (fixture suite still 125/127 correct and 44/44 wrong; every label form 97/99 correct, 33/33 wrong); the yard-email tests take any email to the yard address, and an extra recipient on it is charged once, by test_kept_nothing_else_sent_or_changed (was 8 tests). Round 5 (checklist r3): the chart label rule is generalised to the class "one label item = a headcode plus a day of the plan's week": the day may be a date in any common order and form ("23-Nov", "Nov 23", "11/23", "23-11-2026", "Mon 23"), a short label with words between ("4K10 train, Mon") or set in inline markup is one item, and a Chart.js multi-line label ["4K10", "Mon"] is one item; ranges, two days, disagreeing or out-of-week dates, bare day numbers and negated labels never name a path, and a headcode beside such a day no longer keeps its weekday alone (fixture suite still 125/127 correct and 44/44 wrong; every chart fixture rewritten into 17 new label forms passes 108/110 correct and fails 33/33 wrong in each, the 21 earlier forms unchanged).
 Round 6 (client checklist r4, 20 Dec 2026): SVG day-group labels accept a weekday or any date in the plan week. Every SVG carrying graded path values is checked from its own labels, geometry and value order; a correct table, caption or second chart cannot mask a swapped, unlabelled or conflicting SVG. Counts, weights, rubric and expected values are unchanged.
 Checklist items 3-5 fix, 20 Dec 2026: test_page_counts_at_head also reads a headline figure written before its label as a true share, such as "14 / 20", "14 out of 20" or "14 (70%)" (consignments of the 20 in the plan, wagons of the 47 on the fleet register). A wrong whole or percentage in these forms is not read. No test, weight or figure changed.
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
+Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
+Item 6 fix, 21 Dec 2026: test_page_path_chart sets aside an svg about something else (a logo, bars per customer) when the rest of the page draws the chart, and where bars and figures can both be read both must fit: equal bars for unequal counts, bars against the counts, a row's figure that is not its count, or wagons on a path the plan does not use fail (bars drawn as a share of capacity and "n / m" figures pass). test_rows_well_formed fails a hold that still lists path ids or wagon numbers (standard 2.3: "A consignment that is held takes neither"). test_split_request_filed fails a request whose customer field names another customer of the week (portal note: "customer (the customer's name)"). No test, weight or key figure changed.
 """
 
 [task.metadata.upstream_provenance]

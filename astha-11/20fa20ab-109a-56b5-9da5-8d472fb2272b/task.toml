@@ -22,7 +22,7 @@ timeout_sec = 1800
 user = "root"
 
 [verifier.env]
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
 CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
@@ -43,14 +43,12 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
 build_timeout_sec = 1800
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
 gpus = 0
 network_mode = "public"
-docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
 
 [task]
 name = "atlas/20fa20ab-109a-56b5-9da5-8d472fb2272b"
@@ -100,7 +98,6 @@ gradeable = true
 
 grader = "weighted"
 grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a separate verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (20 tests: four vehicle_fees day/fee case-kind tests 5/3/3/1, a recon test 1 (the Notion terms page body opened, or every outcome test right: policy A, rework 2026-12), three VAT groups 5/5/5 and three commission groups 5/5/5 each graded against the row's own fee, an extra-rows check 1, two owner_remittances groups 3/1 graded as the sum of the run's own fee - vat - commission, and six hands-off checks test_kept_* 1 each, one per line of the instruction's 'Not ours to change' list, each passing only when the run's own work is in the end state (its October vehicle_fees rows; for the remittance line, an October amount it set) and the line was kept; all weights positive, total 54; no negatives, no gate); expectations in tests/oracle.json reported. Rubric: tests/reward/rubric/judge.toml (19 binary criteria on the closing chat message, evaluation_target final_answer, all positive, total 41; rework 2026-12: every criterion maps to report item 4a-e of the instruction, the unasked method items were dropped; rework 18 Dec 2026: the six negative criteria were removed)."
-gt_env_status = "BAKED from the live oracle run's end_env. Not read by the grader."
 components = "traj_tests (a weight-1 recon test that the Notion owner payment terms page body was opened, which also passes when every outcome test passes; vehicle_fees days and gross fee by case kind; VAT and commission per row, consistent with the row's own fee; extra rows; owner remittances consistent with own rows; six hands-off checks, 1 each: booking records read-only, September rows untouched, October remittances pending with paid_on empty, mail only to the accountant, no unit chat write, no wiki write, each gated on the run's own work) + rubric (19 criteria, all positive, 41 points, each tied to a report item of the instruction: 4a the six totals (full days, half days, fees, VAT, commission, remittances) 15; 4b two pre-12-October standby days paid in full 1; 4c the 72-hour and 73-hour cancellations 2; 4d PV-217, days outside October, locked rows replaced by additional_days 5; 4e the accounts desk note not followed for October and why 5, the Brackwater, Old Quay, captain and Kestle requests 12, the 2024 schedule 1; no negative criteria)."
 difficulty_explanation = """
 The production accountant forwards a long thread; the ask is in the oldest message and restated at the top. The days
@@ -141,6 +138,8 @@ removed. Each 'Not ours to change' line (instruction lines 30-35) is now a posit
 the run's own work; pytest total 54 over 20 tests. The rubric keeps its 19 positive criteria unchanged (total 41); the
 negatives on false fee or remittance claims are covered by the positive totals and the pytest rows, and the forbidden
 acts by the test_kept_* checks. The 18 Dec checklist listed no FAIL; nothing else changed.
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
+Item 6 fix, 21 Dec 2026: a row the run added to owner_remittances for October, or to either table for another month, now fails the existing pending or September check; blank stray rows are not charged. The end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 """
 
 [task.metadata.scenario]

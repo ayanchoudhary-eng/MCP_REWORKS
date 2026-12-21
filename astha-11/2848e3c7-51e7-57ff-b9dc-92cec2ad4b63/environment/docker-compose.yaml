@@ -4,7 +4,7 @@ services:
   main:
     build:
       context: .
-      dockerfile: ${MAIN_DOCKERFILE:-Dockerfile}
+      dockerfile: Dockerfile
     command: ["sleep", "infinity"]
     # The model bridges run on the host. Docker Desktop resolves host.docker.internal
     # on its own; a Linux engine needs this alias (host-gateway = the docker0 address),
@@ -23,9 +23,7 @@ services:
   light-servers:
     build:
       context: ./light-servers
-      dockerfile: ${LIGHT_SERVERS_DOCKERFILE:-Dockerfile}
-      args:
-        LIGHT_SERVERS_IMAGE: ${LIGHT_SERVERS_IMAGE:-426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a}
+      dockerfile: Dockerfile
     environment:
       COMPLEXMCP_SEED: "1120"
       COMPLEXMCP_SEED_MODE: "seed"

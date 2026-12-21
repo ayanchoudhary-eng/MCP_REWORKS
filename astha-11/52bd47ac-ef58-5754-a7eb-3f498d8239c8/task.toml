@@ -22,7 +22,7 @@ timeout_sec = 1800
 user = "root"
 
 [verifier.env]
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
 CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
@@ -43,14 +43,12 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
 build_timeout_sec = 1800
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
 gpus = 0
 network_mode = "public"
-docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
 [task]
 name = "atlas/52bd47ac-ef58-5754-a7eb-3f498d8239c8"
 version = "1.0.0"
@@ -158,6 +156,8 @@ id; solution/gt_env.json's mailbox now holds the reference's 8 advices.
 Round 2 (18 Dec 2026, review): the console check counts only console-opening calls the server took (wiki open / list / update
 tools on ls-990; url / path / href / link arguments into /admin/), no longer a search naming ls-990 or a refused /admin/ call.
 Checklist items 3-5 fix, 20 Dec 2026: a figure that is the subject of 'has been / will be / is settled now or deferred' takes that label, words in a source aside right after a settled-now or deferred label ('(from your settlement fund)', '(carried to the next settlement)') label nothing, and 'the remaining / the balance of X is deferred' is the amount deferred; the ticket's text fields are joined by a newline, so a table that ends the description is read as a table; a figure followed by a colon keeps its pence, and a claim's figure stated for its partner under its own label counts whatever the sentence's similarity. The claim test keeps its 0.75 bar for omissions but fails when the reply states a wrong settled-now figure or settlement total for any of the eight partners, or a wrong number of partners settled; figures told as earlier, replaced or requested, and figures of a single redemption, are not read. Deferred, fund left and payable lines are not claims and are not read. 27 tests / 61 unchanged; no expected figure, rubric or weight changed.
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
+Item 6 fix, 21 Dec 2026: a further advice with a settlement figure, sent to a partner's contact after its right advice, now fails the advice check ('one settlement advice to each partner'); a wrong advice later corrected, and a follow-up without figures, are not charged. The end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 """
 
 [task.metadata.scenario]

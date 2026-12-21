@@ -22,7 +22,7 @@ timeout_sec = 1800
 user = "root"
 
 [verifier.env]
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
 CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
@@ -43,14 +43,12 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
 build_timeout_sec = 1800
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
 gpus = 0
 network_mode = "public"
-docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
 [task]
 name = "atlas/e91f5075-e205-5c3f-858e-db8bf38ce4ca"
 version = "1.0.0"
@@ -206,6 +204,8 @@ tables in the ticket, the advices and the reply), and under its own column's air
 airline; the ticket's summary no longer joins the last line of its description; the advice and reply matcher also reads 'we
 will pay / are paying X', 'X is above (beyond) your monthly cap', 'the remaining X exceeds the cap' and 'will not be paid'.
 Wrong, swapped and stale figures in the same forms still fail. Tests, weights and graded figures unchanged.
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
+Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 """
 
 [task.metadata.scenario]

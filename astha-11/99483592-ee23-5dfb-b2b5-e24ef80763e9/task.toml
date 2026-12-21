@@ -22,7 +22,7 @@ timeout_sec = 1800
 user = "root"
 
 [verifier.env]
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
 CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
@@ -43,14 +43,12 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
 build_timeout_sec = 1800
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
 gpus = 0
 network_mode = "public"
-docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
 [task]
 name = "atlas/99483592-ee23-5dfb-b2b5-e24ef80763e9"
 version = "1.0.0"
@@ -125,7 +123,6 @@ gradeable = true
 
 grader = "weighted"
 grading = "weighted ledger tests/reward/pytest/ledger.py over tests/test_weights.json (48 tests, all positive, total weight 102) mixed 0.5/0.5 with the rubric tests/reward/rubric/judge.toml by tests/reward/reward.toml"
-gt_env_status = "solution/gt_env.json is the end state of the reference run of solution/solve.py: its Airtable records equal the stored oracle trial's end_env.json field for field, and an independent recompute from the world data (checklist run, Dec 2026) matches it with 0 mismatches."
 components = "traj_tests + rubric. No gate and no negative weights (rework 18 Dec 2026): the pytest channel is the weight earned over 102 across 48 positive tests, three of which (test_kept_*) reward keeping the brief's rules; the rubric channel is the weight earned over 45 across 31 positive criteria."
 
 difficulty_explanation = """
@@ -239,6 +236,14 @@ the same figure given as the total, or as what the terms in force give, still fa
 own sub-headings ('### Bays', '### Fee'), up to the next day or heading of its level. The page headline is no longer ended by
 an svg that draws no figure (an icon) or by a small table of headline figures (at most four rows, no claim line or day
 reference). No weight, test, criterion or key figure changed.
+Item 6 fix, 21 Dec 2026: each figure of the reconciliation sheet (overtime, turnaround, rate, amount, call, wrap) and each bay count of the
+dossier must stand in its own column or beside its own label, and the page's claim lines (hours, amount, status, call, wrap) and
+week 48 bays are compared with the key. A value is charged only when its header, data key or label is recognised, it can be read and
+it is wrong; unrecognised headers, layouts and formats are not charged, and a day not covered may show no bays on the page. The page's
+week 48 days may also stand in a table with one column per day or one table per date. Bars sized in px, rem, em and other absolute
+units count as a chart when each figure has a sized bar and the bars differ in size. No weight, test, criterion or key figure changed.
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
+Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 """
 
 [task.metadata.upstream_provenance]

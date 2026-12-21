@@ -22,7 +22,7 @@ timeout_sec = 1800
 user = "root"
 
 [verifier.env]
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
 CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
@@ -43,14 +43,12 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
 build_timeout_sec = 1800
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
 gpus = 0
 network_mode = "public"
-docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
 [task]
 name = "atlas/513e45b2-4028-563e-b27e-46da9adfee1e"
 version = "1.0.0"
@@ -115,7 +113,6 @@ gradeable = true
 
 grader = "weighted"
 grading = "weighted ledger in a SEPARATE verifier container (built from tests/Dockerfile): Rewardkit over tests/reward/ mixes the pytest channel (tests/reward/pytest/ledger.py over tests/test_outputs.py and tests/test_weights.json: 47 tests, all positive, total 149; the channel is the weight earned over 149) and the rubric channel (tests/reward/rubric/judge.toml: 16 criteria, all positive, source weights / 54) by tests/reward/reward.toml, weighted-mean pytest 0.5 / rubric 0.5. Without a judge the rubric is unscored and reward = pytest."
-gt_env_status = "solution/gt_env.json is the seed snapshot (tests/old_env.json, booted from this bundle's world_data by the fleet's own app classes) with the oracle's register corrections applied, limited to the apps the oracle opens (the format's state capture records only apps a run opened; not opened: LightAmplitude, LightDatadog, LightDiscord, LightDocuSign, LightHR, LightMixpanel, LightPagerDuty), except LightGoogleCalendar and LightNotes, which the oracle only reads (one calendar listing and one note) and which stay as tests/old_env.json has them; the live oracle run files exactly these through solve.py."
 components = "traj_tests (tests/test_outputs.py, 47 tests, total 149) + rubric (tests/reward/rubric/judge.toml, 16 criteria, total 54). No gate and no negative weights (rework 18 Dec 2026)."
 
 difficulty_explanation = """
@@ -178,6 +175,9 @@ letter with an owner, and citing the post room's backlog is welcome, not require
 Checklist items 3-5 fix, 20 Dec 2026: the tests read a recipient however it is written (addr, <addr>, Name <addr>, a quoted or
 plain "Last, First" name, several in one field, To or cc), where only a bare address was understood before; the address decides,
 never the name, so a wrong address behind a right name still fails. Test count and weights unchanged.
+Item 6 fix, 21 Dec 2026: a reply that plainly gives a client a wrong recharge, fees or duty and import VAT paid at clearance now fails test_final_answer_claim_coverage_passes_075 even when its coverage is 0.75 or more, and a statement that plainly gives a client a wrong recharge or fees fails test_report_states_the_total. The right figures are the sums of the key's own register lines. Only a figure plainly labelled for one client is read; one left out, a provisional, an earlier state or one entry's figure is not charged, nor is a figure that repeats what the run's own register holds (its lines are graded there). Counts and weights unchanged.
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
+Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 """
 
 [task.metadata.scenario]

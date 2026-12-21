@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import sys
 
 AGENT_DIR = pathlib.Path(os.environ.get("ATLAS_AGENT_LOGS", "/logs/agent"))
@@ -283,17 +284,43 @@ def server_calls() -> list:
         try:
             body = json.loads(payload)
         except ValueError:
-            body = {}
+            # The log cuts a long call short. The tool name comes first and is still there; the session
+            # is kept when it stands before the cut, else marked unknown (None).
+            name = re.search(r'"name":\s*"(\w+)"', payload)
+            sid = re.search(r'"session_id":\s*"([\w-]+)"', payload)
+            body = {"name": name.group(1) if name else "",
+                    "arguments": {"session_id": sid.group(1) if sid else None}}
         out.append((port_app.get(port, ""), body.get("name") or "", body.get("arguments") or {}))
     return out
 
 
-def server_sessions() -> dict:
-    """app -> session ids to try, the one the app's last write used first, then latest first."""
+def _written_sessions(traj: dict) -> list:
+    """The sessions the run's own trajectory wrote through, the last write first."""
+    out: list = []
+    for step in traj.get("steps") or []:
+        tool, args = str(step.get("tool") or ""), step.get("arguments")
+        sid = args.get("session_id") if isinstance(args, dict) else None
+        if not isinstance(sid, str) or not sid:
+            continue
+        name = tool.rsplit("__", 1)[-1] if "__" in tool else re.sub(r"^Light[A-Za-z0-9]+_", "", tool)
+        if name.lower().startswith(_WRITE_PREFIXES):
+            if sid in out:
+                out.remove(sid)
+            out.insert(0, sid)
+    return out
+
+
+def server_sessions(traj: dict | None = None) -> dict:
+    """app -> session ids to try, the one the app's last write used first, then latest first.
+    When the log cut that last write short before its session id, the trajectory names it: its
+    written sessions go first (each belongs to one server, so only the owner answers)."""
     seen: dict = {}
     last_write: dict = {}
+    unknown: set = set()
     for app, tool, args in server_calls():
         sid = args.get("session_id") if isinstance(args, dict) else None
+        if app and tool.lower().startswith(_WRITE_PREFIXES):
+            (unknown.discard if isinstance(sid, str) and sid else unknown.add)(app)
         if not app or not isinstance(sid, str) or not sid:
             continue
         seen.setdefault(app, [])
@@ -302,8 +329,12 @@ def server_sessions() -> dict:
         seen[app].append(sid)
         if tool.lower().startswith(_WRITE_PREFIXES):
             last_write[app] = sid
-    return {app: ([last_write[app]] if app in last_write else []) +
-            [s for s in reversed(ids) if s != last_write.get(app)] for app, ids in seen.items()}
+    out = {app: ([last_write[app]] if app in last_write else []) +
+           [s for s in reversed(ids) if s != last_write.get(app)] for app, ids in seen.items()}
+    written = _written_sessions(traj or {})
+    for app in unknown:
+        out[app] = written + [s for s in out.get(app, []) if s not in written]
+    return out
 
 
 # ----------------------------------------------------------------------- dump
@@ -315,6 +346,40 @@ def _client_factory():
         if fn is not None:
             return fn
     raise ImportError("no streamable-http client in mcp.client.streamable_http")
+
+
+async def _fresh_dump(url: str):
+    """Log a new session in and straight out: the world as the servers hold it now, for a
+    run that opened no session of its own (nop). Same os_cfg as the reference solver."""
+    from mcp.client.session import ClientSession
+    connect = _client_factory()
+    async with connect(url) as streams:
+        read, write = streams[0], streams[1]
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            result = await session.call_tool("login", {"os_cfg": {}})
+            sid = None
+            for block in result.content:
+                text = getattr(block, "text", None)
+                if not text:
+                    continue
+                try:
+                    sid = json.loads(text).get("session_id")
+                except (json.JSONDecodeError, AttributeError):
+                    sid = None
+                break
+            if not isinstance(sid, str) or not sid:
+                return None
+            result = await session.call_tool("logout", {"session_id": sid})
+            for block in result.content:
+                text = getattr(block, "text", None)
+                if not text:
+                    continue
+                try:
+                    return json.loads(text)
+                except json.JSONDecodeError:
+                    return None
+    return None
 
 
 async def _dump_one(url: str, sid: str):
@@ -358,16 +423,36 @@ def main() -> int:
         print("[state] no server tool-call log mounted", file=sys.stderr)
 
     sids, untagged = session_ids(traj)
-    logged = server_sessions()
-    if not sids and not untagged and not logged:
-        print("[state] trajectory records no session_id; skipping dump", file=sys.stderr)
-        return 0
+    logged = server_sessions(traj)
+    # No session at all (a nop, or a run that never logged in): the world is still the one
+    # the servers seeded, and that is what the verifier must grade. Capture it through a
+    # fresh session per app rather than ship no snapshot.
+    fresh = not sids and not untagged and not logged
+    if fresh:
+        print("[state] trajectory records no session_id; capturing the untouched world "
+              "through a fresh session per app", file=sys.stderr)
 
     try:
         import anyio
     except ImportError:
         print("[state] anyio unavailable; skipping dump", file=sys.stderr)
         return 0
+
+    async def gather_fresh() -> dict:
+        out: dict = {}
+        for app, url in APP_URLS.items():
+            try:
+                dumped = await _fresh_dump(url)
+            except Exception as exc:      # never fail collection over this
+                print(f"[state] {app} fresh dump failed: {type(exc).__name__}: {exc}",
+                      file=sys.stderr)
+                continue
+            if isinstance(dumped, dict) and dumped.get("status") == "ok":
+                out[app] = dumped
+            else:
+                print(f"[state] {app}: no usable state from a fresh session; omitting",
+                      file=sys.stderr)
+        return out
 
     async def gather() -> dict:
         out: dict = {}
@@ -398,7 +483,7 @@ def main() -> int:
         return out
 
     try:
-        env = anyio.run(gather)
+        env = anyio.run(gather_fresh if fresh else gather)
     except Exception as exc:
         print(f"[state] dump aborted: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 0

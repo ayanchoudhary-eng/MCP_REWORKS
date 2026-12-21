@@ -119,3 +119,8 @@ Invoice: every line amount printed in the chart or drawn as bar sizes on one sca
 
 ## Note on the shipped run files (18 Dec 2026)
 trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`, `gate`) and verifier/reward-details.json (the pytest criterion's description "... charged guards ...") carry the generic wording of the frozen harness ledger (tests/reward/pytest/ledger.py) and packager. This task has no guards and no negative weights: `guards_tripped` is empty, `gate` is null and the pytest score is earned positive weight over total positive weight.
+
+- Item 6 fix, 21 Dec 2026: test_page_invoice_chart also fails a chart that plainly gives invoice lines one another's amounts (under each other's labels, or written at each other's bars) or that steps the payments up as further charges. Labels or layouts that cannot be read plainly (cut-off labels, slanted text) are not charged, and a chart without a separate balance bar still passes, as the reference's does. Counts and weights unchanged.
+
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
+Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.

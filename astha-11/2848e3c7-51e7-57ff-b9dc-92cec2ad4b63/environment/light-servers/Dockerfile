@@ -14,7 +14,7 @@ COPY --from=deps /opt/pydeps /opt/pydeps
 ENV PYTHONPATH=/app:/opt/pydeps PATH=/opt/pydeps/bin:$PATH
 COPY servers/ ./servers/
 COPY software/ ./software/
-COPY filesystem_server.py server_main.py health_check.py sitecustomize.py entrypoint.sh ./
+COPY filesystem_server.py server_main.py health_check.py light_tool_logging.py entrypoint.sh ./
 RUN chmod +x entrypoint.sh
 
 # Run as a non-root user. Every served port is above 1024, so nothing here

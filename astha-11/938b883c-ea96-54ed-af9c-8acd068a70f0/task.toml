@@ -22,7 +22,7 @@ timeout_sec = 1800
 user = "root"
 
 [verifier.env]
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 CODEX_AUTH_B64 = "${CODEX_AUTH_B64:-}"
 CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
@@ -43,14 +43,12 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-light_servers_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:light-servers-1.0.0@sha256:ab3ceb8e5383b8bc97180bb794d577d1a6b7bde06bbf7db2aa8a5746bf71753a"
 build_timeout_sec = 1800
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
 gpus = 0
 network_mode = "public"
-docker_image = "426628337772.dkr.ecr.ap-south-1.amazonaws.com/yuji:agent-runtime-1.1.0@sha256:25b2005c61f6536eff130b95211cb953b0d89524d7657ad75bb37f994b115cc6"
 [task]
 name = "atlas/938b883c-ea96-54ed-af9c-8acd068a70f0"
 version = "1.0.0"
@@ -128,7 +126,6 @@ gradeable = true
 
 grader = "weighted"
 grading = "weighted ledger tests/reward/pytest/ledger.py over tests/test_weights.json (47 tests, all positive, total 83; no gate) mixed with the rubric tests/reward/rubric/judge.toml (20 criteria, all positive, source weights / 34) by tests/reward/reward.toml. Channel A = earned weight / 83 over tests/test_outputs.py, reading the trajectory merged with the servers' tool-call log (the sharing register and revocations register writes, the notices and the identity desk post replayed from the accepted calls), the delivered assurance file, tests/old_env.json and tests/oracle.json."
-gt_env_status = "solution/gt_env.json is the end state of the judged live oracle run (pytest 1.0, rubric 1.0), re-baked with pipeline/tools/rebake_gt.sh."
 components = "traj_tests + rubric (judge.toml). No gate and no negative weights (rework 18 Dec 2026). Three positive checks, weight 1 each, reward keeping the prompt's rule sentences once the run did the work they limit: test_kept_other_projects_grants_as_they_are (RL01), test_kept_grant_rows_whole_and_changed_only_as_revoked (RL02-RL03), test_kept_nothing_else_sent_posted_or_changed (RL04-RL07)."
 
 difficulty_explanation = """
@@ -140,6 +137,8 @@ Channel A replays accepted calls from the trajectory and the servers' tool-call 
 Rework 18 Dec 2026 (client policy, no negatives): the seven guards (RL01-RL07, -33 in all) were removed and the three kept-rule checks above added (+3); the five negative rubric criteria (the stale last days of Tom Reyes, Joss Kerrigan and Ellis Varga, "no exception honoured", "a.morrow@ is a leaver") were removed, each mirrored by a positive that credits the correct statement (the Reyes last day, the exception's object/holder/validity and count, the Morrow homonym criterion, the reply per-grant lines in pytest), and one positive was added for the clause "each account you asked the identity desk to suspend" (j-desk-account-reyes, source weight 2). The reply per-grant matcher now reads list and negated decisions (checklist FAIL F1). Round 2 (review): the "neither"/"none" negation is applied only when it governs grant ids, pronouns or "the/his grants" directly (it had also flipped "none of the leaver rules applied and G-1284 and G-1309 were kept"); j-desk-account-reyes reworded to credit the desk-account set's exclusivity (every account named as sent to the desk is Tom Reyes, at least one named), weight unchanged. Round 3 (review): the negated item may also be a short noun phrase (up to three free words before grant(s)/one(s)/access, an owner such as "held by Joss Kerrigan", an appositive id list, a parenthesis, a comma before the verb), so "Neither of his grants, G-1284 or G-1309, was revoked" reads kept and "..., was kept" reads revoked. Round 4 (checklist r2 F2): the per-grant matcher let any "active" or "exception" in a grant's text outweigh a stated revoke. So wrong lines such as "G-1284: Active → revoked INELIGIBLE", the table row "| G-1284 | Active | Revoked | INELIGIBLE |" and "G-1222: revoked INELIGIBLE; EXC-072 is not a valid exception" scored 1.0. The matcher now reads the outcome the line states (after an arrow, the last decision verb, then bare words), and "no change"/"no revocation" read kept. Round 5 (checklist r3 F2/F3): "last decision verb wins" had read correct kept lines such as "kept, never revoked" or "kept; her other grants were revoked" as revokes and wrong revoke lines such as "revoked INELIGIBLE; the withdrawal was not honoured" or "kept, so not INELIGIBLE yet" as right; the decision is now the clause that states the grant's outcome, with negated and reason clauses set aside as above.
 Round 6 (client checklist r4, 20 Dec 2026): per-grant decisions ignore future and conditional revocations and reason clauses about another subject; a later contrary decision replaces the first only across an explicit transition. A bare `stays` in a reason cannot overturn a stated revoke, and a revoke code must be stated in the deciding grant segment rather than elsewhere in the block. Counts, weights, rubric and expected values are unchanged.
 Checklist items 3-5 fix, 20 Dec 2026: in the reply a decision that opens a list of grants also reaches the later ids when each id carries the object it is on ('Kept: G-1284 (FLD-215) and G-1309 (DOC-2121)', 'Kept G-1284 on FLD-215 and G-1309 on DOC-2121'); a parenthesis holding a decision word ends the list. 'left it in place', 'left as it is' and 'left untouched' read kept. 47 tests / 83 unchanged; no expected value, rubric or weight changed.
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
+Item 6 fix, 21 Dec 2026: the notice checks now also read RN-1 section 5's object id on each grant line, the holder's name and the subject. The end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 """
 
 [task.metadata.upstream_provenance]

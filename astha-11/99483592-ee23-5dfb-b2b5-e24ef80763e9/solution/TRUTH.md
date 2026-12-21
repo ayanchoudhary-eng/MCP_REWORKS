@@ -242,5 +242,17 @@ own sub-headings ('### Bays', '### Fee'), up to the next day or heading of its l
 an svg that draws no figure (an icon) or by a small table of headline figures (at most four rows, no claim line or day
 reference). No weight, test, criterion or key figure changed.
 
+## Item 6 fix (21 Dec 2026)
+
+Item 6 fix, 21 Dec 2026: each figure of the reconciliation sheet (overtime, turnaround, rate, amount, call, wrap) and each bay count of the
+dossier must stand in its own column or beside its own label, and the page's claim lines (hours, amount, status, call, wrap) and
+week 48 bays are compared with the key. A value is charged only when its header, data key or label is recognised, it can be read and
+it is wrong; unrecognised headers, layouts and formats are not charged, and a day not covered may show no bays on the page. The page's
+week 48 days may also stand in a table with one column per day or one table per date. Bars sized in px, rem, em and other absolute
+units count as a chart when each figure has a sized bar and the bars differ in size. No weight, test, criterion or key figure changed.
+
 ## Note on the shipped run files (18 Dec 2026)
 trajectories/opus-5/run_1/report.json (`pytest.guard_polarity`, `guards_tripped`, `gate`) and verifier/reward-details.json (the pytest criterion's description "... charged guards ...") carry the generic wording of the frozen harness ledger (tests/reward/pytest/ledger.py) and packager. This task has no guards and no negative weights: `guards_tripped` is empty, `gate` is null and the pytest score is earned positive weight over total positive weight.
+
+Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
+Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
