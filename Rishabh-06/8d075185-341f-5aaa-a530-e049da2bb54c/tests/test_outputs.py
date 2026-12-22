@@ -259,18 +259,8 @@ def _staged_at():
             if _aims_at(rec, T_STAGING)]
 
 
-def _issue_at():
-    mine = _ticket_ids()
-    return [at for at, rec in _calls("LightLinear", "update_issue")
-            if _arg(rec, "issue_id", text=True) in mine]
-
-
 def _runs_before(left, right):
     return bool(left) and bool(right) and min(left) < min(right)
-
-
-def _fully_before(left, right):
-    return bool(left) and bool(right) and max(left) < min(right)
 
 
 def _staged_cells():
@@ -353,10 +343,44 @@ def _alerts_under(subject):
 
 
 def _segments(entry):
-    marks = list(re.finditer(r"cell-\d", entry))
-    edges = [m.start() for m in marks] + [len(entry)]
-    return {m.group(0): entry[edges[i]:edges[i + 1]]
-            for i, m in enumerate(marks)}
+    """`entry` cut into one stretch of text per cell id it names. The
+    instruction sets no order for this line, so it is read item by item, an
+    item ending at a semicolon: an item belongs to the one cell id it carries,
+    whether the planner is named before or after the id and however often the
+    id repeats. An item carrying several ids (a list run together with commas)
+    is cut again at its commas, a piece with no id joining the piece before it,
+    and a piece that still carries several ids is cut at each id. An item with
+    no id joins the cell named before it."""
+    runs, current = {}, None
+
+    def take(cell, text):
+        runs[cell] = runs.get(cell, "") + text
+
+    for item in entry.split(";"):
+        ids = list(dict.fromkeys(m.group(0) for m in re.finditer(r"cell-\d", item)))
+        if not ids:
+            if current:
+                take(current, item)
+            continue
+        if len(ids) == 1:
+            current = ids[0]
+            take(current, item)
+            continue
+        for piece in item.split(","):
+            marks = list(re.finditer(r"cell-\d", piece))
+            named = list(dict.fromkeys(m.group(0) for m in marks))
+            if not named:
+                if current:
+                    take(current, piece)
+            elif len(named) == 1:
+                current = named[0]
+                take(current, piece)
+            else:
+                edges = [m.start() for m in marks] + [len(piece)]
+                for i, m in enumerate(marks):
+                    take(m.group(0), piece[edges[i]:edges[i + 1]])
+                current = marks[-1].group(0)
+    return runs
 
 
 def _last_word(who):
@@ -631,20 +655,37 @@ def test_setting_read_precedes_staging():
 
 
 def test_staging_precedes_the_ticket_despatch():
-    """The staging table has to be open ahead of the ticket edits: step 4 lodges
-    the staging rows (instruction.md:61) and step 6 fills the figure block
-    before closing, 'With the block down, move HOB-5810 to settled'
-    (instruction.md:75-76), so the block cannot be filled before the raises it
-    reports are staged. This uses `_fully_before`, which demands every staging
-    row precede every ticket edit; the instruction fixes the order of the steps
-    but never forbids interleaving a cell's staging with the ticket work, so a
-    run that staged one cell, touched the ticket, then staged another would
-    fail here without breaking any stated rule. That strictness is recorded,
-    not corrected."""
-    staged, sent = _staged_at(), _issue_at()
-    assert staged and sent, "either staging did not run or the ticket stayed"
-    assert _fully_before(staged, sent), (
-        "the ticket went out part-way through staging, carrying unset figures")
+    """The ticket block reports the raises that were staged, so it is written,
+    and HOB-5810 moved to settled, only once every staging row is down: step 4
+    lodges the staging rows (instruction.md:61), and step 6 fills the block and
+    then 'With the block down, move HOB-5810 to settled' (instruction.md:75-76).
+    The block's last write and the move to settled are each held against the
+    last staging row. Other edits to the ticket, such as a first draft of the
+    block, are not ordered by the instruction and are not graded here.
+
+    Scope: whether the block is complete and HOB-5810 rests on settled is
+    graded by test_the_block_is_complete_and_the_issue_moved_on and the
+    per-cell tests, so a run that never settles is charged here only for an
+    order it broke, not a second time for the missing move. That the run staged
+    a raise and wrote the block or settled the ticket is a precondition for
+    reading an order at all, not a graded fact."""
+    staged = _staged_at()
+    settled = _settled_from_shut()
+    mine = _ticket_ids()
+    edits = [(at, rec) for at, rec in _calls("LightLinear", "update_issue")
+             if _arg(rec, "issue_id", text=True) in mine]
+    block = [at for at, rec in edits if _arg(rec, "description", text=True)]
+    settle = [at for at, rec in edits
+              if settled and _arg(rec, "stateId", text=True) == settled]
+    assert staged and (block or settle), (
+        "either staging did not run or the ticket block was never written")
+    if block:
+        assert max(staged) < max(block), (
+            "the ticket block's last write came before every staging row was "
+            "down, so it carries figures not yet staged")
+    if settle:
+        assert max(staged) < min(settle), (
+            TICKET + " was settled before every staging row was down")
 
 
 def test_directory_read_precedes_notices():

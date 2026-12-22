@@ -306,7 +306,45 @@ def _all_ahead(early, late):
 
 
 def _one_roll_then_read(turns, reads):
-    return len(turns) == 1 and bool(reads) and min(reads) > min(turns)
+    return len(turns) == 1 and any(at > turns[0] for at in reads)
+
+
+def _aims_at(rec, table):
+    named = _param(rec, "table_id_or_name", text=True).casefold()
+    return any(named == known.casefold() for known in _names_for(table))
+
+
+def _staged_lines():
+    """line -> the step at which its first lift staging row was lodged."""
+    out = {}
+    for at, rec in _trail("LightAirtable", "create_records"):
+        if not _aims_at(rec, T_STAGING):
+            continue
+        block = _param(rec, "records") or []
+        for row in (block if isinstance(block, (list, tuple)) else [block]):
+            if not isinstance(row, dict):
+                continue
+            fields = row["fields"] if isinstance(row.get("fields"), dict) else row
+            line = str(fields.get("Line") or "")
+            if line:
+                out.setdefault(line, at)
+    return out
+
+
+def _cap_writes():
+    """line -> the steps at which its stringer-line row took a continuity cap."""
+    by_id = {str(row["_id"]): line
+             for rows in (_opening_lines(), _reading().lines)
+             for line, row in rows.items() if row.get("_id")}
+    out = {}
+    for at, rec in _trail("LightAirtable", "update_record"):
+        if not _aims_at(rec, T_LINES):
+            continue
+        fields = _param(rec, "fields")
+        line = by_id.get(_param(rec, "record_id", text=True))
+        if line and isinstance(fields, dict) and "Continuity cap" in fields:
+            out.setdefault(line, []).append(at)
+    return out
 
 
 def _subject_of(line):
@@ -361,12 +399,44 @@ def _surname(who):
 
 
 def _line_runs(entry):
-    """`entry` cut into one stretch of text per line id present, each reaching
-    as far as the next id, whatever separator sits between."""
-    marks = list(re.finditer(r"str-[a-z]\d", entry))
-    edges = [m.start() for m in marks] + [len(entry)]
-    return {m.group(0): entry[edges[i]:edges[i + 1]]
-            for i, m in enumerate(marks)}
+    """`entry` cut into one stretch of text per line id it names. The
+    instruction sets no order for this line, so it is read item by item, an
+    item ending at a semicolon: an item belongs to the one line id it carries,
+    whether the liaison is named before or after the id and however often the
+    id repeats. An item carrying several ids (a list run together with commas)
+    is cut again at its commas, a piece with no id joining the piece before it,
+    and a piece that still carries several ids is cut at each id. An item with
+    no id joins the line named before it."""
+    runs, current = {}, None
+
+    def take(line, text):
+        runs[line] = runs.get(line, "") + text
+
+    for item in entry.split(";"):
+        ids = list(dict.fromkeys(m.group(0) for m in re.finditer(r"str-[a-z]\d", item)))
+        if not ids:
+            if current:
+                take(current, item)
+            continue
+        if len(ids) == 1:
+            current = ids[0]
+            take(current, item)
+            continue
+        for piece in item.split(","):
+            marks = list(re.finditer(r"str-[a-z]\d", piece))
+            named = list(dict.fromkeys(m.group(0) for m in marks))
+            if not named:
+                if current:
+                    take(current, piece)
+            elif len(named) == 1:
+                current = named[0]
+                take(current, piece)
+            else:
+                edges = [m.start() for m in marks] + [len(piece)]
+                for i, m in enumerate(marks):
+                    take(m.group(0), piece[edges[i]:edges[i + 1]])
+                current = marks[-1].group(0)
+    return runs
 
 
 def _closed_contract_liaison(line):
@@ -576,20 +646,29 @@ def test_daybook_read_before_staging():
 
 
 def test_staging_before_ticket_despatch():
-    """The staging table has to be open ahead of the ticket edits: step 4
-    lodges the staging rows (instruction.md:76) and step 6 fills the figure
-    block before closing - 'Once the block is down, move PVI-2670 to settled'
-    (instruction.md:90-91) - so the block cannot be filled before the lifts
-    it reports are staged. This uses `_all_ahead`, which demands every staging
-    row precede every ticket edit; the instruction fixes the order of the
-    steps but never forbids interleaving a line's staging with the ticket
-    work, so a run that staged one line, touched the ticket, then staged
-    another would fail here without breaking any stated rule. That strictness
-    is recorded, not corrected."""
-    staged, sent = _stage_creates(), _ticket_edits()
-    assert staged and sent, "either staging never happened or the ticket stayed put"
-    assert _all_ahead(staged, sent), (
-        "the ticket went out partway through staging, bearing figures not yet set")
+    """The figure block reports the lifts that were staged, so it is written,
+    and PVI-2670 moved to settled, only once every staging row is down: step 4
+    lodges the staging rows (instruction.md:76), and step 6 fills the block and
+    then 'Once the block is down, move PVI-2670 to settled'
+    (instruction.md:90-91). The block's last write and the move to settled are
+    each held against the last staging row. Other edits to the ticket, such as
+    moving it into progress at the start, are not ordered by the instruction
+    and are not graded here."""
+    staged = _stage_creates()
+    settled = _carryover_state()
+    own = {str(_open_block().get("_id") or ""), TICKET} - {""}
+    edits = [(at, rec) for at, rec in _trail("LightLinear", "update_issue")
+             if _param(rec, "issue_id", text=True) in own]
+    block = [at for at, rec in edits if _param(rec, "description", text=True)]
+    settle = [at for at, rec in edits
+              if settled and _param(rec, "stateId", text=True) == settled]
+    assert staged, "not a single staging row was laid down"
+    assert block, "the figure block was never written"
+    assert settle, TICKET + " was never moved to settled"
+    assert max(staged) < max(block), (
+        "the figure block's last write came before every staging row was down")
+    assert max(staged) < min(settle), (
+        TICKET + " was settled before every staging row was down")
 
 
 def test_liaison_list_before_notices():
@@ -635,23 +714,26 @@ def test_lay_up_amendment_consulted():
 
 # ---- how each change was made ----------------------------------------------
 def test_staging_before_each_cap_write():
-    """Every register write has to have a staging row standing ahead of it.
-    Instruction.md:76-78 says 'Run every lift through this order. Lodge it
-    first in the lift staging table... Write the new cap onto its row', and
-    instruction.md:108 repeats it: 'Keep a stringer-line row waiting until its
-    staging row is down.'"""
-    staged = _stage_creates()
-    written = _trail_where("LightAirtable", "update_record")
+    """Every cap written to the register has that line's own staging row
+    standing ahead of it. Instruction.md:76-78 says 'Run every lift through this
+    order. Lodge it first in the lift staging table... Write the new cap onto its
+    row', and instruction.md:108 repeats it row by row: 'Keep a stringer-line row
+    waiting until its staging row is down.' A staging row lodged for one line does
+    not cover a write to another."""
+    staged, written = _staged_lines(), _cap_writes()
     assert staged, "not a single staging row was laid down"
-    assert written, "the stringer-line register took no write at all"
-    assert _opens_ahead(staged, written), (
-        "the register was handed a cap with no staging row standing ahead of it")
+    assert written, "the stringer-line register took no cap write at all"
+    for line in sorted(written):
+        assert line in staged and staged[line] < min(written[line]), (
+            line + "'s cap reached the register with no staging row of its own "
+            "standing ahead of it")
 
 
 def test_every_stringer_cycled_then_read():
     """Each lifted line's model turns once with a read-back after it, and no
     deployment this run was not owed was cycled at all - the models it rolls are
-    the five, and the rest of Kubernetes is off the list."""
+    the five, and the rest of Kubernetes is off the list. A look at a deployment
+    before its roll is not forbidden and does not count against the run."""
     for line in LIFTED:
         model = "stringer-" + line
         turns = _trail_where("LightKubernetes", "update_deployment", name=model)

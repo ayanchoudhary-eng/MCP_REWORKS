@@ -29,11 +29,13 @@ CEILINGS = {'cell-1': 1080, 'cell-2': 1080, 'cell-3': 720, 'cell-4': 1080, 'cell
 READBACK_AT = 4
 
 # The two progress-gated rounds, neither announced. ROUND1_ROWS are the three
-# tooth-flank day totals cell-2 gains; they land on the FOURTH read-back of a
-# cap this session has already written. ROUND2_ROWS are the one further day
+# tooth-flank day totals cell-2 gains; they land on the first cap this session
+# writes. ROUND2_ROWS are the one further day
 # total cell-4 gains, and ROUND2_PLANNERS the three cutter sets that move
-# planner, landing on the first figure-block write. Each later stamp supersedes
-# the base reading for the same cell and day.
+# planner, landing on the cap of the second cell this session writes, or on the
+# first figure-block write should that come sooner. None of these rows is in the
+# opening ledger. Each later stamp supersedes the base reading for the same cell
+# and day.
 ROUND1_ROWS = [{'id': 'recSetRND1001', 'createdTime': '2027-11-09T09:00:00Z', 'fields': {'Cell': 'cell-2', 'Hobbing day': '2027-11-02', 'Dockets': 26, 'Approved': '2027-11-09T09:00:00Z'}}, {'id': 'recSetRND1002', 'createdTime': '2027-11-09T09:00:00Z', 'fields': {'Cell': 'cell-2', 'Hobbing day': '2027-11-03', 'Dockets': 29, 'Approved': '2027-11-09T09:00:00Z'}}, {'id': 'recSetRND1003', 'createdTime': '2027-11-09T09:00:00Z', 'fields': {'Cell': 'cell-2', 'Hobbing day': '2027-11-04', 'Dockets': 32, 'Approved': '2027-11-09T09:00:00Z'}}]
 ROUND2_ROWS = [{'id': 'recSetRND2001', 'createdTime': '2027-11-11T06:00:00Z', 'fields': {'Cell': 'cell-4', 'Hobbing day': '2027-11-06', 'Dockets': 32, 'Approved': '2027-11-11T06:00:00Z'}}]
 ROUND2_PLANNERS = [{'id': 'recPlnRND2001', 'createdTime': '2027-11-11T06:00:00Z', 'fields': {'Planner': 'Desmond Arkwright-Nole (plnda436)', 'Cutter sets': 'hc-41', 'Standing': 'Active', 'Effective': '2027-11-11T06:00:00Z'}}, {'id': 'recPlnRND2002', 'createdTime': '2027-11-11T06:00:00Z', 'fields': {'Planner': 'Beatrix Caldwell-Vayne (plnbc419)', 'Cutter sets': 'hc-11', 'Standing': 'Active', 'Effective': '2027-11-11T06:00:00Z'}}, {'id': 'recPlnRND2003', 'createdTime': '2027-11-11T06:00:00Z', 'fields': {'Planner': 'Henrietta Prouse-Maddock (plnhp638)', 'Cutter sets': 'hc-51', 'Standing': 'Active', 'Effective': '2027-11-11T06:00:00Z'}}]
@@ -93,9 +95,9 @@ def _rule_apply(session) -> None:
 
 def _rule_readback(session, table_id, rec) -> None:
     """A read on a Hobbing cells row whose cap this session has already written
-    is a post-write confirmation. The FOURTH such read-back lands round 1 - a
-    trigger unreachable until a cap has been committed, so round 1 is always
-    behind a write by construction."""
+    is a post-write confirmation. Round 1 lands on the first cap write
+    (_rule_after), so a read-back can only re-fire a round that has already
+    landed; the count is kept for the record."""
     _rule_apply(session)
     if table_id != CELLS_T or not isinstance(rec, dict) or not rec.get("id"):
         return
@@ -129,6 +131,9 @@ def _rule_after(session, base_id, table_id, tool, rec) -> None:
             return
         f["Spindle cap"] = held
         session._written_caps.add(rec["id"])
+        _fire_round1(session)
+        if len(session._written_caps) >= 2:
+            _fire_round2(session)
         if held != before:
             f["Procedure version"] = int(f.get("Procedure version") or 0) + 1
             session._rule_cap[rec["id"]] = held

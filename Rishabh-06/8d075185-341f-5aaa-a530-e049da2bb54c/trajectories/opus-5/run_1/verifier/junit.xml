@@ -1,10 +1,75 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="25" time="0.120" timestamp="2026-12-21T11:56:52.125782+00:00" hostname="341888d5a7da"><testcase classname="test_outputs" name="test_every_raised_cap_sits_on_the_register" time="0.006" /><testcase classname="test_outputs" name="test_the_block_is_complete_and_the_issue_moved_on" time="0.001" /><testcase classname="test_outputs" name="test_every_planner_notice_arrived" time="0.005" /><testcase classname="test_outputs" name="test_nothing_unowed_shifted" time="0.006" /><testcase classname="test_outputs" name="test_setting_read_precedes_staging" time="0.001" /><testcase classname="test_outputs" name="test_staging_precedes_the_ticket_despatch" time="0.001" /><testcase classname="test_outputs" name="test_directory_read_precedes_notices" time="0.001" /><testcase classname="test_outputs" name="test_procedure_post_fetched" time="0.001" /><testcase classname="test_outputs" name="test_a_profile_was_pulled_down" time="0.001" /><testcase classname="test_outputs" name="test_cutting_variation_consulted" time="0.001" /><testcase classname="test_outputs" name="test_staging_precedes_each_cap_write" time="0.001" /><testcase classname="test_outputs" name="test_every_spindle_cycled_then_read" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_1" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_2" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_3" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_4" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_5" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_6" time="0.000" /><testcase classname="test_outputs" name="test_cell_cell_7" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_8" time="0.001" /><testcase classname="test_outputs" name="test_notice_cell_1_to_870" time="0.001" /><testcase classname="test_outputs" name="test_notice_cell_2_to_840" time="0.000" /><testcase classname="test_outputs" name="test_notice_cell_3_to_720" time="0.000" /><testcase classname="test_outputs" name="test_notice_cell_4_to_900" time="0.001"><failure message="AssertionError: cell-4 drew 2 alerts, one per lifted cell owed&#10;assert 2 == 1">def test_notice_cell_4_to_900():
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="25" time="0.172" timestamp="2026-12-22T18:42:11.853268+00:00" hostname="f24e5f0aae53"><testcase classname="test_outputs" name="test_every_raised_cap_sits_on_the_register" time="0.010" /><testcase classname="test_outputs" name="test_the_block_is_complete_and_the_issue_moved_on" time="0.001" /><testcase classname="test_outputs" name="test_every_planner_notice_arrived" time="0.002" /><testcase classname="test_outputs" name="test_nothing_unowed_shifted" time="0.004" /><testcase classname="test_outputs" name="test_setting_read_precedes_staging" time="0.001" /><testcase classname="test_outputs" name="test_staging_precedes_the_ticket_despatch" time="0.001" /><testcase classname="test_outputs" name="test_directory_read_precedes_notices" time="0.001" /><testcase classname="test_outputs" name="test_procedure_post_fetched" time="0.001" /><testcase classname="test_outputs" name="test_a_profile_was_pulled_down" time="0.001" /><testcase classname="test_outputs" name="test_cutting_variation_consulted" time="0.001" /><testcase classname="test_outputs" name="test_staging_precedes_each_cap_write" time="0.002" /><testcase classname="test_outputs" name="test_every_spindle_cycled_then_read" time="0.001"><failure message="AssertionError: spindle-cell-2 was not rolled exactly once&#10;assert 0 == 1&#10; +  where 0 = len([])">def test_every_spindle_cycled_then_read():
+        """Each raised cell's model turns once, after that cell's cap is on the
+        register, with a read-back after the turn; and those turns are the only
+        writes in Kubernetes. Instruction.md:63-65 sets the order - 'Write the new
+        cap to its row. Roll the cell's `spindle-&lt;cell&gt;` deployment a single
+        time... Read that deployment back as the last step' - and instruction.md:
+        94-95 repeats it: 'a lifted cell's model is rolled a single time, once
+        everything else on that cell is done.' A look at the deployment before the
+        turn is not forbidden and does not count against the run.
+    
+        The rest of Kubernetes is off the list (instruction.md:102), and 'nudging a
+        spindle by hand' and 'halting a drive' are hard limits (instruction.md:
+        90-92), so a write to any other object, a scale call on any model, or a
+        roll that takes a model to no replicas fails here."""
+        written = _cap_writes()
+        for cell in RAISED:
+            model = "spindle-" + cell
+            turns = _at_where("LightKubernetes", "update_deployment", name=model)
+            reads = _at_where("LightKubernetes", "get_deployment", name=model)
+&gt;           assert len(turns) == 1, model + " was not rolled exactly once"
+E           AssertionError: spindle-cell-2 was not rolled exactly once
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+test_outputs.py:777: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cell_cell_1" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_2" time="0.001"><failure message="AssertionError: cell-2 holds 827, owed 840&#10;assert 827 == 840&#10; +  where 827 = int(827.0)">def test_cell_cell_2():
+        owed = int(float(ORACLE["cells"]["cell-2"]["cap_end"]))
+        got = _cap("cell-2")
+        assert got is not None, "cell-2 has dropped out of the register"
+&gt;       assert int(got) == owed, f"cell-2 holds {int(got)}, owed {owed}"
+E       AssertionError: cell-2 holds 827, owed 840
+E       assert 827 == 840
+E        +  where 827 = int(827.0)
+
+test_outputs.py:812: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cell_cell_3" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_4" time="0.001"><failure message="AssertionError: cell-4 holds 883, owed 900&#10;assert 883 == 900&#10; +  where 883 = int(883.0)">def test_cell_cell_4():
+        owed = int(float(ORACLE["cells"]["cell-4"]["cap_end"]))
+        got = _cap("cell-4")
+        assert got is not None, "cell-4 has dropped out of the register"
+&gt;       assert int(got) == owed, f"cell-4 holds {int(got)}, owed {owed}"
+E       AssertionError: cell-4 holds 883, owed 900
+E       assert 883 == 900
+E        +  where 883 = int(883.0)
+
+test_outputs.py:834: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_cell_cell_5" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_6" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_7" time="0.001" /><testcase classname="test_outputs" name="test_cell_cell_8" time="0.001" /><testcase classname="test_outputs" name="test_notice_cell_1_to_870" time="0.001" /><testcase classname="test_outputs" name="test_notice_cell_2_to_840" time="0.001"><failure message="AssertionError: cell-2 got to [] against ['idris.halloran-beck@meldrumfirth.example']&#10;assert set() == {'idris.hallo...irth.example'}&#10;  &#10;  Extra items in the right set:&#10;  'idris.halloran-beck@meldrumfirth.example'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'idris.halloran-beck@meldrumfirth.example',&#10;  - }">def test_notice_cell_2_to_840():
+        want = {b.lower() for b in ORACLE["notice_by_line"]["cell-2"]}
+        at = _landed(_caption("cell-2"))
+&gt;       assert at == want, f"cell-2 got to {sorted(at)} against {sorted(want)}"
+E       AssertionError: cell-2 got to [] against ['idris.halloran-beck@meldrumfirth.example']
+E       assert set() == {'idris.hallo...irth.example'}
+E         
+E         Extra items in the right set:
+E         'idris.halloran-beck@meldrumfirth.example'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'idris.halloran-beck@meldrumfirth.example',
+E         - }
+
+test_outputs.py:900: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_cell_3_to_720" time="0.001" /><testcase classname="test_outputs" name="test_notice_cell_4_to_900" time="0.001"><failure message="AssertionError: cell-4 got to [] against ['desmond.arkwright-nole@meldrumfirth.example', 'philippa.wrenthorpe@meldrumfirth.example']&#10;assert set() == {'desmond.ark...irth.example'}&#10;  &#10;  Extra items in the right set:&#10;  'philippa.wrenthorpe@meldrumfirth.example'&#10;  'desmond.arkwright-nole@meldrumfirth.example'&#10;  &#10;  Full diff:&#10;  + set()...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show">def test_notice_cell_4_to_900():
         want = {b.lower() for b in ORACLE["notice_by_line"]["cell-4"]}
         at = _landed(_caption("cell-4"))
-        assert at == want, f"cell-4 got to {sorted(at)} against {sorted(want)}"
-        sent = _alerts_under(_caption("cell-4"))
-&gt;       assert sent == 1, f"cell-4 drew {sent} alerts, one per lifted cell owed"
-E       AssertionError: cell-4 drew 2 alerts, one per lifted cell owed
-E       assert 2 == 1
+&gt;       assert at == want, f"cell-4 got to {sorted(at)} against {sorted(want)}"
+E       AssertionError: cell-4 got to [] against ['desmond.arkwright-nole@meldrumfirth.example', 'philippa.wrenthorpe@meldrumfirth.example']
+E       assert set() == {'desmond.ark...irth.example'}
+E         
+E         Extra items in the right set:
+E         'philippa.wrenthorpe@meldrumfirth.example'
+E         'desmond.arkwright-nole@meldrumfirth.example'
+E         
+E         Full diff:
+E         + set()...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
 
-test_outputs.py:877: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_cell_5_to_930" time="0.001" /></testsuite></testsuites>
+test_outputs.py:916: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_cell_5_to_930" time="0.002" /></testsuite></testsuites>

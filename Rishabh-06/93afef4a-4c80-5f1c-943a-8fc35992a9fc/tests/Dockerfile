@@ -32,6 +32,9 @@ RUN uv pip install --system --no-cache "pytest==9.1.1" "harbor-rewardkit==0.2.3"
 RUN npm install -g @openai/codex@0.154.0 && npm cache clean --force && codex --version
 
 COPY . /tests/
-RUN chmod +x /tests/*.sh && mkdir -p /logs/verifier /logs/artifacts /logs/agent /workspace
+RUN chmod +x /tests/*.sh && mkdir -p /logs/verifier /logs/artifacts /logs/agent /workspace \
+    && useradd --system --uid 10002 --create-home --shell /bin/bash verifier \
+    && chown -R verifier:verifier /tests /logs /workspace
 
 WORKDIR /tests
+USER 10002

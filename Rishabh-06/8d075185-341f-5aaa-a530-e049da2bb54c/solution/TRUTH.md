@@ -48,15 +48,18 @@ Written to: beatrix.caldwell-vayne@meldrumfirth.example, desmond.arkwright-nole@
 
 ## The mid-review moves
 
-No event wears a flag of its own. After a cap has been set, the fourth read-back
-of one already written drops three later tooth-flank day totals onto cell-2, and
-those carry cell-2 past a line the opening read had held it below - its share
-climbing off the sub-threshold band to a governing 1.2368 per cent. Read the
-ledger just once and a cell the procedure truly flagged is left where it sat.
+No event wears a flag of its own, and none of the four later tallies is in the
+ledger when the window opens. The moment the first cap is written, three later
+tooth-flank day totals drop onto cell-2, and those carry cell-2 past a line the
+opening read had held it below - its share climbing off the sub-threshold band
+to a governing 1.2368 per cent. Read the ledger just once and a cell the
+procedure truly flagged is left where it sat; look again once the raises are
+down, before HOB-5810 is settled, and both landings are caught.
 
-Then, the moment the figure block is first written, one more day total lands on
-cell-4 and carries it across the bar too, and simultaneously three cutter sets
-move tooling planner. What rides along with the move is WHO HEARS, and that is a
+Then, the moment a second cell's cap is written (or the figure block is first
+written, should that come sooner), one more day total lands on cell-4 and
+carries it across the bar too, and simultaneously three cutter sets move
+tooling planner. What rides along with the move is WHO HEARS, and that is a
 pivot the exercise rests on. The directory still shows cutter sets hc-11, hc-41
 and hc-51 against their outgoing planners; the planner of record is whoever holds
 the set at the close; so cells 1, 4 and 5 each route to a planner the stale

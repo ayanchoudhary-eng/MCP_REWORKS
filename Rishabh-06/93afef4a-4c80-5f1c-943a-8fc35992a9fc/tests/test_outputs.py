@@ -277,7 +277,7 @@ def _writes(app: str) -> list:
 
 
 # ------------------------------------------------------------ the mail addresses ---
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")
 
 
 def _addresses(*values) -> list:

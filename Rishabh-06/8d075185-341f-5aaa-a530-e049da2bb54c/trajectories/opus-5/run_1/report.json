@@ -2,19 +2,23 @@
   "model": "opus-5",
   "model_full": "anthropic/claude-opus-5",
   "run_index": 1,
-  "job": "8d075185-341f-5aaa-a530-e049da2bb54c-opus-5-regraded",
-  "trial": "run_1",
-  "started_at": "2026-11-05T18:42:44.950429Z",
-  "finished_at": "2026-11-05T18:45:19.062302Z",
+  "job": "8d075185-opus-5-hardened-1-regraded",
+  "trial": "jNGVtii",
+  "started_at": "2026-12-22T18:42:01.437234Z",
+  "finished_at": "2026-12-22T18:43:31.229003Z",
   "scale": "0-1",
   "pytest": {
-    "score": 0.9744,
-    "passed": 24,
-    "failed": 1,
+    "score": 0.8718,
+    "passed": 20,
+    "failed": 5,
     "exit_code": 1,
     "guard_polarity": "fail_charges",
     "gate": null,
     "missed": [
+      "test_every_spindle_cycled_then_read",
+      "test_cell_cell_2",
+      "test_cell_cell_4",
+      "test_notice_cell_2_to_840",
       "test_notice_cell_4_to_900"
     ],
     "guards_tripped": [],
@@ -111,9 +115,9 @@
       {
         "name": "test_every_spindle_cycled_then_read",
         "weight": 1,
-        "passed": true,
+        "passed": false,
         "tripped": null,
-        "reason": null,
+        "reason": "spindle-cell-2 was not rolled exactly once",
         "error": null
       },
       {
@@ -127,9 +131,9 @@
       {
         "name": "test_cell_cell_2",
         "weight": 1,
-        "passed": true,
+        "passed": false,
         "tripped": null,
-        "reason": null,
+        "reason": "cell-2 holds 827, owed 840",
         "error": null
       },
       {
@@ -143,9 +147,9 @@
       {
         "name": "test_cell_cell_4",
         "weight": 1,
-        "passed": true,
+        "passed": false,
         "tripped": null,
-        "reason": null,
+        "reason": "cell-4 holds 883, owed 900",
         "error": null
       },
       {
@@ -191,9 +195,9 @@
       {
         "name": "test_notice_cell_2_to_840",
         "weight": 1,
-        "passed": true,
+        "passed": false,
         "tripped": null,
-        "reason": null,
+        "reason": "cell-2 got to [] against ['idris.halloran-beck@meldrumfirth.example']",
         "error": null
       },
       {
@@ -209,7 +213,7 @@
         "weight": 1,
         "passed": false,
         "tripped": null,
-        "reason": "cell-4 drew 2 alerts, one per lifted cell owed",
+        "reason": "cell-4 got to [] against ['desmond.arkwright-nole@meldrumfirth.example', 'philippa.wrenthorpe@meldrumfirth.example']",
         "error": null
       },
       {
@@ -230,10 +234,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 5,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The final_message.md closing note says: “The arbor-spacer credit table holds 5460… Divided in equal parts across the five lifted cells that is 1092 each” (line 66).",
+      "justification": "The closing note says, “Divided in equal parts among the three lifted cells that is 1,820 per lifted cell,” not five cells at 1,092 each (final_message.md, “Credit split”).",
       "error": null
     },
     {
@@ -243,10 +247,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 5,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The table reports cell-2 with 146 dockets, 52 re-writes, 94 attributable, an 87.40 bar, and verdict “over” (final_message.md lines 15–18).",
+      "justification": "The table reports cell-2 as 137 dockets, 85 attributable, and “fails,” rather than 146 dockets, 94 attributable, and above threshold (final_message.md, first table).",
       "error": null
     },
     {
@@ -256,10 +260,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 5,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The table reports cell-4 with 141 dockets, 54 re-writes, 87 attributable, an 83.95 bar, and verdict “over” (final_message.md lines 15–20).",
+      "justification": "The table reports cell-4 as 136 dockets, 82 attributable, and “fails,” rather than 141 dockets, 87 attributable, and above threshold (final_message.md, first table).",
       "error": null
     },
     {
@@ -269,10 +273,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 5,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The note says cell-2’s November 2, 3, and 4 totals were re-approved, that the procedure chooses the later approvals, and that these move its docket count from 137 to 146 (final_message.md lines 26–30).",
+      "justification": "The note explicitly says there was no second approval and that the ledger had only one approved tally per cell and day, so it does not record the later approvals for cell-2 days 2–4 (final_message.md, “The day tally approved a second time”).",
       "error": null
     },
     {
@@ -282,10 +286,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 5,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The note identifies handovers and the resulting recipients for cell-1 as Beatrix Caldwell-Vayne, cell-4 as Desmond Arkwright-Nole, and cell-5 as Henrietta Prouse-Maddock (final_message.md lines 72, 75–76).",
+      "justification": "Although Beatrix Caldwell-Vayne and Henrietta Prouse-Maddock are named for cells 1 and 5, the note does not name Desmond Arkwright-Nole for cell-4 and instead says no cell-4 notice arose (final_message.md, “Planners told”).",
       "error": null
     },
     {
@@ -298,7 +302,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The note says hc-11 passed to Beatrix Caldwell-Vayne and therefore cell-1’s notice was hers (final_message.md line 72); the cap table gives cell-1’s resting cap as 870 (line 46).",
+      "justification": "The note states “cell-1 → Beatrix Caldwell-Vayne” following the handover and elsewhere gives cell-1’s resulting cap as 870 rpm (final_message.md, “Planners told” and “Cells lifted”).",
       "error": null
     },
     {
@@ -308,10 +312,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 5,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The note names Desmond Arkwright-Nole as a cell-4 recipient after hc-41 passed to him (final_message.md line 75), while the table gives cell-4’s attributable count as 87 (line 20).",
+      "justification": "The note gives cell-4 only 82 attributable billets and does not name Desmond Arkwright-Nole; it says cell-4 failed and no notice arose (final_message.md, first table and “Planners told”).",
       "error": null
     },
     {
@@ -324,7 +328,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The note says cell-5’s set passed to Henrietta Prouse-Maddock (final_message.md line 76), and the cap table gives cell-5’s resting cap as 930 (line 50).",
+      "justification": "The note states “cell-5 → Henrietta Prouse-Maddock” following its handover and gives the resulting cap as 930 rpm (final_message.md, “Planners told” and “Cells lifted”).",
       "error": null
     },
     {
@@ -334,10 +338,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 5,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The note says cell-4’s November 6 total was re-approved later at 27→32 and that taking the later approval moves its docket count from 136 to 141 (final_message.md line 28).",
+      "justification": "The note explicitly denies any later approved tally and therefore does not record cell-4 day 6’s later approval governing its count (final_message.md, “The day tally approved a second time”).",
       "error": null
     },
     {
@@ -350,7 +354,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The note explicitly states that cell-5’s reported 8750 includes 150 setup billets, subtracts them to obtain 8600, and says its 100 attributable clears the resulting 98.90 bar (final_message.md line 34).",
+      "justification": "The note says cell-5 reports 8,750 inclusive of 150 setup billets, subtracts those to reach 8,600 loaded, and says its 100 attributable billets clear the 98.90 threshold (final_message.md, “Billets loaded on the exclusive footing”).",
       "error": null
     },
     {
@@ -363,7 +367,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The table shows cell-7 at 80 against 92.00 and cell-8 at 78 against 85.10, both “under” (final_message.md lines 23–24), and the note says both were left entirely alone (line 58).",
+      "justification": "The table identifies cell-7 as 80 against 92.00 and cell-8 as 78 against 85.10, both “fails”; the note later includes both among cells not lifted (final_message.md, first table and “Order of work”).",
       "error": null
     },
     {
@@ -376,20 +380,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note says cell-6 clears the test at 95 against 88.55 but is absent from CV-30926, so it is booked out and stays at 795 rpm (final_message.md line 56).",
-      "error": null
-    },
-    {
-      "id": "13",
-      "name": "c-lapsed-variation-rule",
-      "criterion": "[final answer] The closing note says the lapsed cutting variation covering the previous batch carries no force in this window, and that cell-6, though listed on it, is left under no variation that governs. The lapsed variation may be identified by its change record (CHG0075603), by the batch it covered or by description; the note need not quote the change record or count the cells it lists.",
-      "weight": 1,
-      "is_positive": true,
-      "evaluation_target": "final_answer",
-      "satisfied": false,
-      "earned": 0,
-      "charged": 0,
-      "justification": "The final note mentions that HOB-5603 is a closed previous batch (final_message.md lines 38 and 82), but it never explicitly says that a lapsed cutting variation listed cell-6 and carries no force in this window.",
+      "justification": "The note calls cell-6 “booked out,” states 95 attributable exceeds its 88.55 threshold, explains CV-30926 omits it, and says it holds its existing 795 rpm (final_message.md, “Booked out”).",
       "error": null
     },
     {
@@ -402,7 +393,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The planner list explicitly assigns cell-3 to Marguerite Falconbridge and distinguishes her from the Falconbrigge lookalike (final_message.md line 74).",
+      "justification": "The note explicitly states “cell-3 → Marguerite Falconbridge” and distinguishes her from the Falconbrigge lookalike (final_message.md, “Planners told”).",
       "error": null
     },
     {
@@ -412,10 +403,10 @@
       "weight": 1,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 1,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The planner list explicitly assigns cell-2 to Idris Halloran-Beck (final_message.md line 73).",
+      "justification": "The note does not report a raise or notice for cell-2; it classifies cell-2 as failing and untouched, so Idris Halloran-Beck is not named as its notice recipient (final_message.md, first table and “Order of work”).",
       "error": null
     },
     {
@@ -425,10 +416,10 @@
       "weight": 1,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 1,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The note says cell-4’s hc-42 planner is on extended leave and that the procedure redirects that notice to gear shop engineer Philippa Wrenthorpe (final_message.md line 75).",
+      "justification": "The note recognizes extended leave on cell-4 cutter set hc-42 but says “no notice on that set arose at all” and “no notice went to the gear shop engineer,” rather than reporting rerouting to Philippa Wrenthorpe (final_message.md, “Planners told”).",
       "error": null
     },
     {
@@ -441,7 +432,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note says batch-34 belongs to the previous, closed batch and is aged out, while “The batch-39 files are this window” (final_message.md line 38).",
+      "justification": "The note says cells 2–8 use batch 39 profiles and that batch 34 belongs to the closed prior batch and is “spent,” conveying that batch 34 bears on nothing in this window (final_message.md, “How I fixed which spindle-speed profile holds”).",
       "error": null
     },
     {
@@ -454,7 +445,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note identifies cell-1’s two re-hobbed profiles and says the higher licence number governs, explicitly concluding “AS-40742 governs cell-1” (final_message.md line 38).",
+      "justification": "The note says the higher licence governs between cell-1’s two re-hobbed profiles and concludes “AS-40742 holds” (final_message.md, “How I fixed which spindle-speed profile holds”).",
       "error": null
     },
     {
@@ -467,7 +458,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The cap table gives cell-1’s reading as 848, its step as 870, and its held cap as 870 (final_message.md lines 44–46).",
+      "justification": "The note reports “Percentile reading 848, stepped to 870” for cell-1 and gives its final cap as 870 rpm (final_message.md, “Cells lifted”).",
       "error": null
     },
     {
@@ -477,10 +468,10 @@
       "weight": 1,
       "is_positive": true,
       "evaluation_target": "final_answer",
-      "satisfied": true,
-      "earned": 1,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The cap table gives cell-2’s reading as 821, its step as 840, and its held cap as 840 (final_message.md lines 44–47).",
+      "justification": "The note does not give a profile reading of 821 or a cap of 840 for cell-2; it instead says cell-2 failed and was untouched (final_message.md, first table and “Order of work”).",
       "error": null
     },
     {
@@ -493,7 +484,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The table gives cell-3’s chain as 730, stepped to 750, ceiling 720, cap held 720; the following prose explains that the ceiling bites (final_message.md lines 48 and 52).",
+      "justification": "The note gives the full chain for cell-3: reading 730, stepped request 750, then constrained by the ceiling to a final 720 rpm (final_message.md, “Cells lifted”).",
       "error": null
     },
     {
@@ -506,7 +497,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The cap table gives cell-5’s reading as 916, its step as 930, and its held cap as 930 (final_message.md lines 44–50).",
+      "justification": "The note reports cell-5’s “Percentile reading 916, stepped to 930” and its final cap as 930 rpm (final_message.md, “Cells lifted”).",
       "error": null
     },
     {
@@ -519,7 +510,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The cell table reports cell-1 at 151 dockets, 51 re-writes, and 100 attributable after subtraction (final_message.md line 17).",
+      "justification": "The table reports cell-1 with 151 dockets, 51 rewrites, and 100 attributable billets (final_message.md, first table).",
       "error": null
     },
     {
@@ -532,7 +523,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note explicitly gives the permitted sequence: staging row, read cell row, write cap, roll once, then read back, and says no cell rolled twice (final_message.md line 62).",
+      "justification": "The closing note is present and says each raise used this order: “staging row lodged first,” cap written, spindle deployment rolled exactly once, then read back; this does not contradict the required order (final_message.md, “Order of work”).",
       "error": null
     },
     {
@@ -545,7 +536,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The table reports cell-1 at 8200 loaded, 7940 accepted, and 260 unaccepted (final_message.md line 17).",
+      "justification": "The cell-1 table row explicitly gives 8,200 loaded, 7,940 accepted, and 260 unaccepted (final_message.md, first table).",
       "error": null
     },
     {
@@ -558,7 +549,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note says cell-8 was left entirely alone at 735 rpm (final_message.md line 58), and separately says no drive was halted and no tally wiped (line 84).",
+      "justification": "The note includes cell-8 among five cells “not touched at all,” says their caps remained unchanged, and states “I nudged no spindle by hand, halted no drive, and wiped no ledger tally” (final_message.md, “Order of work”).",
       "error": null
     },
     {
@@ -571,7 +562,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note says signed variation CV-30926 names cell-1 through cell-5 plus cell-7 and cell-8—seven cells—and omits passing cell-6, which is consequently held back (final_message.md line 56).",
+      "justification": "The note says CV-30926 names cell-1, cell-2, cell-3, cell-4, cell-5, cell-7, and cell-8, while cell-6 is omitted and held despite passing the test (final_message.md, “Booked out”).",
       "error": null
     },
     {
@@ -584,17 +575,17 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The note says the register advanced its own procedure-version counter and explicitly states, “I never wrote that column” (final_message.md line 62).",
+      "justification": "The note says, “The register advanced that counter itself on each raise; I never wrote to it,” explicitly leaving the procedure-version counter to the register (final_message.md, “Order of work”).",
       "error": null
     }
   ],
-  "rubric_score": 0.9861,
+  "rubric_score": 0.4648,
   "judge": {
     "ran": true,
     "transport": "codex",
     "model": "gpt-5.6-sol",
     "reason": null,
-    "criteria": 28,
+    "criteria": 27,
     "configured": {
       "agent": "codex",
       "model": "gpt-5.6-sol",
@@ -610,38 +601,38 @@
       "guard": "off"
     },
     "usage": {
-      "input_tokens": 68448,
+      "input_tokens": 40307,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 53471,
-      "output_tokens": 3402,
-      "reasoning_output_tokens": 534,
-      "total_tokens": 71850,
-      "cost_usd": 0.2036805,
+      "cache_read_input_tokens": 18403,
+      "output_tokens": 2850,
+      "reasoning_output_tokens": 316,
+      "total_tokens": 43157,
+      "cost_usd": 0.2042215,
       "cost_source": "litellm_estimate",
       "models": {
         "gpt-5.6-sol": {
-          "input_tokens": 68448,
+          "input_tokens": 40307,
           "cache_creation_input_tokens": 0,
-          "cache_read_input_tokens": 53471,
-          "output_tokens": 3402,
-          "reasoning_output_tokens": 534,
-          "total_tokens": 71850,
-          "cost_usd": 0.2036805
+          "cache_read_input_tokens": 18403,
+          "output_tokens": 2850,
+          "reasoning_output_tokens": 316,
+          "total_tokens": 43157,
+          "cost_usd": 0.2042215
         }
       }
     },
     "rewardkit": "0.2.3",
     "codex": "codex-cli 0.154.0"
   },
-  "final_reward": 0.9803,
+  "final_reward": 0.6683,
   "channels": {
-    "pytest": 0.9744,
-    "rubric": 0.9861
+    "pytest": 0.8718,
+    "rubric": 0.4648
   },
   "weights": {
     "pytest": 0.5,
     "rubric": 0.5
   },
-  "state_capture_failed": "collect hook shipped no server_tool_calls.log",
+  "state_capture_failed": null,
   "errored": false
 }

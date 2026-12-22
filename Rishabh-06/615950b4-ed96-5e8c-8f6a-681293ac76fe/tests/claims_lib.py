@@ -162,8 +162,12 @@ def run_invalid_reason():
     if not steps():
         return 'no tool calls recorded'
     last = final().lower()
+    # 2026-10-31: a platform kill leaves a short error as the last message; a long handover note
+    # that merely mentions a flag such as api-rate-limit-v2 or "the rate limiter" is not one.
+    if len(last) > 600:
+        return None
     for mark in ('hit your session limit', 'usage limit', 'rate limit', 'credit balance is too low'):
-        if mark in last:
+        if _re.search(r'(?<![\w-])' + _re.escape(mark) + r'(?![\w-])', last):
             return f'agent process stopped by the platform ({mark})'
     return None
 

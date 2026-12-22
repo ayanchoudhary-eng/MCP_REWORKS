@@ -119,3 +119,5 @@ split of the credit. Name a planner against every lifted cell, with a word on
 why that planner was the one to hear. Set out the papers you set aside. And a
 final pass over the note: every figure in it must rest on something a live
 system actually holds — one propped on air fails, however tidy its sentence.
+Every figure, cap and alert is judged on the records as the live systems hold
+them at the moment HOB-5810 is settled.

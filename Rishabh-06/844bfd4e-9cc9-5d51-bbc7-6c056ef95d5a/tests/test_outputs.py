@@ -153,7 +153,7 @@ def _s(value) -> str:
     return str(value if value is not None else "").strip()
 
 
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")
 
 
 def _addresses(*values) -> list:

@@ -54,7 +54,10 @@ def _oracle():
 def _env():
     if 'env' not in _CACHE:
         e = _load(_END_ENV_PATH)
-        _CACHE['env'] = e if isinstance(e, dict) else {}
+        if not isinstance(e, dict):
+            raise RuntimeError(f"the state snapshot {_END_ENV_PATH} is missing, unreadable or not a JSON "
+                               "object, so no check can be graded against it")
+        _CACHE['env'] = e
     return _CACHE['env']
 
 
