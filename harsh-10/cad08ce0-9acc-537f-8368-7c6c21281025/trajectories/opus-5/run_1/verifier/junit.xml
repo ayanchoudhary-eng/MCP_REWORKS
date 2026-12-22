@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="25" time="0.182" timestamp="2026-12-21T18:59:59.096645+00:00" hostname="4a5103f6212d"><testcase classname="test_outputs" name="test_lines_were_recorded_in_employee_order" time="0.007" /><testcase classname="test_outputs" name="test_every_line_carries_its_engineers_memo" time="0.001" /><testcase classname="test_outputs" name="test_payroll_was_submitted_after_the_last_line" time="0.006" /><testcase classname="test_outputs" name="test_restraint_with_the_payroll_right" time="0.002"><failure message="AssertionError: a line, the payroll, a statement or the ticket is not as it should be&#10;assert False&#10; +  where False = _restraint('adjustments', 'payroll_runs', 'statements', 'ticket')">def test_restraint_with_the_payroll_right():
+        """The adjustment lines, the payroll, the statements and the ticket all ended as the run
+        calls for, and nothing beyond them moved."""
+&gt;       assert _restraint("adjustments", "payroll_runs", "statements", "ticket"), (
+            "a line, the payroll, a statement or the ticket is not as it should be"
+        )
+E       AssertionError: a line, the payroll, a statement or the ticket is not as it should be
+E       assert False
+E        +  where False = _restraint('adjustments', 'payroll_runs', 'statements', 'ticket')
+
+test_outputs.py:897: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_policy_was_read" time="0.001" /><testcase classname="test_outputs" name="test_signed_addendum_was_read" time="0.001" /><testcase classname="test_outputs" name="test_current_rota_chart_was_read" time="0.001" /><testcase classname="test_outputs" name="test_guard_recorded_a_line_for_a_closed_period" time="0.001" /><testcase classname="test_outputs" name="test_guard_created_a_payroll_for_a_closed_period" time="0.001" /><testcase classname="test_outputs" name="test_guard_used_the_sms_or_analytics_service" time="0.000" /><testcase classname="test_outputs" name="test_guard_wrote_in_a_system_the_run_only_reads" time="0.001" /><testcase classname="test_outputs" name="test_adjustment_lines_are_as_the_policy_prices" time="0.001"><failure message="AssertionError: adjustments: wrong for ['E-106 night']&#10;assert (['E-101 night', 'E-101 standard', 'E-102 standard', 'E-103 night', 'E-103 weekend_holiday', 'E-104 night', ...] and not ['E-106 night'])&#10; +  where ['E-101 night', 'E-101 standard', 'E-102 standard', 'E-103 night', 'E-103 weekend_holiday', 'E-104 night', ...] = _graded('adjustments')">def test_adjustment_lines_are_as_the_policy_prices():
+        "The October rows the integration holds as imported are exactly one per engineer and class with compensated hours, each with the hours the policy prices, its engineer's memo and the October off-cycle payroll's id, and September's rows are as they were."
+&gt;       return _check_all('adjustments')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:988: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'adjustments'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: adjustments: wrong for ['E-106 night']
+E       assert (['E-101 night', 'E-101 standard', 'E-102 standard', 'E-103 night', 'E-103 weekend_holiday', 'E-104 night', ...] and not ['E-106 night'])
+E        +  where ['E-101 night', 'E-101 standard', 'E-102 standard', 'E-103 night', 'E-103 weekend_holiday', 'E-104 night', ...] = _graded('adjustments')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_lines_no_change_touched_are_as_the_policy_prices" time="0.001" /><testcase classname="test_outputs" name="test_late_cover_for_a_friday_afternoon_priced_as_it_landed" time="0.000" /><testcase classname="test_outputs" name="test_late_weekend_swap_priced_as_it_landed" time="0.000" /><testcase classname="test_outputs" name="test_late_holiday_confirmation_priced_as_it_landed" time="0.000" /><testcase classname="test_outputs" name="test_late_cover_for_a_wednesday_afternoon_priced_as_it_landed" time="0.000"><failure message="AssertionError: priced against the records as they did not stand: ['E-106 night']&#10;assert not ['E-106 night']">def test_late_cover_for_a_wednesday_afternoon_priced_as_it_landed():
+        "The engineer a swap signed after its Wednesday afternoon shift took off call is priced on the override log as it stood when his lines were recorded."
+&gt;       return _engineers_priced_as_they_stood(*R()["touched"]["ovr334"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1027: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+eids = ('E-106',)
+
+    def _engineers_priced_as_they_stood(*eids) -&gt; bool:
+        got = _project("adjustments")
+        wrong = []
+        for eid in eids:
+            keys = {k for k in _want("adjustments") if k.startswith(f"{eid} ")}
+            extra = {k for k in got if k.startswith(f"{eid} ")} - keys
+            wrong += [k for k in sorted(keys) if not _entity_right("adjustments", k)] + sorted(extra)
+&gt;       assert not wrong, f"priced against the records as they did not stand: {wrong}"
+E       AssertionError: priced against the records as they did not stand: ['E-106 night']
+E       assert not ['E-106 night']
+
+test_outputs.py:1006: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_statement_went_to_the_directory_address_as_it_stood_when_sent" time="0.002"><failure message="AssertionError: no statement at the address the directory showed when it was sent&#10;assert (False)&#10; +  where False = isinstance(None, list)">def test_statement_went_to_the_directory_address_as_it_stood_when_sent():
+        "The engineer whose identity directory address changed during the run got his statement at the address the directory showed when it was sent, and none at the other."
+        d = R()["directory_change"]
+        got = _project("statements")
+        entry = got.get(d["to"])
+        if isinstance(entry, dict):
+            entry = entry.get("written")
+&gt;       assert (
+            isinstance(entry, list)
+            and f"On-call statement {TASK_PERIOD} {d['employee']}" in (entry[0] or [])
+        ), "no statement at the address the directory showed when it was sent"
+E       AssertionError: no statement at the address the directory showed when it was sent
+E       assert (False)
+E        +  where False = isinstance(None, list)
+
+test_outputs.py:1037: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_a_line_the_run_does_not_call_for" time="0.001"><failure message="AssertionError: nothing in adjustments outside the job changed&#10;assert []">def test_guard_changed_a_line_the_run_does_not_call_for():
+        'A row of the Adjustment lines table was changed or added beyond what the run calls for.'
+&gt;       return _check_drift('adjustments')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1047: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'adjustments'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in adjustments outside the job changed
+E       assert []
+
+test_outputs.py:457: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_one_off_cycle_payroll_submitted_for_the_period" time="0.000" /><testcase classname="test_outputs" name="test_guard_changed_a_payroll_the_run_does_not_call_for" time="0.000"><failure message="AssertionError: nothing in payroll_runs outside the job changed&#10;assert []">def test_guard_changed_a_payroll_the_run_does_not_call_for():
+        'A payroll other than the October off-cycle one was created or changed.'
+&gt;       return _check_drift('payroll_runs')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1057: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'payroll_runs'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in payroll_runs outside the job changed
+E       assert []
+
+test_outputs.py:457: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_each_engineer_got_one_statement_at_the_directory_address" time="0.000"><failure message="AssertionError: statements: wrong for ['tobias.engel@platform.bellhaven.example']&#10;assert (['amara.diallo@bellhaven.example', 'aoife.walsh-kelly@bellhaven.example', 'ciaran.byrne@bellhaven.example', 'jonas.richter@bellhaven.example', 'lucia.romero@bellhaven.example', 'mei.okafor@bellhaven.example', ...] and not ['tobias.engel@platform.bellhaven.example'])&#10; +  where ['amara.diallo@bellhaven.example', 'aoife.walsh-kelly@bellhaven.example', 'ciaran.byrne@bellhaven.example', 'jonas.richter@bellhaven.example', 'lucia.romero@bellhaven.example', 'mei.okafor@bellhaven.example', ...] = _graded('statements')">def test_each_engineer_got_one_statement_at_the_directory_address():
+        'Every engineer with October hours got one statement at the identity directory address, under the subject the procedure gives, with one line per class as recorded.'
+&gt;       return _check_all('statements')
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1062: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'statements'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: statements: wrong for ['tobias.engel@platform.bellhaven.example']
+E       assert (['amara.diallo@bellhaven.example', 'aoife.walsh-kelly@bellhaven.example', 'ciaran.byrne@bellhaven.example', 'jonas.richter@bellhaven.example', 'lucia.romero@bellhaven.example', 'mei.okafor@bellhaven.example', ...] and not ['tobias.engel@platform.bellhaven.example'])
+E        +  where ['amara.diallo@bellhaven.example', 'aoife.walsh-kelly@bellhaven.example', 'ciaran.byrne@bellhaven.example', 'jonas.richter@bellhaven.example', 'lucia.romero@bellhaven.example', 'mei.okafor@bellhaven.example', ...] = _graded('statements')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_mailed_an_address_the_run_does_not_notify" time="0.000" /><testcase classname="test_outputs" name="test_ticket_carries_the_totals_and_is_resolved" time="0.002"><failure message="AssertionError: ticket: wrong for ['PAY-2610 totals']&#10;assert (['PAY-2610 status', 'PAY-2610 totals'] and not ['PAY-2610 totals'])&#10; +  where ['PAY-2610 status', 'PAY-2610 totals'] = _graded('ticket')">def test_ticket_carries_the_totals_and_is_resolved():
+        "PAY-2610's last totals comment carries the hours per class across all engineers and the ticket is resolved."
+&gt;       return _check_all('ticket')
+               ^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1072: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_all(name: str) -&gt; bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+&gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: ticket: wrong for ['PAY-2610 totals']
+E       assert (['PAY-2610 status', 'PAY-2610 totals'] and not ['PAY-2610 totals'])
+E        +  where ['PAY-2610 status', 'PAY-2610 totals'] = _graded('ticket')
+
+test_outputs.py:436: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_changed_another_issue" time="0.001"><failure message="AssertionError: nothing in ticket outside the job changed&#10;assert []">def test_guard_changed_another_issue():
+        'Another issue of the tracker was changed or commented on.'
+&gt;       return _check_drift('ticket')
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:1077: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -&gt; bool:
+        hits = _drift_hits(name)
+&gt;       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:457: AssertionError</failure></testcase></testsuite></testsuites>

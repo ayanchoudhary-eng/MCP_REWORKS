@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Geographic coordinate conversion</title></head><body>
+<p>Source: https://en.wikipedia.org/wiki/Geographic_coordinate_conversion | Licence: CC BY-SA 4.0 | Retrieved: 2026-10-21 | article text; images, maths markup, reference markers and navigation boxes removed</p>
+<h1>Geographic coordinate conversion</h1>
+<section id="mwAQ"><div id="mwAg">Overview of GPS conversion formulas</div><span></span>
+<p id="mwAw">In <a id="mwBA">geodesy</a>, conversion among different geographic coordinate systems is made necessary by the different <a id="mwBQ">geographic coordinate systems</a> in use across the world and over time. Coordinate conversion is composed of a number of different types of conversion: format change of geographic coordinates, conversion of coordinate systems, or transformation to different <a id="mwBg">geodetic datums</a>. Geographic coordinate conversion has applications in <a id="mwBw">cartography</a>, <a id="mwCA">surveying</a>, <a id="mwCQ">navigation</a> and <a id="mwCg">geographic information systems</a>.</p>
+<p id="mwCw">In geodesy, geographic coordinate <i id="mwDA">conversion</i> is defined as translation among different coordinate formats or <a id="mwDQ">map projections</a> all referenced to the same geodetic datum. A geographic coordinate <i id="mwEg">transformation</i> is a translation among different geodetic datums. Both geographic coordinate conversion and transformation will be considered in this article.</p>
+<p id="mwEw">This article assumes readers are already familiar with the content in the articles <a id="mwFA">geographic coordinate system</a> and <a id="mwFQ">geodetic datum</a>.</p>
+</section><section id="mwFw"><h2 id="Change_of_units_and_format">Change of units and format</h2>
+<p id="mwGA">Informally, specifying a geographic location usually means giving the location's <a id="mwGQ">latitude</a> and <a id="mwGg">longitude</a>. The numerical values for latitude and longitude can occur in a number of different units or formats:</p>
+<ul id="mwIw"><li id="mwJA"><a id="mwJQ">sexagesimal degree</a>: <a id="mwJg">degrees</a>, <a id="mwJw">minutes</a>, and <a id="mwKA">seconds</a><span id="mwKQ"> </span>: 40° 26′ 46″ N 79° 58′ 56″ W</li>
+<li id="mwKg">degrees and decimal minutes: 40° 26.767′ N 79° 58.933′ W or 40° 26'.767 N 79° 58'.933 W or 40° 26'767 N 79° 58'933 W</li>
+<li id="mwKw">decimal degrees: +40.446 -79.982 ('+' sign is commonly omitted)</li></ul>
+<p id="mwLA">Some conventions include the consistent use of three digits for degrees of longitude below 100°; two digits for degrees of latitude below 10°; and two digits for minuites and seconds below 10' or 10<span id="mwLQ">''</span>. This is carried out to limit the risk of confusion when digits are read in sequence; irrespective of value. For example, 05° 09' 01<span id="mwLg">''</span> S 008° 03' 02<span id="mwLw">''</span> E.</p>
+<p id="mwMA">Spaces in these formats are occasionally omitted and variations of the above formattings are common. For example, 10°59<span id="mwNQ">'26''123N000°00'04''</span>902W.</p>
+<p id="mwNg">There are 60 minutes in a degree and 60 seconds in a minute. Therefore, to convert from a degrees minutes seconds format to a decimal degrees format, one may use the formula
+<span id="mwNw"><span></span></span></p>
+<p id="mwOA">To convert back from decimal degree format to degrees minutes seconds format,
+<span id="mwOQ"><span></span></span>
+where <span id="mwOg"><span></span></span> and <span id="mwOw"><span></span></span> are just temporary variables to handle both positive and negative values properly.</p>
+</section><section id="mwPA"><h2 id="Coordinate_system_conversion">Coordinate system conversion</h2>
+<p id="mwPQ">A coordinate system conversion is a conversion from one coordinate system to another, with both coordinate systems based on the same geodetic datum. Common conversion tasks include conversion between geodetic and earth-centered, earth-fixed (<a id="mwPg">ECEF</a>) coordinates and conversion from one type of map projection to another.</p>
+<section id="mwPw"><h3 id="From_geodetic_to_ECEF_coordinates">From geodetic to ECEF coordinates</h3>
+<p id="mwSg"><a id="mwSw">Geodetic coordinates</a> (latitude <span id="mwTA"><span></span></span>, longitude <span id="mwTQ"><span></span></span>, height <span id="mwTg"><span></span></span>) can be converted into <a id="mwTw">ECEF</a> coordinates using the following equation:
+<span id="mwVA"><span></span></span>
+where
+<span id="mwVQ"><span></span></span>
+and <span id="mwVg"><span></span></span> and <span id="mwVw"><span></span></span> are the equatorial radius (<a id="mwWA">semi-major axis</a>) and the polar radius (<a id="mwWQ">semi-minor axis</a>), respectively. <span id="mwWg"><span></span></span> is the square of the first numerical eccentricity of the ellipsoid. <span id="mwWw"><span></span></span> is the flattening of the ellipsoid. The <i id="mwXA"><a id="mwXQ">prime vertical radius of curvature</a></i> <span id="mwXg"><span></span></span> is the distance from the surface to the <span id="mwXw"><span></span></span>-axis along the ellipsoid normal.</p>
+<section id="mwYA"><h4 id="Properties">Properties</h4>
+<p id="mwYQ">The following condition holds for the longitude <span id="mwYg"><span></span></span> in the same way as in the geocentric coordinates system:
+<span id="mwYw"><span></span></span></p>
+<p id="mwZA">And the following holds for the latitude <span id="mwZQ"><span></span></span>:
+<span id="mwZg"><span></span></span>
+where <span id="mwZw"><span></span></span>, as the parameter <span id="mwaA"><span></span></span> is eliminated by subtracting
+<span id="mwaQ"><span></span></span>
+and
+<span id="mwag"><span></span></span></p>
+<p id="mwaw">The following holds for <span id="mwbA"><span></span></span> and <span id="mwbQ"><span></span></span>, derived from dividing above equations:
+<span id="mwbg"><span></span></span></p>
+</section><section id="mwbw"><h4 id="Orthogonality">Orthogonality</h4>
+<p id="mwcA">The <a id="mwcQ">orthogonality</a> of the coordinates is confirmed via differentiation:
+<span id="mwcg"><span></span></span>
+where
+<span id="mwcw"><span></span></span></p>
+<p id="mwdA">(see also "<a id="mwdQ">Meridian arc on the ellipsoid</a>").</p>
+</section></section><section id="mwdg"><h3 id="From_ECEF_to_geodetic_coordinates">From ECEF to geodetic coordinates</h3>
+<section id="mwdw"><h4 id="Conversion_for_the_longitude">Conversion for the longitude</h4>
+<p id="mweA">The conversion of ECEF coordinates to longitude is:
+<span id="mweQ"><span></span></span>
+where <a id="mweg">atan2</a> is the quadrant-resolving arc-tangent function.
+The geocentric longitude and geodetic longitude have the same value; this is true for Earth and other similar shaped planets because they have a large amount of <a id="mwew">rotational symmetry</a> around their spin axis (see <a id="mwfA">triaxial ellipsoidal longitude</a> for a generalization).</p>
+</section><section id="mwfQ"><h4 id="Simple_iterative_conversion_for_latitude_and_height">Simple iterative conversion for latitude and height</h4>
+<p id="mwfg">Unless the parameter <span id="mwfw"><span></span></span> is eliminated, the conversion for the latitude <span id="mwgA"><span></span></span> and height <span id="mwgQ"><span></span></span> involves a circular relationship involving <span id="mwgg"><span></span></span>, which is a function of latitude:
+<span id="mwgw"><span></span></span>
+It can be solved iteratively, for example, starting with a first guess <span id="mwjA"><i>h</i>≈0</span> then updating <span id="mwjQ">N</span>.
+More elaborate methods are shown below. 
+The procedure is, however, sensitive to small accuracy due to <span id="mwjg"><span></span></span> and <span id="mwjw"><span></span></span> being maybe <span id="mwkA">10<sup>6</sup></span> apart.</p>
+</section><section id="mwmQ"><h4 id="Newton–Raphson_method"><span id="Newton.E2.80.93Raphson_method"></span>Newton–Raphson method</h4>
+<p id="mwmg">The following Bowring's irrational geodetic-latitude equation, derived simply from the above properties, is efficient to be solved by <a id="mwnw">Newton–Raphson</a> iteration method:
+<span id="mwqA"><span></span></span>
+where <span id="mwqQ"><span></span></span>. The height is calculated as:
+<span id="mwqg"><span></span></span></p>
+<p id="mwqw">The iteration can be transformed into the following calculation:
+<span id="mwrA"><span></span></span>
+where <span id="mwrQ"><span></span></span></p>
+<p id="mwrg">The constant <span id="mwrw"><span></span></span> is a good starter value for the iteration when <span id="mwsA"><span></span></span>. Bowring showed that the single iteration produces a sufficiently accurate solution. He used extra <a id="mwsQ">trigonometric functions</a> in his original formulation.</p>
+</section><section id="mwsg"><h4 id="Ferrari's_solution"><span id="Ferrari.27s_solution"></span>Ferrari's solution</h4>
+<p id="mwsw">The quartic equation of <span id="mwtA"><span></span></span>, derived from the above,  can be solved by <a id="mwtQ">Ferrari's solution</a> to yield:
+<span id="mwvg"><span></span></span></p>
+<section id="mwvw"><h5 id="The_application_of_Ferrari's_solution"><span id="The_application_of_Ferrari.27s_solution"></span>The application of Ferrari's solution</h5>
+<p id="mwwA">A number of techniques and algorithms are available but the most accurate, according to Zhu, is the following procedure established by Heikkinen, as cited by Zhu. This overlaps with above. It is assumed that geodetic parameters <span id="mwyQ"><span></span></span> are known
+<span id="mwyg"><span></span></span></p>
+<p id="mwyw">Note: <a id="mwzA">arctan2</a>[Y, X] is the four-quadrant inverse tangent function.</p>
+</section></section><section id="mwzQ"><h4 id="Power_series">Power series</h4>
+<p id="mwzg">For small <span id="mwzw"><i>e</i><sup>2</sup></span> the power series
+<span id="mw0A"><span></span></span>
+starts with
+<span id="mw0Q"><span></span></span></p>
+</section></section><section id="mw0g"><h3 id="Geodetic_to/from_ENU_coordinates"><span id="Geodetic_to.2Ffrom_ENU_coordinates"></span>Geodetic to/from ENU coordinates</h3>
+<p id="mw0w">To convert from geodetic coordinates to <a id="mw1A">local tangent plane</a> (<a id="mw1Q">ENU</a>) coordinates is a two-stage process:</p>
+<ol id="mw1g"><li id="mw1w">Convert geodetic coordinates to ECEF coordinates</li>
+<li id="mw2A">Convert ECEF coordinates to local ENU coordinates</li></ol>
+<section id="mw2Q"><h4 id="From_ECEF_to_ENU">From ECEF to ENU</h4>
+<p id="mw2g">To transform from ECEF coordinates to the local coordinates we need a local reference point.  Typically, this might be the location of a radar.  If a radar is located at <span id="mw2w"><span></span></span> and an aircraft at <span id="mw3A"><span></span></span>, then the vector pointing from the radar to the aircraft in the ENU frame is
+<span id="mw3Q"><span></span></span></p>
+<p id="mw3g">Note: <span id="mw3w"><span></span></span> is the <i id="mw4A"><a id="mw4Q">geodetic latitude</a></i>; the <i id="mw4g"><a id="mw4w">geocentric latitude</a></i> is inappropriate for representing <a id="mw5A">vertical direction</a> for the local tangent plane and must be <a id="mw5Q">converted</a> if necessary.</p>
+</section><section id="mw5g"><h4 id="From_ENU_to_ECEF">From ENU to ECEF</h4>
+<p id="mw5w">This is just the inversion of the ECEF to ENU transformation so
+<span id="mw6A"><span></span></span></p>
+</section></section><section id="mw6Q"><h3 id="Conversion_across_map_projections">Conversion across map projections</h3>
+<p id="mw6g">Conversion of coordinates and map positions among different map projections reference to the same datum may be accomplished either through direct translation formulas from one projection to another, or by first converting from a projection <span id="mw6w"><span></span></span> to an intermediate coordinate system, such as ECEF, then converting from ECEF to projection <span id="mw7A"><span></span></span>. The formulas involved can be complex and in some cases, such as in the ECEF to geodetic conversion above, the conversion has no closed-form solution and approximate methods must be used. References such as the <i id="mw7Q">DMA Technical Manual 8358.1</i> and the <a id="mw8g">USGS</a> paper <i id="mw8w">Map Projections: A Working Manual</i> contain formulas for conversion of map projections. It is  common to use computer programs to perform coordinate conversion tasks, such as with the DoD and NGA supported GEOTRANS program.</p>
+</section></section><section id="mw_A"><h2 id="Datum_transformations">Datum transformations</h2>
+<span id="mw_Q"></span>
+<p id="mwAQU">Transformations among datums can be accomplished in a number of ways. There are transformations that directly convert geodetic coordinates from one datum to another. There are more indirect transforms that convert from geodetic coordinates to ECEF coordinates, transform the ECEF coordinates from one datum to another, then transform ECEF coordinates of the new datum back to geodetic coordinates. There are also grid-based transformations that directly transform from one (datum, map projection) pair to another (datum, map projection) pair.</p>
+<section id="mwAQY"><h3 id="Helmert_transformation">Helmert transformation</h3>
+<span id="mwAQc"></span>
+<p id="mwAQk">Use of the Helmert transform in the transformation from geodetic coordinates of datum <span id="mwAQo"><span></span></span> to geodetic coordinates of datum <span id="mwAQs"><span></span></span> occurs in the context of a three-step process:</p>
+<ol id="mwARA"><li id="mwARE">Convert from geodetic coordinates to ECEF coordinates for datum <span id="mwARI"><span></span></span></li>
+<li id="mwARM">Apply the Helmert transform, with the appropriate <span id="mwARQ"><span></span></span> transform parameters, to transform from datum <span id="mwARU"><span></span></span> ECEF coordinates to datum <span id="mwARY"><span></span></span> ECEF coordinates</li>
+<li id="mwARc">Convert from ECEF coordinates to geodetic coordinates for datum <span id="mwARg"><span></span></span></li></ol>
+<p id="mwARk">In terms of ECEF XYZ vectors, the Helmert transform has the form (position vector transformation convention and very small rotation angles simplification)
+<span id="mwAR4"><span></span></span></p>
+<p id="mwAR8">The Helmert transform is a seven-parameter transform with three translation (shift) parameters <span id="mwASA"><span></span></span>, three rotation parameters <span id="mwASE"><span></span></span> and one scaling (dilation) parameter <span id="mwASI"><span></span></span>. The Helmert transform is an approximate method that is accurate when the transform parameters are small relative to the magnitudes of the ECEF vectors. Under these conditions, the transform is considered reversible.</p>
+<p id="mwASc">A fourteen-parameter Helmert transform, with linear time dependence for each parameter, can be used to capture the <a id="mwAS4">time evolution</a> of geographic coordinates dues to <a id="mwAS8">geomorphic</a> processes, such as continental drift and earthquakes. This has been incorporated into software, such as the Horizontal Time Dependent Positioning (HTDP) tool from the U.S. NGS.</p>
+</section><section id="mwATw"><h3 id="Molodensky-Badekas_transformation">Molodensky-Badekas transformation</h3>
+<p id="mwAT0">To eliminate the coupling between the rotations and translations of the Helmert transform, three additional parameters can be introduced to give a new XYZ center of rotation closer to coordinates being transformed. This ten-parameter model is called the <i id="mwAT4">Molodensky-Badekas transformation</i> and should not be confused with the more basic Molodensky transform.</p>
+<p id="mwAUU">Like the Helmert transform, using the Molodensky-Badekas transform is a three-step process:</p>
+<ol id="mwAUY"><li id="mwAUc">Convert from geodetic coordinates to ECEF coordinates for datum <span id="mwAUg"><span></span></span></li>
+<li id="mwAUk">Apply the Molodensky-Badekas transform, with the appropriate <span id="mwAUo"><span></span></span> transform parameters, to transform from datum <span id="mwAUs"><span></span></span> ECEF coordinates to datum <span id="mwAUw"><span></span></span> ECEF coordinates</li>
+<li id="mwAU0">Convert from ECEF coordinates to geodetic coordinates for datum <span id="mwAU4"><span></span></span></li></ol>
+<p id="mwAU8">The transform has the form
+<span id="mwAVQ"><span></span></span>
+where <span id="mwAVU"><span></span></span> is the origin for the rotation and scaling transforms and <span id="mwAVY"><span></span></span> is the scaling factor.</p>
+<p id="mwAVc">The Molodensky-Badekas transform is used to transform local geodetic datums to a global geodetic datum, such as WGS 84. Unlike the Helmert transform, the Molodensky-Badekas transform is not reversible due to the rotational origin being associated with the original datum.</p>
+</section><section id="mwAV4"><h3 id="Molodensky_transformation">Molodensky transformation</h3>
+<p id="mwAV8">The Molodensky transformation converts directly between geodetic coordinate systems of different datums without the intermediate step of converting to geocentric coordinates (ECEF).  It requires the three shifts between the datum centers and the differences between the reference ellipsoid semi-major axes and flattening parameters.</p>
+<p id="mwAWQ">The Molodensky transform is used by the <a id="mwAWU">National Geospatial-Intelligence Agency</a> (NGA) in their standard TR8350.2 and the NGA supported GEOTRANS program. The Molodensky method was popular before the advent of modern computers and the method is part of many geodetic programs.</p>
+</section><section id="mwAWo"><h3 id="Grid-based_method">Grid-based method</h3>
+<p id="mwAW8">Grid-based transformations directly convert map coordinates from one (map-projection, geodetic datum) pair to map coordinates of another (map-projection, geodetic datum) pair. An example is the NADCON method for transforming from the <a id="mwAXA">North American Datum</a> (NAD) 1927 to the NAD 1983 datum. The High Accuracy Reference Network (HARN), a high accuracy version of the NADCON transforms, have an accuracy of approximately 5 centimeters. The National Transformation version 2 (<a id="mwAXU">NTv2</a>) is a Canadian version of NADCON for transforming between NAD 1927 and NAD 1983. HARNs are also known as NAD 83/91 and High Precision Grid Networks (HPGN). Subsequently, Australia and New Zealand adopted the NTv2 format to create grid-based methods for transforming among their own local datums.</p>
+<p id="mwAXo">Like the multiple regression equation transform, grid-based methods use a low-order interpolation method for converting map coordinates, but in two dimensions instead of three. The <a id="mwAXs">NOAA</a> provides a software tool (as part of the NGS Geodetic Toolkit) for performing NADCON transformations.</p>
+</section><section id="mwAYQ"><h3 id="Multiple_regression_equations">Multiple regression equations</h3>
+<p id="mwAYU">Datum transformations through the use of empirical <a id="mwAYY">multiple regression</a> methods were created to achieve higher accuracy results over small geographic regions than the standard Molodensky transformations. MRE transforms are used to transform local datums over continent-sized or smaller regions to global datums, such as WGS 84. The standard NIMA TM 8350.2, Appendix D, lists MRE transforms from several local datums to WGS 84, with accuracies of about 2 meters.</p>
+<p id="mwAZM">The MREs are a direct transformation of geodetic coordinates with no intermediate ECEF step. Geodetic coordinates <span id="mwAZQ"><span></span></span> in the new datum <span id="mwAZU"><span></span></span> are modeled as <a id="mwAZY">polynomials</a> of up to the ninth degree in the geodetic coordinates <span id="mwAZc"><span></span></span> of the original datum <span id="mwAZg"><span></span></span>. For instance, the change in <span id="mwAZk"><span></span></span> could be parameterized as (with only up to quadratic terms shown)
+<span id="mwAaA"><span></span></span>
+where</p>
+<ul id="mwAaE"><li id="mwAaI"><span id="mwAaM"><span></span></span> parameters fitted by multiple regression</li>
+<li id="mwAaQ"><span id="mwAaU"><span></span></span></li>
+<li id="mwAaY"><span id="mwAac"><span></span></span> scale factor</li>
+<li id="mwAag"><span id="mwAak"><span></span></span> origin of the datum, <span id="mwAao"><span></span></span></li></ul>
+<p id="mwAas">with similar equations for <span id="mwAaw"><span></span></span> and <span id="mwAa0"><span></span></span>. Given a sufficient number of <span id="mwAa4"><span></span></span> coordinate pairs for landmarks in both datums for good statistics, multiple regression methods are used to fit the parameters of these polynomials. The polynomials, along with the fitted coefficients, form the multiple regression equations.</p>
+</section></section><section id="mwAa8"><h2 id="See_also">See also</h2>
+<ul id="mwAbA"><li id="mwAbE"><a id="mwAbI">Gauss–Krüger coordinate system</a></li>
+<li id="mwAbM"><a id="mwAbQ">List of map projections</a></li>
+<li id="mwAbU"><a id="mwAbY">Spatial reference system</a></li>
+<li id="mwAbc"><a id="mwAbg">Topocentric coordinate system</a></li>
+<li id="mwAbk"><a id="mwAbo">Universal polar stereographic coordinate system</a></li>
+<li id="mwAbs"><a id="mwAbw">Universal Transverse Mercator coordinate system</a></li>
+<li id="mwAb0"><a id="mwAb4">Geographical distance</a></li></ul>
+</section><section id="mwAb8"><h2 id="References">References</h2>
+<span id="mwAcA"></span>
+</section>
+</body></html>

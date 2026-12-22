@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vincenty&#x27;s formulae</title>
+</head>
+<body>
+<div class="provenance">
+<p>Source: https://en.wikipedia.org/wiki/Vincenty's_formulae (Wikipedia, the free encyclopedia), retrieved 2026-10-25 via the Wikimedia REST API.</p>
+<p>Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0); text by Wikipedia contributors.</p>
+<p>Changes: site navigation, infoboxes, images, tables, reference markers and reference/external-link sections removed; article text and headings kept unchanged.</p>
+</div>
+<hr>
+<h1>Vincenty&#x27;s formulae</h1>
+<p>Vincenty&#x27;s formulae are two related iterative methods used in geodesy to calculate the distance between two points on the surface of a spheroid, developed by Thaddeus Vincenty (1975a). They are based on the assumption that the figure of the Earth is an oblate spheroid, and hence are more accurate than methods that assume a spherical Earth, such as great-circle distance.</p>
+<p>The first (direct) method computes the location of a point that is a given distance and azimuth (direction) from another point. The second (inverse) method computes the geographical distance and azimuth between two given points. They have been widely used in geodesy because they are accurate to within 0.5 mm (0.020 in) on the Earth ellipsoid.</p>
+<h2>Background</h2>
+<p>Vincenty&#x27;s goal was to express existing algorithms for geodesics on an ellipsoid in a form that minimized the program length (Vincenty 1975a). His unpublished report (1975b) mentions the use of a Wang 720 desk calculator, which had only a few kilobytes of memory. To obtain good accuracy for long lines, the solution uses the classical solution of Legendre (1806), Bessel (1825), and Helmert (1880) based on the auxiliary sphere. Vincenty relied on formulation of this method given by Rainsford, 1955. Legendre showed that an ellipsoidal geodesic can be exactly mapped to a great circle on the auxiliary sphere by mapping the geographic latitude to reduced latitude and setting the azimuth of the great circle equal to that of the geodesic. The longitude on the ellipsoid and the distance along the geodesic are then given in terms of the longitude on the sphere and the arc length along the great circle by simple integrals. Bessel and Helmert gave rapidly converging series for these integrals, which allow the geodesic to be computed with arbitrary accuracy.</p>
+<p>In order to minimize the program size, Vincenty took these series, re-expanded them using the first term of each series as the small parameter, and truncated them to . This resulted in compact expressions for the longitude and distance integrals. The expressions were put in Horner (or nested) form, since this allows polynomials to be evaluated using only a single temporary register. Finally, simple iterative techniques were used to solve the implicit equations in the direct and inverse methods; even though these are slow (and in the case of the inverse method it sometimes does not converge), they result in the least increase in code size.</p>
+<h2>Notation</h2>
+<p>Define the following notation:</p>
+<h2>Inverse problem</h2>
+<p>Given the coordinates of the two points (Φ1, L1) and (Φ2, L2), the inverse problem finds the azimuths α1, α2 and the ellipsoidal distance s.</p>
+<p>Calculate U1, U2 and L, and set initial value of λ = L. Then iteratively evaluate the following equations until λ converges:</p>
+<p>When λ has converged to the desired degree of accuracy (10 corresponds to approximately 0.006 mm), evaluate the following:</p>
+<p>Between two nearly antipodal points, the iterative formula may fail to converge; this will occur when the first guess at λ as computed by the equation above is greater than π in absolute value.</p>
+<h2>Direct problem</h2>
+<p>Given an initial point (Φ1, L1) and initial azimuth, α1, and a distance, s, along the geodesic the problem is to find the end point (Φ2, L2) and azimuth, α2.</p>
+<p>Start by calculating the following:</p>
+<p>Then, using an initial value , iterate the following equations until there is no significant change in σ:</p>
+<p>Once σ is obtained to sufficient accuracy evaluate:</p>
+<p>If the initial point is at the North or South pole, then the first equation is indeterminate. If the initial azimuth is due East or West, then the second equation is indeterminate. If the standard 2-argument arctangent atan2 function is used, then these values are usually handled correctly.</p>
+<h2>Vincenty&#x27;s modification</h2>
+<p>In his letter to Survey Review in 1976, Vincenty suggested replacing his series expressions for A and B with simpler formulas using Helmert&#x27;s expansion parameter k1:</p>
+<p>where</p>
+<h2>Nearly antipodal points</h2>
+<p>As noted above, the iterative solution to the inverse problem fails to converge or converges slowly for nearly antipodal points. An example of slow convergence is (Φ1, L1) = (0°, 0°) and (Φ2, L2) = (0.5°, 179.5°) for the WGS84 ellipsoid. This requires about 130 iterations to give a result accurate to 1 mm. Depending on how the inverse method is implemented, the algorithm might return the correct result (19936288.579 m), an incorrect result, or an error indicator. An example of an incorrect result is provided by the NGS online utility, which returns a distance that is about 5 km too long. Vincenty suggested a method of accelerating the convergence in such cases (Rapp, 1993).</p>
+<p>An example of a failure of the inverse method to converge is (Φ1, L1) = (0°, 0°) and (Φ2, L2) = (0.5°, 179.7°) for the WGS84 ellipsoid. In an unpublished report, Vincenty (1975b) gave an alternative iterative scheme to handle such cases. This converges to the correct result 19944127.421 m after about 60 iterations; however, in other cases many thousands of iterations are required.</p>
+<p>Karney (2013) reformulated the inverse problem as a one-dimensional root-finding problem; this can be rapidly solved with Newton&#x27;s method for all pairs of input points.</p>
+</body>
+</html>

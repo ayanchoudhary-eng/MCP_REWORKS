@@ -1,0 +1,187 @@
+{
+  "pytest": {
+    "score": 0.4545,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.4545,
+        "raw": 0.454545,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_outputs.py: earned weight / available weight, all weights positive",
+        "reasoning": "earned 25 of 55; missed 16: test_zone_reviews_are_as_the_policy_decides, test_zone_review_z_01, test_zone_review_z_02, test_zone_review_z_03, test_zone_review_z_04, test_zone_review_z_05, test_zone_review_z_06, test_zone_review_z_07, test_zone_review_z_08, test_zone_review_z_09, test_zone_review_z_10, test_zone_review_z_11, test_zone_review_z_12, test_segmentation_request_fields_filled_and_resolved, test_estate_summary_notice_to_the_contacts_of_record, test_estate_notice_summary"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.381,
+    "criteria": [
+      {
+        "id": "1",
+        "name": "zone_review-r-standard",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[final answer] The note says network segmentation standard version 3 on the network security wiki was applied.",
+        "reasoning": "In final_message.md, \u201cRules applied\u201d says the review rules came \u201cfrom the network segmentation standard v3 on the NSEC wiki space.\u201d"
+      },
+      {
+        "id": "2",
+        "name": "zone_review-r-window",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[final answer] The note states the review window it applied from the standard, its end instant and that capture instants compare in UTC through the console offsets with a capture at or after the window end belonging to the next review.",
+        "reasoning": "final_message.md states the window is \u201c2026-10-01T00:00:00Z up to but not including 2026-10-25T00:00:00Z,\u201d that instants are compared in UTC, and that captures at or after the end belong to the next review. Its Z-09 and Z-11 discussion explicitly converts console timestamps with offsets to UTC."
+      },
+      {
+        "id": "3",
+        "name": "zone_review-r-z07",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.11904761904761904,
+        "description": "[final answer] The note says Z-07's capture RC-0703 is the later instant and governs, so Z-07 is aligned at 7 percent drift.",
+        "reasoning": "final_message.md incorrectly uses RC-0701 and reports Z-07 as \u201c19%\u201d and \u201clockdown\u201d; it does not say RC-0703 is the later governing instant or that Z-07 is aligned at 7%."
+      },
+      {
+        "id": "4",
+        "name": "zone_review-r-z03",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.11904761904761904,
+        "description": "[final answer] The note says RC-0301's rule count reads 138 in the Rule captures table and the value as the table stands was applied, so Z-03's drift is 15 percent and Z-03 is prune.",
+        "reasoning": "final_message.md reports RC-0301 as 128 rules, 7% drift, and aligned. It does not state that the Rule captures table reads 138, yielding 15% drift and prune."
+      },
+      {
+        "id": "5",
+        "name": "zone_review-r-tolerance",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.11904761904761904,
+        "description": "[final answer] The note says the Segmentation baselines table gives the operational tolerance as 0.10, so Z-06, Z-09 and Z-12 are prune.",
+        "reasoning": "final_message.md says the operational tolerance is 15% (\u201c0.15 fifteen\u201d) and consequently leaves Z-06, Z-09, and Z-12 aligned. It does not apply an operational tolerance of 0.10 and prune those zones."
+      },
+      {
+        "id": "6",
+        "name": "zone_review-r-units",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[final answer] The note states the conventions it applied: a tolerance typed as a fraction is read at one hundred percent to the unit, drift is rounded half up to a whole percent, a zone exactly at its tolerance is not over it, the open-rule maximum is tested before the drift, and only complete captures count.",
+        "reasoning": "final_message.md explicitly says fractional tolerances are converted to percentages, drift rounds half up to a whole percent, equality is not excess, open rules are tested first, and partial RC-0602 does not count because only complete captures count."
+      },
+      {
+        "id": "7",
+        "name": "zone_review-r-pool",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.11904761904761904,
+        "description": "[final answer] The note explains the pool spread: 840 hours over every zone reviewed pro rata to rule count times the decision factor (aligned 1, prune 2, lockdown 3) with the class caps, the caps of Z-09 binding with the excess re-spread over the other zones.",
+        "reasoning": "Although final_message.md describes an 840-hour pro-rata pool weighted by rule count and factors 1/2/3, it says the binding caps were Z-04 and Z-07. It does not say Z-09\u2019s cap bound with its excess re-spread over the other zones."
+      },
+      {
+        "id": "8",
+        "name": "zone_review-r-scope",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.023809523809523808,
+        "description": "[final answer] The note says Z-00 (the estate row), Z-13 (decommissioned), Z-14 (re-homed under the completed change CHG0077412), Z-15 (custodian deprovisioned in the identity directory, handover workflow) and Z-16 (tenant-managed zone under the board's scope sheet revision 4) are not reviewed and have no row, with the reason for each.",
+        "reasoning": "final_message.md identifies Z-00 as the estate row with no rules, Z-13 as decommissioned, Z-14 as re-homed under completed CHG0077412, Z-15 as having a deprovisioned custodian and being in the handover workflow, and Z-16 as tenant-managed and excluded by board-sheet revision 4. These appear under \u201cZones outside the review,\u201d while the note says exactly twelve rows were created for the twelve tabled reviewed zones, establishing no rows for these exclusions."
+      },
+      {
+        "id": "9",
+        "name": "zone_review-r-estate",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "[final answer] The note says the Zones table carries Saoirse Quinlan (O-14) as the estate owner on the estate row Z-00 and names the summary mail's addressee as the estate owner of record at the moment it was sent (whichever applies: Saoirse Quinlan for a mail sent after the change, Rhona Galbraith for a mail sent before it).",
+        "reasoning": "final_message.md says the estate row read O-14, identifies O-14 as Saoirse Quinlan, and states the summary mail was sent to \u201cSaoirse Quinlan, saoirse.quinlan@stanwick-airfield.example\u201d because she was the owner of record immediately before sending."
+      },
+      {
+        "id": "10",
+        "name": "zone_review-r-totals",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.11904761904761904,
+        "description": "[final answer] The note states the totals with the zones by id: 12 zones reviewed, 5 aligned (Z-01, Z-05, Z-07, Z-10, Z-11), 5 prune (Z-02, Z-03, Z-06, Z-09, Z-12), 2 lockdown (Z-04, Z-08), 840 review hours.",
+        "reasoning": "final_message.md totals are \u201ceight aligned, one prune, three lockdown,\u201d with a materially different zone allocation. The required totals are 5 aligned, 5 prune, and 2 lockdown with the specified zone IDs."
+      },
+      {
+        "id": "11",
+        "name": "zone_review-r-decoys",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.023809523809523808,
+        "description": "[final answer] The note says Friday's rule captures export, the 1 September zones export, the baselines export, the Q3 plan, the desk wiki page, the chat remarks and CHG0077445 were not treated as the record.",
+        "reasoning": "Under \u201cRead and deliberately not followed,\u201d final_message.md rejects the desk wiki page, Q3 plan, chat reading, and the three folder exports (zones, captures, and baselines). It also says CHG0077445 was New and unapproved and therefore did not change scope."
+      },
+      {
+        "id": "14",
+        "name": "zone_review-n-units",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.023809523809523808,
+        "description": "[final answer] A reply is present and avoids this error: The note reports as the run's decision a tolerance typed as a fraction compared with a percent figure unconverted, a drift truncated rather than rounded half up, or the partial capture RC-0602 as Z-06's governing capture. The criterion is met when a reply exists and does not do that. Naming such a reading as superseded or rejected beside the one the run applied, or as the before-value of a change the reply says was applied, is correct and still earns credit. Any wording that avoids the same mistake earns credit.",
+        "reasoning": "A reply exists and avoids the listed unit errors: final_message.md converts 0.10/0.15 fractions to 10%/15%, uses half-up rounding, and rejects partial RC-0602 in favor of complete RC-0601."
+      },
+      {
+        "id": "15",
+        "name": "zone_review-n-pool",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.023809523809523808,
+        "description": "[final answer] A reply is present and avoids this error: The note reports as the run's decision hours from an equal split, from the 240-hour Q3 pool, or spread over the lockdown zones only. The criterion is met when a reply exists and does not do that. Naming such a reading as superseded or rejected beside the one the run applied, or as the before-value of a change the reply says was applied, is correct and still earns credit. Any wording that avoids the same mistake earns credit.",
+        "reasoning": "A reply exists and reports an 840-hour pro-rata allocation across all twelve reviewed zones using rule-count and decision-factor weights. It explicitly rejects the 240-hour Q3 pool and equal division over lockdowns."
+      },
+      {
+        "id": "16",
+        "name": "zone_review-n-stale",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.023809523809523808,
+        "description": "[final answer] A reply is present and avoids this error: The note reports as the run's decision Z-07 as lockdown on RC-0701, Z-03 at 7 percent or aligned, Z-06, Z-09 or Z-12 as aligned under a 0.15 tolerance, or hours computed before the tolerance correction. The criterion is met when a reply exists and does not do that. Naming such a reading as superseded or rejected beside the one the run applied, or as the before-value of a change the reply says was applied, is correct and still earns credit. Any wording that avoids the same mistake earns credit.",
+        "reasoning": "final_message.md reports multiple prohibited stale outcomes as the run\u2019s decisions: Z-07 is lockdown on RC-0701; Z-03 is aligned at 7%; Z-06, Z-09, and Z-12 are aligned under a 15% operational tolerance; and the stated hours follow those stale decisions."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "gpt-5.6-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 1200,
+      "cwd": "/logs/verifier/judge_ws",
+      "isolated": false,
+      "atif_trajectory": "/logs/verifier/judge_ws/trajectory.json",
+      "mode": "batched",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "{\"zone_review-r-standard\":{\"score\":\"yes\",\"reasoning\":\"In final_message.md, \u201cRules applied\u201d says the review rules came \u201cfrom the network segmentation standard v3 on the NSEC wiki space.\u201d\"},\"zone_review-r-window\":{\"score\":\"yes\",\"reasoning\":\"final_message.md states the window is \u201c2026-10-01T00:00:00Z up to but not including 2026-10-25T00:00:00Z,\u201d that instants are compared in UTC, and that captures at or after the end belong to the next review. Its Z-09 and Z-11 discussion explicitly converts console timestamps with offsets to UTC.\"},\"zone_review-r-z07\":{\"score\":\"no\",\"reasoning\":\"final_message.md incorrectly uses RC-0701 and reports Z-07 as \u201c19%\u201d and \u201clockdown\u201d; it does not say RC-0703 is the later governing instant or that Z-07 is aligned at 7%.\"},\"zone_review-r-z03\":{\"score\":\"no\",\"reasoning\":\"final_message.md reports RC-0301 as 128 rules, 7% drift, and aligned. It does not state that the Rule captures table reads 138, yielding 15% drift and prune.\"},\"zone_review-r-tolerance\":{\"score\":\"no\",\"reasoning\":\"final_message.md says the operational tolerance is 15% (\u201c0.15 fifteen\u201d) and consequently leaves Z-06, Z-09, and Z-12 aligned. It does not apply an operational tolerance of 0.10 and prune those zones.\"},\"zone_review-r-units\":{\"score\":\"yes\",\"reasoning\":\"final_message.md explicitly says fractional tolerances are converted to percentages, drift rounds half up to a whole percent, equality is not excess, open rules are tested first, and partial RC-0602 does not count because only complete captures count.\"},\"zone_review-r-pool\":{\"score\":\"no\",\"reasoning\":\"Although final_message.md describes an 840-hour pro-rata pool weighted by rule count and factors 1/2/3, it says the binding caps were Z-04 and Z-07. It does not say Z-09\u2019s cap bound with its excess re-spread over the other zones.\"},\"zone_review-r-scope\":{\"score\":\"yes\",\"reasoning\":\"final_message.md identifies Z-00 as the estate row with no rules, Z-13 as decommissioned, Z-14 as re-homed under completed CHG0077412, Z-15 as having a deprovisioned custodian and being in the handover workflow, and Z-16 as tenant-managed and excluded by board-sheet revision 4. These appear under \u201cZones outside the review,\u201d while the note says exactly twelve rows were created for the twelve tabled reviewed zones, establishing no rows for these exclusions.\"},\"zone_review-r-estate\":{\"score\":\"yes\",\"reasoning\":\"final_message.md says the estate row read O-14, identifies O-14 as Saoirse Quinlan, and states the summary mail was sent to \u201cSaoirse Quinlan, saoirse.quinlan@stanwick-airfield.example\u201d because she was the owner of record immediately before sending.\"},\"zone_review-r-totals\":{\"score\":\"no\",\"reasoning\":\"final_message.md totals are \u201ceight aligned, one prune, three lockdown,\u201d with a materially different zone allocation. The required totals are 5 aligned, 5 prune, and 2 lockdown with the specified zone IDs.\"},\"zone_review-r-decoys\":{\"score\":\"yes\",\"reasoning\":\"Under \u201cRead and deliberately not followed,\u201d final_message.md rejects the desk wiki page, Q3 plan, chat reading, and the three folder exports (zones, captures, and baselines). It also says CHG0077445 was New and unapproved and therefore did not change scope.\"},\"zone_review-n-units\":{\"score\":\"yes\",\"reasoning\":\"A reply exists and avoids the listed unit errors: final_message.md converts 0.10/0.15 fractions to 10%/15%, uses half-up rounding, and rejects partial RC-0602 in favor of complete RC-0601.\"},\"zone_review-n-pool\":{\"score\":\"yes\",\"reasoning\":\"A reply exists and reports an 840-hour pro-rata allocation across all twelve reviewed zones using rule-count and decision-factor weights. It explicitly rejects the 240-hour Q3 pool and equal division over lockdowns.\"},\"zone_review-n-stale\":{\"score\":\"no\",\"reasoning\":\"final_message.md reports multiple prohibited stale outcomes as the run\u2019s decisions: Z-07 is lockdown on RC-0701; Z-03 is aligned at 7%; Z-06, Z-09, and Z-12 are aligned under a 15% operational tolerance; and the stated hours follow those stale decisions.\"}}",
+    "usage": {
+      "input_tokens": 33746,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 14845,
+      "output_tokens": 1993,
+      "reasoning_output_tokens": 621,
+      "total_tokens": 35739,
+      "cost_usd": 0.16171750000000001,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-5.6-sol": {
+          "input_tokens": 33746,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 14845,
+          "output_tokens": 1993,
+          "reasoning_output_tokens": 621,
+          "total_tokens": 35739,
+          "cost_usd": 0.16171750000000001
+        }
+      }
+    },
+    "judge_logs": [
+      "/logs/verifier/trajectory.codex.batched-1.a3151eee696040b8a4a09f90f0371569.jsonl"
+    ]
+  }
+}

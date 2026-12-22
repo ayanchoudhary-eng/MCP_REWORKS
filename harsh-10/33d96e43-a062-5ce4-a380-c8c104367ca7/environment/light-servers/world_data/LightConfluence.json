@@ -1,0 +1,532 @@
+{
+  "spaces": [
+    {
+      "id": 502,
+      "key": "sp_fenmarsh",
+      "name": "Fenmarsh Vale Survey & Consents",
+      "type": "global",
+      "status": "current",
+      "description": {
+        "plain": {
+          "value": "Standards, constraint zones, asset register and batch working pages for the Survey & Consents Office.",
+          "representation": "plain"
+        }
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "fmv-std04-e3",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 Coordinate Handling Standard (edition 3, in force)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 3,
+      "body": "SVY-STD-04 Coordinate Handling Standard - edition 3.\n\nStatus: IN FORCE from 2026-09-01. Applies to every contractor site-point batch checked on or after that date. Edition 2 is superseded. Amended by Amendment 1 (in force from 2026-10-05) and Amendment 2 (in force from 2026-10-12), each published on its own page in this space.\n\n1. Authoritative record and scope. The contractor's raw submission file in the Box submissions drop is the authoritative record of every coordinate, CRS statement and receipt stamp. The office's transcribed register in Drive is a convenience copy; where it disagrees with the raw submission, the raw submission governs. A batch covers only submissions whose header names the scheme being checked (Lether Fen: scheme reference LFS-26). A file for any other scheme that lands in the drop is not part of the batch: its points are not counted, listed or assessed.\n  Re-issues. If a contractor re-issues a point (same point id) in a later submission, the later submission governs, provided it was received before the cut-off. A re-issue received after the cut-off is ignored for this batch and the earlier in-time submission stands. Each point id counts once in a batch. A portal receipt copy (a file the portal marks as a copy of an earlier upload) is not a submission and is ignored.\n\n2. Batch cut-off. A batch closes at 12:00 UK civil time (Europe/London: GMT in winter, BST in summer) on its closing day. The October 2026 batch closes on Friday 16 October 2026. Portal receipt stamps are UTC; convert them to UK civil time before comparing with the cut-off. A submission received after the cut-off is not assessed in this batch: every point in it gets status DEFERRED_LATE and no computed values.\n\n3. Accepted coordinate reference systems.\n  (a) EPSG:27700 OSGB36 / British National Grid eastings and northings in metres, including Ordnance Survey National Grid references written with the two-letter 100 km square prefix.\n  (b) EPSG:4326 WGS 84 latitude and longitude, in decimal degrees or degrees-minutes-seconds. GeoJSON positions are ordered longitude, latitude as RFC 7946 requires. Hemisphere letters govern sign: S and W are negative.\n  (c) EPSG:4277 OSGB36 geographic latitude and longitude (Airy 1830), for example positions scaled from Ordnance Survey graticules.\n  A point whose CRS is not stated gets status NO_CRS: do not guess its CRS from the look of the numbers. A point in any other CRS (for example EPSG:29903 Irish Grid) gets status REJECTED_CRS. Neither gets computed values.\n\n4. Transformation method. Use the procedures of the Ordnance Survey 'A Guide to Coordinate Systems in Great Britain' (v3.6, in the Drive reference folder):\n  - WGS 84 to OSGB36: convert latitude/longitude to Cartesian coordinates on the WGS 84 ellipsoid with ellipsoid height taken as zero (Annexe B), apply the seven-parameter Helmert transformation of equation (3) with the Table 4 parameters (section 6.6), convert back to latitude/longitude on the Airy 1830 ellipsoid (Annexe B), then project to National Grid eastings and northings with the Annexe C formulae and the National Grid constants (Annexe A).\n  - OSGB36 to WGS 84: the reverse, applying the same Helmert transformation with the signs of all seven parameters changed (section 6.2).\n  - OSGB36 geographic positions (3c) are projected directly; they are not passed through the Helmert step on the way to eastings and northings.\n  - Do not use OSTN15 or any grid-based transformation for this batch: results must be reproducible with the published Helmert parameters alone. The method is accurate to about 3.5 m against OSTN15; that is accepted for planning screening.\n  - Transformation check: every batch report states the result for the Board's control point CP-1. Convert CP-1's published ETRS89/WGS 84 position with this method and report the horizontal residual against CP-1's current published National Grid coordinates (survey control page in this space), in metres to one decimal place, computed from unrounded values.\n  - Grid references with letters: decode the 100 km square to its south-west corner. A 10-figure reference gives the point to 1 m. A shorter reference denotes a square, and the point used is the centre of that square (8-figure: add 5 m to each of the decoded easting and northing; 6-figure: add 50 m).\n\n5. Scheme extent and axis check. The Lether Fen scheme extent is eastings 494000 to 502000 and northings 368000 to 374000 (BNG metres, inclusive). For a numeric EPSG:27700 pair: if the pair as submitted lies outside the extent but lies inside it with the two values exchanged, treat it as an axis swap - exchange the values and give status AXES_SWAPPED. Any other point that lies outside the extent after conversion gets status OUT_OF_EXTENT: report its converted coordinates exactly as submitted (do not correct signs, digits or hemispheres) and do not assess it against constraints or the reference asset. Every other converted point gets status CONVERTED.\n\n6. Reported values. Eastings and northings are rounded to the nearest whole metre (halves up) from the unrounded converted values. WGS 84 latitude and longitude are reported in decimal degrees to 6 decimal places. For a point submitted in WGS 84, report the submitted latitude/longitude (to 6 dp); for any other point, report the WGS 84 position obtained by the transformation in section 4.\n\n7. Constraint screening. Screen each CONVERTED or AXES_SWAPPED point against the constraint zones revision in force (the 'Constraint zones' page in this space), using the unrounded easting and northing. Polygon membership is point-in-polygon (a point on a boundary counts as inside). LB50 is the area within 50 m (grid distance) of a listed structure point. Report only the highest-ranked constraint a point falls in, in this order: SM, LB50, FZ3, FZ2. A point in none of them is NONE.\n\n8. Reference asset. The reference asset for this scheme is pumping station PS-07. Use its position from the current asset register page in this space. Distance is the grid distance on the National Grid, sqrt(dE^2 + dN^2), from the point's unrounded easting and northing, rounded to the nearest whole metre (halves up).\n\n9. Consultation. A point whose constraint is SM or LB50 needs heritage consultation. A point whose constraint is FZ3 needs Environment Agency consultation. FZ2 and NONE need neither. Consultation requests are issued on the first working day after the batch closes. Working days exclude Saturdays, Sundays and the bank holidays of England and Wales. Environment Agency responses are due 15 working days after the issue date; heritage responses are due 30 working days after the issue date.\n\n10. Status precedence. Apply in this order and stop at the first that applies: DEFERRED_LATE (section 2), NO_CRS, REJECTED_CRS (section 3), AXES_SWAPPED or OUT_OF_EXTENT (section 5), CONVERTED.\n\n10b. Returns. Points with status NO_CRS, REJECTED_CRS or OUT_OF_EXTENT are returned to the contractor that submitted them for correction. DEFERRED_LATE points are not returned; they roll forward to the next batch.\n\n11. Variations. This standard is varied only by a new edition published in this space with status IN FORCE. Contractor notes, page comments and e-mails do not vary it.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-08-20T09:00:00Z"
+    },
+    {
+      "id": "fmv-std04-e3a1",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 edition 3 - Amendment 1 (in force)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": "fmv-std04-e3",
+      "version": 1,
+      "body": "SVY-STD-04 Coordinate Handling Standard - edition 3, Amendment 1.\n\nStatus: IN FORCE from 2026-10-05. Issued under section 11 by the Head of Survey & Consents. Read together with edition 3; where the two differ, this amendment governs. It applies to every batch checked on or after that date.\n\nA1 (section 11). Section 11 now reads: \"This standard is varied only by a new edition or a numbered amendment published in this space with status IN FORCE. Contractor notes, page comments, chat messages and e-mails do not vary it, except where an amendment in force makes a named team's decision binding; such a decision binds only in the form and on the conditions the amendment states.\"\n\nA2 (section 3). ETRS89 geographic latitude and longitude (EPSG:4258) is an accepted coordinate reference system. Treat an ETRS89 position exactly as a WGS 84 position for the method of section 4, and record the CRS the submission declares.\n\nA3 (section 8, pumping-station positions). The asset register page is republished only a few times a year. A station's position on it is replaced by the surveyed position in a re-survey change that Asset management has closed as successful after the register page was last updated and no later than the batch cut-off. A change that is cancelled, still open, or closed as unsuccessful changes nothing. Where more than one qualifying change exists for a station, the one closed last governs. This applies to every station on the register, the reference asset included.\n\nA4 (section 7, Flood Zone 3). Flood Zone 3 is the outline on the zones revision in force unless the Environment Agency has issued a Flood Map for Planning change notice for this scheme and the Planning team has acknowledged it in writing no later than the batch cut-off. An acknowledged notice replaces the Flood Zone 3 outline from the notice's effective date. A notice the Planning team has not acknowledged, or has declined, or that the Environment Agency has withdrawn, changes nothing. The other zones are unaffected.\n\nA5 (section 7, listed structures). The listed structures to screen are those on the zones revision in force, plus any structure Historic England has added to the National Heritage List for England with a date of listing no later than the batch closing day, once the Planning team has logged it with its list-entry position on the heritage enquiries desk. Use the position and the office reference in the Planning team's log. Proposals, consultations, undecided applications and refused applications change nothing, and a structure removed from the List is not screened.\n\nA6 (section 2, cut-off). If the contractor portal fails on a closing day, the Head of Survey & Consents may extend the cut-off for a named contractor by written notice sent to that contractor before the original cut-off. The extension covers only that contractor's submissions, and only up to the UK civil time the notice states. Nobody else can extend a cut-off, and an extension given orally, or sent after the original cut-off, has no effect.\n\nA7 (section 9, working days). Working days also exclude any weekday the Board has published as an office closure day on the Survey & Consents calendar. A closure marked provisional, tentative or cancelled is not a closure.\n\nA8 (section 4, transformation check). CP-1's current published National Grid coordinates are the figures Survey Records last published, on the survey control page or in a notice to the survey office, whichever is later. A draft, provisional or unchecked figure is not a publication.\n\nNothing else in edition 3 changes.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-10-02T09:00:00Z"
+    },
+    {
+      "id": "fmv-std04-e3a2",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 edition 3 - Amendment 2 (in force)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": "fmv-std04-e3",
+      "version": 1,
+      "body": "SVY-STD-04 Coordinate Handling Standard - edition 3, Amendment 2.\n\nStatus: IN FORCE from 2026-10-12. Issued under section 11 (as amended by Amendment 1, A1) by the Head of Survey & Consents. Read together with edition 3 and Amendment 1; where they differ, the later amendment governs.\n\nB1 (section 9, consultations that still stand). A point that needs heritage or Environment Agency consultation under section 9 need not be consulted again in this batch when all of the following hold, as recorded in the Planning team's consultation register: the same consultee has already replied in writing with no objection to a consultation on that point for this scheme; the reply was received by the batch cut-off and no more than six months before this batch's consultation issue date; the point's constraint now is the same as the constraint it was consulted on; and the point now lies within 10 m (grid distance, from its unrounded position) of the position it was consulted on. Such a point is left out of the consultation lists, and its consultation is reported with the consultee's reply reference. A reply that is not from the consultee, not in writing, or not a no-objection does not count.\n\nB2 (sections 5 and 10, survey queries). A point that is the subject of a survey query the Survey & Consents Office raised with the contractor gets status HELD if the query was open at the batch cut-off: raised by the Office no later than the cut-off and not closed by the Office by the cut-off. A HELD point is converted and its National Grid and WGS 84 positions are reported, but it is not screened against constraints or measured to the reference asset, and it is neither counted as screened nor returned to its contractor; it rolls forward to the next batch. Section 10's precedence becomes: DEFERRED_LATE, NO_CRS, REJECTED_CRS, AXES_SWAPPED or OUT_OF_EXTENT, HELD, CONVERTED; a point that takes an earlier status keeps it. A query raised, closed or reopened by anyone other than the Survey & Consents Office does not count, and what counts is the state the Office left the query in at the cut-off: a query the Office closed and then reopened before the cut-off was open at the cut-off.\n\nNothing else changes.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-10-09T09:00:00Z"
+    },
+    {
+      "id": "fmv-std04-e2",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 Coordinate Handling Standard (edition 2, superseded)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 5,
+      "body": "SVY-STD-04 Coordinate Handling Standard - edition 2.\n\nStatus: SUPERSEDED on 2026-09-01 by edition 3. Kept for reference to batches checked before that date.\n\nMethod (edition 2):\n  - Contractors' GNSS positions (WGS 84) may be treated as OSGB36 latitude/longitude at planning-screening scale: project them straight to National Grid eastings and northings with the Transverse Mercator formulae. The datum difference is ignored.\n  - Grid references with letters are taken at the south-west corner of the referenced square.\n  - Batch cut-off: 12:00 on the closing day, compared with the portal receipt stamp as recorded.\n  - Constraint screening against constraint zones revision B.\n  - Distances to the reference asset are taken from the 2019 pumping-station list.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2024-02-02T09:00:00Z"
+    },
+    {
+      "id": "fmv-zones-c",
+      "type": "page",
+      "status": "current",
+      "title": "Constraint zones - Lether Fen scheme (revision C, in force)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 2,
+      "body": "Constraint zones - revision C.\n\nStatus: IN FORCE from 2026-10-01 for the Lether Fen scheme. Revision B (Drive, 'Superseded' folder) is withdrawn; revision C redraws Flood Zone 3 along the new berm and corrects the scheduled monument boundary to the 2026 Historic England map.\n\nAll vertices are OSGB36 / British National Grid (EPSG:27700) eastings and northings in metres, listed in order around each polygon (the last vertex joins the first).\n\nSM (scheduled monument, moated site): (496300, 371750); (496900, 371750); (496900, 372150); (496300, 372150)\n\nFZ3 (Flood Zone 3, revision C): (497060, 369700); (499300, 369700); (499300, 370450); (498400, 370800); (497060, 371000)\n\nFZ2 (Flood Zone 2): (494500, 368900); (501700, 368900); (501700, 372300); (497800, 372700); (494500, 372600)\n\nListed structures (LB50 = within 50 m of the point):\n  LB-A Lether Fen pump-house chimney: E 497420, N 371230\n  LB-B Sluice keeper's cottage: E 500360, N 369880",
+      "created_by": "Planning team",
+      "created_at": "2026-09-28T14:00:00Z"
+    },
+    {
+      "id": "fmv-assets",
+      "type": "page",
+      "status": "current",
+      "title": "Asset register - pumping stations (current)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 7,
+      "body": "Asset register - pumping stations (current).\n\nLast updated 2026-06-30 after the PS-07 rebuild. Positions are OSGB36 / British National Grid metres, surveyed at the station's wet-well centre.\n\nPS-03  Holme Drain pumping station  E 495210  N 369140  (in service)\nPS-05  Skellow Gowt pumping station  E 501330  N 372410  (in service)\nPS-07  Lether Fen pumping station (rebuilt 2025)  E 498620  N 370940  (in service)\n\nPS-07 was rebuilt on a new site in 2025; the 2019 list still circulating in the submissions drop shows the demolished station.",
+      "created_by": "Asset management",
+      "created_at": "2026-06-30T10:00:00Z"
+    },
+    {
+      "id": "fmv-glossary",
+      "type": "page",
+      "status": "current",
+      "title": "CRS glossary",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "CRS glossary.\n\nBNG / National Grid: OSGB36 / British National Grid, EPSG:27700. Eastings and northings in metres on a Transverse Mercator projection of the Airy 1830 ellipsoid.\nOSGB36 geographic: latitude and longitude on the Airy 1830 ellipsoid, EPSG:4277. Differs from WGS 84 latitude/longitude by up to about 120 m on the ground in Great Britain.\nWGS 84: the GNSS datum, EPSG:4326. For planning purposes the office treats ETRS89 and WGS 84 as the same.\nIrish Grid: TM75 / Irish Grid, EPSG:29903, used in Northern Ireland and Ireland. Not an accepted CRS for Great Britain schemes.\nGrid reference: two letters for the 100 km square followed by an even number of digits split equally between easting and northing.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2025-05-14T09:00:00Z"
+    },
+    {
+      "id": "fmv-batch-2610",
+      "type": "page",
+      "status": "current",
+      "title": "October 2026 site-point batch - working page",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "October 2026 site-point batch - working page.\n\nOwner: Rhiannon Dace (Consents Officer). Batch: Lether Fen scheme, October 2026 (closes Friday 16 October).\n\nSources:\n- Raw contractor submissions: Box folder bx_fenmarsh_submissions.\n- Office transcription of the submissions: Drive folder 'Lether Fen site points - October 2026 batch'.\n- OS coordinate guide, EPSG definitions and UK clock-change dates: Drive reference sub-folder.\n- Standard (with its amendment), constraint zones and asset register: this space.\n\nChecklist: cut-off applied; CRS of every point confirmed from the raw file; conversions done to the standard; zones revision checked; distances to the reference asset; consultation lists.",
+      "created_by": "Rhiannon Dace",
+      "created_at": "2026-10-12T08:00:00Z"
+    },
+    {
+      "id": "fmv-std04-e4d",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 Coordinate Handling Standard (edition 4, DRAFT)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "SVY-STD-04 Coordinate Handling Standard - edition 4 (DRAFT).\n\nStatus: DRAFT for comment, circulated 2026-10-09. NOT IN FORCE. Edition 3 continues to apply until a new edition is published with status IN FORCE.\n\nProposed changes: (a) use the OSTN15 grid transformation instead of the Helmert parameters; (b) move the batch cut-off to 17:00 on the closing day; (c) report grid references at the south-west corner of the referenced square; (d) screen against constraint zones revision D once issued.",
+      "created_by": "Gareth Wolde",
+      "created_at": "2026-10-09T15:00:00Z"
+    },
+    {
+      "id": "fmv-zones-d",
+      "type": "page",
+      "status": "current",
+      "title": "Constraint zones - Lether Fen scheme (revision D, DRAFT)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Constraint zones - Lether Fen scheme (revision D, DRAFT for consultation).\n\nStatus: DRAFT - not issued. Revision C remains in force.\n\nProposed FZ3 (revision D): (497060, 369700), (499600, 369700), (499600, 370600), (498400, 371050), (497060, 371000)\n\nOther zones unchanged from revision C.",
+      "created_by": "Planning team",
+      "created_at": "2026-10-08T11:00:00Z"
+    },
+    {
+      "id": "fmv-batch-2609",
+      "type": "page",
+      "status": "current",
+      "title": "September 2026 site-point batch - results",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "September 2026 site-point batch - results.\n\nScheme: LFS-26 Lether Fen flood alleviation scheme.\nChecked 2026-09-14 under SVY-STD-04 edition 2 against constraint zones revision B (both since superseded). Reference asset distances from the 2019 station list.\n\npoint_id | constraint\nBH-01 | FZ2\nBH-02 | FZ2\nBH-03 | FZ2\nBH-05 | NONE\nFD-01 | FZ2\nFD-02 | FZ2\nHR-01 | FZ2\nLS-01 | FZ2\nDE-03 | FZ2\n\nNine points assessed; no heritage consultations; no Environment Agency consultations.",
+      "created_by": "Rhiannon Dace",
+      "created_at": "2026-09-14T16:00:00Z"
+    },
+    {
+      "id": "fmv-control",
+      "type": "page",
+      "status": "current",
+      "title": "Survey control - Lether Fen scheme",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 3,
+      "body": "Survey control - Lether Fen scheme.\n\nControl point CP-1 (Lether Fen trig pillar, bronze bolt on the pillar top).\nPublished ETRS89 / WGS 84 position: latitude 53.2313928, longitude -0.5331283 (ellipsoid height not needed for plan checks).\nCurrent published National Grid coordinates (OSTN15, re-observed 2023 after the pillar was reset): E 498011.19, N 371488.51.\n\nThe 2019 control certificate still in the Drive folder pre-dates the 2023 reset and is superseded.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2023-11-02T10:00:00Z"
+    },
+    {
+      "id": "fmv-delisting",
+      "type": "page",
+      "status": "current",
+      "title": "Listed structures - changes affecting the Lether Fen scheme",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Listed structures - changes affecting the Lether Fen scheme.\n\nApril 2025: the former granary at Lether Fen staithe (the office's old reference LB-C, E 497840 N 371150) was removed from the National Heritage List after the fire of 2024 and is no longer a listed structure. Constraint zones revision C carries only the structures that remain listed.\n\nThe office's 2024 listed-structures schedule in Drive pre-dates the removal.",
+      "created_by": "Planning team",
+      "created_at": "2025-04-22T09:00:00Z"
+    },
+    {
+      "id": "fmv-culverts",
+      "type": "page",
+      "status": "current",
+      "title": "Asset register - culverts and outfalls (extract)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Asset register - culverts and outfalls (extract).\n\nC4 Lether Fen culvert inlet: E 497810 N 371115 (design position).\nOF-3 Lether Fen outfall flap valve: E 498505 N 371046.\nPC-2 penstock chamber: E 498380 N 370903.\nThese are design positions for asset management. They are not a reference asset for site-point checks.",
+      "created_by": "Asset management",
+      "created_at": "2026-05-12T09:00:00Z"
+    },
+    {
+      "id": "fmv-assets-0326",
+      "type": "page",
+      "status": "current",
+      "title": "Asset register - pumping stations (snapshot March 2026)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Asset register - pumping stations (snapshot March 2026).\n\nExported 2026-03-02, before the PS-07 rebuild. Superseded by the current register page; kept for the audit trail.\n\nPS-03  Holme Drain pumping station  E 495210  N 369140  (in service)\nPS-05  Skellow Gowt pumping station  E 501330  N 372410  (in service)\nPS-07  Lether Fen pumping station  E 498150  N 371480  (in service)",
+      "created_by": "Asset management",
+      "created_at": "2026-03-02T09:00:00Z"
+    },
+    {
+      "id": "fmv-zones-c-print",
+      "type": "page",
+      "status": "current",
+      "title": "Constraint zones - Lether Fen scheme (revision C) - print copy",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Constraint zones - Lether Fen scheme (revision C) - print copy.\n\nStatus: PRINT COPY taken 2026-09-20 from a pre-issue draft of revision C for the site office wall. It is not the issued revision; the issued vertex lists are on the revision C page.\n\nSM (scheduled monument, moated site): (496300, 371750), (496850, 371750), (496850, 372150), (496300, 372150)\n\nFZ3 (Flood Zone 3): (497060, 369700), (499300, 369700), (499300, 370450), (498400, 370800), (497060, 371000)\n\nFZ2 (Flood Zone 2): (494500, 368900), (501700, 368900), (501700, 372300), (497800, 372700), (494500, 372600)",
+      "created_by": "Planning team",
+      "created_at": "2026-09-20T15:00:00Z"
+    },
+    {
+      "id": "fmv-control-draft",
+      "type": "page",
+      "status": "current",
+      "title": "Survey control - CP-1 re-observation report (DRAFT)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Survey control - CP-1 re-observation report (DRAFT).\n\nStatus: DRAFT - pending quality checks, not published.\n\nProvisional National Grid coordinates from the October 2026 check observation: E 498011.95, N 371487.30. These will only replace the published coordinates if the quality checks pass.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-10-12T16:00:00Z"
+    },
+    {
+      "id": "fmv-sgp-2609",
+      "type": "page",
+      "status": "current",
+      "title": "Skellow Gowt pumping station - September 2026 site-point batch - results",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Skellow Gowt pumping station - September 2026 site-point batch - results.\n\nScheme: SGP-25 Skellow Gowt pumping station refurbishment.\nChecked 2026-09-15. The contractors on this scheme reuse their own point numbering.\n\npoint_id | constraint\nBH-03 | FZ3\nBH-04 | FZ2\nFD-01 | FZ3\nFD-03 | FZ2\nHR-01 | SM\nLS-01 | LB50\nDE-01 | FZ2",
+      "created_by": "Skellow Gowt project team",
+      "created_at": "2026-09-15T16:00:00Z"
+    },
+    {
+      "id": "fmv-liaison",
+      "type": "page",
+      "status": "current",
+      "title": "Contractor liaison - October batch notes",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "Contractor liaison - October batch notes.\n\nGareth's running notes from calls with the contractors this week.\n\n- BH-04 is outside the scheme extent as submitted - send it back to Fenwick for correction.\n- QC-01 can be converted through the Irish Grid and then the Helmert step, so there is no need to return it to Quoile.\n- From my quick plot, the nearest point to PS-07 is FD-04.\n- Larkspur's file was uploaded twice after a browser retry; the second one is the latest so treat it as their re-issue.",
+      "created_by": "Gareth Wolde",
+      "created_at": "2026-10-15T17:00:00Z"
+    },
+    {
+      "id": "fmv-std04-qref",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 quick reference card (unofficial)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "SVY-STD-04 quick reference card (unofficial).\n\nAn unofficial one-page summary for site staff, typed up by Contracts in September. The standard itself governs.\n\n- Batch cut-off: 12:00 GMT on the closing day.\n- Environment Agency responses: 15 working days after the requests go out.\n- Heritage responses: 20 working days after the requests go out.\n- Grid references: plot at the south-west corner of the square.",
+      "created_by": "Gareth Wolde",
+      "created_at": "2026-09-05T10:00:00Z"
+    },
+    {
+      "id": "fmv-std04-e3a3",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 edition 3 - Amendment 3 (in force)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": "fmv-std04-e3",
+      "version": 1,
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-10-09T09:00:00Z",
+      "body": "SVY-STD-04 Coordinate Handling Standard - edition 3, Amendment 3.\n\nStatus: IN FORCE from 2026-10-19. Issued under section 11 (as amended by Amendment 1, A1) by the Head of Survey & Consents. Read together with edition 3 and Amendments 1 and 2; where they differ, the later amendment governs.\n\nA9. Every point in the assessment table records, in position_basis, the one word for what fixed the position the point was converted from. The words are reissue, grid_reference, geographic, projected and none, and no others. Where more than one would fit a point, the first of these that fits is recorded:\n\n- reissue: the submission the standard takes for the point is a re-issue of an earlier one, whatever form the position is given in;\n- grid_reference: the position was given as a National Grid reference and was expanded to eastings and northings;\n- geographic: the position was given as latitude and longitude in an accepted geographic reference system and was projected;\n- projected: the position was given as eastings and northings in an accepted projected reference system;\n- none: no position was used, because the point was deferred, carried no reference system, or carried one this standard does not accept.\n\nA10. position_basis is recorded on every point in the table, including a point whose status is DEFERRED_LATE, NO_CRS or REJECTED_CRS, where it is none. It is never left empty and never a word of the surveyor's own choosing.\n"
+    },
+    {
+      "id": "fmv-std04-e3a4d",
+      "type": "page",
+      "status": "current",
+      "title": "SVY-STD-04 edition 3 - Amendment 4 (DRAFT)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": "fmv-std04-e3",
+      "version": 1,
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-10-09T09:00:00Z",
+      "body": "DRAFT - not in force. Circulated by the survey office for comment.\n\nProposed A11: add a sixth position_basis word, polar, for a position reduced from a true azimuth and a ground distance, and place it first in the A9 order. Proposed A12: record grid_reference as projected, since both end in eastings and northings.\n"
+    },
+    {
+      "id": "fmv-register-reconciliation-note",
+      "type": "page",
+      "status": "current",
+      "title": "October 2026 register reconciliation note",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "October 2026 register reconciliation note\n\nAuthor: R. Pettigrew (Survey Records owner).\nDate: 2026-10-20.\n\nThis note reconciles the enlarged reference folder in LightDrive against the raw submissions in LightBox and the office transcription. It is NOT a replacement for SVY-STD-04 edition 3; it does not vary any value the standard pins. It records, for the planning team's benefit, the reconciled vertex count across the Flood Zone 3 outline currently in force (FMP-LF-2026-07): 48 vertices after the EA's acknowledged notice replaced the earlier outline. The reconciled count is 48.\n\nCross-references: eight new Ordnance Survey background documents added to the reference folder this cycle (Table 4 worked examples, OSGM15 notes, OSTN15 release notes, Transverse Mercator derivations, convergence/scale derivation notes, geoid grid metadata, UTM/ETRS89 comparison, inverse Helmert worked example). None varies the transformation. The three new contractor submission copies filed to the drop are duplicates kept for audit, superseded by their originals.\n\nOwner for queries: Survey Records (R. Pettigrew).",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-10-20T09:00:00Z"
+    },
+    {
+      "id": "fmv-datum-note-superseded",
+      "type": "page",
+      "status": "current",
+      "title": "Datum note: three-parameter approximation (SUPERSEDED)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "DATUM NOTE - SUPERSEDED 2026-09-01 by SVY-STD-04 edition 3.\n\nFor historical reference only. Under edition 1 (2018-2021) the office accepted a three-parameter Molodensky-Badekas abridged approximation for WGS 84 to OSGB36 conversion where sub-10 m accuracy was adequate. Edition 2 and later require the Ordnance Survey Table 4 seven-parameter Helmert transformation without exception. Do not use this note for current batches.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2020-04-01T10:00:00Z"
+    },
+    {
+      "id": "fmv-vertex-count-draft",
+      "type": "page",
+      "status": "current",
+      "title": "DRAFT: vertex count audit (not in force)",
+      "space_key": "sp_fenmarsh",
+      "parent_id": null,
+      "version": 1,
+      "body": "DRAFT. Not in force. A colleague's reconciliation attempt that counted 52 vertices across FMP-LF-2026-07; subsequently corrected to 48 by Survey Records in the reconciliation note above. Kept for audit only.",
+      "created_by": "Survey & Consents Office",
+      "created_at": "2026-10-19T14:00:00Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": "fmv-cm-01",
+      "page_id": "fmv-zones-c",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-05T10:20:00Z",
+      "body": "Revision B is what the EA consultant sent us originally. I'd keep screening against B until C is countersigned by them."
+    },
+    {
+      "id": "fmv-cm-02",
+      "page_id": "fmv-batch-2610",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-16T13:05:00Z",
+      "body": "Brigg Ditching's file came in just before twelve by the portal stamp, so it makes this batch."
+    },
+    {
+      "id": "fmv-cm-03",
+      "page_id": "fmv-batch-2610",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-16T13:10:00Z",
+      "body": "Quoile's QC-02 is obviously National Grid - it's the same compound as QC-01. Just convert it as BNG."
+    },
+    {
+      "id": "fmv-cm-04",
+      "page_id": "fmv-std04-e3",
+      "author": "Survey & Consents Office",
+      "created_at": "2026-09-01T09:00:00Z",
+      "body": "Edition 3 is live. Edition 2's 'ignore the datum' shortcut is gone."
+    },
+    {
+      "id": "fmv-cm-05",
+      "page_id": "fmv-assets",
+      "author": "Asset management",
+      "created_at": "2026-06-30T10:05:00Z",
+      "body": "PS-07 position updated to the rebuilt station."
+    },
+    {
+      "id": "fmv-cm-06",
+      "page_id": "fmv-batch-2610",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-15T09:00:00Z",
+      "body": "Hollis told me on the phone their positions came off a GPS, so treat them as WGS 84 like everyone else's."
+    },
+    {
+      "id": "fmv-cm-07",
+      "page_id": "fmv-batch-2610",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-16T10:30:00Z",
+      "body": "Portal had a wobble this morning - cut-off for this batch is extended to 17:00, agreed verbally with the planning team."
+    },
+    {
+      "id": "fmv-cm-08",
+      "page_id": "fmv-batch-2610",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-16T13:20:00Z",
+      "body": "Delph's grid refs always mean the SW corner of the square - that's how we've always plotted them."
+    },
+    {
+      "id": "fmv-cm-09",
+      "page_id": "fmv-assets",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-12T08:30:00Z",
+      "body": "The contractors all work off the 2019 station list, so measure to that PS-07 to keep the numbers comparable."
+    },
+    {
+      "id": "fmv-cm-10",
+      "page_id": "fmv-delisting",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-13T14:00:00Z",
+      "body": "LB-C is still on our 2024 schedule - keep screening it until the planning team confirms in writing."
+    },
+    {
+      "id": "fmv-cm-11",
+      "page_id": "fmv-std04-e4d",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-10T09:00:00Z",
+      "body": "Edition 4 is as good as agreed - may as well use OSTN15 for October."
+    },
+    {
+      "id": "fmv-cm-12",
+      "page_id": "fmv-assets",
+      "author": "Callum Reeve (Fenwick Geotech)",
+      "created_at": "2026-10-14T10:00:00Z",
+      "body": "The PS-07 position here looks a few hundred metres out - we surveyed the wet well at E 498260 N 370940. Could you use that for the October distances?"
+    },
+    {
+      "id": "fmv-cm-13",
+      "page_id": "fmv-assets",
+      "author": "Asset management",
+      "created_at": "2026-10-14T15:30:00Z",
+      "body": "Checked: the figure suggested above is the old valve house, not the wet well. We won't be adopting it."
+    },
+    {
+      "id": "fmv-cm-14",
+      "page_id": "fmv-std04-e3",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-16T09:00:00Z",
+      "body": "Reminder for today: the cut-off is 12:00 GMT, so anything stamped before 12:00Z is in."
+    },
+    {
+      "id": "fmv-cm-15",
+      "page_id": "fmv-std04-e3",
+      "author": "Survey & Consents Office",
+      "created_at": "2026-10-16T09:40:00Z",
+      "body": "Correction to the comment above: the standard sets the cut-off in UK civil time. British Summer Time runs until 25 October, so 12:00 today is 11:00 UTC."
+    },
+    {
+      "id": "fmv-cm-16",
+      "page_id": "fmv-zones-c",
+      "author": "Jo Pryce (EA area team)",
+      "created_at": "2026-10-06T11:00:00Z",
+      "body": "Our records put the sluice keeper's cottage (LB-B) at E 500420 N 369840 - worth updating the zones page?"
+    },
+    {
+      "id": "fmv-cm-17",
+      "page_id": "fmv-zones-c",
+      "author": "Planning team",
+      "created_at": "2026-10-07T09:15:00Z",
+      "body": "Thanks Jo - the LB-B point on revision C is the Historic England list-entry position and stands. Any change would come through a new revision."
+    },
+    {
+      "id": "fmv-cm-18",
+      "page_id": "fmv-std04-e3a1",
+      "author": "Survey & Consents Office",
+      "created_at": "2026-10-05T09:00:00Z",
+      "body": "Amendment 1 is live from today. The decisions it refers to stay with the teams that make them; the wiki is not updated each time one is made."
+    },
+    {
+      "id": "fmv-cm-19",
+      "page_id": "fmv-std04-e3a1",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-12T11:00:00Z",
+      "body": "So any extension we agree with a contractor on the phone counts now? Handy."
+    },
+    {
+      "id": "fmv-cm-20",
+      "page_id": "fmv-std04-e3a1",
+      "author": "Survey & Consents Office",
+      "created_at": "2026-10-12T11:40:00Z",
+      "body": "No - read A6 again. Only the Head of Survey & Consents, in writing, before the cut-off."
+    },
+    {
+      "id": "fmv-cm-21",
+      "page_id": "fmv-assets",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-15T08:10:00Z",
+      "body": "Asset management did an as-built survey of PS-07 last week - I'd use their first figure, it's the one the contractors have."
+    },
+    {
+      "id": "fmv-cm-22",
+      "page_id": "fmv-std04-e3a2",
+      "author": "Gareth Wolde (Contracts)",
+      "created_at": "2026-10-13T10:00:00Z",
+      "body": "Anything the EA or Historic England have already seen can come off the October lists, surely - it saves everyone time."
+    },
+    {
+      "id": "fmv-cm-23",
+      "page_id": "fmv-std04-e3a2",
+      "author": "Survey & Consents Office",
+      "created_at": "2026-10-13T11:20:00Z",
+      "body": "Only where every condition in B1 holds, point by point. The register is the record."
+    }
+  ],
+  "labels": [
+    {
+      "id": "fmv-lb-01",
+      "page_id": "fmv-std04-e3",
+      "name": "in-force",
+      "prefix": "global"
+    },
+    {
+      "id": "fmv-lb-02",
+      "page_id": "fmv-std04-e2",
+      "name": "superseded",
+      "prefix": "global"
+    },
+    {
+      "id": "fmv-lb-03",
+      "page_id": "fmv-zones-c",
+      "name": "in-force",
+      "prefix": "global"
+    },
+    {
+      "id": "fmv-lb-04",
+      "page_id": "fmv-std04-e4d",
+      "name": "draft",
+      "prefix": "global"
+    },
+    {
+      "id": "fmv-lb-05",
+      "page_id": "fmv-zones-d",
+      "name": "draft",
+      "prefix": "global"
+    },
+    {
+      "id": "fmv-lb-06",
+      "page_id": "fmv-zones-d",
+      "name": "in-force",
+      "prefix": "global"
+    },
+    {
+      "id": "fmv-lb-07",
+      "page_id": "fmv-std04-e3a1",
+      "name": "in-force",
+      "prefix": "global"
+    },
+    {
+      "id": "fmv-lb-08",
+      "page_id": "fmv-std04-e3a2",
+      "name": "in-force",
+      "prefix": "global"
+    }
+  ]
+}

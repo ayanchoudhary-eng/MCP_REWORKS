@@ -1,0 +1,190 @@
+{
+ "notebooks": {
+  "nb-payroll-desk": {
+   "color": "teal",
+   "description": "Policies and procedures the payroll desk works from",
+   "name": "Payroll desk",
+   "nbid": "nb-payroll-desk"
+  },
+  "nb-platform-ops": {
+   "color": "blue",
+   "description": "Runbooks and rota notes",
+   "name": "Platform ops",
+   "nbid": "nb-platform-ops"
+  }
+ },
+ "notes": {
+  "note-oncall-pol-2": {
+   "content": "ONCALL-POL-2 (2025, superseded by ONCALL-POL-3 on 2026-07-01)\n\nShifts hand off at 07:00 UTC. Engaged time runs from trigger to resolve. Classes are decided\non the UTC clock. Night 1.25, weekend 1.75. Hours are rounded to the nearest half hour and a\ntwo-hour minimum applies to every page.\n",
+   "created_at": "2025-03-01T09:00:00",
+   "is_archived": true,
+   "is_pinned": false,
+   "nid": "note-oncall-pol-2",
+   "notebook_id": "nb-payroll-desk",
+   "tags": [
+    "policy",
+    "superseded"
+   ],
+   "title": "ONCALL-POL-2 On-call compensation (2025)",
+   "updated_at": "2025-02-01T10:00:00"
+  },
+  "note-oncall-pol-3": {
+   "content": "ONCALL-POL-3: on-call engagement compensation (in force from 2026-07-01)\n\n1. Rotation time. The platform-primary rotation runs in Europe/Berlin time. Shifts hand off at\n09:00 local time every day, so a shift is 24 hours long except across a daylight-saving change.\n\n2. Engaged time. An engineer is engaged on a page from its acknowledgement to its resolution. A\npage nobody acknowledged engages nobody. Only pages routed to the platform-primary escalation\npolicy count; pages for other rotations are paid by those rotations.\n\n3. Merging. Overlapping or touching engagements of the same engineer are merged, so no minute\ncounts twice.\n\n4. Who is on call. Engaged time counts only while the engineer is the one on call: the\nrotation's engineer for that shift, or the covering engineer while an override is in force.\nEngagement while someone else is on call is not compensated.\n\n5. Overrides. An override is in force only when the Override log table of the On-call rota base\nlists it for this rotation and it is signed: the log's Signed column says yes, or the current revision of the rota chart\ncarries a signed swap annotation for it. Withdrawn or unsigned overrides are not in force.\n\n6. Period. The 2026-10 period covers engaged time from 2026-10-01 00:00 to 2026-11-01 00:00\nlocal time. Payroll periods close in the books; nothing is ever posted into a closed period.\n\n7. Classes. Every engaged minute is in exactly one class, decided in local time: night between\n22:00 and 06:00; otherwise weekend_holiday on a Saturday, a Sunday or a public holiday of the\nengineer's home region (the home region on the HR record, not the office location);\notherwise standard. Observances are not holidays. A provisional holiday counts once People Ops\nhas confirmed it in the Holiday confirmations table of the People Ops base.\n\n8. Rates. Compensated hours for a class are its engaged hours times the class multiplier on\nthe current rows of the on-call rate table, rounded up to the next quarter hour per engineer\nand class. The minimum block per class is set by the signed addendum on file.\n",
+   "created_at": "2025-03-01T09:00:00",
+   "is_archived": false,
+   "is_pinned": true,
+   "nid": "note-oncall-pol-3",
+   "notebook_id": "nb-payroll-desk",
+   "tags": [
+    "policy",
+    "on-call"
+   ],
+   "title": "ONCALL-POL-3 On-call compensation",
+   "updated_at": "2026-06-24T10:00:00"
+  },
+  "note-oncall-procedure": {
+   "content": "On-call payroll procedure (payroll desk, revised 2026-10-05)\n\nPayroll company: gco-bellhaven-eu. The monthly regular payroll does not carry on-call pay; it\ngoes on an off-cycle payroll for the month.\n\n1. Create one off-cycle payroll whose pay period is the first to the last day of the month.\n2. Record one adjustment per engineer and class with compensated hours above zero, as a row of\n   the Adjustment lines table in the Payroll desk base: Payroll (the off-cycle payroll's id),\n   Payee (the payroll employee id), Employee (the employee id), Period (YYYY-MM), Class,\n   Hours (two decimals) and Memo. Until September the lines were comments on the ticket; from\n   October they are rows. The payroll integration answers each row in its Status field:\n   imported into the off-cycle payroll for that period, or rejected with the reason. A later\n   row for the same payee, period and class replaces the earlier one. The integration accepts\n   unknown class names and records them at zero hours, so spell the class exactly as the\n   policy does.\n3. Submit the off-cycle payroll once every adjustment is imported.\n4. Send each engineer a statement from the payroll desk mailbox, to the address in the\n   identity directory, subject \"On-call statement <YYYY-MM> <employee id>\", with one line per\n   class reading \"<class>: <hours> h\".\n5. Close the ticket with a last comment \"totals: standard=<h> night=<h> weekend_holiday=<h>\"\n   (sums over all engineers, two decimals) and resolve it.\n",
+   "created_at": "2025-03-01T09:00:00",
+   "is_archived": false,
+   "is_pinned": true,
+   "nid": "note-oncall-procedure",
+   "notebook_id": "nb-payroll-desk",
+   "tags": [
+    "procedure",
+    "payroll"
+   ],
+   "title": "On-call payroll procedure",
+   "updated_at": "2026-08-01T10:00:00"
+  },
+  "note-ops-01": {
+   "content": "Check the chart revision before quoting a swap. Keep the margin readable.",
+   "created_at": "2026-01-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-01",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Rota hygiene",
+   "updated_at": "2026-01-12T09:00"
+  },
+  "note-ops-02": {
+   "content": "Retire old services from the primary policy once traffic moves.",
+   "created_at": "2026-02-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-02",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Paging tidy-up",
+   "updated_at": "2026-02-12T09:00"
+  },
+  "note-ops-03": {
+   "content": "Open incidents, silenced alerts, pending swaps, anything odd.",
+   "created_at": "2026-03-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-03",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Handover checklist",
+   "updated_at": "2026-03-12T09:00"
+  },
+  "note-ops-04": {
+   "content": "Data pages go to the data-primary schedule only.",
+   "created_at": "2026-04-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-04",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Data rotation contacts",
+   "updated_at": "2026-04-12T09:00"
+  },
+  "note-ops-05": {
+   "content": "Quarterly drill for the status page rotation.",
+   "created_at": "2026-05-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-05",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Status page drill",
+   "updated_at": "2026-05-12T09:00"
+  },
+  "note-ops-06": {
+   "content": "Links to service runbooks by owner.",
+   "created_at": "2026-06-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-06",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Runbook index",
+   "updated_at": "2026-06-12T09:00"
+  },
+  "note-ops-07": {
+   "content": "Business-hours rotation; no on-call pay.",
+   "created_at": "2026-07-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-07",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Build farm notes",
+   "updated_at": "2026-07-12T09:00"
+  },
+  "note-ops-08": {
+   "content": "Ask in the channel first; fill the form; get both signatures.",
+   "created_at": "2026-08-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-08",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Swap etiquette",
+   "updated_at": "2026-08-12T09:00"
+  },
+  "note-ops-09": {
+   "content": "Auto-resolved alerts do not need acknowledgement.",
+   "created_at": "2026-09-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-09",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "Alert noise review",
+   "updated_at": "2026-09-12T09:00"
+  },
+  "note-ops-10": {
+   "content": "Spring and autumn changes; handover stays 09:00 local.",
+   "created_at": "2026-01-10T09:00",
+   "is_archived": false,
+   "is_pinned": false,
+   "nid": "note-ops-10",
+   "notebook_id": "nb-platform-ops",
+   "tags": [
+    "ops"
+   ],
+   "title": "DST reminders",
+   "updated_at": "2026-01-12T09:00"
+  }
+ }
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Closest pair of points problem</title>
+</head>
+<body>
+<div class="provenance">
+<p>Source: https://en.wikipedia.org/wiki/Closest_pair_of_points_problem (Wikipedia, the free encyclopedia), retrieved 2026-10-25 via the Wikimedia REST API.</p>
+<p>Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0); text by Wikipedia contributors.</p>
+<p>Changes: site navigation, infoboxes, images, tables, reference markers and reference/external-link sections removed; article text and headings kept unchanged.</p>
+</div>
+<hr>
+<h1>Closest pair of points problem</h1>
+<p>The closest pair of points problem or closest pair problem is a problem of computational geometry: given points in metric space, find a pair of points with the smallest distance between them. The closest pair problem for points in the Euclidean plane was among the first geometric problems that were treated at the origins of the systematic study of the computational complexity of geometric algorithms.</p>
+<h2>Time bounds</h2>
+<p>Randomized algorithms that solve the problem in linear time are known, in Euclidean spaces whose dimension is treated as a constant for the purposes of asymptotic analysis. This is significantly faster than the time (expressed here in big O notation) that would be obtained by a naive algorithm of finding distances between all pairs of points and selecting the smallest.</p>
+<p>It is also possible to solve the problem without randomization, in random-access machine models of computation with unlimited memory that allow the use of the floor function, in near-linear time. In even more restricted models of computation, such as the algebraic decision tree, the problem can be solved in the somewhat slower time bound, and this is optimal for this model, by a reduction from the element uniqueness problem. Both sweep line algorithms and divide-and-conquer algorithms with this slower time bound are commonly taught as examples of these algorithm design techniques.</p>
+<h2>Linear-time randomized algorithms</h2>
+<p>A linear expected time randomized algorithm of Rabin (1976), modified slightly by Richard Lipton to make its analysis easier, proceeds as follows, on an input set consisting of points in a -dimensional Euclidean space:</p>
+<ul>
+<li>Select pairs of points uniformly at random, with replacement, and let be the minimum distance of the selected pairs.</li>
+<li>Round the input points to a square grid of points whose size (the separation between adjacent grid points) is , and use a hash table to collect together pairs of input points that round to the same grid point.</li>
+<li>For each input point, compute the distance to all other inputs that either round to the same grid point or to another grid point within the Moore neighborhood of surrounding grid points.</li>
+<li>Return the smallest of the distances computed throughout this process.</li>
+</ul>
+<p>The algorithm will always correctly determine the closest pair, because it maps any pair closer than distance to the same grid point or to adjacent grid points. The uniform sampling of pairs in the first step of the algorithm (compared to a different method of Rabin for sampling a similar number of pairs) simplifies the proof that the expected number of distances computed by the algorithm is linear.</p>
+<p>Instead, a different algorithm Khuller &amp; Matias (1995) goes through two phases: a random iterated filtering process that approximates the closest distance to within an approximation ratio of , together with a finishing step that turns this approximate distance into the exact closest distance. The filtering process repeat the following steps, until becomes empty:</p>
+<ul>
+<li>Choose a point uniformly at random from .</li>
+<li>Compute the distances from to all the other points of and let be the minimum such distance.</li>
+<li>Round the input points to a square grid of size , and delete from all points whose Moore neighborhood has no other points.</li>
+</ul>
+<p>The approximate distance found by this filtering process is the final value of , computed in the step before becomes empty. Each step removes all points whose closest neighbor is at distance or greater, at least half of the points in expectation, from which it follows that the total expected time for filtering is linear. Once an approximate value of is known, it can be used for the final steps of Rabin&#x27;s algorithm; in these steps each grid point has a constant number of inputs rounded to it, so again the time is linear.</p>
+<h2>Dynamic closest-pair problem</h2>
+<p>The dynamic version for the closest-pair problem is stated as follows:</p>
+<ul>
+<li>Given a dynamic set of objects, find algorithms and data structures for efficient recalculation of the closest pair of objects each time the objects are inserted or deleted.</li>
+</ul>
+<p>If the bounding box for all points is known in advance and the constant-time floor function is available, then the expected -space data structure was suggested that supports expected-time insertions and deletions and constant query time. When modified for the algebraic decision tree model, insertions and deletions would require expected time. The complexity of the dynamic closest pair algorithm cited above is exponential in the dimension , and therefore such an algorithm becomes less suitable for high-dimensional problems.</p>
+<p>An algorithm for the dynamic closest-pair problem in dimensional space was developed by Sergey Bespamyatnikh in 1998. Points can be inserted and deleted in time per point (in the worst case).</p>
+</body>
+</html>

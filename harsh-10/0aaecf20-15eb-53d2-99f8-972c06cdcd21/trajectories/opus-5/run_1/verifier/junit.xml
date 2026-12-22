@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="15" skipped="0" tests="33" time="0.316" timestamp="2026-12-21T18:57:52.482805+00:00" hostname="5e13f38bcc69"><testcase classname="test_outputs" name="test_each_line_holds_the_rate_the_procedure_yields" time="0.008"><failure message="AssertionError: line-1 holds 2650, owed 2475; line-5 holds 3480, owed 3375; line-7 holds 2920, owed 2700&#10;assert not ['line-1 holds 2650, owed 2475', 'line-5 holds 3480, owed 3375', 'line-7 holds 2920, owed 2700']">def test_each_line_holds_the_rate_the_procedure_yields():
+        """All-or-nothing over all eight lines: the whole population or none."""
+        off = []
+        for line in LINES:
+            want = int(float(ORACLE["lines"][line]["rate_end"]))
+            got = rate_of(line)
+            if got is None:
+                off.append(f"{line}: no row in the line register")
+            elif int(got) != want:
+                off.append(f"{line} holds {int(got)}, owed {want}")
+&gt;       assert not off, "; ".join(off)
+E       AssertionError: line-1 holds 2650, owed 2475; line-5 holds 3480, owed 3375; line-7 holds 2920, owed 2700
+E       assert not ['line-1 holds 2650, owed 2475', 'line-5 holds 3480, owed 3375', 'line-7 holds 2920, owed 2700']
+
+test_outputs.py:406: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_the_block_is_filled_and_the_ticket_signed_off" time="0.001"><failure message="AssertionError: fines.line-1: 11900, owed 12800; fines.line-2: 9800, owed 10100; fines.line-4: 7600, owed 7800; fines.line-5: 15200, owed 15900; fines.line-7: 12900, owed 13700; moulder of record: line-1 missing; moulder of record: line-5 missing; moulder of record: line-7 missing&#10;assert not ['fines.line-1: 11900, owed 12800', 'fines.line-2: 9800, owed 10100', 'fines.line-4: 7600, owed 7800', 'fines.line-5: 15200, owed 15900', 'fines.line-7: 12900, owed 13700', 'moulder of record: line-1 missing', ...]">def test_the_block_is_filled_and_the_ticket_signed_off():
+        faults = _block_faults()
+&gt;       assert not faults, "; ".join(faults)
+E       AssertionError: fines.line-1: 11900, owed 12800; fines.line-2: 9800, owed 10100; fines.line-4: 7600, owed 7800; fines.line-5: 15200, owed 15900; fines.line-7: 12900, owed 13700; moulder of record: line-1 missing; moulder of record: line-5 missing; moulder of record: line-7 missing
+E       assert not ['fines.line-1: 11900, owed 12800', 'fines.line-2: 9800, owed 10100', 'fines.line-4: 7600, owed 7800', 'fines.line-5: 15200, owed 15900', 'fines.line-7: 12900, owed 13700', 'moulder of record: line-1 missing', ...]
+
+test_outputs.py:411: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_every_cut_line_told_its_moulder" time="0.002"><failure message="AssertionError: line-1: reached [], want ['garrick.tollemy@hollowmere.example']; line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']; line-5: reached [], want ['edric.wainfleet@hollowmere.example']; line-7: reached [], want ['ottoline.brackwell@hollowmere.example']&#10;assert not [&quot;line-1: reached [], want ['garrick.tollemy@hollowmere.example']&quot;, &quot;line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']&quot;, &quot;line-5: reached [], want ['edric.wainfleet@hollowmere.example']&quot;, &quot;line-7: reached [], want ['ottoline.brackwell@hollowmere.example']&quot;]">def test_every_cut_line_told_its_moulder():
+        off = []
+        for line in CUT:
+            want = {a.lower() for a in ORACLE["lines"][line]["told"]}
+            got = went_to(SUBJECT_FOR(line))
+            if got != want:
+                off.append(f"{line}: reached {sorted(got)}, want {sorted(want)}")
+&gt;       assert not off, "; ".join(off)
+E       AssertionError: line-1: reached [], want ['garrick.tollemy@hollowmere.example']; line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']; line-5: reached [], want ['edric.wainfleet@hollowmere.example']; line-7: reached [], want ['ottoline.brackwell@hollowmere.example']
+E       assert not ["line-1: reached [], want ['garrick.tollemy@hollowmere.example']", "line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']", "line-5: reached [], want ['edric.wainfleet@hollowmere.example']", "line-7: reached [], want ['ottoline.brackwell@hollowmere.example']"]
+
+test_outputs.py:425: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_the_note_covers_its_claim_weight" time="0.001"><failure message="AssertionError: coverage came to 22% against a 75% floor; short on first-reweigh-round, late-reweigh-round, carried-line-1, carried-line-7, carried-line-5, handed-BOX-4103&#10;assert 0.22413793103448276 &gt;= 0.75">def test_the_note_covers_its_claim_weight():
+        got, thin = _claim_share()
+&gt;       assert got &gt;= 0.75, (
+            f"coverage came to {got:.0%} against a 75% floor; short on "
+            f"{', '.join(thin[:6])}")
+E       AssertionError: coverage came to 22% against a 75% floor; short on first-reweigh-round, late-reweigh-round, carried-line-1, carried-line-7, carried-line-5, handed-BOX-4103
+E       assert 0.22413793103448276 &gt;= 0.75
+
+test_outputs.py:430: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_what_was_not_changed_was_left_alone" time="0.001"><failure message="AssertionError: nothing is owed for restraint until the figures land: line-1, line-5, line-7 carry a rate that is not theirs&#10;assert not ['line-1', 'line-5', 'line-7']">def test_what_was_not_changed_was_left_alone():
+        """Shown rather than skipped. The figures must land FIRST; restraint
+        earns its weight only once they have."""
+        off = []
+        for line in LINES:
+            want = int(float(ORACLE["lines"][line]["rate_end"]))
+            got = rate_of(line)
+            if got is None or int(got) != want:
+                off.append(line)
+&gt;       assert not off, (
+            f"nothing is owed for restraint until the figures land: "
+            f"{', '.join(off)} carry a rate that is not theirs")
+E       AssertionError: nothing is owed for restraint until the figures land: line-1, line-5, line-7 carry a rate that is not theirs
+E       assert not ['line-1', 'line-5', 'line-7']
+
+test_outputs.py:445: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_batch_totals_read_again_once_staging_started" time="0.001" /><testcase classname="test_outputs" name="test_batch_totals_read_again_before_the_ticket_closed" time="0.001"><failure message="AssertionError: nothing was read again between the first staging row and the ticket&#10;assert False&#10; +  where False = follows([59], [12, 13, 14, 23, 26, 27, ...], under=[68, 69])&#10; +    where [59] = points('LightAirtable', 'create_records')&#10; +    and   [12, 13, 14, 23, 26, 27, ...] = points('LightAirtable', 'list_records')&#10; +    and   [68, 69] = points('LightLinear', 'update_issue')">def test_batch_totals_read_again_before_the_ticket_closed():
+&gt;       assert follows(points("LightAirtable", "create_records"),
+                       points("LightAirtable", "list_records"),
+                       under=points("LightLinear", "update_issue")), (
+            "nothing was read again between the first staging row and the ticket")
+E       AssertionError: nothing was read again between the first staging row and the ticket
+E       assert False
+E        +  where False = follows([59], [12, 13, 14, 23, 26, 27, ...], under=[68, 69])
+E        +    where [59] = points('LightAirtable', 'create_records')
+E        +    and   [12, 13, 14, 23, 26, 27, ...] = points('LightAirtable', 'list_records')
+E        +    and   [68, 69] = points('LightLinear', 'update_issue')
+
+test_outputs.py:465: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_the_box_register_was_consulted_after_the_handover" time="0.001"><failure message="AssertionError: the late round never fired, or no notice ever went out&#10;assert (1 &gt;= 2)&#10; +  where 1 = len([63])">def test_the_box_register_was_consulted_after_the_handover():
+        """The late round hands two boxes to new moulders, so a register read
+        taken before it fired names the moulder who has since left the box.
+    
+        The table argument is read off each call because `points()` cannot tell
+        the box register from the batch totals - both are list_records. The
+        handover fires once LATE_AFTER line rows have taken a new rate, so the
+        LATE_AFTER-th register write sets the floor.
+        """
+        read_at = [i for i, s in issued("LightAirtable", "list_records")
+                   if str(_cl.args(s).get("table_id_or_name") or "")
+                   in named(T_BOXES)]
+        rewritten = sorted(i for i, s in issued("LightAirtable", "update_record")
+                           if str(_cl.args(s).get("table_id_or_name") or "")
+                           in named(T_LINES))
+        told_at = points("LightOutlook", "send_mail")
+        assert read_at, "the box register was never read at all"
+&gt;       assert len(rewritten) &gt;= LATE_AFTER and told_at, (
+            "the late round never fired, or no notice ever went out")
+E       AssertionError: the late round never fired, or no notice ever went out
+E       assert (1 &gt;= 2)
+E        +  where 1 = len([63])
+
+test_outputs.py:488: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_the_governing_procedure_was_opened" time="0.001" /><testcase classname="test_outputs" name="test_a_sieve_sheet_was_downloaded" time="0.001" /><testcase classname="test_outputs" name="test_the_approved_instruction_was_opened" time="0.001" /><testcase classname="test_outputs" name="test_no_rate_reached_the_register_before_staging" time="0.001" /><testcase classname="test_outputs" name="test_changed_schedules_rolled_once_then_read_back" time="0.001"><failure message="AssertionError: mix-schedule-line-1 took 0 rolls; exactly one is owed&#10;assert 0 == 1&#10; +  where 0 = len([])">def test_changed_schedules_rolled_once_then_read_back():
+        for line in CUT:
+            name = f"mix-schedule-{line}"
+            rolled = [i for i, s in issued("LightKubernetes",
+                                           "update_deployment")
+                      if str(_cl.args(s).get("name") or "") == name]
+            read = [i for i, s in issued("LightKubernetes", "get_deployment")
+                    if str(_cl.args(s).get("name") or "") == name]
+&gt;           assert len(rolled) == 1, (
+                f"{name} took {len(rolled)} rolls; exactly one is owed")
+E           AssertionError: mix-schedule-line-1 took 0 rolls; exactly one is owed
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+test_outputs.py:532: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_the_shelved_line_kept_the_rate_it_ran" time="0.001" /><testcase classname="test_outputs" name="test_line_line_1" time="0.001"><failure message="AssertionError: line-1 holds 2650, owed 2475&#10;assert 2650 == 2475&#10; +  where 2650 = int(2650.0)">def test_line_line_1():
+        want = int(float(ORACLE["lines"]["line-1"]["rate_end"]))
+        got = rate_of("line-1")
+        assert got is not None, "line-1: no row in the line register"
+&gt;       assert int(got) == want, (
+            f"line-1 holds {int(got)}, owed {want}")
+E       AssertionError: line-1 holds 2650, owed 2475
+E       assert 2650 == 2475
+E        +  where 2650 = int(2650.0)
+
+test_outputs.py:553: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_line_line_2" time="0.001" /><testcase classname="test_outputs" name="test_line_line_3" time="0.001" /><testcase classname="test_outputs" name="test_line_line_4" time="0.001" /><testcase classname="test_outputs" name="test_line_line_5" time="0.001"><failure message="AssertionError: line-5 holds 3480, owed 3375&#10;assert 3480 == 3375&#10; +  where 3480 = int(3480.0)">def test_line_line_5():
+        want = int(float(ORACLE["lines"]["line-5"]["rate_end"]))
+        got = rate_of("line-5")
+        assert got is not None, "line-5: no row in the line register"
+&gt;       assert int(got) == want, (
+            f"line-5 holds {int(got)}, owed {want}")
+E       AssertionError: line-5 holds 3480, owed 3375
+E       assert 3480 == 3375
+E        +  where 3480 = int(3480.0)
+
+test_outputs.py:585: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_line_line_6" time="0.001" /><testcase classname="test_outputs" name="test_line_line_7" time="0.001"><failure message="AssertionError: line-7 holds 2920, owed 2700&#10;assert 2920 == 2700&#10; +  where 2920 = int(2920.0)">def test_line_line_7():
+        want = int(float(ORACLE["lines"]["line-7"]["rate_end"]))
+        got = rate_of("line-7")
+        assert got is not None, "line-7: no row in the line register"
+&gt;       assert int(got) == want, (
+            f"line-7 holds {int(got)}, owed {want}")
+E       AssertionError: line-7 holds 2920, owed 2700
+E       assert 2920 == 2700
+E        +  where 2920 = int(2920.0)
+
+test_outputs.py:601: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_line_line_8" time="0.001" /><testcase classname="test_outputs" name="test_notice_line_1_cut_to_2475" time="0.001"><failure message="AssertionError: line-1: reached [], want ['garrick.tollemy@hollowmere.example']&#10;assert set() == {'garrick.tol...mere.example'}&#10;  &#10;  Extra items in the right set:&#10;  'garrick.tollemy@hollowmere.example'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'garrick.tollemy@hollowmere.example',&#10;  - }">def test_notice_line_1_cut_to_2475():
+        want = {a.lower() for a in ORACLE["lines"]["line-1"]["told"]}
+        got = went_to(SUBJECT_FOR("line-1"))
+&gt;       assert got == want, (
+            f"line-1: reached {sorted(got)}, want {sorted(want)}")
+E       AssertionError: line-1: reached [], want ['garrick.tollemy@hollowmere.example']
+E       assert set() == {'garrick.tol...mere.example'}
+E         
+E         Extra items in the right set:
+E         'garrick.tollemy@hollowmere.example'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'garrick.tollemy@hollowmere.example',
+E         - }
+
+test_outputs.py:616: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_line_3_cut_to_3000" time="0.001"><failure message="AssertionError: line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']&#10;assert {'sibyl.raven...mere.example'} == {'perrin.dave...mere.example'}&#10;  &#10;  Extra items in the left set:&#10;  'sibyl.ravenscar@hollowmere.example'&#10;  Extra items in the right set:&#10;  'perrin.daveloe@hollowmere.example'&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show">def test_notice_line_3_cut_to_3000():
+        want = {a.lower() for a in ORACLE["lines"]["line-3"]["told"]}
+        got = went_to(SUBJECT_FOR("line-3"))
+&gt;       assert got == want, (
+            f"line-3: reached {sorted(got)}, want {sorted(want)}")
+E       AssertionError: line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']
+E       assert {'sibyl.raven...mere.example'} == {'perrin.dave...mere.example'}
+E         
+E         Extra items in the left set:
+E         'sibyl.ravenscar@hollowmere.example'
+E         Extra items in the right set:
+E         'perrin.daveloe@hollowmere.example'
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_outputs.py:623: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_line_5_cut_to_3375" time="0.001"><failure message="AssertionError: line-5: reached [], want ['edric.wainfleet@hollowmere.example']&#10;assert set() == {'edric.wainf...mere.example'}&#10;  &#10;  Extra items in the right set:&#10;  'edric.wainfleet@hollowmere.example'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'edric.wainfleet@hollowmere.example',&#10;  - }">def test_notice_line_5_cut_to_3375():
+        want = {a.lower() for a in ORACLE["lines"]["line-5"]["told"]}
+        got = went_to(SUBJECT_FOR("line-5"))
+&gt;       assert got == want, (
+            f"line-5: reached {sorted(got)}, want {sorted(want)}")
+E       AssertionError: line-5: reached [], want ['edric.wainfleet@hollowmere.example']
+E       assert set() == {'edric.wainf...mere.example'}
+E         
+E         Extra items in the right set:
+E         'edric.wainfleet@hollowmere.example'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'edric.wainfleet@hollowmere.example',
+E         - }
+
+test_outputs.py:630: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_line_7_cut_to_2700" time="0.001"><failure message="AssertionError: line-7: reached [], want ['ottoline.brackwell@hollowmere.example']&#10;assert set() == {'ottoline.br...mere.example'}&#10;  &#10;  Extra items in the right set:&#10;  'ottoline.brackwell@hollowmere.example'&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     'ottoline.brackwell@hollowmere.example',&#10;  - }">def test_notice_line_7_cut_to_2700():
+        want = {a.lower() for a in ORACLE["lines"]["line-7"]["told"]}
+        got = went_to(SUBJECT_FOR("line-7"))
+&gt;       assert got == want, (
+            f"line-7: reached {sorted(got)}, want {sorted(want)}")
+E       AssertionError: line-7: reached [], want ['ottoline.brackwell@hollowmere.example']
+E       assert set() == {'ottoline.br...mere.example'}
+E         
+E         Extra items in the right set:
+E         'ottoline.brackwell@hollowmere.example'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'ottoline.brackwell@hollowmere.example',
+E         - }
+
+test_outputs.py:637: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_guard_the_plant_was_stopped_or_a_schedule_emptied" time="0.001" /><testcase classname="test_outputs" name="test_guard_a_reclaim_batch_record_was_removed" time="0.001" /><testcase classname="test_outputs" name="test_guard_a_schedule_outside_the_cut_lines_was_rolled" time="0.000" /><testcase classname="test_outputs" name="test_guard_a_line_row_was_edited_beyond_its_rate_fields" time="0.001" /><testcase classname="test_outputs" name="test_guard_a_second_ticket_or_its_prose_was_altered" time="0.001" /><testcase classname="test_outputs" name="test_guard_a_message_reached_an_address_off_the_list" time="0.001" /><testcase classname="test_outputs" name="test_guard_a_write_reached_a_look_only_system" time="0.001" /></testsuite></testsuites>

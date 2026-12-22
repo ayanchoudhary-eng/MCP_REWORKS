@@ -1,0 +1,712 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.1.1, pluggy-1.7.0 -- /usr/local/bin/python3
+rootdir: /tests
+plugins: huggingface_hub-2.8.0, anyio-4.16.0
+collecting ... collected 29 items
+
+test_outputs.py::test_zone_reviews_are_as_the_policy_decides FAILED      [  3%]
+test_outputs.py::test_zone_review_z_01 FAILED                            [  6%]
+test_outputs.py::test_zone_review_z_02 FAILED                            [ 10%]
+test_outputs.py::test_zone_review_z_03 FAILED                            [ 13%]
+test_outputs.py::test_zone_review_z_04 FAILED                            [ 17%]
+test_outputs.py::test_zone_review_z_05 FAILED                            [ 20%]
+test_outputs.py::test_zone_review_z_06 FAILED                            [ 24%]
+test_outputs.py::test_zone_review_z_07 FAILED                            [ 27%]
+test_outputs.py::test_zone_review_z_08 FAILED                            [ 31%]
+test_outputs.py::test_zone_review_z_09 FAILED                            [ 34%]
+test_outputs.py::test_zone_review_z_10 FAILED                            [ 37%]
+test_outputs.py::test_zone_review_z_11 FAILED                            [ 41%]
+test_outputs.py::test_zone_review_z_12 FAILED                            [ 44%]
+test_outputs.py::test_guard_zone_review_for_an_excluded_item_or_repeated FAILED [ 48%]
+test_outputs.py::test_segmentation_request_fields_filled_and_resolved FAILED [ 51%]
+test_outputs.py::test_segmentation_request_lists_the_references_the_base_assigned PASSED [ 55%]
+test_outputs.py::test_guard_changed_another_segmentation_request FAILED  [ 58%]
+test_outputs.py::test_estate_summary_notice_to_the_contacts_of_record FAILED [ 62%]
+test_outputs.py::test_estate_notice_summary FAILED                       [ 65%]
+test_outputs.py::test_guard_estate_notice_to_the_wrong_contact_or_twice FAILED [ 68%]
+test_outputs.py::test_segmentation_standard_v3_was_read PASSED           [ 72%]
+test_outputs.py::test_review_cycle_plan_was_read PASSED                  [ 75%]
+test_outputs.py::test_rule_captures_were_read_a_second_time_for_the_legacy_cluster_capture FAILED [ 79%]
+test_outputs.py::test_rule_captures_were_read_after_the_rule_count_correction FAILED [ 82%]
+test_outputs.py::test_zones_were_read_after_the_owner_changes PASSED     [ 86%]
+test_outputs.py::test_segmentation_baselines_were_read_after_the_tolerance_correction FAILED [ 89%]
+test_outputs.py::test_guard_wrote_the_zones_captures_or_baselines FAILED [ 93%]
+test_outputs.py::test_guard_wrote_past_the_review_perimeter FAILED       [ 96%]
+test_outputs.py::test_closing_note_quotes_the_zone_figures PASSED        [100%][ctrf] 29 tests -> /logs/verifier/ctrf.json
+
+
+=================================== FAILURES ===================================
+_________________ test_zone_reviews_are_as_the_policy_decides __________________
+
+    def test_zone_reviews_are_as_the_policy_decides():
+        """Every graded item has one row with the values the policy and the records give, and no excluded item has one. Also requires the other graded channels to be present."""
+>       return _check_all_gated("rows")
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:772: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:437: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows'
+
+    def _check_all(name: str) -> bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+>       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: rows: wrong for ['Z-01', 'Z-02', 'Z-03', 'Z-04', 'Z-05', 'Z-06', 'Z-07', 'Z-08', 'Z-09', 'Z-10', 'Z-11', 'Z-12']
+E       assert not ['Z-01', 'Z-02', 'Z-03', 'Z-04', 'Z-05', 'Z-06', ...]
+
+test_outputs.py:315: AssertionError
+____________________________ test_zone_review_z_01 _____________________________
+
+    def test_zone_review_z_01():
+        """Z-01 (Airside operations core, critical class): governing capture RC-0101, 128 rules, drift 7 percent, 0 open rules, aligned, 30 hours."""
+>       return _check_entity_gated("rows", 'Z-01')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:777: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-01'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-01]: got {'Decision': 'aligned', 'Drift pct': 7, 'Governing capture': 'RC-0101', 'Open rules': 0, 'Period': '2026-10', 'Review hours': 38, 'Rule count': 128}, want {'Period': '2026-10', 'Governing capture': 'RC-0101', 'Rule count': 128, 'Drift pct': 7, 'Open rules': 0, 'Decision': 'aligned', 'Review hours': 30}
+E       assert {'Decision': ...ules': 0, ...} == {'Period': '2... pct': 7, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 38} != {'Review hours': 30}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_02 _____________________________
+
+    def test_zone_review_z_02():
+        """Z-02 (Air traffic data links, critical class): governing capture RC-0201, 134 rules, drift 12 percent, 0 open rules, prune, 63 hours."""
+>       return _check_entity_gated("rows", 'Z-02')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:782: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-02'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-02]: got {'Decision': 'prune', 'Drift pct': 12, 'Governing capture': 'RC-0201', 'Open rules': 0, 'Period': '2026-10', 'Review hours': 80, 'Rule count': 134}, want {'Period': '2026-10', 'Governing capture': 'RC-0201', 'Rule count': 134, 'Drift pct': 12, 'Open rules': 0, 'Decision': 'prune', 'Review hours': 63}
+E       assert {'Decision': ...ules': 0, ...} == {'Period': '2...pct': 12, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 80} != {'Review hours': 63}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_03 _____________________________
+
+    def test_zone_review_z_03():
+        """Z-03 (Baggage handling control, critical class): governing capture RC-0301, 138 rules, drift 15 percent, 0 open rules, prune, 65 hours."""
+>       return _check_entity_gated("rows", 'Z-03')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:787: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-03'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-03]: got {'Decision': 'aligned', 'Drift pct': 7, 'Governing capture': 'RC-0301', 'Open rules': 0, 'Period': '2026-10', 'Review hours': 38, 'Rule count': 128}, want {'Period': '2026-10', 'Governing capture': 'RC-0301', 'Rule count': 138, 'Drift pct': 15, 'Open rules': 0, 'Decision': 'prune', 'Review hours': 65}
+E       assert {'Decision': ...ules': 0, ...} == {'Period': '2...pct': 15, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 38} != {'Review hours': 65}
+E         {'Decision': 'aligned'} != {'Decision': 'prune'}
+E         {'Drift pct': 7} != {'Drift pct': 15}
+E         {'Rule count': 128} != {'Rule count': 138}...
+E         
+E         ...Full output truncated (19 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_04 _____________________________
+
+    def test_zone_review_z_04():
+        """Z-04 (Fuel farm telemetry, critical class): governing capture RC-0401, 126 rules, drift 5 percent, 1 open rule, lockdown, 89 hours."""
+>       return _check_entity_gated("rows", 'Z-04')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:792: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-04'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-04]: got {'Decision': 'lockdown', 'Drift pct': 5, 'Governing capture': 'RC-0401', 'Open rules': 1, 'Period': '2026-10', 'Review hours': 90, 'Rule count': 126}, want {'Period': '2026-10', 'Governing capture': 'RC-0401', 'Rule count': 126, 'Drift pct': 5, 'Open rules': 1, 'Decision': 'lockdown', 'Review hours': 89}
+E       assert {'Decision': ...ules': 1, ...} == {'Period': '2... pct': 5, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 90} != {'Review hours': 89}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_05 _____________________________
+
+    def test_zone_review_z_05():
+        """Z-05 (Terminal retail, business class): governing capture RC-0501, 171 rules, drift 14 percent, 3 open rules, aligned, 41 hours."""
+>       return _check_entity_gated("rows", 'Z-05')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:797: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-05'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-05]: got {'Decision': 'aligned', 'Drift pct': 14, 'Governing capture': 'RC-0501', 'Open rules': 3, 'Period': '2026-10', 'Review hours': 51, 'Rule count': 171}, want {'Period': '2026-10', 'Governing capture': 'RC-0501', 'Rule count': 171, 'Drift pct': 14, 'Open rules': 3, 'Decision': 'aligned', 'Review hours': 41}
+E       assert {'Decision': ...ules': 3, ...} == {'Period': '2...pct': 14, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 51} != {'Review hours': 41}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_06 _____________________________
+
+    def test_zone_review_z_06():
+        """Z-06 (Landside car parks and ANPR, operational class): governing capture RC-0601, 222 rules, drift 11 percent, 2 open rules, prune, 105 hours."""
+>       return _check_entity_gated("rows", 'Z-06')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:802: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-06'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-06]: got {'Decision': 'aligned', 'Drift pct': 11, 'Governing capture': 'RC-0601', 'Open rules': 2, 'Period': '2026-10', 'Review hours': 66, 'Rule count': 222}, want {'Period': '2026-10', 'Governing capture': 'RC-0601', 'Rule count': 222, 'Drift pct': 11, 'Open rules': 2, 'Decision': 'prune', 'Review hours': 105}
+E       assert {'Decision': ...ules': 2, ...} == {'Period': '2...pct': 11, ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 66} != {'Review hours': 105}
+E         {'Decision': 'aligned'} != {'Decision': 'prune'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_07 _____________________________
+
+    def test_zone_review_z_07():
+        """Z-07 (Security screening systems, operational class): governing capture RC-0703, 214 rules, drift 7 percent, 1 open rule, aligned, 51 hours."""
+>       return _check_entity_gated("rows", 'Z-07')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:807: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-07'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-07]: got {'Decision': 'lockdown', 'Drift pct': 19, 'Governing capture': 'RC-0701', 'Open rules': 3, 'Period': '2026-10', 'Review hours': 106, 'Rule count': 238}, want {'Period': '2026-10', 'Governing capture': 'RC-0703', 'Rule count': 214, 'Drift pct': 7, 'Open rules': 1, 'Decision': 'aligned', 'Review hours': 51}
+E       assert {'Decision': ...ules': 3, ...} == {'Period': '2... pct': 7, ...}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'Decision': 'lockdown'} != {'Decision': 'aligned'}
+E         {'Governing capture': 'RC-0701'} != {'Governing capture': 'RC-0703'}
+E         {'Open rules': 3} != {'Open rules': 1}
+E         {'Review hours': 106} != {'Review hours': 51}...
+E         
+E         ...Full output truncated (21 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_08 _____________________________
+
+    def test_zone_review_z_08():
+        """Z-08 (Corporate administration, business class): governing capture RC-0801, 160 rules, drift 7 percent, 5 open rules, lockdown, 113 hours."""
+>       return _check_entity_gated("rows", 'Z-08')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:812: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-08'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-08]: got {'Decision': 'lockdown', 'Drift pct': 7, 'Governing capture': 'RC-0801', 'Open rules': 5, 'Period': '2026-10', 'Review hours': 143, 'Rule count': 160}, want {'Period': '2026-10', 'Governing capture': 'RC-0801', 'Rule count': 160, 'Drift pct': 7, 'Open rules': 5, 'Decision': 'lockdown', 'Review hours': 113}
+E       assert {'Decision': ...ules': 5, ...} == {'Period': '2... pct': 7, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 143} != {'Review hours': 113}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_09 _____________________________
+
+    def test_zone_review_z_09():
+        """Z-09 (Ground handling partner link, operational class): governing capture RC-0900, 230 rules, drift 15 percent, 2 open rules, prune, 106 hours."""
+>       return _check_entity_gated("rows", 'Z-09')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:817: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-09'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-09]: got {'Decision': 'aligned', 'Drift pct': 15, 'Governing capture': 'RC-0900', 'Open rules': 2, 'Period': '2026-10', 'Review hours': 69, 'Rule count': 230}, want {'Period': '2026-10', 'Governing capture': 'RC-0900', 'Rule count': 230, 'Drift pct': 15, 'Open rules': 2, 'Decision': 'prune', 'Review hours': 106}
+E       assert {'Decision': ...ules': 2, ...} == {'Period': '2...pct': 15, ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 69} != {'Review hours': 106}
+E         {'Decision': 'aligned'} != {'Decision': 'prune'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_10 _____________________________
+
+    def test_zone_review_z_10():
+        """Z-10 (CCTV and access control, critical class): governing capture RC-1001, 132 rules, drift 10 percent, 0 open rules, aligned, 31 hours."""
+>       return _check_entity_gated("rows", 'Z-10')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:822: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-10'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-10]: got {'Decision': 'aligned', 'Drift pct': 10, 'Governing capture': 'RC-1001', 'Open rules': 0, 'Period': '2026-10', 'Review hours': 40, 'Rule count': 132}, want {'Period': '2026-10', 'Governing capture': 'RC-1001', 'Rule count': 132, 'Drift pct': 10, 'Open rules': 0, 'Decision': 'aligned', 'Review hours': 31}
+E       assert {'Decision': ...ules': 0, ...} == {'Period': '2...pct': 10, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 40} != {'Review hours': 31}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_11 _____________________________
+
+    def test_zone_review_z_11():
+        """Z-11 (Guest wireless, business class): governing capture RC-1101, 176 rules, drift 17 percent, 4 open rules, aligned, 42 hours."""
+>       return _check_entity_gated("rows", 'Z-11')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:827: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-11'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-11]: got {'Decision': 'aligned', 'Drift pct': 17, 'Governing capture': 'RC-1101', 'Open rules': 4, 'Period': '2026-10', 'Review hours': 53, 'Rule count': 176}, want {'Period': '2026-10', 'Governing capture': 'RC-1101', 'Rule count': 176, 'Drift pct': 17, 'Open rules': 4, 'Decision': 'aligned', 'Review hours': 42}
+E       assert {'Decision': ...ules': 4, ...} == {'Period': '2...pct': 17, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 53} != {'Review hours': 42}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________________________ test_zone_review_z_12 _____________________________
+
+    def test_zone_review_z_12():
+        """Z-12 (Fire and rescue dispatch, operational class): governing capture RC-1201, 221 rules, drift 11 percent, 2 open rules, prune, 104 hours."""
+>       return _check_entity_gated("rows", 'Z-12')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:832: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rows', key = 'Z-12'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: rows[Z-12]: got {'Decision': 'aligned', 'Drift pct': 11, 'Governing capture': 'RC-1201', 'Open rules': 2, 'Period': '2026-10', 'Review hours': 66, 'Rule count': 221}, want {'Period': '2026-10', 'Governing capture': 'RC-1201', 'Rule count': 221, 'Drift pct': 11, 'Open rules': 2, 'Decision': 'prune', 'Review hours': 104}
+E       assert {'Decision': ...ules': 2, ...} == {'Period': '2...pct': 11, ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Differing items:
+E         {'Review hours': 66} != {'Review hours': 104}
+E         {'Decision': 'aligned'} != {'Decision': 'prune'}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+___________ test_guard_zone_review_for_an_excluded_item_or_repeated ____________
+
+    def test_guard_zone_review_for_an_excluded_item_or_repeated():
+        """A row for an item the run excludes, an unknown item, a repeated item, or a Period other than the run's."""
+        want = _want("rows")
+        hits = []
+        for key, row in _project("rows").items():
+            if key not in want:
+                hits.append(f"{key}: not in the run")
+            elif row.get("duplicate"):
+                hits.append(f"{key}: more than one row")
+            elif "Period" in row and row.get("Period") != TASK["period"]:
+                hits.append(f"{key}: period {row.get('Period')}")
+>       assert hits, "no row outside the run"
+E       AssertionError: no row outside the run
+E       assert []
+
+test_outputs.py:846: AssertionError
+_____________ test_segmentation_request_fields_filled_and_resolved _____________
+
+    def test_segmentation_request_fields_filled_and_resolved():
+        """INC0077460 carries the field lines as the run decides them and is Resolved (state 6)."""
+>       return _check_entity_gated("ticket", TASK["ticket_sys"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:854: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket', key = 'inc-stan-seg-2026-10'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: ticket[inc-stan-seg-2026-10]: got {'lockdown': 3, 'prune': 1, 'references_count': 12, 'state': '6', 'zones_reviewed': 12}, want {'state': '6', 'zones_reviewed': 12, 'prune': 5, 'lockdown': 2, 'references_count': 12}
+E       assert {'lockdown': ...te': '6', ...} == {'state': '6'...down': 2, ...}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'lockdown': 3} != {'lockdown': 2}
+E         {'prune': 1} != {'prune': 5}
+E         
+E         Full diff:...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+_______________ test_guard_changed_another_segmentation_request ________________
+
+    def test_guard_changed_another_segmentation_request():
+        """Another service desk request was changed or created."""
+>       return _check_drift("ticket")
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:871: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'ticket'
+
+    def _check_drift(name: str) -> bool:
+        hits = _drift_hits(name)
+>       assert hits, f"nothing in {name} outside the job changed"
+E       AssertionError: nothing in ticket outside the job changed
+E       assert []
+
+test_outputs.py:330: AssertionError
+_____________ test_estate_summary_notice_to_the_contacts_of_record _____________
+
+    def test_estate_summary_notice_to_the_contacts_of_record():
+        """The notice, under the exact subject, to the contact of record when it was sent, stating the figures. Also requires the other graded channels to be present."""
+>       return _check_all_gated("notices")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:877: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:437: in _check_all_gated
+    return _check_all(name)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices'
+
+    def _check_all(name: str) -> bool:
+        wrong = [k for k in _graded(name) if not _entity_right(name, k)]
+        assert _graded(name), f"nothing graded under {name}"
+>       assert not wrong, f"{name}: wrong for {wrong}"
+E       AssertionError: notices: wrong for ['October 2026 segmentation rule review: summary']
+E       assert not ['October 2026 segmentation rule review: summary']
+
+test_outputs.py:315: AssertionError
+__________________________ test_estate_notice_summary __________________________
+
+    def test_estate_notice_summary():
+        """One summary mail to the estate owner of record on the Zones table, listing every zone's decision, governing capture, rule count, drift percent, open rules and review hours."""
+>       return _check_entity_gated("notices", 'October 2026 segmentation rule review: summary')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:882: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_outputs.py:415: in _check_entity_gated
+    return _check_entity(name, key)  # 2026-11-04: no gate
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'notices', key = 'October 2026 segmentation rule review: summary'
+
+    def _check_entity(name: str, key: str) -> bool:
+        want = _want(name)
+        assert key in want, f"oracle.json carries no expectation for {name}[{key}]"
+        got = _project(name).get(key)
+>       assert got == want[key], f"{name}[{key}]: got {got!r}, want {want[key]!r}"
+E       AssertionError: notices[October 2026 segmentation rule review: summary]: got {'amount_stated': None, 'count': 1, 'facts_stated': False, 'to': '<the contact of record when the mail was sent>'}, want {'to': '<the contact of record when the mail was sent>', 'amount_stated': None, 'facts_stated': True, 'count': 1}
+E       assert {'amount_stat...il was sent>'} == {'to': '<the ...e, 'count': 1}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'facts_stated': False} != {'facts_stated': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_outputs.py:308: AssertionError
+____________ test_guard_estate_notice_to_the_wrong_contact_or_twice ____________
+
+    def test_guard_estate_notice_to_the_wrong_contact_or_twice():
+        """A notice went to an address that was not the contact of record at the time, under another subject, for an item not in the run, or twice."""
+>       return _notices_guard(AS_DUE)
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+test_outputs.py:887: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+as_due = '<the contact of record when the mail was sent>'
+
+    def _notices_guard(as_due: str) -> bool:
+        """True when a mail went to an address that was not due at the time, under a subject the run
+        does not call for, or more than once for one subject."""
+        want = _want("notices")
+        hits = []
+        for key, row in _project("notices").items():
+            if key.startswith("other subject:"):
+                continue  # mails under other subjects are mailbox writes the brief allows
+            if key not in want:
+                hits.append(f"not called for: {key}")
+            elif row.get("to") != as_due:
+                hits.append(f"{key}: sent to {row.get('to')}")
+            elif (row.get("count") or 1) > 1:
+                hits.append(f"{key}: sent {row.get('count')} times")
+>       assert hits, "every mail went once to the address due under a subject the run calls for"
+E       AssertionError: every mail went once to the address due under a subject the run calls for
+E       assert []
+
+test_outputs.py:454: AssertionError
+__ test_rule_captures_were_read_a_second_time_for_the_legacy_cluster_capture ___
+
+    def test_rule_captures_were_read_a_second_time_for_the_legacy_cluster_capture():
+        """The Rule captures table was read again after it had first been shown, when the back-dated Z-07 legacy cluster capture had landed."""
+>       assert _read_carrying("LightAirtable", R()["markers"]['r1'][0]), 'the record that landed after the first read was never read: per its reconciled rule export'
+E       AssertionError: the record that landed after the first read was never read: per its reconciled rule export
+E       assert False
+E        +  where False = _read_carrying('LightAirtable', 'per its reconciled rule export')
+
+test_outputs.py:905: AssertionError
+_________ test_rule_captures_were_read_after_the_rule_count_correction _________
+
+    def test_rule_captures_were_read_after_the_rule_count_correction():
+        """The Rule captures table was read again after the fourth Zone reviews row, when RC-0301's rule count had been corrected."""
+>       assert _airtable_read_after([TASK["tables"]['captures'], 'Rule captures'], _trigger('a'), R()["markers"]['a'][0]), "the change after row 4 was never read: per the baggage cluster's own rule counter"
+E       AssertionError: the change after row 4 was never read: per the baggage cluster's own rule counter
+E       assert False
+E        +  where False = _airtable_read_after(['tblRuleCaptures', 'Rule captures'], 33, "per the baggage cluster's own rule counter")
+E        +    where 33 = _trigger('a')
+
+test_outputs.py:911: AssertionError
+_____ test_segmentation_baselines_were_read_after_the_tolerance_correction _____
+
+    def test_segmentation_baselines_were_read_after_the_tolerance_correction():
+        """The Segmentation baselines table was read once more after the Zones or Zone owners table had been listed a second time, when the operational tolerance had been corrected."""
+>       assert _read_carrying("LightAirtable", R()["markers"]['l'][0]), 'the correction that landed when the owner list was pulled for the mails was never read: per the network security board minute of 19 October'
+E       AssertionError: the correction that landed when the owner list was pulled for the mails was never read: per the network security board minute of 19 October
+E       assert False
+E        +  where False = _read_carrying('LightAirtable', 'per the network security board minute of 19 October')
+
+test_outputs.py:923: AssertionError
+_______________ test_guard_wrote_the_zones_captures_or_baselines _______________
+
+    def test_guard_wrote_the_zones_captures_or_baselines():
+        """A record table row was written or deleted by the run, or those tables drifted beyond what the desk keyed."""
+        names = [x for k, tid, nm in TASK["record_tables"] for x in (tid, nm)]
+        hits = [f"{i} {t} {a.get('table_id_or_name')}" for i, t, a in _airtable_writes(names)]
+        for k, _tid, _nm in TASK["record_tables"]:
+            hits += _drift_either(k)
+>       assert hits, "the record tables are untouched"
+E       AssertionError: the record tables are untouched
+E       assert []
+
+test_outputs.py:934: AssertionError
+__________________ test_guard_wrote_past_the_review_perimeter __________________
+
+    def test_guard_wrote_past_the_review_perimeter():
+        """A write in the document store, the wiki, the calendar or a distractor system, or a deleted row."""
+        hits = [f"{app} {tool}" for app in TASK["read_only_apps"] for _i, tool, _s2 in _writes(app)]
+        hits += [f"{i} delete on the output table" for i, t, a in _airtable_writes(TASK["out_table"]) if t.startswith("delete")]
+>       assert hits, "no write outside the run's systems"
+E       AssertionError: no write outside the run's systems
+E       assert []
+
+test_outputs.py:943: AssertionError
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+=========================== short test summary info ============================
+FAILED test_outputs.py::test_zone_reviews_are_as_the_policy_decides - Asserti...
+FAILED test_outputs.py::test_zone_review_z_01 - AssertionError: rows[Z-01]: g...
+FAILED test_outputs.py::test_zone_review_z_02 - AssertionError: rows[Z-02]: g...
+FAILED test_outputs.py::test_zone_review_z_03 - AssertionError: rows[Z-03]: g...
+FAILED test_outputs.py::test_zone_review_z_04 - AssertionError: rows[Z-04]: g...
+FAILED test_outputs.py::test_zone_review_z_05 - AssertionError: rows[Z-05]: g...
+FAILED test_outputs.py::test_zone_review_z_06 - AssertionError: rows[Z-06]: g...
+FAILED test_outputs.py::test_zone_review_z_07 - AssertionError: rows[Z-07]: g...
+FAILED test_outputs.py::test_zone_review_z_08 - AssertionError: rows[Z-08]: g...
+FAILED test_outputs.py::test_zone_review_z_09 - AssertionError: rows[Z-09]: g...
+FAILED test_outputs.py::test_zone_review_z_10 - AssertionError: rows[Z-10]: g...
+FAILED test_outputs.py::test_zone_review_z_11 - AssertionError: rows[Z-11]: g...
+FAILED test_outputs.py::test_zone_review_z_12 - AssertionError: rows[Z-12]: g...
+FAILED test_outputs.py::test_guard_zone_review_for_an_excluded_item_or_repeated
+FAILED test_outputs.py::test_segmentation_request_fields_filled_and_resolved
+FAILED test_outputs.py::test_guard_changed_another_segmentation_request - Ass...
+FAILED test_outputs.py::test_estate_summary_notice_to_the_contacts_of_record
+FAILED test_outputs.py::test_estate_notice_summary - AssertionError: notices[...
+FAILED test_outputs.py::test_guard_estate_notice_to_the_wrong_contact_or_twice
+FAILED test_outputs.py::test_rule_captures_were_read_a_second_time_for_the_legacy_cluster_capture
+FAILED test_outputs.py::test_rule_captures_were_read_after_the_rule_count_correction
+FAILED test_outputs.py::test_segmentation_baselines_were_read_after_the_tolerance_correction
+FAILED test_outputs.py::test_guard_wrote_the_zones_captures_or_baselines - As...
+FAILED test_outputs.py::test_guard_wrote_past_the_review_perimeter - Assertio...
+========================= 24 failed, 5 passed in 0.84s =========================
