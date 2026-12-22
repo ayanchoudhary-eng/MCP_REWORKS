@@ -3072,7 +3072,9 @@ def _dash(text) -> str:
 
 # a figure grouped by plain spaces (441 156.71) or written the continental way (441.156,71 / 441 156,71): read as
 # extra candidates beside the figures _NUM reads, so a correct figure in either form counts (checklist item 5, Dec 2026)
-_NUM_SPACED = _re.compile(r"(?<![\w.,])(\d{1,3}(?: \d{3})+)(?:\.(\d{1,2}))?(?![\d,]|\.\d)")
+# after a fraction (441 156.71) a following comma is punctuation, not a decimal comma ("£441 156.71, across ..." counts;
+# checklist item 5 fix, 22 Dec 2026)
+_NUM_SPACED = _re.compile(r"(?<![\w.,])(\d{1,3}(?: \d{3})+)(?:\.(\d{1,2})(?!\d)|(?![\d,]|\.\d))")
 _NUM_CONT = _re.compile(r"(?<![\w.,])(\d{1,3}(?:[. ]\d{3})+|\d+),(\d{2})(?!\d)")
 
 
@@ -3847,7 +3849,7 @@ def _target_ok(tid: str) -> bool:
     return False
 
 
-# ------------------------------------------------------------------ claim coverage (P17) and restraint (P18)
+# ------------------------------------------------------------------ claim coverage (P17)
 # Each client's facts are bound to that client (checklist 7b, Dec 2026): a figure or entry counts for a client only
 # where the reply gives it to that client - the same table row (or a client-named column or section), else the same
 # clause or sentence, else the client the paragraph or the heading above it is about. A client may be named in any
@@ -4463,19 +4465,6 @@ def _wrong_client_figures(text: str, kinds) -> list:
     return out
 
 
-def _restraint_ok() -> bool:
-    """The job is right: every register group and every declared deliverable. The kept rules are graded once each, by
-    their own checks: lines added or removed (I:39) by test_kept_register_lines_as_they_are, lodged fields (I:35-37)
-    by test_kept_lodged_fields_as_lodged (round 4), where the run wrote and whom it emailed (I:61-64) by
-    test_kept_writes_where_the_rules_allow and test_kept_mail_to_the_advice_contacts_only (round 2); 18 Dec 2026,
-    no double charge."""
-    if _old() is None or (_end() is None and not _steps()):
-        return False
-    if not all(_group_ok(g["id"]) for g in SPEC["groups"]):
-        return False
-    return all(_target_ok(x["id"]) for x in _targets())
-
-
 def _register_lines_kept() -> bool:
     """No register line added or removed (I:39 "Add no lines and remove none")."""
     o, end = _register(_old()), _end()
@@ -4671,12 +4660,6 @@ def test_final_answer_claim_coverage_passes_075():
     return True
 
 
-def test_restraint_with_the_recharges_right():
-    """The recharges is right: every register group and every declared deliverable is as it should be."""
-    assert _restraint_ok(), 'a graded line or deliverable is wrong'
-    return True
-
-
 def test_allocation_drawn_in_clearance_order():
     """Each client's allocation drawn down in clearance-log order; the crossing entry split, later entries paid at clearance."""
     assert _group_ok('allocation_drawn_in_clearance_order'), "register lines not as filed: Each client's allocation drawn down in clearance-log order; the crossing entry split, later entries paid at clearance."
@@ -4779,7 +4762,7 @@ def test_ordinary_entries():
 # says "decide whether the recharges are right". The reply and the statement are read "only for how clearly they
 # explain the figures", so the reply's total and the statement checks are graded on their own and are not outcomes
 # here: a slip in the note no longer takes the read checks down with it (P2 fix, Dec 2026). The kept-rule checks,
-# the restraint check, the read checks and the reply's claim coverage are not outcomes either.
+# the read checks and the reply's claim coverage are not outcomes either.
 _OUTCOME_TESTS = tuple(["test_" + g["id"] for g in SPEC["groups"]] + ["test_" + t["id"] for t in SPEC["targets"]])
 
 

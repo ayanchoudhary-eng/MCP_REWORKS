@@ -16,6 +16,8 @@ Disability Advice, the re-seat table, the sittings log and the queue register ar
 are out of date as soon as the base changes.
 2.2 The standing notes table of the base holds the office's working conventions. Where a note and this procedure differ, this
 procedure applies.
+2.3 The records keep moving while a queue is worked. Check the invigilation rota, the Estates works register and room notes, and the
+adviser notes and memos again as each clash is seated, and again before its booking is made.
 
 ## 3. Which paper moves
 3.1 One paper of the pair stays at its main sitting; the other moves.

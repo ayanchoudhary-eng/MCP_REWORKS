@@ -5,21 +5,22 @@ schema_version = "1.4"
 
 artifacts = [
   { source = "/logs/agent", exclude = ["./completions"] },
-  { source = "/workspace", exclude = ["./data"] },
+  { source = "/workspace", exclude = ["./data", "./.venv", "./venv"] },
 ]
 
 [metadata]
 harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]
 
 [agent]
 timeout_sec = 3600
 network_mode = "public"
-user = "root"
+user = "1000"
 
 [verifier]
 environment_mode = "separate"
 timeout_sec = 1800
-user = "root"
+user = "verifier"
 
 [verifier.env]
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
@@ -39,7 +40,9 @@ network_mode = "public"
 
 [[verifier.collect]]
 service = "main"
-command = "python3 /harness/atlas/state_capture.py"
+# An agent's editor may save a file private to its own user (0600); the verifier runs as another user, so open
+# the agent's files for reading before they are collected. Contents are never changed.
+command = "find /workspace -mindepth 1 -path /workspace/data -prune -o ! -type l -exec chmod a+rX {} + ; python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
@@ -86,8 +89,8 @@ upstream_provenance = "authored new 2026-10-31 (BATCH4 D20) from the harness tem
 gradeable = true
 
 grader = "weighted"
-grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (22 tests, weights 1/3/5, all positive, totalling 40; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (78 criteria, all positive, weighted-sum, source weights / 91)."
-gt_env_status = "BAKED from the live oracle run's end_env. Not read by the grader."
+grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (22 tests, weights 1/3/5, all positive, totalling 40; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (78 criteria, all positive, weighted-mean, source weights / 91)."
+gt_env_status = "BAKED from the live oracle run's end_env. Not read by the grader. The LightGmail section was re-baked on 22 Dec 2026 from a live oracle run: the earlier capture held none of the 10 mails the reference sends."
 components = "traj_tests (40 points, all positive: aggregates for the statements, ticket and rows-final-before-close at 5, advices 3, restraint 3, claim coverage 3, five read checks at 1 (each also passed by a run whose outcomes are all right), advices-after-close 1, six grouped line tests (68 lines) at 1, and four kept-rule checks at 1, each passing only when the run did its own work: writes only to the lines, statements, GSL-318 and the advices with no other issue changed, lines only for turnarounds in the run, mail only to the airlines' contacts, the credit note console and admin areas left unopened) + rubric (78 criteria (the 13 negative criteria were removed on 18 Dec 2026), all positive, totalling 91 - how a line's schedule and rate were decided (one method criterion; any rate presented as worked must be right), the run credit total, each exhausted airline's cap (the turn it first ran out on, one criterion per over-cap turn, and one that no other turn is presented as over the cap), each cap that held (one criterion per airline), and judgement and trap items each mapped to a clause of the reply ask, one criterion per row, turnaround, ruling, request or paper the ask covers separately; an effective date is never required where the clause asks only which row was used or not and why, but a date given must be the row's). No gate."
 
 difficulty_explanation = """
@@ -205,6 +208,27 @@ Wrong, swapped and stale figures in the same forms still fail. Tests, weights an
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 PL QC fix, 21 Dec 2026: 3 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 22 tests, total 40 (was 25, 43). No expected value and no rubric criterion changed.
+Client QC fix, 22 Dec 2026: the verifier also stops with no reward (an infrastructure error) when the snapshot marks an app as not captured, when an app the agent held a session with is missing from the snapshot, or when there are no agent steps although the servers logged tool calls or no server log exists; a run that called no tool is still graded. The rubric's aggregation in tests/judge.toml and tests/reward/rubric/judge.toml is now weighted-mean (was weighted-sum); the criterion weights sum to 1, so every rubric score is unchanged.
+Checklist fixes, 22 Dec 2026 (items 4-5): the advice, ticket and reply matcher also reads 'credited' as a credit label ('Total
+credited: X', 'amount credited X'; 'credited to / against / on / in ...' after another label, as in 'Paid (credited to your account): X',
+keeps that label) and pairs a one-line list in order ('Credit / paid / over cap: X / Y / Z' and 'Credit, paid and over the cap: X, Y
+and Z', with or without emphasis after the colon and a unit after each figure; each figure under its own label; the counts must agree
+and at least two label cells must carry a label, a cell with none binding its figure to nothing); swapped, shifted and stale figures in
+these forms still fail. Rubric (one omission, one charge): the five c-over-only-* criteria now charge only a turnaround presented as over the cap that is
+not on the list (naming the list is graded by the c-over criteria), and the non-D branches of c-over-al01-43330 / -46904 and of the
+seven 'was not over the cap' c-over items charge only presenting that turnaround as over the cap (that AL-01's cap held is graded by
+c-first-al01). 78 criteria, weights and total 91 unchanged; pytest tests, weights and graded figures unchanged.
+Follow-up, 22 Dec 2026: those 14 criteria are judged only on a reply that reports the run's cap positions at all (for any airline:
+names turnarounds left over a cap, says where a cap ran out, says a cap held, or states an airline's amount over the cap); a reply
+that reports no airline's cap position gets no, so an empty reply earns none of them (the official nop run had been paid 5 of them,
+rubric 0.0137), and a reply that says nothing about one airline's cap is not charged by them for that omission (c-first and the
+c-over items naming its turnarounds grade it). Weights and total unchanged.
+Evidence-check fix, 22 Dec 2026 (tests/test.sh step 2b): an app the run held a session with but the snapshot lacks is no longer an infrastructure error when the run itself logged out of the session of its last write to that app and the logout reply carries the session's state; that reply is the end state the tests read (their logout fallback). Every other missing-evidence case still stops with no reward. Final-audit fix, 22 Dec 2026: the same holds for an app the run only read, when the run itself logged out of every session it held with that app (ok reply); for an app it wrote to, every session it held must be closed by its own ok logout and the logout of the session of its last accepted write must carry the state. Refused calls (a write after the logout, a stale or mistyped session id) are ignored, as the grader ignores them, and a write session the run left open stops the run as before.
+Rubric guard, 22 Dec 2026: the stage-check alternatives no longer hold vacuously for a run that wrote no lines (the U+2011 branch now needs lines written, all with non-ASCII hyphens), and an absence-only alternative ('met when the reply does not claim ...') is never met by an empty reply; this task's own nop runs were paid 0.0137 once (five over-cap-only items, fixed in fix round 2) and 0.0 since, and the guard closes the vacuous reading those alternatives allowed. Weights, total and criterion count unchanged; the oracle and stored runs (D on their base) are judged as before.
+Final-audit fix, 22 Dec 2026 (22 tests worth 40 points and every weight, test name, rubric criterion and key figure unchanged; oracle 1.0, nop 0.0, stored opus-5 run unchanged): a bare 'credited' gives way to another label before a figure, as 'credited to' did, so 'Paid (credited): X', 'Paid, already credited: X' and 'Over the cap (not credited): X' keep their paid / over label; it still reads as credit on its own ('Total credited: X', 'We credited you X'). A comma list of labels and figures pairs in order with or without 'and' before the last one ('Credit, paid, over the cap: X, Y, Z'), and so do 'Credit, paid and over the cap were X, Y and Z respectively' and 'Total paid and total over the caps were P and O respectively' (same rule: the counts agree and two cells or more carry a label). The nop-history clause of the rubric-guard line now gives this task's own nop results.
+Recheck fix, 22 Dec 2026 (22 tests worth 40 points, and every weight, test name, rubric criterion and key figure unchanged; oracle 1.0, nop 0.0, stored opus-5 run unchanged at 0.45): a 'respectively' list is also read with 'respectively' before the figures ('... were, respectively, EUR X, EUR Y and EUR Z'); in every list form (slash, comma, respectively) a lead-in with no label before the labels ('For October, your credit total, ...') gives way, and a date in the label head ('over the cap for October 2026') no longer cuts the labels off. Swapped labels still bind to the wrong figures and fail. test.sh step 2b: an app no call of the run was accepted by (every call refused) was never opened, so its absence from the snapshot no longer stops the run.
+Feedback fix, 22 Dec 2026 (Crucible, lead QC and client QC): every rubric criterion now names its obligation and dimension (annotations only, the judge never reads them); all images build in pinned form (digest-pinned Dockerfile frontend, apt packages at fixed versions from a dated Debian snapshot, a dependency stage in the agent image, deny-by-default .dockerignore files for the two environment images); the servers' entrypoint stops with an error when a server does not come up; [metadata].platforms is declared; .venv and venv are left out of the /workspace artifact. One pattern that reads lists of figures runs in linear time. No weight, count or outcome changed.
+Wording fix, 22 Dec 2026 (Crucible STMT_EVAL_FRAMING): the last sentence of the brief no longer speaks of judging; it reads "What the base, the tracker and the mailbox show, together with that account, is the record of this run." What is asked and what is graded are unchanged. The stored opus-5 run (23 Dec 2026) was made on this wording.
 """
 
 [task.metadata.scenario]

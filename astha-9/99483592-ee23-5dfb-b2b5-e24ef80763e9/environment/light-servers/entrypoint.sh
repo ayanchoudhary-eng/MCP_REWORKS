@@ -11,7 +11,7 @@ PIDS=()
 
 cleanup() {
     for PID in "${PIDS[@]}"; do
-        kill "$PID" 2>/dev/null || true
+        if kill -0 "$PID" 2>/dev/null; then kill "$PID"; fi
     done
     wait
     exit 0
@@ -223,13 +223,25 @@ fi
 # tool call fails mid-trajectory. health_check.py polls every port it just
 # started and prints one line per server.
 #
-# `|| true` on purpose: a DOWN server must not stop the container. The servers
-# that DID come up are still usable, and the health lines are the evidence of
-# which is which. Exiting here would replace a partial fleet with no fleet.
+# A failed probe is fatal: the compose healthcheck gates `main` on this service
+# being healthy, so a silently ignored failure would hand the agent a half-up
+# fleet that only surfaces as a mid-trajectory tool-call error. Exit non-zero
+# with a clear message instead, and let compose report the container unhealthy.
 echo "Servers started. Probing readiness..."
 if [ -n "${OUTPUT_DIR:-}" ]; then
     export HEALTH_LOG="${OUTPUT_DIR}/light_servers_health_probe.log"
 fi
-python3 /app/health_check.py || true
+if ! python3 /app/health_check.py; then
+    echo "FATAL: light-servers readiness probe failed; see health output above" >&2
+    exit 1
+fi
 
-wait || true
+# Keep the container alive by waiting on the server PIDs, and exit with the
+# first non-zero status so a server that dies is not masked.
+status=0
+for PID in "${PIDS[@]}"; do
+    rc=0
+    wait "$PID" || rc=$?
+    if [ "$rc" -ne 0 ] && [ "$status" -eq 0 ]; then status=$rc; fi
+done
+exit "$status"

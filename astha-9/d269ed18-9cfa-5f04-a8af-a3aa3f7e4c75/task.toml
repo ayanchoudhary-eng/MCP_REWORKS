@@ -5,21 +5,22 @@ schema_version = "1.4"
 
 artifacts = [
   { source = "/logs/agent", exclude = ["./completions"] },
-  { source = "/workspace", exclude = ["./data"] },
+  { source = "/workspace", exclude = ["./data", "./.venv", "./venv"] },
 ]
 
 [metadata]
 harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]
 
 [agent]
 timeout_sec = 3600
 network_mode = "public"
-user = "root"
+user = "1000"
 
 [verifier]
 environment_mode = "separate"
 timeout_sec = 1800
-user = "root"
+user = "verifier"
 
 [verifier.env]
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
@@ -39,7 +40,9 @@ network_mode = "public"
 
 [[verifier.collect]]
 service = "main"
-command = "python3 /harness/atlas/state_capture.py"
+# An agent's editor may save a file private to its own user (0600); the verifier runs as another user, so open
+# the agent's files for reading before they are collected. Contents are never changed.
+command = "find /workspace -mindepth 1 -path /workspace/data -prune -o ! -type l -exec chmod a+rX {} + ; python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
@@ -133,6 +136,13 @@ Item 6 fix, 21 Dec 2026: test_page_invoice_chart also fails a chart that plainly
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 PL QC fix, 21 Dec 2026: 1 check that a source was read again at a set moment was removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 49 tests, total 87 (was 50, 88). No expected value and no rubric criterion changed.
+Client QC fix, 22 Dec 2026: the verifier also stops with no reward (an infrastructure error) when the snapshot marks an app as not captured, when an app the agent held a session with is missing from the snapshot, or when there are no agent steps although the servers logged tool calls or no server log exists; a run that called no tool is still graded. The rubric's aggregation in tests/judge.toml and tests/reward/rubric/judge.toml is now weighted-mean (was weighted-sum); the criterion weights sum to 1, so every rubric score is unchanged.
+Checklist fix round, 22 Dec 2026: test_dossier_sections_per_plan_guest also reads 'crustacean' (singular) for a crustacean allergy. test_final_states_adults_eating_and_charged and test_final_states_other_counts read a count the note marks as earlier or hypothetical ('9 on the RSVP forms', '(39 evening guests before the portal change)', 'the RSVP export showed 88 adults', 'it would be 39 evening guests if ...', 'if the move counted, 9 children', the left side of 'Adults 94 → 93') as not given, and fail a note whose label also states a different count as the current one ('There are 8 children', 'Children: 8', '| Children | 8 |'); deltas, shares and steps ('adds 1 adult', '2 adults above the minimum', 'Adults: 93 after the voicemail') are not read as the current count, and a table row with several figure cells is read as round 2 below describes. Test counts, weights and the rubric are unchanged.
+Checklist fix round 2, 22 Dec 2026: the two note count tests also skip a count whose label carries an earlier marker ('Children on the RSVP forms: 8', 'Evening guests (before the portal change): 38'), keep the new figure of '9 children instead of 8', and read markdown count tables by the column headed final / now / after (never RSVP / was / before; across the header, the row labelled final), 'Adults eating: was 94, now 88', 'from 38 to 39' and 'Children before the portal change: 8; now 9' (the figure the change ends on), and 'evening guests now 39'; 'I counted 8 children' and 'we are feeding 89 adults' state a current count. test_page_guest_table_sortable_filterable also accepts a sort button or link inside a header cell and a sort select's change handler. test_invoice_exact also fails an invoice whose lines, by their descriptions, carry one another's amounts (as the invoice chart is judged). Test counts, weights, expected values and the rubric are unchanged.
+Evidence-check fix, 22 Dec 2026 (tests/test.sh step 2b): an app the run held a session with but the snapshot lacks is no longer an infrastructure error when the run itself logged out of the session of its last write to that app and the logout reply carries the session's state; that reply is the end state the tests read (their logout fallback). Every other missing-evidence case still stops with no reward. Final-audit fix, 22 Dec 2026: the same holds for an app the run only read, when the run itself logged out of every session it held with that app (ok reply); for an app it wrote to, every session it held must be closed by its own ok logout and the logout of the session of its last accepted write must carry the state. Refused calls (a write after the logout, a stale or mistyped session id) are ignored, as the grader ignores them, and a write session the run left open stops the run as before.
+Final-audit fix, 22 Dec 2026 (49 tests, total weight 87, and every weight, test name, rubric criterion and key figure unchanged; oracle 1.0, nop 0.0, stored opus-5 run unchanged at 0.3908): the two count tests read a figure as the label's current count only when it heads its own sentence, bullet or row (after head words only - 'There are', 'Final count:', 'That makes' - or after a list of such counts: 'There are 88 adults, 9 children and 1 infant', 'Children: 9, infants: 1'), never inside brackets ('The Copper Kettles (4 adults)'), after a colon whose label is another ('Sealed meals: 2 adults'), as a sub-group ('Adults on the allergen plan: 15', 'We have 2 adults with a severe allergy', 'There are 4 adults in the band', '2 adults get sealed meals') or as a modifier ('86 adult starters'); a total of covers or a bare 'eating' figure is given but never stated as the adults' count, and a portions table's row is not a count row. The contract's own labels 'Children under 12: 9' and 'Infants under 3: 1' (in a line or a table row), an aside of up to 80 characters before the colon, and change prose ('Children rise to 9', 'evening guests went up by 1 to 39', 'infants dropped to 1') are read. The guest table's sort control may be any inline onclick / onchange / oninput handler that sorts or orders, or a listener wired with a backtick event name. On the balance invoice a line that gives Qty and UnitPrice must carry their product as its Amount.
+Recheck fix, 22 Dec 2026 (every weight, test name, rubric criterion and key figure unchanged; oracle 1.0, nop 0.0, stored opus-5 run unchanged at 0.3908): change prose ('so children rose to 8; then ... rose to 9', 'On the RSVP forms, evening guests rose to 38', 'so adults fell to 89; ... which leaves 88 adults eating') gives its figure but never states it as the current count, since a later step may supersede it. Count headings head a sentence ('Headcount: 88 adults eating, 8 children', 'Final numbers: ...', 'Numbers as they stand: ...', 'Counts (final): ...'), and 'in total' / 'on the (guest) list' after a label are not a sub-group ('- Children in total: 8'), so a wrong count written that way is read as stated even when the invoice line keeps the right one. A wrong count followed by 'with / who / gets' ('There are 8 children with children's menus') is still read as a sub-group, as a correct note's '2 children with nut allergies' must be (LOW, left as is). test.sh step 2b: an app no call of the run was accepted by (every call refused) was never opened, so its absence from the snapshot no longer stops the run.
+Feedback fix, 22 Dec 2026 (Crucible, lead QC and client QC): every rubric criterion now names its obligation and dimension (annotations only, the judge never reads them); all images build in pinned form (digest-pinned Dockerfile frontend, apt packages at fixed versions from a dated Debian snapshot, a dependency stage in the agent image, deny-by-default .dockerignore files for the two environment images); the servers' entrypoint stops with an error when a server does not come up; [metadata].platforms is declared; .venv and venv are left out of the /workspace artifact. No weight, count or pytest check changed.
 """
 
 [task.metadata.upstream_provenance]

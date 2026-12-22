@@ -20,7 +20,8 @@ seating for a period that includes the date. The notice then gives the seating f
 dates (planned_from, planned_to) and Estates' notes.
 2A.2 A room is out of use for examinations on every date a works job covers. Where an entry in the job's estates_notes moves the
 dates, the dates in the entry are the job's dates; the planned columns are corrected at the monthly works sync. No sitting is held in a
-room on a date it is out of use.
+room on a date it is out of use. Where the room's Estates notice gives a reduced examination seating for those dates, the room stays in
+use at that seating.
 2A.3 The printed works programme in the Estates folder is issued once a term and is not kept up to date.
 
 ## 3. What timetablers do not do

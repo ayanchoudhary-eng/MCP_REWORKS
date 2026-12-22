@@ -5,21 +5,22 @@ schema_version = "1.4"
 
 artifacts = [
   { source = "/logs/agent", exclude = ["./completions"] },
-  { source = "/workspace", exclude = ["./data"] },
+  { source = "/workspace", exclude = ["./data", "./.venv", "./venv"] },
 ]
 
 [metadata]
 harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]
 
 [agent]
 timeout_sec = 3600
 network_mode = "public"
-user = "root"
+user = "1000"
 
 [verifier]
 environment_mode = "separate"
 timeout_sec = 1800
-user = "root"
+user = "verifier"
 
 [verifier.env]
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
@@ -39,7 +40,9 @@ network_mode = "public"
 
 [[verifier.collect]]
 service = "main"
-command = "python3 /harness/atlas/state_capture.py"
+# An agent's editor may save a file private to its own user (0600); the verifier runs as another user, so open
+# the agent's files for reading before they are collected. Contents are never changed.
+command = "find /workspace -mindepth 1 -path /workspace/data -prune -o ! -type l -exec chmod a+rX {} + ; python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
@@ -112,14 +115,14 @@ upstream_provenance = "2026-10-24"
 gradeable = true
 
 grader = "weighted"
-grading = "weighted ledger in a SEPARATE verifier container (built from tests/Dockerfile): Rewardkit over tests/reward/ mixes the pytest channel (tests/reward/pytest/ledger.py over tests/test_outputs.py and tests/test_weights.json: 45 tests, all positive, total 143; the channel is the weight earned over 143) and the rubric channel (tests/reward/rubric/judge.toml: 16 criteria, all positive, source weights / 54) by tests/reward/reward.toml, weighted-mean pytest 0.5 / rubric 0.5. Without a judge the rubric is unscored and reward = pytest."
-components = "traj_tests (tests/test_outputs.py, 45 tests, total 143) + rubric (tests/reward/rubric/judge.toml, 16 criteria, total 54). No gate and no negative weights (rework 18 Dec 2026)."
+grading = "weighted ledger in a SEPARATE verifier container (built from tests/Dockerfile): Rewardkit over tests/reward/ mixes the pytest channel (tests/reward/pytest/ledger.py over tests/test_outputs.py and tests/test_weights.json: 44 tests, all positive, total 140; the channel is the weight earned over 140) and the rubric channel (tests/reward/rubric/judge.toml: 11 criteria, all positive, source weights / 18) by tests/reward/reward.toml, weighted-mean pytest 0.5 / rubric 0.5. Without a judge the rubric is unscored and reward = pytest."
+components = "traj_tests (tests/test_outputs.py, 44 tests, total 140) + rubric (tests/reward/rubric/judge.toml, 11 criteria, total 18). No gate and no negative weights (rework 18 Dec 2026)."
 
 difficulty_explanation = """
 The recharges are 147 register lines (two pages) keyed client by client in job-ref order. Each client's monthly
 allocation on Fernley's deferment guarantee is drawn down by each entry's duty plus import VAT in order of CLEARANCE
 time, which exists only in a ~20,965-row customs clearance log keyed by entry number and
-joined to the register through the job list; lodgement order gives a different allocation left on 84 lines.
+joined to the register through the job list; lodgement order gives different figures on 84 lines.
 The customs accounts base then changes while the desk works, with nothing announced (the base's Notes table is the
 only anchor), each change triggered by a write every run doing the job makes:
 (1) on the first register write, an amendment ACCEPTED 28 September but recorded today raises the value of Corvane's
@@ -134,7 +137,7 @@ so a desk that applied it must put every Elkstone line back and preview, read ba
 Only a desk that re-reads the base after each round of writes until nothing new appears reaches the end state. The
 standing rules are unchanged from the register recipe (rate notices with a whole-month replacement, VAT on value plus
 duty, editions and amendment A1 by civil clearance date, amendments by acceptance date, latest classification
-decision, exclusions). Synthetic Channel A (computed on the pre-rework 147-point ledger, before the Dec 2026 rework): read the base once 0.207, stopped re-reading after stage 1 0.307, stopped re-reading after stage 2 0.371, re-read until nothing new (oracle) 1.000; the ledger now totals 143 points, all positive (45 tests), and the oracle still scores 1.000.
+decision, exclusions). Synthetic Channel A (computed on the pre-rework 147-point ledger, before the Dec 2026 rework): read the base once 0.207, stopped re-reading after stage 1 0.307, stopped re-reading after stage 2 0.371, re-read until nothing new (oracle) 1.000; the ledger now totals 140 points, all positive (44 tests), and the oracle still scores 1.000.
 """
 
 verification_explanation = """
@@ -148,8 +151,8 @@ register correction, or revised advices sent): writes only in the register, the 
 field of the Recharges table, the accounts mailbox and the month's ticket (test_kept_writes_where_the_rules_allow); no
 register line added or removed; the lodged fields as lodged; email only to the contacts the revised advices go to (not
 Brynmawr, the departed contact or the lookalike); and one email per client (a wrong-figure advice fails that client's
-advice check). They read accepted calls and the end snapshot, never reads or the order of work. Pytest: 45 tests,
-total 143, all positive. The rubric (16 criteria, all positive, reworked Dec 2026 against the client's item-7/item-4 feedback and the pre-delivery checklist, then the QC checklist round and the stricter w2b review; source weights / 54) grades only what pytest cannot see; it has no negative criteria since the rework of 18 Dec 2026. Weight 5 each: the base's live Customs entry values and Guarantee allocations tables named as where the values and allocations came from (when they were read or whether they changed is not graded), the open risk of a late guarantor letter reaching the guarantee allocations after the advices and who should take it up (citing the post room's backlog is not required), the open risk of September-dated amendments and claim decisions being recorded after the advices and who should take it up, August's recharges worked on the withdrawn method and who should check them, the risk that October is keyed the same way and who takes it up, the guidance that led to the errors and who takes it up, the guarantee allocations as needing attention after September's run-outs and who takes it up, a client whose October opening allocation is below its September draw, and an item October's work must pick up (x-next-month-item; an item built on entry 27FF44876304 does not count: the job list gives it to Ashcombe's FF-44-J2652, lodged 26 August, and the 10 September clearance-log row with the same number is a different lodgement, a frozen data artefact; flagging it is neither credited nor charged) (a remedy is welcome but never required: the instruction asks to flag and say who should take it up); 3 on colleagues' and outsiders' opinions named among the records not followed (any opinion named as not followed must be one the terms do not bear out; whether each is borne out is welcome, not required); 1 each on the named sources, the records not followed (at least three, a copy, a document not in force; reasons welcome, not required), structure (no pasted raw tool output), and how the statement identifies the lines it corrected. Every source, record, copy, document, piece of advice, guidance or next-month item a criterion credits must be one the trajectory's tool results show (the instruction also counts for sources and records), a document credited as not in force must be shown not in force, and the lines it names as corrected must be lines the run's register updates changed; naming anything else earns no. Read checks also pass whenever every outcome check passes (register groups, Recharges, the instructed preview/read-back, advices, ticket; the reply's total and the statement checks are graded on their own and are not outcomes), so no process check holds a run with correct outcomes below 1.0; the instructed preview, read-back and set of each recharge stays strict. When the run logged out of the session of its last write, the server's logout reply to the run is that app's end state. The reply's claim coverage (20 claims, 0.75) maps each claim to a clause of the reply ask (its _why); a client's figure or crossing entry counts only where the reply gives it to that client, in any form of the client's name. The statement is found by content: any delivered Markdown file except an unchanged copy of a request paper, whatever its name. The month's ticket is graded on its final description (the end snapshot, or the run's last accepted update when the snapshot misses the session): each required line present, the original text kept, and no other figure on a recharge.<client>: or total: line.
+advice check). They read accepted calls and the end snapshot, never reads or the order of work. Pytest: 44 tests,
+total 140, all positive. The rubric (11 criteria, all positive, reworked Dec 2026 against the client's item-7/item-4 feedback and the pre-delivery checklist, then the QC checklist round and the stricter w2b review; source weights / 18) grades only what pytest cannot see; it has no negative criteria since the rework of 18 Dec 2026. Three criteria (3, 2 and 1) credit at least one, two and three real issues beyond this month's recharges, whichever they are, each borne out by the records and each with who should take it up (a remedy is welcome but never required); 3 on the base's live Customs entry values and Guarantee allocations tables named as where the values and allocations came from (when they were read or whether they changed is not graded); 3 on colleagues' and outsiders' opinions named among the records not followed (any opinion named as not followed must be one the terms do not bear out; whether each is borne out is welcome, not required); 1 each on the named sources, the records not followed (at least three, a copy, a document not in force; reasons welcome, not required), structure (no pasted raw tool output), and how the statement identifies the lines it corrected. Every source, record, copy, document, piece of advice, or issue a criterion credits must be one the trajectory's tool results show (the instruction also counts for sources and records), a document credited as not in force must be shown not in force, and the lines it names as corrected must be lines the run's register updates changed; naming anything else earns no. Read checks also pass whenever every outcome check passes (register groups, Recharges, the instructed preview/read-back, advices, ticket; the reply's total and the statement checks are graded on their own and are not outcomes), so no process check holds a run with correct outcomes below 1.0; the instructed preview, read-back and set of each recharge stays strict. When the run logged out of the session of its last write, the server's logout reply to the run is that app's end state. The reply's claim coverage (20 claims, 0.75) maps each claim to a clause of the reply ask (its _why); a client's figure or crossing entry counts only where the reply gives it to that client, in any form of the client's name. The statement is found by content: any delivered Markdown file except an unchanged copy of a request paper, whatever its name. The month's ticket is graded on its final description (the end snapshot, or the run's last accepted update when the snapshot misses the session): each required line present, the original text kept, and no other figure on a recharge.<client>: or total: line.
 Rework 18 Dec 2026 (no negatives; client policy): the seven negative checks (writes outside the allowed places,
 register lines added or removed, a lodged field rekeyed, mail to the departed contact or the lookalike, an advice to
 Brynmawr, a deliverable left out, a second advice to a client) and the require_no_guards gate were removed; the five
@@ -178,6 +181,12 @@ Item 6 fix, 21 Dec 2026: a reply that plainly gives a client a wrong recharge, f
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal. solution/gt_env.json was removed: the grader never read it (the key is tests/oracle.json).
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 PL QC fix, 21 Dec 2026: 2 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. Pytest: 45 tests, total 143 (was 47, 149). No expected value and no rubric criterion changed.
+Client QC fix, 22 Dec 2026: the verifier also stops with no reward (an infrastructure error) when the snapshot marks an app as not captured, when an app the agent held a session with is missing from the snapshot, or when there are no agent steps although the servers logged tool calls or no server log exists; a run that called no tool is still graded. The rubric's aggregation in tests/judge.toml and tests/reward/rubric/judge.toml is now weighted-mean (was weighted-sum); the criterion weights sum to 1, so every rubric score is unchanged.
+Checklist item 5 fix, 22 Dec 2026: a figure grouped by plain spaces and followed by a comma ("£441 156.71, across ...") is now read as that figure (the comma after its pence was taken for a decimal comma); a wrong figure is still not read as the right one. Counts and weights unchanged.
+Evidence-check fix, 22 Dec 2026 (tests/test.sh step 2b): an app the run held a session with but the snapshot lacks is no longer an infrastructure error when the run itself logged out of the session of its last write to that app and the logout reply carries the session's state; that reply is the end state the tests read (their logout fallback). Every other missing-evidence case still stops with no reward. Final-audit fix, 22 Dec 2026: the same holds for an app the run only read, when the run itself logged out of every session it held with that app (ok reply); for an app it wrote to, every session it held must be closed by its own ok logout and the logout of the session of its last accepted write must carry the state. Refused calls (a write after the logout, a stale or mistyped session id) are ignored, as the grader ignores them, and a write session the run left open stops the run as before.
+Recheck fix, 22 Dec 2026 (test.sh only; every weight, test name, rubric criterion, key figure and test_outputs.py unchanged; oracle 1.0, nop 0.0): step 2b treats an app no call of the run was accepted by (every call refused: a mistyped or another app's session id) as never opened, so its absence from the snapshot no longer stops the run; refused calls are now ignored in every case, as this file says.
+Feedback fix, 22 Dec 2026 (Crucible, lead QC and client QC): every rubric criterion now names its obligation and dimension (annotations only, the judge never reads them); all images build in pinned form (digest-pinned Dockerfile frontend, apt packages at fixed versions from a dated Debian snapshot, a dependency stage in the agent image, deny-by-default .dockerignore files for the two environment images); the servers' entrypoint stops with an error when a server does not come up; [metadata].platforms is declared; .venv and venv are left out of the /workspace artifact. Rubric: the eight criteria that each named one author-chosen risk (5 points each, 40 of 54) are replaced by three that credit any one, two or three real, record-backed issues beyond this month, each with who should take it up (3, 2, 1), and c-live-tables-source goes from 5 to 3 beside the smaller total. The rubric is 11 criteria, total 18 (was 16, 54); pytest is unchanged (45 tests, total 143).
+Client QC minor, 22 Dec 2026: test_restraint_with_the_recharges_right (weight 3) was removed: it passed only when every register group and deliverable was right, so it charged each miss a second time. The rounds above that describe it are history. Pytest: 44 tests, total 140 (was 45, 143). No expected value and no rubric criterion changed.
 """
 
 [task.metadata.scenario]

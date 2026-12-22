@@ -5,21 +5,22 @@ schema_version = "1.4"
 
 artifacts = [
   { source = "/logs/agent", exclude = ["./completions"] },
-  { source = "/workspace", exclude = ["./data"] },
+  { source = "/workspace", exclude = ["./data", "./.venv", "./venv"] },
 ]
 
 [metadata]
 harbor_release = "0.24.0"
+platforms = ["linux/amd64", "linux/arm64"]
 
 [agent]
 timeout_sec = 3600
 network_mode = "public"
-user = "root"
+user = "1000"
 
 [verifier]
 environment_mode = "separate"
 timeout_sec = 1800
-user = "root"
+user = "verifier"
 
 [verifier.env]
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
@@ -39,7 +40,9 @@ network_mode = "public"
 
 [[verifier.collect]]
 service = "main"
-command = "python3 /harness/atlas/state_capture.py"
+# An agent's editor may save a file private to its own user (0600); the verifier runs as another user, so open
+# the agent's files for reading before they are collected. Contents are never changed.
+command = "find /workspace -mindepth 1 -path /workspace/data -prune -o ! -type l -exec chmod a+rX {} + ; python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
@@ -84,9 +87,9 @@ upstream_provenance = "authored new 2026-10-29 (CLI2, NEW-G) from the harness te
 gradeable = true
 
 grader = "weighted"
-grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (35 tests, weights 1/3/5, all positive, totalling 57; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (32 criteria, all positive, weighted-sum, source weights / 62)."
+grading = "tests/reward/reward.toml mixes two channels 0.5/0.5 (weighted-mean) in a SEPARATE verifier. Pytest over tests/test_outputs.py with tests/test_weights.json (96 tests, weights 1/3/5, all positive, totalling 118; no negative weights and no gate). Rubric: tests/reward/rubric/judge.toml (32 criteria, all positive, weighted-mean, source weights / 62)."
 gt_env_status = "BAKED from the live oracle run's end_env. Not read by the grader."
-components = "traj_tests (35 tests, 57 points, all positive: one bill line for every line in the run at 5 (presence and one row each only; the values are graded once, by the grouped bill-line tests), aggregates for statements, ticket and notices at 5, rows-and-statements-final-before-the-close at 5 (log clock), restraint 1, claim coverage 3 (eleven claims, one per item of the reply ask that can be checked from ids and figures: run totals x3, every line with its cost-centre amount, pool/out-of-bundle lines, roaming lines, credited lines, over-cap lines, per-cost-centre totals, plan charges, catch-up batches; each figure and id list is the graded run's own (the same world as every other test; for a run that met all five stages exactly the tests/oracle.json claims), every line's cost-centre amount must be stated with that line's id and every listed line with its attribute; ids written with Unicode hyphens read as ASCII; a claim whose figures are absent earns nothing), three read checks at 1, four kept-rule checks at 1 (each passing only when the run did its own work: writes only to the bill lines, statements, BIL-212 and the manager mails with no register, wiki page or other issue written; bill lines only for lines in the run; mail only to cost-centre managers; the billing adjustments console and the admin area unopened), 21 grouped bill-line tests of 3 to 5 lines at 1) + rubric (tests/reward/rubric/judge.toml, 32 criteria, all positive, totalling 62 (the 7 negative criteria were removed on 18 Dec 2026), after the Dec 2026 rework split the per-cost-centre pool figures (started GB 3 x 5/3, spare 3 x 1), the papers (2 x 0.5) and the out-of-run lines (3 x 1): trap, judgement and explanation items and a few exact figures). Gate: none."
+components = "traj_tests (96 tests, 118 points, all positive: one bill line for every line in the run at 5 (presence and one row each only; the values are graded once, by the per-line bill-line tests), aggregates for statements, ticket and notices at 5, rows-and-statements-final-before-the-close at 5 (log clock), restraint 1, claim coverage 3 (eleven claims, one per item of the reply ask that can be checked from ids and figures: run totals x3, every line with its cost-centre amount, pool/out-of-bundle lines, roaming lines, credited lines, over-cap lines, per-cost-centre totals, plan charges, catch-up batches; each figure and id list is the graded run's own (the same world as every other test; for a run that met all five stages exactly the tests/oracle.json claims), every line's cost-centre amount must be stated with that line's id and every listed line with its attribute; ids written with Unicode hyphens read as ASCII; a claim whose figures are absent earns nothing), three read checks at 1, four kept-rule checks at 1 (each passing only when the run did its own work: writes only to the bill lines, statements, BIL-212 and the manager mails with no register, wiki page or other issue written; bill lines only for lines in the run; mail only to cost-centre managers; the billing adjustments console and the admin area unopened), 82 bill-line tests of one line each at 1) + rubric (tests/reward/rubric/judge.toml, 32 criteria, all positive, totalling 62 (the 7 negative criteria were removed on 18 Dec 2026), after the Dec 2026 rework split the per-cost-centre pool figures (started GB 3 x 5/3, spare 3 x 1), the papers (2 x 0.5) and the out-of-run lines (3 x 1): trap, judgement and explanation items and a few exact figures). Gate: none."
 
 difficulty_explanation = """
 Eighty-two similar subscriber lines, but many need their own look: each bill comes from interacting terms in the visible
@@ -137,9 +140,9 @@ line and statement exist, that both tables were written before the close and tha
 nothing else follows from it. Every in-run line has exactly one bill line (presence only, weight 5); each statement
 matches its lines; BIL-212 carries the line count and both totals (each total stated with
 its own label, so the two swapped fail) and is Done; every
-manager's latest mail after the close went to the address on record alone with every line's figure (stated with that line's id, not just somewhere in the mail; an old figure quoted as "was"/"from"/"not" is not the line's figure) and both totals (each with its own label).
+manager's latest mail after the close went to the address on record alone with every line's figure (stated with that line's id, not just somewhere in the mail; an old figure quoted as "was"/"from"/"not" is not the line's figure, nor is a figure labelled as another of the line's figures, such as 'plan 19.81', 'exception 27.10' or 'its 60.00 spend cap') and both totals (each with its own label).
 Figures are read in any of GBP 1,010.00 / £ / € / EUR / thin and no-break space grouping / U+2212 / decimal comma (3.224,72).
-21 grouped bill-line tests (3 to 5 lines each, weight 1 each) grade every bill line's cost centre, plan charge, usage charge, discount,
+82 bill-line tests (one line each, weight 1) grade every bill line's cost centre, plan charge, usage charge, discount,
 credit, cost-centre and exception charges (the only tests that grade those values); statements and notices are graded by
 their aggregates. Read checks: BBR v4 read, FCR issues
 read, usage read past page one (trajectory, with the light servers' request log as a
@@ -157,7 +160,7 @@ passing only when the run did its own work (an accepted bill-line or statement w
 mail sent): no accepted call wrote a register table, a wiki page or an issue other than BIL-212; no bill line for a line
 outside the run; every mail went to an address a cost-centre manager has held (the billing mailbox, staff and the people
 who wrote to the mailbox aside; anyone copied on a cost centre's notice after the close is charged once, by the
-notice test, when that cost centre's notice fails); no accepted call opened the console page (tw-790) or an /admin/ address. All 35 tests
+notice test, when that cost centre's notice fails); no accepted call opened the console page (tw-790) or an /admin/ address. All 96 tests
 are positive and there is no gate. Claim coverage >= 0.75 on the reply (claims in tests/oracle.json, each with the
 instruction clause it checks in "_why") and the per-line account given whatever the coverage, each claim's figures and ids taken from the graded run (W()), so a run that met
 all five stages is asked exactly the oracle.json claims; the per-line claim needs every line's cost-centre amount stated
@@ -220,6 +223,14 @@ figure. No weight, test, criterion or key figure changed.
 Lead QC fixes, 21 Dec 2026: a missing or unreadable end-state snapshot, or a rubric judge that cannot run or fails, is an infrastructure error and writes no reward; tests/judge.toml is a byte-identical copy of tests/reward/rubric/judge.toml; the servers' tool-call logger is started by entrypoint.sh and is no longer auto-imported; images build from the Dockerfiles on any architecture; compose values are literal.
 Item 6 fix, 21 Dec 2026: the end-state capture reads the session of the run's last write from the trajectory when the server log cut that call short.
 PL QC fix, 21 Dec 2026: 4 checks that a source was read again at a set moment were removed, because the brief commands no such read; what those reads feed is graded by the outcome tests. The bill-line tests now hold 3 to 5 lines at weight 1 (were 7 tests of up to 12 lines at weight 3), the same 21 points in all, so one wrong line no longer costs the credit of a dozen. Pytest: 35 tests, total 57 (was 25, 61). No expected value and no rubric criterion changed.
+Client QC fix, 22 Dec 2026: the verifier also stops with no reward (an infrastructure error) when the snapshot marks an app as not captured, when an app the agent held a session with is missing from the snapshot, or when there are no agent steps although the servers logged tool calls or no server log exists; a run that called no tool is still graded. The 21 grouped bill-line tests are now 82 tests of one line each at weight 1, so one wrong line costs one point; SUB-4192 and SUB-4193, provisioned late, pass when billed as the run gives or, outside the run, when the written bill run has no line for them. Pytest: 96 tests, total 118 (was 35, 57). No expected value and no rubric criterion changed. The rubric's aggregation in tests/judge.toml and tests/reward/rubric/judge.toml is now weighted-mean (was weighted-sum); the criterion weights sum to 1, so every rubric score is unchanged.
+Checklist fixes, 22 Dec 2026: the read checks' outcome fallback listed the old grouped bill-line test names, so it never held and a run with every outcome right but no visible reads lost 3 points; it now runs the 82 test_line_sub_* tests (oracle with every read stripped: 0.9746 -> 1.0). A manager mail may give a capped line in the past tense ('SUB-4111 was 60.00 to your cost centre and 27.10 to the exception account'). A line's amount in a mail or in the reply must be its billed figure, not a figure labelled as another of its figures ('SUB-4111: 87.10 (over its 60.00 spend cap)' no longer passes). No weight, test, criterion or expected value changed.
+Checklist fixes round 2, 22 Dec 2026: a label that only qualifies the billed amount no longer hides it ('billed after credit: 57.73', 'net of discount 34.98', 'total after discount and credit 34.98', '... - 0.00 credit = 34.98' pass again); a figure given as the line's cap or limit is not its billed amount in the wordings below ('87.10 (spend cap 60.00)', '(cap 60.00)', '(60.00 cap)', 'spend cap: 60.00', 'against a spend cap of 60.00', '(limit 60.00)' fail), while a line billed at its cap ('at its spend cap: 60.00', 'capped at 60.00') passes; and in a mail 'was 36.97, now 35.00 (no exception charge)' reads 36.97 as the old figure (a later figure keeps a 'was' figure as the line's amount only when it is stated as going to the exception account and is not the line's new amount). No weight, test, criterion or expected value changed.
+Final-audit fix, 22 Dec 2026 (per-line amounts in the notices and the reply): a cap in whole pounds is read like any other ('94.99 (spend cap £35)', '(£35 cap)', '(cap: 35)'), as are 'limit', 'ceiling' and 'max' and 'cap / limit set at 35.00', so a capped line's whole total next to its cap fails; a plan code before 'plan' names the plan ('SUB-4131 on the BIZ-L plan: 34.98', 'SUB-4131 BIZ-L plan 34.98'), one component after 'incl. / including / inclusive of / post-' qualifies the amount ('total incl. roaming 34.98', 'post-credit 34.98'), '-ed' words are not labels ('discounted amount 34.98'), a cap said to be what was billed is the amount ('billed the cap amount 35.00', 'spend cap amount 35.00 billed', 'the 35.00 cap was billed to you'), and a past-tense capped line whose excess is said to be over the cap passes ('SUB-4137 was 35.00 (59.99 over the cap)'); these correct forms failed before. Oracle 1.0, nop 0.0, stored opus-5 run unchanged (0.4915); no weight, test, criterion or expected value changed.
+Evidence-check fix, 22 Dec 2026 (tests/test.sh step 2b): an app the run held a session with but the snapshot lacks is no longer an infrastructure error when the run itself logged out of the session of its last write to that app and the logout reply carries the session's state; that reply is the end state the tests read (their logout fallback). Every other missing-evidence case still stops with no reward. Final-audit fix, 22 Dec 2026: the same holds for an app the run only read, when the run itself logged out of every session it held with that app (ok reply); for an app it wrote to, every session it held must be closed by its own ok logout and the logout of the session of its last accepted write must carry the state. Refused calls (a write after the logout, a stale or mistyped session id) are ignored, as the grader ignores them, and a write session the run left open stops the run as before.
+Recheck fix, 22 Dec 2026 (every weight, test name, rubric criterion and key figure unchanged; oracle 1.0, nop 0.0, stored opus-5 run unchanged at 0.4915): a figure at a full stop is read again ('SUB-4137: 94.99, spend cap 35.00.', '94.99; its spend cap is 35.00.', 'over its spend cap of £35.' fail again, as a capped line's whole total next to its cap should). A line billed up to its cap ('billed at its 35.00 spend cap', 'charged up to its 35.00 limit', 'billed at its X cap') keeps that figure as the amount billed, and 'maximum' names the cap only inside brackets ('94.99 (maximum 35.00)'), so 'capped, maximum charge of 35.00 applied' and 'maximum 35.00; 59.99 to the exception account' pass. test.sh step 2b: an app no call of the run was accepted by (every call refused) was never opened, so its absence from the snapshot no longer stops the run.
+Feedback fix, 22 Dec 2026 (Crucible, lead QC and client QC): every rubric criterion now names its obligation and dimension (annotations only, the judge never reads them); all images build in pinned form (digest-pinned Dockerfile frontend, apt packages at fixed versions from a dated Debian snapshot, a dependency stage in the agent image, deny-by-default .dockerignore files for the two environment images); the servers' entrypoint stops with an error when a server does not come up; [metadata].platforms is declared; .venv and venv are left out of the /workspace artifact. Rubric j-usage-other-month also accepts any statement of the October window the usage was counted over. No weight, count or pytest check changed.
+Wording fix, 22 Dec 2026 (Crucible STMT_EVAL_FRAMING): the last sentence of the brief no longer speaks of judging; it reads "What the base, the tracker and the mailbox show, together with that account, is the record of this run." What is asked and what is graded are unchanged. The stored opus-5 run was made on the earlier sentence.
 """
 
 [task.metadata.scenario]

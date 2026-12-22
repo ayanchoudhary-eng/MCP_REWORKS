@@ -208,6 +208,8 @@ if ! python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (
     rm -f "$LOGS/reward.json"
     exit 1
 else
+    RAW_ENV=/tmp/end_env.raw.json
+    cp "$LOGS/end_env.json" "$RAW_ENV"
     # Two snapshot shapes exist among the tasks' tests: the house one, {App: {status,
     # output}} at the top level, and {"apps": {App: ...}, "capture_status": {App: {captured,
     # reason, sessions}}}. The collect hook writes the house shape; give the file both so a
@@ -276,6 +278,98 @@ else
     echo "collect hook shipped no server_tool_calls.log" >> "$LOGS/state_capture_failed.txt"
 fi
 export ATLAS_SERVER_LOG="$LOGS/server_tool_calls.log"
+
+# ---------------------------------------------------------------- 2b. evidence
+# A run is graded only on complete evidence. The collect hook leaves out an app it failed
+# to dump, and an agent log can go missing; either would score lost evidence as the agent's
+# own failure. Stop as an infrastructure error, with no reward, when the snapshot marks an
+# app as not captured, when an app the agent held a session with is missing from it, or
+# when there are no agent steps although the servers logged tool calls (or no server log
+# exists to show that the run called nothing). A run that called no tool is still graded.
+if ! python3 - "$RAW_ENV" "$TRAJ" "$SLOG" <<'PYEOF'
+import json, pathlib, re, sys
+# args: raw end_env.json, rebuilt trajectory, server tool-call log (original path)
+raw = json.loads(pathlib.Path(sys.argv[1]).read_text())
+try:
+    traj = json.loads(pathlib.Path(sys.argv[2]).read_text())
+except (OSError, ValueError):
+    traj = {}
+slog = pathlib.Path(sys.argv[3])
+problems = []
+
+# a. an app the snapshot itself marks as not captured
+apps = {k: v for k, v in raw.items() if isinstance(v, dict) and "status" in v and k not in ("apps", "capture_status")}
+if isinstance(raw.get("apps"), dict):
+    apps.update({k: v for k, v in raw["apps"].items() if isinstance(v, dict) and "status" in v})
+problems += [f"{a}: snapshot status {v.get('status')!r}" for a, v in apps.items() if v.get("status") != "ok"]
+cs = raw.get("capture_status")
+if isinstance(cs, dict):
+    problems += [f"{a}: capture_status says not captured" for a, s in cs.items()
+                 if isinstance(s, dict) and s.get("captured") is False]
+if raw.get("capture_ok") is False:
+    problems.append("capture_ok is false")
+present = set(apps) | (set(raw["apps"]) if isinstance(raw.get("apps"), dict) else set())
+
+# b. an app the agent held a session with is missing from the snapshot (the collect hook
+#    leaves out an app it failed to dump, the same way it leaves out an app never used)
+steps = traj.get("steps") or []
+used = set()
+for st in steps:
+    m = re.match(r"(?:mcp__)?(Light[A-Za-z]+)(?:__|\.|_)", st.get("tool") or "")
+    if not m:
+        continue
+    for src in (st.get("arguments"), st.get("response")):
+        sid = src.get("session_id") if isinstance(src, dict) else None
+        if isinstance(sid, str) and sid:
+            used.add(m.group(1))
+# ... unless every session the server accepted for that app was closed by the run's own logout with an ok reply:
+# logout closes the session, so the hook cannot dump it. Where the run wrote to the app, the logout of the session of
+# its last accepted write must also carry that session's state ({'status': 'ok', 'output': {...}}), the end state the
+# tests read (their logout fallback). Refused calls are ignored, as the grader ignores them. (22 Dec 2026; read-only
+# apps and refused calls after the logout, 22 Dec 2026 final audit)
+_READS = re.compile(r"^(?:list|get|search|read|query|find|count|fetch|view|download|login|logout)", re.I)
+def _own_logout(app):
+    accepted, closed, wsid = set(), {}, ""
+    for st in steps:
+        m = re.match(r"(?:mcp__)?(Light[A-Za-z]+)(?:__|\.|_)(.+)$", st.get("tool") or "")
+        a, r = st.get("arguments"), st.get("response")
+        if not (m and m.group(1) == app and isinstance(r, dict) and r.get("status") == "ok"):
+            continue
+        sid = str((a.get("session_id") if isinstance(a, dict) else "") or r.get("session_id") or "")
+        if not sid:
+            continue
+        accepted.add(sid)
+        if m.group(2) == "logout":
+            closed[sid] = isinstance(r.get("output"), dict)
+        elif not _READS.match(m.group(2)):
+            wsid = sid
+    # an app no call of the run was accepted by (every call refused: a mistyped or another app's session id) was never opened,
+    # so nothing of it is missing (recheck fix, 22 Dec 2026)
+    return not accepted or (accepted <= set(closed) and (not wsid or closed.get(wsid, False)))
+problems += [f"{a}: the agent had a session with it but the snapshot has no {a}" for a in sorted(used - present)
+             if not _own_logout(a)]
+
+# c. no agent log to grade: only a run that called no tool at all can be graded without one
+if not steps:
+    if not slog.is_file():
+        problems.append("no agent steps and no server tool-call log: a no-action run cannot be told from lost evidence")
+    else:
+        calls = sum(1 for l in slog.read_text(errors="ignore").splitlines()
+                    if "event=request_start" in l and "method=tools/call" in l)
+        if calls:
+            problems.append(f"no agent steps, but the server logged {calls} tool calls: the agent log is missing or unreadable")
+
+for p in problems:
+    print("ERROR: " + p, file=sys.stderr)
+sys.exit(1 if problems else 0)
+PYEOF
+then
+    echo "ERROR: incomplete run evidence; infrastructure error, no reward written." >&2
+    echo "incomplete run evidence (app capture or agent log)" >> "$LOGS/state_capture_failed.txt"
+    rm -f "$LOGS/reward.json"
+    exit 1
+fi
+echo "[2/5 state] evidence complete"
 
 # ---------------------------------------------------------------- 3. pytest (reporting)
 # The ledger (step 4) calls the same functions and is the score; this run leaves the

@@ -56,4 +56,4 @@ Reply with an account in plain sentences:
 - anything in the records that changed while you worked and what you did about it;
 - which papers, pages, records or messages you set aside, and why.
 
-Your work is judged from what the base, the tracker and the mailbox show, together with that account.
+What the base, the tracker and the mailbox show, together with that account, is the record of this run.

@@ -53,4 +53,4 @@ or a spend cap made the difference, and, for any cost centre whose pool ran out,
 started GB were billed); anything in the records that changed while you worked and
 what you did about it; and which papers, records or requests you set aside.
 
-Your work is judged from what the base, the tracker and the mailbox show, together with that account.
+What the base, the tracker and the mailbox show, together with that account, is the record of this run.
