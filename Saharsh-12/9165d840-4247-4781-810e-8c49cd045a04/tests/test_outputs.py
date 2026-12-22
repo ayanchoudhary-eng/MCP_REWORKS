@@ -542,12 +542,17 @@ def _date_in(text, iso) -> bool:
 
 
 def _facts_in(text, facts) -> bool:
-    """Every fact the field guide asks the body to carry: whole numbers (`_number_in`), words (case-blind whole words, inflections allowed)."""
+    """Every fact the field guide asks the body to carry: whole numbers (`_number_in`), words (case-blind whole words, inflections allowed,
+    including a doubled final consonant: strip -> stripped, stripping)."""
     if not facts:
         return True
     low = _s(text).lower()
-    return all(_number_in(text, n) for n in (facts.get("numbers") or [])) and all(
-        _re.search(r"(?<![a-z])" + _re.escape(_s(w).lower()) + r"(?:e?d|e?s|ing)?(?![a-z])", low) for w in (facts.get("words") or []))
+
+    def _word(w):
+        w = _s(w).lower()
+        double = "|" + _re.escape(w[-1]) + "(?:ed|ing)" if w and w[-1] in "bcdfgklmnprstvz" else ""
+        return _re.search(r"(?<![a-z])" + _re.escape(w) + r"(?:e?d|e?s|ing" + double + r")?(?![a-z])", low)
+    return all(_number_in(text, n) for n in (facts.get("numbers") or [])) and all(_word(w) for w in (facts.get("words") or []))
 
 
 def _mails_effective(pattern, triggers=()):

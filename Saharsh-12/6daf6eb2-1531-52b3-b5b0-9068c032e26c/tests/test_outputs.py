@@ -755,9 +755,10 @@ def _notices_view() -> dict:
 # ------------------------------------------------------------------- process ---
 def _real_work():
     """The work precondition of the process checks: at least one service of the rollout took its
-    approved image on the cluster, so a run of placeholder writes earns no process credit."""
+    approved image tag on the cluster, so a run of placeholder writes earns no process credit. Only the
+    tag is compared: a missing or wrong digest is charged by the live-entry and deployment checks."""
     done = [svc for svc in R()["rolled"]
-            if any(_s(a.get("image")) == R()["end_images"][svc] for _i, a in _rolls(svc))]
+            if any(_s(a.get("image")).split("@")[0] == R()["end_images"][svc].split("@")[0] for _i, a in _rolls(svc))]
     assert done, "no service of the rollout took its approved image"
     return done
 

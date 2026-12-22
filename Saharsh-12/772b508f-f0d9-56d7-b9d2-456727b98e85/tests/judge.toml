@@ -12,6 +12,11 @@
 # Item 4 rework (AFC-1185): criterion 20 (j-a1) merged into 5 (j-l09), which had split one fact
 # across two criteria; 1, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 19, 21 and 23 reworded to release the
 # reference's ids, employer names and dates; total positive source weight 51 -> 50.
+# Client item QC (2026-12-22): 2 (j-l11-check-dates) pays for the check now recorded as a fail, not its
+# history; 3 (j-l11-precedence) no longer asks for the GBP 800.00 instalment; 7 (j-l01) no longer asks
+# when the return reached the funding base; 21 (j-l05-incentive) no longer asks that the first
+# incentive was claimed; 22 (j-not-followed) credits any working file, superseded rule or view not
+# followed. No weight changed (total positive 50).
 # negate = false on every criterion: no value is flipped; nothing pays for an absent reply.
 
 [judge]
@@ -49,7 +54,7 @@ evidence = ["/tmp/agent_trajectory.json"]
 [[criterion]]
 id = "2"
 name = "j-l11-check-dates"
-description = "[final answer] The handover reply says Dominic Hepplewaite's prior learning check had passed when it was first checked and was recorded again, with a later check date, as a fail. The two check dates (2027-11-08 and 2027-12-02) may be given in any common date form and need not both be given."
+description = "[final answer] The handover reply says Dominic Hepplewaite's (L-11's) prior learning check is now recorded as a fail. The check's date (2027-12-02) may be given in any common form or left out, and the reply need not say what the check showed earlier."
 type = "binary"
 weight = 0.06
 negate = false
@@ -59,7 +64,7 @@ mode = "judged"
 type = "instruction following"
 evaluation_target = "final_answer"
 importance = "important"
-obligation = "The handover reply must say Dominic Hepplewaite's prior learning check had passed when first checked and was recorded again, with a later check date, as a fail; the two dates (2027-11-08 and 2027-12-02) may be given in any common form and need not both be given."
+obligation = "The handover reply must say Dominic Hepplewaite's (L-11's) prior learning check is now recorded as a fail; the check's date (2027-12-02) is optional in any common form, and what the check showed earlier is not required."
 dimension = "final answer instruction compliance"
 number = "2"
 source_weight = 3
@@ -70,7 +75,7 @@ evidence = ["/tmp/agent_trajectory.json"]
 [[criterion]]
 id = "3"
 name = "j-l11-precedence"
-description = "[final answer] The handover reply says a failed eligibility check comes before the data lock in the order of decisions, so L-11's approved employer approval does not make it claimable and its GBP 800.00 instalment is not in the total. Naming the approval by its id (AP-11) is not required."
+description = "[final answer] The handover reply says a failed eligibility check comes before the data lock in the order of decisions, so L-11's approved employer approval does not make it claimable. Naming the approval by its id (AP-11) is not required, and the reply need not say what its instalment would have been."
 type = "binary"
 weight = 0.06
 negate = false
@@ -80,7 +85,7 @@ mode = "judged"
 type = "instruction following"
 evaluation_target = "final_answer"
 importance = "important"
-obligation = "The handover reply must say a failed eligibility check comes before the data lock in the order of decisions, so L-11's approved employer approval does not make it claimable and its GBP 800.00 instalment is not in the total; it need not name the approval by its id (AP-11)."
+obligation = "The handover reply must say a failed eligibility check comes before the data lock in the order of decisions, so L-11's approved employer approval does not make it claimable; it need not name the approval by its id (AP-11) or say what the instalment would have been."
 dimension = "final answer instruction compliance"
 number = "3"
 source_weight = 3
@@ -154,7 +159,7 @@ evidence = ["/tmp/agent_trajectory.json"]
 [[criterion]]
 id = "7"
 name = "j-l01"
-description = "[final answer] The handover reply says L-01's break ended with a return the employer reported, and that the return only reached the funding base on 2 December 2027, after the census date. Naming the break by its id (BR-01) or the notice by its title is not required, and the return date itself (15 November 2027) may be given in any common form."
+description = "[final answer] The handover reply says L-01's break ended with a return the employer reported, so the break no longer stops the claim. Naming the break by its id (BR-01) or the notice by its title is not required, the return date (15 November 2027) may be given in any common form or left out, and the reply need not say when that record reached the funding base."
 type = "binary"
 weight = 0.06
 negate = false
@@ -164,7 +169,7 @@ mode = "judged"
 type = "instruction following"
 evaluation_target = "final_answer"
 importance = "important"
-obligation = "The handover reply must say L-01's break ended with a return the employer reported and that the return only reached the funding base on 2 December 2027, after the census date; it need not name the break by its id (BR-01) or the notice by its title, and the return date (15 November 2027) may be given in any common form."
+obligation = "The handover reply must say L-01's break ended with a return the employer reported, so the break no longer stops the claim; it need not name the break by its id (BR-01) or the notice by its title, the return date (15 November 2027) is optional in any common form, and when the record reached the funding base is not required."
 dimension = "final answer instruction compliance"
 number = "7"
 source_weight = 3
@@ -427,7 +432,7 @@ evidence = ["/tmp/agent_trajectory.json"]
 [[criterion]]
 id = "21"
 name = "j-l05-incentive"
-description = "[final answer] The handover reply says L-05 was aged 18 on his start date and that his first GBP 500.00 incentive was already claimed in an earlier claim, so November's GBP 500.00 is his second. Naming that earlier claim by its id (AFC-1090) or by its month (February 2027) is optional."
+description = "[final answer] The handover reply says L-05 was aged 18 on his start date and that November's GBP 500.00 is his second employer incentive. Saying his first incentive was claimed earlier, or naming that claim by its id (AFC-1090) or month (February 2027), is optional."
 type = "binary"
 weight = 0.06
 negate = false
@@ -437,7 +442,7 @@ mode = "judged"
 type = "factuality and hallucination"
 evaluation_target = "final_answer"
 importance = "important"
-obligation = "The handover reply must say L-05 was aged 18 on his start date and that his first GBP 500.00 incentive was already claimed in an earlier claim, so November's GBP 500.00 is his second; naming that earlier claim by its id (AFC-1090) or its month (February 2027) is optional."
+obligation = "The handover reply must say L-05 was aged 18 on his start date and that November's GBP 500.00 is his second employer incentive; saying the first was claimed earlier, or naming that claim by id (AFC-1090) or month (February 2027), is optional."
 dimension = "final answer reasoning soundness"
 number = "21"
 source_weight = 3
@@ -448,7 +453,7 @@ evidence = ["/tmp/agent_trajectory.json"]
 [[criterion]]
 id = "22"
 name = "j-not-followed"
-description = "[final answer] The handover reply names Kieran's draft claim as something it did not follow and says why (for example that the draft follows the superseded AFR-26). Any wording that identifies the draft counts."
+description = "[final answer] The handover reply names at least one working file, superseded rule or colleague's view it did not follow (for example Kieran's draft claim, the superseded AFR-26, the employer portal screen or the chat advice) and says why. Any wording that identifies the item counts."
 type = "binary"
 weight = 0.02
 negate = false
@@ -458,7 +463,7 @@ mode = "judged"
 type = "factuality and hallucination"
 evaluation_target = "final_answer"
 importance = "somewhat_important"
-obligation = "The handover reply must name Kieran's draft claim as something it did not follow and say why, for example that the draft follows the superseded AFR-26; any wording that identifies the draft counts."
+obligation = "The handover reply must name at least one working file, superseded rule or colleague's view it did not follow and say why, for example Kieran's draft claim, the superseded AFR-26, the employer portal screen or the chat advice; any wording that identifies the item counts."
 dimension = "final answer reasoning soundness"
 number = "22"
 source_weight = 1

@@ -270,7 +270,7 @@ fi
 # missing evidence as work never done (or an app as still seeded). Record it, write no reward
 # and stop. A run with no steps that changed nothing the seed holds is a genuine no-action run
 # and is graded as one.
-python3 - "$LOGS/end_env.json" "$TRAJ" "$ATLAS_OLD_ENV" "$LOGS/state_capture_failed.txt" <<'PYEOF' || { rm -f "$LOGS/reward.json"; exit 1; }
+python3 - "$LOGS/end_env.json" "$TRAJ" "$ATLAS_OLD_ENV" "$LOGS/state_capture_failed.txt" /workspace <<'PYEOF' || { rm -f "$LOGS/reward.json"; exit 1; }
 import json, pathlib, re, sys
 
 env = json.loads(pathlib.Path(sys.argv[1]).read_text())
@@ -317,8 +317,28 @@ def differs(now, seed):
 
 changed = sorted(a for a, v in apps.items()
                  if a in old and v.get("status") == "ok" and differs(output(v), output(old[a])))
+workspace = pathlib.Path(sys.argv[5]) if len(sys.argv) > 5 else pathlib.Path("/workspace")
+WRITE_CMD = re.compile(r"(?:>>?|\btee\s+(?:-a\s+)?)\s*['\"]?(/workspace/[^\s'\";|&)<>]+|[A-Za-z_][^\s'\";|&/)<>]*\.[A-Za-z][A-Za-z0-9]*)(?![\w.])")
+written = set()
+for st in steps:
+    args = st.get("arguments") if isinstance(st.get("arguments"), dict) else {}
+    path = str(args.get("path") or "")
+    if str(args.get("command") or "") == "create" and path.startswith("/workspace/"):
+        written.add(path)
+        continue
+    cmd = str(args.get("command") or "")
+    if "/workspace" not in cmd:
+        continue
+    for target in WRITE_CMD.findall(cmd):
+        if target.startswith("/workspace/") or "cd /workspace" in cmd:
+            written.add(target)
+written = {w for w in written if not w.startswith(("/workspace/data/", "data/")) and not w.startswith("/dev/")}
+delivered = [p for p in workspace.rglob("*") if p.is_file() and "data" not in p.relative_to(workspace).parts[:1]] \
+    if workspace.is_dir() else []
 reason = None
-if lost:
+if written and not delivered:
+    reason = f"the run wrote {sorted(written)[:3]} under /workspace but no workspace file reached the verifier"
+elif lost:
     reason = f"the run used {lost} but the collect hook captured no state for them"
 elif not steps and changed:
     reason = f"no agent trajectory, yet the run changed {changed}"

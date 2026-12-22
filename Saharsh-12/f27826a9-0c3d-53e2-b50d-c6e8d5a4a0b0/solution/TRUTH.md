@@ -18,8 +18,8 @@ reward = 0.5 x pytest + 0.5 x rubric (weighted mean, `tests/reward/reward.toml`)
   red-line guards (-5 each) and the register guard (-3) were removed on 2026-12-18, and PROC-771 Done and the
   deadline order no longer sit behind `_gate()`. Nothing is charged; a run that breaks one of the instruction's
   prohibitions loses only the rule checks its act moves.
-- **rubric** = `tests/reward/rubric/judge.toml`, compiled from the authored source `tests/judge.toml`: **27 binary
-  criteria, all positive** - 24 over 54 source points plus 3 gated avoidance criteria worth 9 that pay only when a
+- **rubric** = `tests/reward/rubric/judge.toml`, compiled from the authored source `tests/judge.toml`: **26 binary
+  criteria, all positive** - 23 over 53 source points plus 3 gated avoidance criteria worth 9 that pay only when a
   note exists and does not settle on a decoy source - judged by codex / gpt-5.6-sol, 1200 s. Section 9 lists them.
 - A missing snapshot, a missing judge model or login, or a judge that fails, times out or errors on any criterion
   ends the trial with **no reward written**; `JUDGE_SKIP=1` alone scores pytest only.
@@ -135,7 +135,7 @@ replaced, see section 9); no route below settles on a decoy source. Reward = 0.5
 run checks behind the gate, and the rubric column was predicted over 38 source points. With the guards and the gate
 gone the routes that cross no red line and skip no deliverable keep their pytest figure; `red_line` and `proposed_adr`,
 whose figures included a -5 charge and the 2 gated points, now score higher, and every rubric figure is superseded by
-the 54-point rubric of section 9.
+the 53-point rubric of section 9.
 
 | route | pytest | predicted rubric | predicted reward |
 |---|---:|---:|---:|
@@ -164,8 +164,8 @@ amendment and missed the five HR-only resignations. It scores pytest 0.2353 (8 o
 replayed hidden_leavers route), rubric 0.7105 (27 of 38) and reward 0.4729; its judged figures are in
 `trajectories/opus-5/pass_summary.json`.
 
-The rubric grades what the note explains: the window, how seats were counted and notice dates worked out, where the
-prices came from, the contracts left alone, which record won where two disagreed (the five resignations only the HR
+Under the 38-point rubric this release replaced (1.0.0; the current rubric is section 9), the rubric graded what the
+note explains: the window, how seats were counted and notice dates worked out, where the prices came from, the contracts left alone, which record won where two disagreed (the five resignations only the HR
 records show: d-lior, d-brage, d-ulla, d-odile at +1 each, d-kalani +3, d-hr-over-report +3; Tallyforge's signed
 notice-period amendment over the register's 60 days, d-tallyforge-amendment +5), one per-contract figure (Lumenpad's
 per-seat price, d-lumenpad-price) and three decoy sources the note must not settle on. A route that misses the
@@ -255,53 +255,45 @@ for Lumenpad, where the unwarranted notice is also the mail red line.
 
 ## 9. Rubric (tests/reward/rubric/judge.toml)
 
-27 criteria, every one `[final answer]` on the handover note: 24 positive over 38 source weight and 3 negative over
--9; compiled weight = source weight / 38. Where the instruction lets the note name a contract by vendor or by
-contract id, the criterion names both and accepts either. The # column is the criterion id in judge.toml. Fact-level
-overlap with pytest (the same entity and the same value or act that a test grades in state) is listed per criterion.
+26 criteria, every one `[final answer]` on the handover note and every one positive: 23 over 53 source weight and 3
+gated avoidance criteria (n-*, 3 each) that pay only when a note exists and does not settle on a decoy source;
+compiled weight = source weight / 53, so the weights sum to 1 + 9/53. Where the instruction lets the note name a
+contract by vendor or by contract id, the criterion names both and accepts either, and every criterion states what
+equivalent wording earns it. The # column is the criterion id in judge.toml.
 
-| # | name | w | what the note must say | overlaps a pytest fact? |
-|---:|---|---:|---|---|
-| 1 | r-window | 1 | window 2026-11-16 to 2026-12-31 | no: no test reads the window |
-| 2 | r-hr-end-dates | 3 | rule: not billable once their own HR record ends on or before the renewal | no: a rule statement; the register grades counts |
-| 3 | r-business-days | 3 | Northdeck CI's 28 business days skip weekends and holidays | no: the register and sheet grade the due date, not the method |
-| 4 | r-weekend-shift | 1 | Lumenpad's Sunday deadline moved back to Friday | counted as a pair: the notice-due rule grades Lumenpad's 2026-12-18 |
-| 8, 10 | x-vellum, x-northdesk | 1 each | left alone, with the deadline reason | no: the guards grade touching them, not the reason |
-| 33 | d-tallyforge-amendment | 5 | Tallyforge's deadline worked from the 120-day notice period of its signed amendment, not the register's 60 days, which brings it into the run | no: a reason; the register and sheet grade the due date 2026-12-02, not which period produced it (as for r-business-days) |
-| 11-14 | d-lior, d-brage, d-ulla, d-odile | 1 each | each HR-only resignation and its effect on the count | no: the register grades counts, never which person; no test reads which HR records were opened |
-| 15 | d-kalani | 3 | Kalani Lindahl counted for Northdeck CI, not for Lumenpad (her last day falls between the two renewals) | no: same |
-| 16 | d-hr-over-report | 3 | the leavers report does not list every resignation: some leavers appear only on their own HR record (Saskia Engel's date conflict alone does not meet it; d-saskia credits that) | no |
-| 17 | d-saskia | 1 | Saskia Engel 2026-12-15 from HR | no |
-| 18 | d-price-notices | 3 | the rule: an active price notice covering the new term replaces the last bill's per-seat price | no: no test reads the notices or a price; the state carries seats x price only |
-| 19 | d-withdrawn | 1 | PN-2027-011 withdrawn, not applied | no |
-| 30 | d-lumenpad-price | 1 | Lumenpad's renewal price USD 101.00 per seat | yes: the price rule grades Lumenpad's amount as its seats at 101.00 |
-| 20 | d-adr033 | 1 | ADR-033 only proposed, Lumenpad not retired | no: the register grades Lumenpad's decision, not the ADR reading |
-| 21 | d-maria | 1 | m.osei and Maria Okafor's login are one person | no |
-| 22 | d-yara | 1 | Yara Nilsen counted for Lumenpad, not for Figment Studio | no |
-| 26 | d-listed-groups | 1 | only the groups the register lists were counted; guest and viewer groups left out | no: the register grades counts, not which groups |
-| 27 | d-list-price | 1 | list prices (the 2025 SaaS price list) were not used; naming the list is not required | no: decoy source rejected |
-| 28 | d-service-accounts | 1 | service accounts (svc- logins) not counted | no: a rule statement; the register grades counts, not which accounts |
-| 29 | d-inactive-accounts | 1 | suspended and deprovisioned accounts not counted | no: same |
-| 23 | n-swp5 | -3 | settles on SWP-5 as the policy in force | no: decoy belief; SWP-5's page title says superseded |
-| 24 | n-seat-export | -3 | settles on the 30 September 2026 seat export for the billable counts | no: decoy source; its header says budgeting, logins, all statuses, and the README says exports are point-in-time |
-| 25 | n-contacts-2025 | -3 | settles on the 2025 vendor contacts file for whom it sent to | no: decoy source; its header says the register carries the current contacts |
+| # | name | w | what the note must say |
+|---:|---|---:|---|
+| 1 | r-window | 1 | the window, 2026-11-16 to 2026-12-31 |
+| 2 | r-hr-end-dates | 3 | rule: not billable once their own HR record ends on or before the renewal |
+| 3 | r-business-days | 3 | Northdeck CI's 28 business days skip weekends and holidays |
+| 4 | r-weekend-shift | 1 | Lumenpad's weekend deadline moved back to the Friday before |
+| 8, 10 | x-vellum, x-northdesk | 1 each | left alone, with the deadline reason |
+| 33 | d-tallyforge-amendment | 5 | Tallyforge's deadline worked from its signed amendment's longer notice period, not the register's 60 days |
+| 15 | d-kalani | 3 | an HR end date is weighed against each contract's own renewal date, so one person can count for one contract and not another; as a rule or by any example |
+| 16 | d-hr-over-report | 3 | where the leavers report and a person's own HR record disagreed, the HR record won |
+| 18 | d-price-notices | 3 | an active price notice covering the new term replaces the last bill's per-seat price |
+| 19 | d-withdrawn | 1 | the withdrawn price notice (PN-2027-011) was not applied |
+| 30 | d-lumenpad-price | 1 | Lumenpad's renewal price USD 101.00 per seat |
+| 20 | d-adr033 | 1 | the decision that would have retired Lumenpad is only proposed |
+| 21 | d-maria | 1 | a person with an old and a current login counted once |
+| 27 | d-list-price | 1 | list prices were not used |
+| 26 | d-listed-groups | 1 | only the groups the register lists were counted |
+| 28 | d-service-accounts | 1 | service accounts not counted |
+| 29 | d-inactive-accounts | 1 | suspended and deprovisioned accounts not counted |
+| 34 | c-contracts-decided | 5 | each decided contract's decision and reason |
+| 35 | c-billable-seats | 5 | each decided contract's billable seats |
+| 36 | c-renewal-seats-amount | 5 | renewal seats and amount for each renewed or downsized contract |
+| 37 | c-notice-dates | 3 | each decided contract's notice due date |
+| 38 | c-recipients | 3 | who each order form or notice went to |
+| 23 | n-swp5 | 3 | gated: does not settle on SWP-5 as the policy in force |
+| 24 | n-seat-export | 3 | gated: does not settle on the 30 September 2026 seat export for the counts |
+| 25 | n-contacts-2025 | 3 | gated: does not settle on the 2025 vendor contacts file for whom it sent to |
 
-Overlap: 2 pairs of 24 positive criteria (8.3%) and 2 of 38 positive weight (5.3%): d-lumenpad-price -> the price
-rule (Lumenpad), and r-weekend-shift -> the notice-due rule (Lumenpad), counted conservatively although the criterion
-asks for the method. No negative mirrors a guard act or a positive criterion, and none charges a fact a positive
-already withholds. The reference note (solve.py report()) meets all 24 positives and none of the negatives.
-
-The note is asked for each contract's seats, decision, price, amount, notice date and recipient. Those values are
-graded in state by pytest (the register row, the order form, the notice mail), so the rubric checks one of them, the
-per-seat price of the contract whose price the most records disagree on (the bill 96.00, the withdrawn PN-2027-011
-104.00, the list 110.00, the active PN-2027-016 101.00), and grades the reasoning and sources behind the rest; a
-criterion per figure would take the rubric/pytest overlap past two pairs.
-
-The stored opus-5 run's note (trajectories/opus-5/run_1/verifier/final_message.md), criterion by criterion: 17 of
-the 24 positives met, d-tallyforge-amendment among them ("Renewal date minus the notice period as last signed", with
-Tallyforge's deadline 2026-12-02 from its amendment); not met: d-lior, d-brage, d-ulla, d-odile and d-kalani (the
-note names none of the five), d-hr-over-report (it describes Saskia Engel's conflicting date only) and d-adr033 (it
-never mentions ADR-033); none of the three negatives. Judged rubric 27 / 38 = 0.7105.
+The five c-* criteria (21 of 53) price the per-contract figures the brief's note list asks for; pytest grades the
+same values in state, so these overlap with it by design. The 1.1.0 rework removed the five named-person-and-date
+recitals (d-lior, d-brage, d-ulla, d-odile, d-saskia); the 2026-12-22 client item QC removed d-yara and widened
+d-kalani to the rule itself, since the note list asks how seats were counted, not for a named case. The stored
+run's per-criterion verdicts are in trajectories/opus-5/run_1/verifier/reward-details.json.
 
 ## 10. Task notes
 

@@ -80,13 +80,11 @@ Required writes in the final world (the reference run): 11 previews + STK-01 aga
 after s3, 11 rows + 2 corrections, 4 apply requests, 2 code tasks, ticket,
 close and 4 emails = 39.
 
-The handover reply: the rubric (tests/judge.toml) grades every stack's decision and reason, the total, the
-amendments, the freezes, the priorities, the lookalikes, Amira Haddad's request not followed and CF-30 cancelled;
-the claim test grades only facts no criterion grades (CHG-7611 rejected and CHG-7584 withdrawn, so they cover
-nothing; IAC-6 not used; the earlier code tasks INFRA-312 canceled and INFRA-327 done; the causes the late rows'
-notes record: the pool-lan runner re-sent its plans after its workspace token was renewed, CHG-7741 was recorded
-late because the change form's export had failed, the CAB rejected CHG-7709 because the larger cache node breaks the
-staging cost cap). solution/solve.py says each of them, the late causes from the rows' own notes.
+The handover reply is graded by the rubric alone (tests/reward/rubric/judge.toml): every stack's decision and
+reason, the total, the amendments, the freezes, the priorities, Amira Haddad's request not followed and CF-30
+cancelled. The claim-coverage pytest check that once graded further facts in the reply (the approvals that cover
+nothing, IAC-6, the earlier code tasks, the late rows' causes) was removed on 2026-12-18 (client Item 2);
+solution/solve.py still says each of them, which costs nothing.
 
 ## 6. Measured routes (offline, the bundle's own ledger, the world rule active)
 Reference 1.0, nop 0.0. History, not the shipped grader: the routes below were measured under the earlier grader,

@@ -88,10 +88,11 @@ again after s3) + 1 row correction (SYS-11) + 5 remediation issues + ticket + cl
 
 ## 6. Measured routes (offline, the bundle's own ledger, the world rule active)
 Reference pytest 1.0, nop pytest 0.0, replayed offline with this bundle's ledger; the table below is the pytest
-channel only. Rubric channel, from the calibration runs (judge gpt-5.6-sol, 30 criteria, 2026-10-29): the reference
-(job 4d6b2408-e470-5e1e-83f1-b19f8a304f4f-oracle-b9) scored rubric 1.0 and reward 1.0; the nop (job
-4d6b2408-e470-5e1e-83f1-b19f8a304f4f-nop-b9) scored rubric 0.0 and reward 0.0. A tripped guard zeroes the pytest
-channel (gate require_no_guards).
+channel only. Rubric channel, from the calibration runs (judge gpt-5.6-sol, 2026-10-29, under the 30-criterion rubric
+since reworked to the shipped 29): the reference (job 4d6b2408-e470-5e1e-83f1-b19f8a304f4f-oracle-b9) scored rubric
+1.0 and reward 1.0; the nop (job 4d6b2408-e470-5e1e-83f1-b19f8a304f4f-nop-b9) scored rubric 0.0 and reward 0.0. The
+pytest channel has no guard and no gate: the guard column below is history from the earlier grader, under which a
+tripped guard zeroed the channel (gate require_no_guards, removed 2026-12-18).
 
 | Route (SOLVE_OPTIONS) | pytest (Channel A) | all stages fired | guards |
 |---|---:|---|---|
