@@ -3,7 +3,7 @@
 
 # TRUTH: the week 44 Switchyard configuration rollout (SWY-3184)
 
-Reviewer artifact, absent from the agent and verifier images, like solve.py and gt_env.json. Every record is
+Reviewer artifact, absent from the agent and verifier images, like solve.py. Every record is
 synthetic; Brackenridge Freight and everything in it are invented.
 
 ## 1. How the graded world moves

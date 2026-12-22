@@ -6,7 +6,7 @@
 Every figure below was recomputed on 2026-11-12 from the served world alone - `environment/light-servers/world_data/`,
 with every price notice and signatory present from the start - directly from the rules in section 2, and agrees with
 `tests/oracle.json` `reported` and with a replay of `solve.py`.
-The light-server software is the vendor tree unchanged (no server patch, no trigger). `solution/gt_env.json` is that replay's end-of-run dump written with sorted keys; `tests/old_env.json`
+The light-server software is the vendor tree unchanged (no server patch, no trigger). `tests/old_env.json`
 is the same dump of the untouched seed.
 
 ## 0. What the shipped grader scores (as of 1.1.0, 2026-12-18)

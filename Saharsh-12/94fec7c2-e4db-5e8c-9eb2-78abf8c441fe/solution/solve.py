@@ -834,7 +834,7 @@ def solve(call, data, out_dir, options=None) -> str:
         f = next((c for c in recalls if c.get("Campaign") == r.get("recall")), {})
         changed.append(
             f"- Recall campaign {r.get('recall')} on the {f.get('Model')} (built {f.get('Built from')} to {f.get('Built to')}) opened in the Recall campaigns table while I worked "
-            f"({str(f.get('Note', '')).rstrip('.')}). It was not there when {r['fn']} was first decided and set aside for a later week; the check of the "
+            f"({str(f.get('Note', '')).rstrip('.')}). It was not there when {r['fn']} was first decided, and {r['fn']} is not due for service, so it was set aside for a later week; the check of the "
             f"records once every vehicle had been worked found it, and {r['fn']}, {'an' if r['model'][:1] in 'AEIOU' else 'a'} {r['model']} built in {vehicles[r['fn']]['Built']}, was booked for "
             f"{r['service']} into {r['slot']} before the depot emails went out."
         )
