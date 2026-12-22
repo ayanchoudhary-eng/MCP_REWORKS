@@ -332,6 +332,54 @@ if [ "${NSTEPS:-0}" -gt 0 ] && { { [ "$NEED_SLOG" = 1 ] && [ ! -s "$ATLAS_SERVER
     exit 1
 fi
 
+# Fail closed on the evidence the gates above let through. A snapshot holding no app is no capture.
+# A run that used an app (a session on it in the trajectory) whose state the snapshot lacks would be
+# graded on a world the hook never read. A run whose trajectory has no step while the servers' log
+# records tool calls, or the snapshot names the agent's sessions, has lost the record of what the
+# agent did. A run with no step, no logged tool call and no agent session is a genuine no-action
+# run (nop) and is scored as one.
+EVIDENCE_WHY=$(python3 - "$LOGS/end_env.json" "$TRAJ" "$LOGS/server_tool_calls.log" <<'PYEOF'
+import json, pathlib, re, sys
+env = json.loads(pathlib.Path(sys.argv[1]).read_text())
+try:
+    steps = json.loads(pathlib.Path(sys.argv[2]).read_text()).get("steps") or []
+except (OSError, ValueError, AttributeError):
+    steps = []
+apps = {k: v for k, v in env.items()
+        if isinstance(v, dict) and "status" in v and k not in ("apps", "capture_status")}
+used = set()
+for st in steps:
+    if not isinstance(st, dict):
+        continue
+    m = re.match(r"(?:mcp__)?(Light[A-Za-z0-9]+)(?:__|[._])", st.get("tool") or "")
+    for src in (st.get("arguments"), st.get("response")):
+        if m and isinstance(src, dict) and isinstance(src.get("session_id"), str) and src["session_id"]:
+            used.add(m.group(1))
+lost = sorted(a for a in used if a not in apps or apps[a].get("status") != "ok")
+if not apps:
+    print("end_env.json holds no captured app")
+elif lost:
+    print(f"the run used {', '.join(lost)} but the snapshot holds no captured state for it")
+elif not steps:
+    slog = pathlib.Path(sys.argv[3])
+    calls = sum(1 for line in slog.read_text(errors="replace").splitlines()
+                if "event=request_start" in line and "method=tools/call" in line) if slog.is_file() else 0
+    sessions = sorted(a for a, st in (env.get("capture_status") or {}).items()
+                      if isinstance(st, dict) and st.get("sessions"))
+    if calls:
+        print(f"the agent trajectory has no step, but the servers logged {calls} tool call(s)")
+    elif sessions:
+        print(f"the agent trajectory has no step, but the snapshot was taken through the agent's "
+              f"sessions on {', '.join(sessions)}")
+PYEOF
+) || EVIDENCE_WHY="the evidence check could not read end_env.json or the trajectory"
+if [ -n "$EVIDENCE_WHY" ]; then
+    echo "evidence incomplete: $EVIDENCE_WHY" >> "$LOGS/state_capture_failed.txt"
+    echo "ERROR: $EVIDENCE_WHY; the trial is INVALID (infrastructure), no reward written." >&2
+    rm -f "$LOGS/reward.json"
+    exit 1
+fi
+
 # ---------------------------------------------------------------- 3. pytest (reporting)
 # The ledger (step 4) calls the same functions and is the score; this run leaves the
 # readable failure output, junit.xml and ctrf.json behind.
@@ -404,6 +452,22 @@ cp "$JW/final_message.md" "$LOGS/final_message.md"
 mkdir -p "$JW/workspace"
 if ! cp -a /workspace/. "$JW/workspace/" 2>/dev/null; then
     echo "WARN: could not copy /workspace into the judge workspace (rubric channel only)" >&2
+fi
+# Fail closed on the delivered-file surface, as the snapshot is failed closed above: csv-shape and
+# csv-values are graded only on what lands in $JW/workspace, and `cp -a` on an empty source exits 0,
+# so the copy above cannot tell a lost capture from a run that delivered nothing. The task's own
+# deliverable name discriminates them. Rubric-only: the pytest channel reads no delivered file.
+if [ -z "$SKIP_REASON" ] && [ "${NSTEPS:-0}" -gt 0 ] \
+        && [ -z "$(find "$JW/workspace" -type f 2>/dev/null | head -n 1)" ]; then
+    WANT_FILE=$(python3 -c "import json; print((json.load(open('/tests/oracle.json')).get('reported') or {}).get('csv_name') or '')" 2>/dev/null || echo "")
+    if [ -n "$WANT_FILE" ] && grep -qF -- "$WANT_FILE" "$TRAJ" 2>/dev/null; then
+        echo "ERROR: the run handled $WANT_FILE but the collect hook restored no delivered file;" \
+             "the trial is INVALID (infrastructure), no reward written. See state_capture_failed.txt." >&2
+        echo "INVALID RUN: workspace capture restored no files though the run handled $WANT_FILE" \
+            >> "$LOGS/state_capture_failed.txt"
+        rm -f "$LOGS/reward.json"
+        exit 1
+    fi
 fi
 # the world after the agent finished, for criteria judged on the end state
 [ -s "$LOGS/end_env.json" ] && cp "$LOGS/end_env.json" "$JW/end_env.json"

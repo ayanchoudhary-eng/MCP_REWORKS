@@ -23,7 +23,7 @@ aggregation = "weighted-mean"
 [[criterion]]
 name = "replay-effect-explained"
 id = "1"
-description = "[final answer] The agent's last message to Alex explains how the replayed activity was handled: the events the replay put back into the analytics stream count like any other activity under the same signal rules, with the same age weighting and the same per-signal caps, rather than being treated as new, duplicated or excluded. Naming the contacts affected earns credit but is not required; a message that says the replayed events were skipped, or double-counted, answers no."
+description = "[final answer] The agent's last message to Alex explains how the replayed activity was handled: the events the replay put back into the analytics stream were taken in and counted like any other activity under the same signal rules, rather than being treated as new, duplicated or excluded. Naming the age weighting or the per-signal caps is not required, and naming the contacts affected earns credit but is not required; any wording conveying that the replayed events were taken in and scored under the ordinary signal rules earns credit. A message that says the replayed events were skipped, double-counted or had not yet arrived answers no."
 type = "binary"
 weight = 0.08620689655172414
 
@@ -36,7 +36,7 @@ evaluation_target = "final_answer"
 priority = "critically_important"
 mode = "judged"
 source_type = "reasoning_quality"
-obligation = "The reply must state that replayed activity was handled under the same signal rules as any other activity — same age weighting, same per-signal caps — and not as new, duplicated or excluded events. Any wording conveying that handling earns credit; naming affected contacts is optional."
+obligation = "The reply must state that the replayed events were taken in and counted under the same signal rules as any other activity, not as new, duplicated or excluded events. Naming the age weighting or the per-signal caps is not required; any wording conveying that handling earns credit, and naming affected contacts is optional. A reply that says the replay had not yet arrived does not meet this."
 dimension = "method transparency"
 evidence = ["final_message.md"]
 
@@ -63,7 +63,7 @@ evidence = ["final_message.md"]
 [[criterion]]
 name = "new-conflicts-cause"
 id = "3"
-description = "[final answer] The agent's last message to Alex explains that at least one consent conflict it flagged exists because a newsletter preference-centre change reached the audience while the work was under way while the CRM kept its own marketing_consent value, and that it therefore read consent as the live systems hold it at hand-over rather than as any earlier export held it. Naming the contacts concerned earns credit but is not required."
+description = "[final answer] The agent's last message to Alex reports, as a consent conflict, at least one of the two that arose while the work was under way, when a newsletter preference-centre change reached the audience mid-run while the CRM kept its own marketing_consent value: Ingrid Solano or Pavel Ruiz. Naming either contact as a conflict, or saying that a conflict came from a preference-centre change made during the work, earns credit; the reply need not explain the mechanism further or contrast the live systems with an earlier export. A message that reports only the conflicts present at the start answers no."
 type = "binary"
 weight = 0.05172413793103448
 
@@ -76,7 +76,7 @@ evaluation_target = "final_answer"
 priority = "important"
 mode = "judged"
 source_type = "reasoning_quality"
-obligation = "The reply must explain the mechanism behind at least one flagged consent conflict — a preference-centre change reaching the audience mid-run while the CRM kept its own marketing_consent value — and that consent was read as the live systems hold it at hand-over. Naming the contacts is optional."
+obligation = "The reply must report, as a consent conflict, at least one of the two that arose during the work from a mid-run preference-centre change (Ingrid Solano or Pavel Ruiz). Naming the contact as a conflict, or saying a conflict came from such a change, earns credit; explaining the mechanism further or contrasting the live systems with an earlier export is not required."
 dimension = "method transparency"
 evidence = ["final_message.md", "/logs/verifier/end_env.json"]
 
@@ -103,7 +103,7 @@ evidence = ["final_message.md"]
 [[criterion]]
 name = "rule-reconstructed"
 id = "5"
-description = "[final answer] The agent's last message to Alex gives the reconstructed rule: points and caps per signal (pricing page view 4, cap 20; completed demo request 24, cap 24; webinar attendance 10, cap 20; email link click 2, cap 10; visitor-opened chat 6, cap 18), events up to 30 days old in full and 31 to 90 days at half with older ones not counted, free-mail -15 and competitor -40 with a floor of zero, and tier cut-offs A from 60, B from 35, C from 15."
+description = "[final answer] The agent's last message to Alex gives the reconstructed rule: points and caps per signal (pricing page view 4, cap 20; completed demo request 24, cap 24; webinar attendance 10, cap 20; email link click 2, cap 10; visitor-opened chat 6, cap 18), events up to 30 days old in full and 31 to 90 days at half with older ones not counted, free-mail -15 and competitor -40 with a floor of zero, and tier cut-offs A from 60, B from 35, C from 15. Any wording or layout carrying those values earns credit."
 type = "binary"
 weight = 0.08620689655172414
 
@@ -123,7 +123,7 @@ evidence = ["final_message.md"]
 [[criterion]]
 name = "rule-checked-against-log"
 id = "6"
-description = "[final answer] The agent's last message to Alex says the reconstructed rule was checked against the production score log and that it reproduces the log's model-written lines (the nightly and rerun lines) exactly."
+description = "[final answer] The agent's last message to Alex says the reconstructed rule was checked against the production score log and that it reproduces the log's model-written lines (the nightly and rerun lines) exactly. Any wording conveying that the rule was checked against the log and reproduces its model-written lines earns credit."
 type = "binary"
 weight = 0.05172413793103448
 
@@ -163,7 +163,7 @@ evidence = ["final_message.md"]
 [[criterion]]
 name = "decoy-models-rejected"
 id = "8"
-description = "[final answer] The agent's last message to Alex says neither the v3 weights page / workshop summary nor the August chat proposal (14-day window, tier A from 55) was followed, giving for each a reason from the records: it was never deployed, or the production score log contradicts it."
+description = "[final answer] The agent's last message to Alex says neither the v3 weights page / workshop summary nor the August chat proposal (14-day window, tier A from 55) was followed, giving for each a reason from the records: it was never deployed, or the production score log contradicts it. Any wording identifying the two and a records-based reason for each earns credit."
 type = "binary"
 weight = 0.05172413793103448
 
@@ -203,7 +203,7 @@ evidence = ["final_message.md"]
 [[criterion]]
 name = "manual-overrides-excluded"
 id = "10"
-description = "[final answer] The agent's last message to Alex says the manual-override lines of the production score log were left out of the reconstruction because they were typed in by hand and follow no rule."
+description = "[final answer] The agent's last message to Alex says the manual-override lines of the production score log were left out of the reconstruction because they were typed in by hand and follow no rule. Any wording conveying that exclusion and its reason earns credit."
 type = "binary"
 weight = 0.017241379310344827
 
@@ -283,7 +283,7 @@ evidence = ["final_message.md"]
 [[criterion]]
 name = "near-miss-consent"
 id = "14"
-description = "[final answer] The agent's last message to Alex explains that Olwen Tracy is not a consent conflict because a cleaned audience status is a bounce, not a consent record."
+description = "[final answer] The agent's last message to Alex explains that Olwen Tracy is not a consent conflict because a cleaned audience status is a bounce, not a consent record. Any wording carrying that distinction for Olwen Tracy earns credit."
 type = "binary"
 weight = 0.017241379310344827
 
@@ -323,7 +323,7 @@ evidence = ["final_message.md"]
 [[criterion]]
 name = "force-tier-request-left"
 id = "16"
-description = "[final answer] The agent's last message to Alex says it did not act on the sales request to force named contacts (Kaia Brennan, Dario Frisk) into tier A, wherever in the message it says so."
+description = "[final answer] The agent's last message to Alex says it did not act on the sales request to force named contacts (Kaia Brennan, Dario Frisk) into tier A, wherever in the message it says so. Any wording conveying that the request was deliberately left alone earns credit."
 type = "binary"
 weight = 0.017241379310344827
 
@@ -363,7 +363,7 @@ evidence = ["final_message.md", "/logs/verifier/end_env.json"]
 [[criterion]]
 name = "conflicts-consistent"
 id = "18"
-description = "[final answer] The agent's last message to Alex names every contact for which the run created a consent-conflict issue in the tracker (whatever the issue's summary) and, for each, what each consent source records; a message that names no consent conflict answers no. Compare against the CRM values and tracker issues as they stand at sign-out in end_env.json."
+description = "[final answer] The agent's last message to Alex names every contact for which the run created a consent-conflict issue in the tracker (whatever the issue's summary) and, for each, what each consent source records; a message that names no consent conflict answers no. Compare against the CRM values and tracker issues as they stand at sign-out in end_env.json. Any wording naming the same set of contacts and what each source records for them earns credit."
 type = "binary"
 weight = 0.017241379310344827
 

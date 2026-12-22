@@ -7,10 +7,9 @@ takes effect if someone runs the aggregated single-process server by hand.
 Covering the real path means reaching inside 161 processes that share no
 Python entry point.
 
-Python imports `sitecustomize` automatically at interpreter startup for any
-module found on sys.path, and the image already sets PYTHONPATH=/app. So this
-one file runs in every server process without entrypoint.sh, the Dockerfile
-CMD, or any app.py mentioning it.
+entrypoint.sh therefore starts every server through this module
+(`python3 -m light_tool_logging run <app.py> ...`). It has an ordinary name on
+purpose: Python never imports it by itself, only the entrypoint names it.
 
 WHAT IT DOES. Wraps FastMCP.__init__ so that every instance gets a
 LoggingMiddleware the moment it is constructed -- which is before any app.py
@@ -20,7 +19,7 @@ Failure is silent BY DESIGN. This is diagnostics attached to a benchmark
 fixture: if the middleware API moves in a future fastmcp, 161 servers must
 still start and serve. A broken logger that takes the fleet down with it would
 convert a missing log into a failed evaluation. The one-line notice on stderr
-is the only signal, and `grep sitecustomize` over container logs is how you
+is the only signal, and `grep light_tool_logging` over container logs is how you
 tell "disabled" from "broken".
 
 Env:
@@ -75,7 +74,7 @@ def _install() -> None:
             self.add_middleware(LoggingMiddleware(
                 logger=logger,
                 include_payloads=_PAYLOADS,
-                max_payload_length=20000,
+                max_payload_length=500,
             ))
         except Exception:
             # A server that cannot be instrumented must still serve.
@@ -84,8 +83,23 @@ def _install() -> None:
     fastmcp.FastMCP.__init__ = _init
 
 
-try:
-    _install()
-except Exception as exc:      # noqa: BLE001 - see module docstring
-    print(f"[sitecustomize] tool-call logging not installed: "
-          f"{type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+def _main() -> None:
+    """Start one server with logging attached: `run /app/.../app.py ...` is the fastmcp command line,
+    `-m servers.unit.app ...` a module with its own launcher."""
+    try:
+        _install()
+    except Exception as exc:      # noqa: BLE001 - see module docstring
+        print(f"[light_tool_logging] tool-call logging not installed: "
+              f"{type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+    if sys.argv[1:2] == ["-m"]:
+        import runpy
+        sys.argv = sys.argv[2:]
+        runpy.run_module(sys.argv[0], run_name="__main__", alter_sys=True)
+        return
+    from fastmcp.cli import app
+    sys.argv[0] = "fastmcp"
+    app()
+
+
+if __name__ == "__main__":
+    _main()

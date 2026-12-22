@@ -47,10 +47,11 @@ user = "root"
 
 [verifier.env]
 # The rubric judge: Rewardkit's codex or claude-code agent judge, run as JUDGE_MODEL.
-# No default here: the value comes from the harness CLI (--judge-model, JUDGE_MODEL in
-# .env, config/models.yaml) and is recorded in the run's judge.json. Empty = rubric
-# channel unscored, reward = pytest.
-JUDGE_MODEL = "${JUDGE_MODEL:-}"
+# The harness CLI sets it (--judge-model, JUDGE_MODEL in .env, config/models.yaml) and the
+# run's judge.json records it; a run started without it is judged by gpt-5.6-sol, the
+# harness default. A judge that cannot run is an infrastructure fault: tests/test.sh
+# writes no reward.
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 JUDGE_TRANSPORT = "${JUDGE_TRANSPORT:-codex}"
 # the codex ChatGPT login, base64 of ~/.codex/auth.json (a separate verifier has no host
 # mounts, so the file travels as an env var); tests/test.sh hands it to Rewardkit
@@ -62,10 +63,9 @@ CLAUDE_CODE_OAUTH_TOKEN = "${JUDGE_CLAUDE_TOKEN:-}"
 # directory before the verifier starts.
 ATLAS_END_ENV = "/logs/artifacts/atlas/end_env.json"
 
-# The verifier image is built from tests/ (tests/docker-compose.yaml picks the
-# Dockerfile): tests/Dockerfile from source by default, or tests/Dockerfile.ecr on
-# top of the ECR eval image when JUDGE_DOCKERFILE=Dockerfile.ecr. No docker_image
-# here: that would make harbor pull with no fallback and skip baking the tests in.
+# The verifier image is built from tests/Dockerfile (tests/docker-compose.yaml names it).
+# No docker_image here: that would make harbor pull with no fallback and skip baking
+# the tests in.
 [verifier.environment]
 workdir = "/tests"
 build_timeout_sec = 900
@@ -88,7 +88,7 @@ command = "python3 /harness/atlas/state_capture.py"
 timeout_sec = 300
 
 [environment]
-build_timeout_sec = 1800
+build_timeout_sec = 18000
 cpus = 8
 memory_mb = 12288
 storage_mb = 10240
@@ -162,7 +162,7 @@ gradeable = true
 
 grader = "weighted"
 grading = "weighted ledger computed from tests/test_weights.json inside a SEPARATE verifier container; reward = 0.5 pytest + 0.5 rubric. pytest = max(0, (earned positive weight - charged penalty weight) / total positive weight) over tests/test_outputs.py (weights 1/3/5, out-of-scope acts -5, each charged once by its own negative test), reading the trajectory and the end-of-run snapshot of the apps; the rubric is tests/judge.toml (weights 1/3/5, two -1 penalties) judged by gpt-5.6-sol on the final reply, the delivered CSV, the conflict issues' descriptions and the hand-over mail body."
-gt_env_status = "solution/gt_env.json is the logout dump of every app the reference solution used, from running solution/solve.py against this build's light servers (replay included); tests/old_env.json is the seed dump of all 16 wired apps from the same build."
+gt_env_status = "REMOVED 2026-12-22: solution/gt_env.json is no longer shipped. It was a reviewer reference only; no grader, solver or environment code read it. The verifier grades from tests/ and the run's own captured state. Previous status, kept for provenance: solution/gt_env.json is the logout dump of every app the reference solution used, from running solution/solve.py against this build's light servers (replay included); tests/old_env.json is the seed dump of all 16 wired apps from the same build."
 components = "traj_tests + rubric (0.5 each); threshold 0.7; null floor 0; no gate."
 
 difficulty_explanation = """

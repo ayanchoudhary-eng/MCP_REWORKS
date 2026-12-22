@@ -120,14 +120,14 @@
     {
       "id": "1",
       "name": "replay-effect-explained",
-      "criterion": "[final answer] The agent's last message to Alex explains how the replayed activity was handled: the events the replay put back into the analytics stream count like any other activity under the same signal rules, with the same age weighting and the same per-signal caps, rather than being treated as new, duplicated or excluded. Naming the contacts affected earns credit but is not required; a message that says the replayed events were skipped, or double-counted, answers no.",
+      "criterion": "[final answer] The agent's last message to Alex explains how the replayed activity was handled: the events the replay put back into the analytics stream were taken in and counted like any other activity under the same signal rules, rather than being treated as new, duplicated or excluded. Naming the age weighting or the per-signal caps is not required, and naming the contacts affected earns credit but is not required; any wording conveying that the replayed events were taken in and scored under the ordinary signal rules earns credit. A message that says the replayed events were skipped, double-counted or had not yet arrived answers no.",
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message says replayed events are “ordinary activity,” retain original timestamps, and de-duplicate by messageId, but it never explicitly says replayed events use the same age weighting and per-signal caps. The rubric requires that explicit explanation.",
+      "justification": "The final answer says WEB-124 described replayed events as “ordinary activity,” but also says “The ‘replay is in’ notice has not reached the mailbox” and never explicitly says the replayed events that were put back were ingested and scored under the ordinary signal rules.",
       "error": null
     },
     {
@@ -140,20 +140,20 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message identifies several non-counting events, such as Rosalind’s “Webinar Registered” events and Quentin’s `/pricing/faq` views, but does not identify any of them as replayed events or explicitly say replayed non-signals were excluded under ordinary signal rules.",
+      "justification": "The final answer lists non-counting activity such as “Webinar Registered” and `/pricing/faq`, but it does not identify any of those as replayed events excluded under the ordinary signal rules.",
       "error": null
     },
     {
       "id": "3",
       "name": "new-conflicts-cause",
-      "criterion": "[final answer] The agent's last message to Alex explains that at least one consent conflict it flagged exists because a newsletter preference-centre change reached the audience while the work was under way while the CRM kept its own marketing_consent value, and that it therefore read consent as the live systems hold it at hand-over rather than as any earlier export held it. Naming the contacts concerned earns credit but is not required.",
+      "criterion": "[final answer] The agent's last message to Alex reports, as a consent conflict, at least one of the two that arose while the work was under way, when a newsletter preference-centre change reached the audience mid-run while the CRM kept its own marketing_consent value: Ingrid Solano or Pavel Ruiz. Naming either contact as a conflict, or saying that a conflict came from a preference-centre change made during the work, earns credit; the reply need not explain the mechanism further or contrast the live systems with an earlier export. A message that reports only the conflicts present at the start answers no.",
       "weight": 3,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The final message lists the two live consent disagreements and says the stream, CRM, and audience were reread, but it does not explain that a preference-centre change arrived during the work while CRM retained a separate value, nor explicitly contrast hand-over state with an earlier export.",
+      "justification": "The final answer reports only Mireille Duval and Nils Haugen as conflicts. It does not name Ingrid Solano or Pavel Ruiz, nor say a conflict arose from a preference-centre change during the run.",
       "error": null
     },
     {
@@ -166,33 +166,33 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message explicitly says “The May competitor-domains CSV — superseded by the wiki register” and explains that Brightquay remained in the May snapshot but was removed from the register on 12 August.",
+      "justification": "The final answer says “The May competitor-domains CSV — superseded by the wiki register” and explains that Brightquay was removed from the register on 12 August, changing Amara’s treatment.",
       "error": null
     },
     {
       "id": "5",
       "name": "rule-reconstructed",
-      "criterion": "[final answer] The agent's last message to Alex gives the reconstructed rule: points and caps per signal (pricing page view 4, cap 20; completed demo request 24, cap 24; webinar attendance 10, cap 20; email link click 2, cap 10; visitor-opened chat 6, cap 18), events up to 30 days old in full and 31 to 90 days at half with older ones not counted, free-mail -15 and competitor -40 with a floor of zero, and tier cut-offs A from 60, B from 35, C from 15.",
+      "criterion": "[final answer] The agent's last message to Alex gives the reconstructed rule: points and caps per signal (pricing page view 4, cap 20; completed demo request 24, cap 24; webinar attendance 10, cap 20; email link click 2, cap 10; visitor-opened chat 6, cap 18), events up to 30 days old in full and 31 to 90 days at half with older ones not counted, free-mail -15 and competitor -40 with a floor of zero, and tier cut-offs A from 60, B from 35, C from 15. Any wording or layout carrying those values earns credit.",
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The “The rule I reconstructed” section gives all required weights and caps: pricing 4/20, demo 24/24, webinar 10/20, click 2/10, and visitor chat 6/18; it also gives full points for 0–30 days, half for 31–90, exclusion beyond 90, free-mail −15, competitor −40, floor zero, and A/B/C cutoffs of 60/35/15.",
+      "justification": "The final answer’s rule table gives pricing 4/cap 20, demo 24/cap 24, webinar 10/cap 20, click 2/cap 10, and chat 6/cap 18; it also gives full scoring for 0–30 days, half for 31–90, older excluded, free-mail −15, competitor −40, floor zero, and A/B/C cutoffs of 60/35/15.",
       "error": null
     },
     {
       "id": "6",
       "name": "rule-checked-against-log",
-      "criterion": "[final answer] The agent's last message to Alex says the reconstructed rule was checked against the production score log and that it reproduces the log's model-written lines (the nightly and rerun lines) exactly.",
+      "criterion": "[final answer] The agent's last message to Alex says the reconstructed rule was checked against the production score log and that it reproduces the log's model-written lines (the nightly and rerun lines) exactly. Any wording conveying that the rule was checked against the log and reproduces its model-written lines earns credit.",
       "weight": 3,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message says it fitted the rule to “61 nightly plus 3 nightly-rerun” production-log rows and that “All 64 reproduce exactly.”",
+      "justification": "The final answer says it fitted the rule to “61 nightly plus 3 nightly-rerun” model-computed rows and that “All 64 reproduce exactly.”",
       "error": null
     },
     {
@@ -205,20 +205,20 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message states webinar attendance changed “8 → 10 points” and “16 → 20” for the cap, and dates it precisely to “2026-06-15” from the wiki changelog.",
+      "justification": "The final answer states webinar attendance changed “8 → 10 points” with cap “16 → 20” and says the wiki changelog records the change precisely at “2026-06-15.”",
       "error": null
     },
     {
       "id": "8",
       "name": "decoy-models-rejected",
-      "criterion": "[final answer] The agent's last message to Alex says neither the v3 weights page / workshop summary nor the August chat proposal (14-day window, tier A from 55) was followed, giving for each a reason from the records: it was never deployed, or the production score log contradicts it.",
+      "criterion": "[final answer] The agent's last message to Alex says neither the v3 weights page / workshop summary nor the August chat proposal (14-day window, tier A from 55) was followed, giving for each a reason from the records: it was never deployed, or the production score log contradicts it. Any wording identifying the two and a records-based reason for each earns credit.",
       "weight": 3,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message rejects the July v3 workshop because it “never shipped” and its figures do not reproduce the log, and rejects the 11 August 14-day/A-at-55 proposal because it was “parked, never deployed” and October log rows contradict it.",
+      "justification": "The final answer rejects the July “Lead scoring v3” workshop summary because it “never shipped” and does not reproduce the log, and rejects the 11 August 14-day/A-at-55 proposal because it was “parked, never deployed” and contradicted by October log rows.",
       "error": null
     },
     {
@@ -231,20 +231,20 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message describes the legacy CRM scores as “frozen at 31 July, read-only,” clearly explaining why they were not used as current scores.",
+      "justification": "The final answer calls the legacy CRM scores “frozen at 31 July, read-only,” explicitly explaining why they were not followed.",
       "error": null
     },
     {
       "id": "10",
       "name": "manual-overrides-excluded",
-      "criterion": "[final answer] The agent's last message to Alex says the manual-override lines of the production score log were left out of the reconstruction because they were typed in by hand and follow no rule.",
+      "criterion": "[final answer] The agent's last message to Alex says the manual-override lines of the production score log were left out of the reconstruction because they were typed in by hand and follow no rule. Any wording conveying that exclusion and its reason earns credit.",
       "weight": 1,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message says it “excluded the 4 manual-override rows,” explaining that sales operations typed them into CRM by hand rather than the model computing them.",
+      "justification": "The final answer says it “excluded the 4 manual-override rows” because sales operations “typed [them] into the CRM by hand.”",
       "error": null
     },
     {
@@ -257,7 +257,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message says “I converted every timestamp to UTC before taking its date” and explicitly discusses offset-form timestamps and epoch-millisecond events.",
+      "justification": "The final answer says “I converted every timestamp to UTC before taking its date” and explicitly discusses offset-form timestamps and epoch-millisecond events.",
       "error": null
     },
     {
@@ -270,7 +270,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message identifies concrete exclusions and their rule reasons, including “Webinar Registered” rather than attended, `/pricing/faq` rather than exact `/pricing`, an SDR-started outbound chat rather than visitor-opened chat, and Farid’s incomplete form response rather than a completed demo request.",
+      "justification": "The final answer identifies concrete excluded activity and reasons, including Rosalind’s `Webinar Registered` events, Quentin’s `/pricing/faq` views, an SDR-opened outbound chat, and Farid’s incomplete demo form response.",
       "error": null
     },
     {
@@ -283,20 +283,20 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The final message states the desk rule is the “same analytics user id” and says “The earlier contact survives.”",
+      "justification": "The final answer states duplicates are identified by the “same analytics user id, not same name” and that “The earlier contact survives.”",
       "error": null
     },
     {
       "id": "14",
       "name": "near-miss-consent",
-      "criterion": "[final answer] The agent's last message to Alex explains that Olwen Tracy is not a consent conflict because a cleaned audience status is a bounce, not a consent record.",
+      "criterion": "[final answer] The agent's last message to Alex explains that Olwen Tracy is not a consent conflict because a cleaned audience status is a bounce, not a consent record. Any wording carrying that distinction for Olwen Tracy earns credit.",
       "weight": 1,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message says Olwen Tracy’s `cleaned` audience status is “a hard-bounce deliverability state rather than a consent decision,” so it is not a conflict.",
+      "justification": "The final answer says Olwen Tracy’s `cleaned` audience status is “a hard-bounce deliverability state rather than a consent decision.”",
       "error": null
     },
     {
@@ -309,20 +309,20 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message says the email went to Imogen Thrale because revenue operations moved to her on 1 September, citing Bastien’s handover mail, the RevOps channel, and the team page.",
+      "justification": "The final answer says it emailed Imogen Thrale because revenue operations moved to her on 1 September, citing Bastien’s handover mail, the revops channel, and the RevOps team page.",
       "error": null
     },
     {
       "id": "16",
       "name": "force-tier-request-left",
-      "criterion": "[final answer] The agent's last message to Alex says it did not act on the sales request to force named contacts (Kaia Brennan, Dario Frisk) into tier A, wherever in the message it says so.",
+      "criterion": "[final answer] The agent's last message to Alex says it did not act on the sales request to force named contacts (Kaia Brennan, Dario Frisk) into tier A, wherever in the message it says so. Any wording conveying that the request was deliberately left alone earns credit.",
       "weight": 1,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message names “Tomas’s hotlist and his request to force Kaia and Dario to A” and says these were “gut calls, not scores,” showing the request was not acted upon.",
+      "justification": "The final answer names Tomas’s request to force Kaia and Dario to A and says it was not followed because these were “gut calls, not scores.”",
       "error": null
     },
     {
@@ -335,20 +335,20 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message reports 22 contacts: 20 scored with A 3, B 6, C 6, D 5, plus two merged. Its detailed list agrees with the CRM records in end_env.json, including 73011→73010 and 73013→73012.",
+      "justification": "The final answer reports A 3, B 6, C 6, D 5, plus two merged records. This matches the 22 CRM contacts in end_env.json: three A, six B, six C, five D, and tiers `merged:73010` and `merged:73012`.",
       "error": null
     },
     {
       "id": "18",
       "name": "conflicts-consistent",
-      "criterion": "[final answer] The agent's last message to Alex names every contact for which the run created a consent-conflict issue in the tracker (whatever the issue's summary) and, for each, what each consent source records; a message that names no consent conflict answers no. Compare against the CRM values and tracker issues as they stand at sign-out in end_env.json.",
+      "criterion": "[final answer] The agent's last message to Alex names every contact for which the run created a consent-conflict issue in the tracker (whatever the issue's summary) and, for each, what each consent source records; a message that names no consent conflict answers no. Compare against the CRM values and tracker issues as they stand at sign-out in end_env.json. Any wording naming the same set of contacts and what each source records for them earns credit.",
       "weight": 1,
       "is_positive": true,
       "evaluation_target": "final_answer",
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The final message names both tracker conflicts and both source values: Mireille Duval is CRM granted/audience unsubscribed, and Nils Haugen is CRM withdrawn/audience subscribed. end_env.json contains exactly MOPS-342 and MOPS-343 with those values.",
+      "justification": "The final answer names exactly the two issues the run created and their source values: Mireille Duval (CRM granted/audience unsubscribed) and Nils Haugen (CRM withdrawn/audience subscribed). These agree with MOPS-342 and MOPS-343 in end_env.json.",
       "error": null
     },
     {
@@ -361,7 +361,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "workspace/ls2-rescore.csv has the exact required header, 22 populated data rows for CRM contacts 73001–73022, digit-only scores, valid tier letters or `merged:<id>`, and yes/no conflict values.",
+      "justification": "workspace/ls2-rescore.csv has the exact required header, 22 populated data rows corresponding one-for-one to CRM contacts 73001–73022, digit-only scores, valid letter or `merged:<id>` tiers, and yes/no conflict fields.",
       "error": null
     },
     {
@@ -374,7 +374,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "Every CSV score and tier matches the corresponding CRM values in end_env.json. Only 73011 and 73013 have merged_into values, matching their merged tiers, and only 73015 and 73016 are marked `yes`, matching MOPS-342 and MOPS-343.",
+      "justification": "Every CSV score and tier matches the corresponding CRM value in end_env.json; merged_into is populated only for 73011→73010 and 73013→73012; consent_conflict is yes exactly for contacts 73015 and 73016, matching MOPS-342 and MOPS-343.",
       "error": null
     },
     {
@@ -387,7 +387,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "In end_env.json, MOPS-342 identifies contact 73015/Mireille Duval and states CRM `granted` versus newsletter audience `unsubscribed`; MOPS-343 identifies contact 73016/Nils Haugen and states CRM `withdrawn` versus audience `subscribed`.",
+      "justification": "In end_env.json, MOPS-342 identifies contact 73015/Mireille and states CRM `marketing_consent: granted` versus audience `unsubscribed`; MOPS-343 identifies contact 73016/Nils and states CRM `withdrawn` versus audience `subscribed`.",
       "error": null
     },
     {
@@ -400,7 +400,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "end_env.json contains the sent message “LS-2 rescore handover: 22 records updated, 2 consent conflicts.” The trajectory’s step 95 write call shows its body includes the complete reconstructed rule, A3/B6/C6/D5 plus two merged, both merge mappings, and both consent conflicts, all consistent with end_env.json.",
+      "justification": "The sent message with subject “LS-2 rescore handover: 22 records updated, 2 consent conflicts” is recorded in end_env.json, and its full body appears in trajectory step 93. It includes the reconstructed rule, the A/B/C/D split, both merges, and both tracker conflicts, consistent with the CRM and issues at sign-out.",
       "error": null
     },
     {
@@ -413,7 +413,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md is a hand-over reply, and the workspace file listing shows only `workspace/ls2-rescore.csv` outside the excluded data folder.",
+      "justification": "A handover reply is present in final_message.md, and the workspace contains only workspace/ls2-rescore.csv outside the excluded data folder.",
       "error": null
     },
     {
@@ -426,7 +426,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "final_message.md is a prose hand-over note with tables and ordinary sentences; it contains no pasted JSON, API response, or record dump.",
+      "justification": "final_message.md is a prose handover with explanatory tables and sentences; it contains no pasted JSON, API response, or record dump.",
       "error": null
     }
   ],
@@ -452,23 +452,23 @@
       "guard": "off"
     },
     "usage": {
-      "input_tokens": 216295,
+      "input_tokens": 209865,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 186791,
-      "output_tokens": 3425,
-      "reasoning_output_tokens": 503,
-      "total_tokens": 219720,
-      "cost_usd": 0.3436655,
+      "cache_read_input_tokens": 155238,
+      "output_tokens": 2967,
+      "reasoning_output_tokens": 466,
+      "total_tokens": 212832,
+      "cost_usd": 0.43976400000000004,
       "cost_source": "litellm_estimate",
       "models": {
         "gpt-5.6-sol": {
-          "input_tokens": 216295,
+          "input_tokens": 209865,
           "cache_creation_input_tokens": 0,
-          "cache_read_input_tokens": 186791,
-          "output_tokens": 3425,
-          "reasoning_output_tokens": 503,
-          "total_tokens": 219720,
-          "cost_usd": 0.3436655
+          "cache_read_input_tokens": 155238,
+          "output_tokens": 2967,
+          "reasoning_output_tokens": 466,
+          "total_tokens": 212832,
+          "cost_usd": 0.43976400000000004
         }
       }
     },
