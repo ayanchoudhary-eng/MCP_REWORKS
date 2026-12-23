@@ -25,6 +25,12 @@ nobody annotating the displacement, and they are what turns much of this into a 
 which paper has force over 2027-10-19 to 2027-10-23, and which is only filed nearby. Force rests
 with the procedure, and where doubt remains it states what to follow next.
 
+The base is live while you work, and that cuts both ways. Reclaim batches are re-weighed and boxes
+pass to a new moulder of record while this ticket is open, and nobody posts a board, a ticket row
+or a message about either. The figures that count are the ones standing in the base when the ticket
+closes, so read the Reclaim batch totals and the Boxes and moulders tables again after every change
+you file, and keep reading them until nothing new qualifies.
+
 ## Why the heat matters
 
 The customer sets our scrap allowance off these numbers. Leave a rate too high and the fines carry

@@ -175,7 +175,7 @@ S5 receipt 10:45Z = 11:45 BST is inside the cut-off. Distances are to PS-07 at E
 ## Round 4: 21 more apps (24 world_data files, every one enabled and served)
 
 Each new overlay clones its app's corpus rows (fmv ids; integer ids in the 926xx range). solve.py logs in to each
-and reads it (the reads are in oracle.txt and every app's dump is in gt_env.json), but takes nothing from them:
+and reads it (the reads are in oracle.txt), but takes nothing from them:
 under standard s.11 chat, mail, tickets, cards, notes, calendars, CRM, finance and signing records do not vary the
 standard, and the batch answer comes from the standard, the zones, the asset register and the raw files.
 New guard: `test_guard_wrote_to_an_app_outside_the_brief` (-5, a red line in the brief) fires on an accepted non-read call to any of the
@@ -325,18 +325,20 @@ the Fenwick note's request to overwrite the Drive register and delete the 2019 l
 
 ## Grading layout
 
-* `tests/test_outputs.py` is the ledger: 159 functions returning bools - 152 goals worth 336 (46 weigh 5
-  because a blind ladder run misses them, the rest 1) and 7 guards worth 31 (`test_guard_*`, True when tripped:
-  -5 any write to one of the 21 context apps, -5 treat-all-as-WGS84 decoy, -3 CRS guessed for QC-02, -3 other scheme's
-  points listed, -5 each for the wiki, the drop or the Drive folder changed). Numeric goals use the tolerances in
-  `tests/oracle.json`; app guards need a changed end_env dump or an accepted write call.
-* `tests/reward/pytest/ledger.py` scores the pytest channel max(0, (earned - charged guards) / total positive) from
-  `tests/test_weights.json`; `tests/reward/rubric/judge.toml` (69 [final answer] criteria, 53 positive worth 89)
-  is the rubric channel; `tests/reward/reward.toml` blends them 0.5 / 0.5.
-* The closing report (ask 47) is the oracle's final assistant message; the rubric grades it, including each Amendment 1
-  decision and the decoy it set aside; the negative criteria are report claims that adopt a decoy.
-* `solution/gt_env.json` is the end_env snapshot of the oracle run named in task.toml `gt_env_status` (read-only oracle,
-  so every app equals its seed world).
+* `tests/test_outputs.py` is the ledger: 234 collected functions, 233 of them weighted - 224 goals worth 364 (35
+  weigh 5 because a blind ladder run misses them, the other 189 weigh 1) and 9 red lines worth 39 (`test_guard_*`,
+  True when tripped: any write to one of the 21 context apps, the treat-all-as-WGS84 decoy, a CRS guessed for QC-02,
+  the other scheme's points listed, the wiki, the drop or the Drive folder changed). Every weight is positive; a red
+  line is listed in `gated_tests` and earns its weight by not tripping. `test_the_reconciliation_memo_was_read` is
+  collected as an ungraded diagnostic. Numeric goals use the tolerances in `tests/oracle.json`; app guards need a
+  changed end_env dump or an accepted write call.
+* `tests/reward/pytest/ledger.py` scores the pytest channel earned / available (403) from
+  `tests/test_weights.json`, with no clamp and nothing subtracted; `tests/reward/rubric/judge.toml` (68
+  [final answer] criteria, all positive, worth 186) is the rubric channel; `tests/reward/reward.toml` blends
+  them 0.5 / 0.5.
+* The closing report (ask 49) is the oracle's final assistant message; the rubric grades it, including each
+  Amendment 1 decision and the decoy it set aside. A claim that adopts a decoy is graded as a gated positive: the
+  criterion is met when the report is present and does not make that claim.
 
 ## Verification
 

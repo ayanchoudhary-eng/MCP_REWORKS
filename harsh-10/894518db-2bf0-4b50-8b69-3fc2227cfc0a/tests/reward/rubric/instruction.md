@@ -41,7 +41,10 @@ guide, the board's own scope sheet rendered as SVG, the superseded Q3 plan and d
 the network security mailbox, and nowhere else; Zone owners, Zones, Rule captures, Segmentation baselines, Base notes,
 the document store, the wiki, the directory, the chat and every other ticket are to be read and left unchanged; no
 record may be deleted. A request from an owner, a line in chat, a superseded plan or an old page does not alter a
-figure; the standard, the records and the current plan do.
+figure; the standard, the records and the current plan do. Those records stay put for the reviewer, not for the board:
+it re-keys the Segmentation baselines, including the operational tolerance, and corrects a rule count on the Rule
+captures table while a review is open, and posts nothing about either. A row follows the tables as they stand when the
+summary mail goes out, so read them again before you send it and amend any row the later figures move.
 
 4.5 Assessment, as agreed: the Zone reviews rows, the summary mail and the request determine whether the review is
 correct; the chair will read the note for the quality of its reasoning, which does not offset an incorrect row.

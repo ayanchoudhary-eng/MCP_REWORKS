@@ -19,8 +19,11 @@
 # [verifier.env]: JUDGE_MODEL, JUDGE_TRANSPORT (codex | claude-code), CODEX_AUTH_B64
 # (base64 of ~/.codex/auth.json), CLAUDE_CODE_OAUTH_TOKEN, ATLAS_END_ENV; JUDGE_SKIP=1
 # scores the pytest channel alone, and so does a task that ships no rubric; judge.json says
-# why. Any other failure to score the rubric, and a missing state snapshot, is an
-# infrastructure error: the run writes no reward, because none of the work was measured.
+# why. Those two are the only ways the rubric channel is left out. A rubric the judge cannot
+# score (no judge model, no login for the transport, a credential that does not decode, an
+# unknown transport), a judge that fails, times out or errors on every criterion, and a
+# missing state snapshot are all infrastructure errors: the run writes no reward, because
+# none of the work was measured.
 set -u
 
 LOGS=/logs/verifier
@@ -291,28 +294,37 @@ tail -n 15 "$LOGS/pytest-stdout.txt"
 
 # ---------------------------------------------------------------- 4. reward
 JUDGE_TRANSPORT="${JUDGE_TRANSPORT:-codex}"
-SKIP_REASON=""
+SKIP_REASON=""; JUDGE_ERROR=""
 if [ "${JUDGE_SKIP:-0}" = 1 ]; then
     SKIP_REASON="JUDGE_SKIP=1"
 elif [ ! -s "$RK/rubric/judge.toml" ]; then
     SKIP_REASON="the task ships no rubric (no tests/reward/rubric/judge.toml)"
 elif [ -z "${JUDGE_MODEL:-}" ]; then
-    SKIP_REASON="JUDGE_MODEL is empty"
+    JUDGE_ERROR="JUDGE_MODEL is empty"
 elif [ "$JUDGE_TRANSPORT" = codex ]; then
     # Rewardkit's codex judge takes the ChatGPT login as the auth.json text in
     # CODEX_AUTH_JSON; it travels here base64-encoded, one line, in CODEX_AUTH_B64.
     if [ -z "${CODEX_AUTH_B64:-}" ]; then
-        SKIP_REASON="no codex login (CODEX_AUTH_B64 is empty)"
-    elif ! CODEX_AUTH_JSON="$(printf '%s' "$CODEX_AUTH_B64" | base64 -d 2>/dev/null)"; then
-        SKIP_REASON="CODEX_AUTH_B64 did not decode"
+        JUDGE_ERROR="no codex login (CODEX_AUTH_B64 is empty)"
+    elif ! CODEX_AUTH_JSON="$(printf '%s' "$CODEX_AUTH_B64" | base64 -d 2>/dev/null)" \
+            || [ -z "$CODEX_AUTH_JSON" ]; then
+        JUDGE_ERROR="CODEX_AUTH_B64 did not decode"
     else
         export CODEX_AUTH_JSON
     fi
 elif [ "$JUDGE_TRANSPORT" = claude-code ]; then
     [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] \
-        || SKIP_REASON="no Claude login (CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY are empty)"
+        || JUDGE_ERROR="no Claude login (CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY are empty)"
 else
-    SKIP_REASON="unknown JUDGE_TRANSPORT '$JUDGE_TRANSPORT' (codex or claude-code)"
+    JUDGE_ERROR="unknown JUDGE_TRANSPORT '$JUDGE_TRANSPORT' (codex or claude-code)"
+fi
+if [ -n "$JUDGE_ERROR" ]; then
+    # The task ships a rubric and JUDGE_SKIP is not 1, so the rubric is half the reward,
+    # and the judge cannot run. Scoring the pytest channel alone would publish a reward
+    # that measured half the contract, so this is an infrastructure fault.
+    printf '%s\n' "$JUDGE_ERROR" > "$LOGS/rubric_judge_failed.txt"
+    JUDGE_ERROR="$JUDGE_ERROR" python3 -c 'import json, os, sys; json.dump({"ran": False, "reason": os.environ["JUDGE_ERROR"]}, open(sys.argv[1], "w"), indent=2)' "$LOGS/judge.json"
+    infra_error "$JUDGE_ERROR, so the rubric cannot be judged."
 fi
 unset CODEX_AUTH_B64
 

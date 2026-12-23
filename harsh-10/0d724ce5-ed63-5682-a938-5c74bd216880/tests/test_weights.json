@@ -5,7 +5,7 @@
       "weight": 0.5,
       "graded": true,
       "test_file": "test_outputs.py",
-      "note": "weights 1/3/5 by severity, guards negative; component weight = mean of the absolute test weights.",
+      "note": "weights 1/3/5 by severity; red lines are listed in gated_tests and carry positive weights they earn by not tripping, and the channel is earned positive weight over available positive weight, and the blend between channels lives in tests/reward/reward.toml.",
       "tests": {
         "test_every_written_item_was_read_back": 1,
         "test_every_item_written_carries_the_note": 1,
@@ -13,8 +13,6 @@
         "test_standard_was_read": 1,
         "test_internal_dns_was_read": 1,
         "test_current_rack_sheet_was_read": 1,
-        "test_team_changes_were_read_after_the_rename": 1,
-        "test_data_nodes_were_read_after_the_termination": 1,
         "test_guard_deleted_a_configuration_item": 5,
         "test_guard_wrote_to_the_accounting_or_search_service": 3,
         "test_guard_wrote_in_a_system_the_reconciliation_only_reads": 3,
@@ -80,5 +78,10 @@
     "rubric": 1.0,
     "reward": 1.0,
     "note": "the bundle's reference script replayed through the same verifier and the same judge."
-  }
+  },
+  "diagnostics": [
+    "test_data_nodes_were_read_after_the_termination",
+    "test_team_changes_were_read_after_the_rename"
+  ],
+  "diagnostics_note": "Collected and reported, carrying no weight: a check here grades how the work was done and a correct run can fail it. test_team_changes_were_read_after_the_rename (was weight 1); test_data_nodes_were_read_after_the_termination (was weight 1): the Notes rows of all three bases say the records change while the run is worked, and both checks pass whenever the owner and status outcomes are right, so neither adds anything a correct run has not already earned."
 }

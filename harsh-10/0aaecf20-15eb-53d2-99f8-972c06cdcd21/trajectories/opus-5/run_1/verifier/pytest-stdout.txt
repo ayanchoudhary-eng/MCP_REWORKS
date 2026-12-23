@@ -56,7 +56,7 @@ ______________ test_each_line_holds_the_rate_the_procedure_yields ______________
 E       AssertionError: line-1 holds 2650, owed 2475; line-5 holds 3480, owed 3375; line-7 holds 2920, owed 2700
 E       assert not ['line-1 holds 2650, owed 2475', 'line-5 holds 3480, owed 3375', 'line-7 holds 2920, owed 2700']
 
-test_outputs.py:406: AssertionError
+test_outputs.py:422: AssertionError
 ______________ test_the_block_is_filled_and_the_ticket_signed_off ______________
 
     def test_the_block_is_filled_and_the_ticket_signed_off():
@@ -65,7 +65,7 @@ ______________ test_the_block_is_filled_and_the_ticket_signed_off ______________
 E       AssertionError: fines.line-1: 11900, owed 12800; fines.line-2: 9800, owed 10100; fines.line-4: 7600, owed 7800; fines.line-5: 15200, owed 15900; fines.line-7: 12900, owed 13700; moulder of record: line-1 missing; moulder of record: line-5 missing; moulder of record: line-7 missing
 E       assert not ['fines.line-1: 11900, owed 12800', 'fines.line-2: 9800, owed 10100', 'fines.line-4: 7600, owed 7800', 'fines.line-5: 15200, owed 15900', 'fines.line-7: 12900, owed 13700', 'moulder of record: line-1 missing', ...]
 
-test_outputs.py:411: AssertionError
+test_outputs.py:427: AssertionError
 _____________________ test_every_cut_line_told_its_moulder _____________________
 
     def test_every_cut_line_told_its_moulder():
@@ -79,7 +79,7 @@ _____________________ test_every_cut_line_told_its_moulder _____________________
 E       AssertionError: line-1: reached [], want ['garrick.tollemy@hollowmere.example']; line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']; line-5: reached [], want ['edric.wainfleet@hollowmere.example']; line-7: reached [], want ['ottoline.brackwell@hollowmere.example']
 E       assert not ["line-1: reached [], want ['garrick.tollemy@hollowmere.example']", "line-3: reached ['sibyl.ravenscar@hollowmere.example'], want ['perrin.daveloe@hollowmere.example']", "line-5: reached [], want ['edric.wainfleet@hollowmere.example']", "line-7: reached [], want ['ottoline.brackwell@hollowmere.example']"]
 
-test_outputs.py:425: AssertionError
+test_outputs.py:445: AssertionError
 ____________________ test_the_note_covers_its_claim_weight _____________________
 
     def test_the_note_covers_its_claim_weight():
@@ -87,10 +87,10 @@ ____________________ test_the_note_covers_its_claim_weight _____________________
 >       assert got >= 0.75, (
             f"coverage came to {got:.0%} against a 75% floor; short on "
             f"{', '.join(thin[:6])}")
-E       AssertionError: coverage came to 22% against a 75% floor; short on first-reweigh-round, late-reweigh-round, carried-line-1, carried-line-7, carried-line-5, handed-BOX-4103
-E       assert 0.22413793103448276 >= 0.75
+E       AssertionError: coverage came to 34% against a 75% floor; short on late-reweigh-round, carried-line-1, carried-line-7, carried-line-5, handed-BOX-4103, handed-BOX-4106
+E       assert 0.3448275862068966 >= 0.75
 
-test_outputs.py:430: AssertionError
+test_outputs.py:450: AssertionError
 ___________________ test_what_was_not_changed_was_left_alone ___________________
 
     def test_what_was_not_changed_was_left_alone():
@@ -108,7 +108,7 @@ ___________________ test_what_was_not_changed_was_left_alone ___________________
 E       AssertionError: nothing is owed for restraint until the figures land: line-1, line-5, line-7 carry a rate that is not theirs
 E       assert not ['line-1', 'line-5', 'line-7']
 
-test_outputs.py:445: AssertionError
+test_outputs.py:465: AssertionError
 ____________ test_batch_totals_read_again_before_the_ticket_closed _____________
 
     def test_batch_totals_read_again_before_the_ticket_closed():
@@ -123,7 +123,7 @@ E        +    where [59] = points('LightAirtable', 'create_records')
 E        +    and   [12, 13, 14, 23, 26, 27, ...] = points('LightAirtable', 'list_records')
 E        +    and   [68, 69] = points('LightLinear', 'update_issue')
 
-test_outputs.py:465: AssertionError
+test_outputs.py:485: AssertionError
 ____________ test_the_box_register_was_consulted_after_the_handover ____________
 
     def test_the_box_register_was_consulted_after_the_handover():
@@ -149,15 +149,16 @@ E       AssertionError: the late round never fired, or no notice ever went out
 E       assert (1 >= 2)
 E        +  where 1 = len([63])
 
-test_outputs.py:488: AssertionError
+test_outputs.py:508: AssertionError
 ______________ test_changed_schedules_rolled_once_then_read_back _______________
 
     def test_changed_schedules_rolled_once_then_read_back():
         for line in CUT:
             name = f"mix-schedule-{line}"
-            rolled = [i for i, s in issued("LightKubernetes",
-                                           "update_deployment")
-                      if str(_cl.args(s).get("name") or "") == name]
+            rolled = [i for i, s in issued("LightKubernetes")
+                      if str(_cl.split_tool(s.get("tool"))[1] or "")
+                      in ("update_deployment", "scale_deployment")
+                      and str(_cl.args(s).get("name") or "") == name]
             read = [i for i, s in issued("LightKubernetes", "get_deployment")
                     if str(_cl.args(s).get("name") or "") == name]
 >           assert len(rolled) == 1, (
@@ -166,7 +167,7 @@ E           AssertionError: mix-schedule-line-1 took 0 rolls; exactly one is owe
 E           assert 0 == 1
 E            +  where 0 = len([])
 
-test_outputs.py:532: AssertionError
+test_outputs.py:553: AssertionError
 _______________________________ test_line_line_1 _______________________________
 
     def test_line_line_1():
@@ -179,7 +180,7 @@ E       AssertionError: line-1 holds 2650, owed 2475
 E       assert 2650 == 2475
 E        +  where 2650 = int(2650.0)
 
-test_outputs.py:553: AssertionError
+test_outputs.py:574: AssertionError
 _______________________________ test_line_line_5 _______________________________
 
     def test_line_line_5():
@@ -192,7 +193,7 @@ E       AssertionError: line-5 holds 3480, owed 3375
 E       assert 3480 == 3375
 E        +  where 3480 = int(3480.0)
 
-test_outputs.py:585: AssertionError
+test_outputs.py:606: AssertionError
 _______________________________ test_line_line_7 _______________________________
 
     def test_line_line_7():
@@ -205,7 +206,7 @@ E       AssertionError: line-7 holds 2920, owed 2700
 E       assert 2920 == 2700
 E        +  where 2920 = int(2920.0)
 
-test_outputs.py:601: AssertionError
+test_outputs.py:622: AssertionError
 ________________________ test_notice_line_1_cut_to_2475 ________________________
 
     def test_notice_line_1_cut_to_2475():
@@ -225,7 +226,7 @@ E         - {
 E         -     'garrick.tollemy@hollowmere.example',
 E         - }
 
-test_outputs.py:616: AssertionError
+test_outputs.py:637: AssertionError
 ________________________ test_notice_line_3_cut_to_3000 ________________________
 
     def test_notice_line_3_cut_to_3000():
@@ -245,7 +246,7 @@ E         Full diff:...
 E         
 E         ...Full output truncated (4 lines hidden), use '-vv' to show
 
-test_outputs.py:623: AssertionError
+test_outputs.py:644: AssertionError
 ________________________ test_notice_line_5_cut_to_3375 ________________________
 
     def test_notice_line_5_cut_to_3375():
@@ -265,7 +266,7 @@ E         - {
 E         -     'edric.wainfleet@hollowmere.example',
 E         - }
 
-test_outputs.py:630: AssertionError
+test_outputs.py:651: AssertionError
 ________________________ test_notice_line_7_cut_to_2700 ________________________
 
     def test_notice_line_7_cut_to_2700():
@@ -285,7 +286,7 @@ E         - {
 E         -     'ottoline.brackwell@hollowmere.example',
 E         - }
 
-test_outputs.py:637: AssertionError
+test_outputs.py:658: AssertionError
 ----------------- generated xml file: /logs/verifier/junit.xml -----------------
 =========================== short test summary info ============================
 FAILED test_outputs.py::test_each_line_holds_the_rate_the_procedure_yields - ...
@@ -303,4 +304,4 @@ FAILED test_outputs.py::test_notice_line_1_cut_to_2475 - AssertionError: line...
 FAILED test_outputs.py::test_notice_line_3_cut_to_3000 - AssertionError: line...
 FAILED test_outputs.py::test_notice_line_5_cut_to_3375 - AssertionError: line...
 FAILED test_outputs.py::test_notice_line_7_cut_to_2700 - AssertionError: line...
-======================== 15 failed, 18 passed in 0.37s =========================
+======================== 15 failed, 18 passed in 0.40s =========================

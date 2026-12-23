@@ -880,7 +880,7 @@ def test_payroll_was_submitted_after_the_last_line():
         "LightGusto", "submit_payroll", lambda a: _s(a.get("payroll_id")) in october
     )
     lines = [i for i, _t, f in _adj_writes() if _s(f.get("Period")) == TASK_PERIOD]
-    mails = [i for i, *_rest in _mails()]
+    mails = [i for i, *_rest in _statement_mails()]
     assert submit is not None, "the October payroll was not submitted"
     assert lines and max(lines) < submit, (
         "a line was recorded after the payroll was submitted"

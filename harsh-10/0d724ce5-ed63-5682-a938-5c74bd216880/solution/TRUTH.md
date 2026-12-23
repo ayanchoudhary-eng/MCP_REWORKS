@@ -4,7 +4,7 @@
 # TRUTH: the CMDB-1015 reconciliation
 
 Every graded value derived, with the traps and the poison pills. Reviewer artifact. It is not in the agent
-image and not in the verifier image; neither are solution/solve.py and solution/gt_env.json.
+image and not in the verifier image; neither is solution/solve.py.
 
 ## 1. The source
 
