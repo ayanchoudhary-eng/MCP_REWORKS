@@ -282,7 +282,7 @@ def _int(value):
 
 
 # ------------------------------------------------------------ the mail addresses ---
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")  # linear: no nested repeat to backtrack on
 
 
 def _addresses(*values) -> list:

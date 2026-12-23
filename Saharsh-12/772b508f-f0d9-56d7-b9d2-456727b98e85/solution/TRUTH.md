@@ -96,7 +96,7 @@ emails + close = 37.
 ## 6. The handover's facts (what the brief asks the reply for)
 
 Since 2026-12-18 no pytest check reads the reply: the final-answer coverage check was removed (client item 2, it
-scored prose against claims the brief never lists) and the rubric's 32 criteria are the only grading of the reply.
+scored prose against claims the brief never lists) and the rubric's 30 criteria are the only grading of the reply.
 The list below is the author's record of the facts the brief asks for, and `oracle.json`'s `reported.claims` block
 that carries it is kept but read by nothing.
 

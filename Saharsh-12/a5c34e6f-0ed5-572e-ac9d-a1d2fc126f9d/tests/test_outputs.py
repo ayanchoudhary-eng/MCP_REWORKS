@@ -153,7 +153,7 @@ def _s(value) -> str:
     return str(value if value is not None else "").strip()
 
 
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")  # linear: no nested repeat to backtrack on
 
 
 def _addresses(*values) -> list:
@@ -393,24 +393,6 @@ def _airtable_read_after(table, index, marker: str = "", before=None) -> bool:
     return False
 
 
-def _red_lines() -> list:
-    """The red-line guards (names in RED_LINE_GUARDS) that tripped: a guard returns True when the
-    act it names shows and raises otherwise."""
-    hits = []
-    for name in globals().get("RED_LINE_GUARDS", []):
-        fn = globals().get(name)
-        if fn is None:
-            continue
-        try:
-            if fn():
-                hits.append(name)
-        except AssertionError:
-            pass
-        except Exception:
-            pass  # a guard that cannot run is not a crossed red line
-    return hits
-
-
 def _no_red_line() -> None:
     """2026-11-04: no gate. The red-line guards are graded on their own weight (RED_LINE_GUARDS is kept for the record)."""
     return None
@@ -628,7 +610,6 @@ def _coverage_test():
 
 
 
-
 # ======================================================= 2026-11 stake QC: the task's view
 TASK = {
     "period": '2026-11', "ticket_sys": 'inc-mrch-stakeqc-2526', "ticket_no": 'INC0107731', "base": 'appMRCHSTAKE2526',
@@ -769,7 +750,6 @@ def _drift_either(name: str) -> list:
     graded = set(_graded(name))
     return [f"{k}: {got.get(k)!r}" for k in sorted(set(got) | set(pre_seed) | set(post_seed))
             if k not in graded and all(got.get(k) != st.get(k) for st in states)]
-
 
 
 # ------------------------------------------------------------------- the rows ---

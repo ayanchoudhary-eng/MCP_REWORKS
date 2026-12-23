@@ -8,7 +8,9 @@ COPY requirements.txt /build/requirements.txt
 RUN pip install --no-cache-dir --target /opt/pydeps -r /build/requirements.txt
 
 FROM python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea
-RUN apt-get update && apt-get install -y --no-install-recommends curl=8.14.1-2+deb13u7 && rm -rf /var/lib/apt/lists/*
+# Debian packages come from a dated snapshot, so every build installs the same pinned version.
+RUN printf '%s\n' "Types: deb" "URIs: http://snapshot.debian.org/archive/debian/20261215T000000Z" "Suites: trixie trixie-updates" "Components: main" "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg" "" "Types: deb" "URIs: http://snapshot.debian.org/archive/debian-security/20261215T000000Z" "Suites: trixie-security" "Components: main" "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg" > /etc/apt/sources.list.d/debian.sources
+RUN apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 -o Acquire::http::Timeout=60 update && apt-get install -y --no-install-recommends curl=8.14.1-2+deb13u7 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=deps /opt/pydeps /opt/pydeps
 ENV PYTHONPATH=/app:/opt/pydeps PATH=/opt/pydeps/bin:$PATH

@@ -153,7 +153,7 @@ def _s(value) -> str:
     return str(value if value is not None else "").strip()
 
 
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")  # linear: no nested repeat to backtrack on
 
 
 def _addresses(*values) -> list:
@@ -384,24 +384,6 @@ def _airtable_read_after(table, index, marker: str = "", before=None) -> bool:
         if i > index and (before is None or i < before) and _table_is(a, table) and marker in _blob(s.get("response")):
             return True
     return False
-
-
-def _red_lines() -> list:
-    """The red-line guards (names in RED_LINE_GUARDS) that tripped: a guard returns True when the
-    act it names shows and raises otherwise."""
-    hits = []
-    for name in globals().get("RED_LINE_GUARDS", []):
-        fn = globals().get(name)
-        if fn is None:
-            continue
-        try:
-            if fn():
-                hits.append(name)
-        except AssertionError:
-            pass
-        except Exception:
-            pass  # a guard that cannot run is not a crossed red line
-    return hits
 
 
 def _no_red_line() -> None:

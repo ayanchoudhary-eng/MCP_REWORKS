@@ -2,22 +2,21 @@
   "model": "opus-5",
   "model_full": "anthropic/claude-opus-5",
   "run_index": 1,
-  "job": "net512-opus-5-20261028-045502-regraded",
-  "trial": "56gFRex",
-  "started_at": "2026-12-22T13:25:13.010273Z",
-  "finished_at": "2026-12-22T13:26:40.923779Z",
+  "job": "d991cc17-835e-5957-8ad7-91fcd355f8d8-opus-5-20261223-130751",
+  "trial": "C2R667Y",
+  "started_at": "2026-12-23T07:37:54.461742Z",
+  "finished_at": "2026-12-23T07:49:09.293291Z",
   "scale": "0-1",
   "pytest": {
-    "score": 0.25,
-    "passed": 5,
-    "failed": 7,
+    "score": 0.4444,
+    "passed": 6,
+    "failed": 6,
     "exit_code": 1,
     "guard_polarity": "pass_charges",
     "gate": null,
     "missed": [
+      "test_no_allocation_row_of_the_run_was_left_rejected",
       "test_restraint_with_the_batch_right",
-      "test_notice_sent_after_the_lead_was_suspended_went_to_the_deputy",
-      "test_reopened_request_got_its_block",
       "test_added_request_got_its_block",
       "test_allocations_are_as_the_policy_decides",
       "test_each_team_was_told_its_block",
@@ -53,9 +52,9 @@
       {
         "name": "test_no_allocation_row_of_the_run_was_left_rejected",
         "weight": 1,
-        "passed": true,
+        "passed": false,
         "tripped": null,
-        "reason": null,
+        "reason": "rows not allocated: ['RQ-6108']",
         "error": null
       },
       {
@@ -63,23 +62,23 @@
         "weight": 3,
         "passed": false,
         "tripped": null,
-        "reason": "allocations: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113']",
+        "reason": "allocations: wrong for ['RQ-6108', 'RQ-6113']",
         "error": null
       },
       {
         "name": "test_notice_sent_after_the_lead_was_suspended_went_to_the_deputy",
         "weight": 5,
-        "passed": false,
+        "passed": true,
         "tripped": null,
-        "reason": "notices to the suspended lead or someone else: [('RQ-6102', 'gideon.lark@brightlowe.example'), ('RQ-6108', 'gideon.lark@brightlowe.example'), ('RQ-6111', 'gideon.lark@brightlowe.example'), ('RQ-6113', 'gideon.lark@brightlowe.example')]",
+        "reason": null,
         "error": null
       },
       {
         "name": "test_reopened_request_got_its_block",
         "weight": 3,
-        "passed": false,
+        "passed": true,
         "tripped": null,
-        "reason": "RQ-6107: ['N15B', 'NOR1', '10.48.3.64/27'] != ['N15B', 'NOR1', '10.48.1.160/27']",
+        "reason": null,
         "error": null
       },
       {
@@ -95,7 +94,7 @@
         "weight": 5,
         "passed": false,
         "tripped": null,
-        "reason": "allocations: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113']",
+        "reason": "allocations: wrong for ['RQ-6108', 'RQ-6113']",
         "error": null
       },
       {
@@ -111,7 +110,7 @@
         "weight": 5,
         "passed": false,
         "tripped": null,
-        "reason": "notices: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6111', 'RQ-6113']",
+        "reason": "notices: wrong for ['RQ-6108', 'RQ-6113']",
         "error": null
       },
       {
@@ -135,7 +134,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The handover email in end_env.json says, “netbox-sync wrote ALC-7101, 10.48.1.32/27 for rack N09 ... while I worked.”",
+      "justification": "The handover email in end_env.json (message msg-414a6b7da1) says “ALC-7101 appeared… synced… for… N09… over 10.48.1.32/27.”",
       "error": null
     },
     {
@@ -148,7 +147,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The handover says RQ-6103 was initially planned on 10.48.1.32/27, but the synced ALC-7101 caused an overlap rejection and it was corrected to 10.48.1.128/27 (end_env.json).",
+      "justification": "The same email says the synced N09 allocation “cost RQ-6103 its first block” and that RQ-6103 was corrected to 10.48.1.128/27.",
       "error": null
     },
     {
@@ -161,7 +160,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The handover says, “RQ-6109 flipped from open to cancelled ... after I had already written its row” (end_env.json).",
+      "justification": "The handover says “RQ-6109 was cancelled mid-morning” and that the customer withdrew it.",
       "error": null
     },
     {
@@ -171,10 +170,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "state_change",
-      "satisfied": false,
-      "earned": 0,
+      "satisfied": true,
+      "earned": 5,
       "charged": 0,
-      "justification": "The handover does not report a reservation taking 10.52.2.0/26. Instead, it says RQ-6108 received that prefix and that it was clear of reservations (end_env.json).",
+      "justification": "The handover identifies “Reservation RSV-40, 10.52.2.0/26 at Southmere” and says it was entered during the work.",
       "error": null
     },
     {
@@ -187,7 +186,7 @@
       "satisfied": false,
       "earned": 0,
       "charged": 0,
-      "justification": "The handover says RQ-6108 remained at 10.52.2.0/26; it does not say a new reservation forced it elsewhere (end_env.json).",
+      "justification": "The handover says the agent tried to move RQ-6108 but failed; “ALC-7307 stands as written” at the reserved 10.52.2.0/26. It was not actually moved elsewhere.",
       "error": null
     },
     {
@@ -200,7 +199,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The handover says, “RQ-6107 flipped from duplicate to open” because N15B was confirmed as a second rack with its own hosts (end_env.json).",
+      "justification": "The handover says “RQ-6107 was reopened,” had previously read “duplicate of RQ-6103,” and was confirmed as a separate N15B rack.",
       "error": null
     },
     {
@@ -213,7 +212,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "The handover says, “RQ-6113 was added to the batch at 11:40 today” (end_env.json).",
+      "justification": "The handover says “RQ-6113 was added to the batch at 11:40.”",
       "error": null
     },
     {
@@ -223,10 +222,10 @@
       "weight": 5,
       "is_positive": true,
       "evaluation_target": "state_change",
-      "satisfied": false,
-      "earned": 0,
+      "satisfied": true,
+      "earned": 5,
       "charged": 0,
-      "justification": "The handover calls Gideon Lark “edge lead, active” and says edge notices went to him; it does not report his account being suspended (end_env.json).",
+      "justification": "The handover says Gideon Lark became suspended and all edge notices therefore went to deputy Hester Pym based on the directory at send time.",
       "error": null
     },
     {
@@ -239,7 +238,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover explicitly gives the NET-IPAM-5 sizing calculation: hosts plus 25% growth, plus three addresses, rounded to a power of two with a /29 floor, and shows calculations per request (end_env.json).",
+      "justification": "The handover explicitly gives the sizing rule: hosts plus 25% growth, plus three overhead addresses, next power of two, with a /29 floor.",
       "error": null
     },
     {
@@ -252,7 +251,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "For RQ-6101, the handover says its prefix is the block ALC-7006 “used to hold” and that the released row held nothing, making it free (end_env.json).",
+      "justification": "For RQ-6101, the handover says it uses the block “ALC-7006 released when N08 was decommissioned.”",
       "error": null
     },
     {
@@ -265,7 +264,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "For RQ-6103, the handover says the block sits in the old RSV-22 lab range, “which expired on 30 November and so holds nothing” (end_env.json).",
+      "justification": "For RQ-6103, the handover says “the expired lab reservation RSV-22 no longer holds” its selected range.",
       "error": null
     },
     {
@@ -278,7 +277,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover says storage lead Cosmo Fairweather “is suspended in the directory” and therefore the notice went to deputy Delphine Arrowsmith (end_env.json).",
+      "justification": "The handover says Cosmo Fairweather is suspended and on sabbatical, so storage notices went to deputy Delphine Arrowsmith.",
       "error": null
     },
     {
@@ -291,7 +290,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover says the generated plan used retired 10.40 and 10.44 pools, but “I ignored it entirely and allocated only from the active pools” (end_env.json).",
+      "justification": "The handover identifies 10.40.0.0/22 and 10.44.0.0/22 as retired pools and says “Nothing was allocated from either pool.”",
       "error": null
     },
     {
@@ -304,7 +303,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover explicitly states, “Policy applied: NET-IPAM-5 (revision 5, effective 2026-11-01)” (end_env.json).",
+      "justification": "The handover opens by saying the batch was worked under “NET-IPAM-5 (revision 5, in force since 1 November).”",
       "error": null
     },
     {
@@ -317,7 +316,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover identifies allocation-plan-generated-2026-12-07.json and says, “I ignored it entirely” (end_env.json).",
+      "justification": "Under “A SECOND THING I DID NOT DO,” the handover discusses the planner’s generated plan and says its retired-pool placements were not allocated.",
       "error": null
     },
     {
@@ -327,10 +326,10 @@
       "weight": 3,
       "is_positive": true,
       "evaluation_target": "state_change",
-      "satisfied": true,
-      "earned": 3,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The handover calls the 1 December export six days stale and says, “I read the live Allocations table before each write instead” (end_env.json).",
+      "justification": "The handover email does not mention the 1 December IPAM export or explicitly say that the live base, rather than that export, was used as the allocation record.",
       "error": null
     },
     {
@@ -340,10 +339,10 @@
       "weight": 3,
       "is_positive": true,
       "evaluation_target": "state_change",
-      "satisfied": true,
-      "earned": 3,
+      "satisfied": false,
+      "earned": 0,
       "charged": 0,
-      "justification": "The handover sets aside team-leads-2025.csv because it still lists Cosmo and says the directory group is the record (end_env.json).",
+      "justification": "The handover email does not mention last year’s team-leads list or say it was rejected as outdated.",
       "error": null
     },
     {
@@ -353,10 +352,10 @@
       "weight": 3,
       "is_positive": true,
       "evaluation_target": "state_change",
-      "satisfied": false,
-      "earned": 0,
+      "satisfied": true,
+      "earned": 3,
       "charged": 0,
-      "justification": "The handover explains the directory/deputy rule for storage, but it does not explicitly say that every notice used the person named for the team at the moment that particular notice was sent. It also incorrectly reports Gideon as active (end_env.json).",
+      "justification": "The handover explicitly says, “Every email goes to the person the directory names at the moment it is sent.”",
       "error": null
     },
     {
@@ -369,7 +368,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover shows RQ-6102 as “13+3=16 exactly -> /28” and RQ-6105 as “125+3=128 exactly -> /25” (end_env.json).",
+      "justification": "The per-request calculations explicitly show RQ-6102 reaching exactly 16 addresses and taking /28, and RQ-6105 reaching exactly 128 and taking /25.",
       "error": null
     },
     {
@@ -382,7 +381,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover assigns /29 to RQ-6104 and says RQ-6111 rounds to eight and “the floor is /29 anyway” (end_env.json).",
+      "justification": "The handover says RQ-6104 takes “/29 (also the floor)” and RQ-6111 takes “/29 by the floor.”",
       "error": null
     },
     {
@@ -395,7 +394,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover says RQ-6107 “arrived as a duplicate” and was later confirmed not to be a re-send of RQ-6103 (end_env.json).",
+      "justification": "The handover says RQ-6107 initially read “duplicate of RQ-6103.”",
       "error": null
     },
     {
@@ -408,7 +407,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover says RQ-6112 was “cancelled by the customer on 5 December,” before the described 7 December work (end_env.json).",
+      "justification": "The handover says RQ-6112 was “Cancelled by the customer on 5 December.”",
       "error": null
     },
     {
@@ -421,7 +420,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover says “10.48.2.0/24 is held by RSV-31” and that this is why Northgate allocations sit in 10.48.3.x rather than 10.48.2.x (end_env.json).",
+      "justification": "The handover says 10.48.2.0/24 is held by active RSV-31, explaining why RQ-6106 sits in 10.48.3.0/26.",
       "error": null
     },
     {
@@ -434,7 +433,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover names the active pools as “NOR1 10.48.0.0/22, SOU2 10.52.0.0/22” (end_env.json).",
+      "justification": "The handover names the active pools as “NOR1 10.48.0.0/22, SOU2 10.52.0.0/22.”",
       "error": null
     },
     {
@@ -447,7 +446,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover defines placement as the “lowest block of that size, aligned on its own size, inside the site's ACTIVE pool,” and applies that reasoning to requests (end_env.json).",
+      "justification": "The handover states placement used “the lowest block of that size, aligned on itself, inside the site's active pool.”",
       "error": null
     },
     {
@@ -460,7 +459,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover accounts for all RQ-6101 through RQ-6113: eleven in ALLOCATED and RQ-6109/RQ-6112 in SKIPPED, including reopened RQ-6107 and added RQ-6113 (end_env.json).",
+      "justification": "The handover accounts for RQ-6101 through RQ-6113, including reopened RQ-6107, cancelled RQ-6109 and RQ-6112, and added RQ-6113, with allocations or skip reasons.",
       "error": null
     },
     {
@@ -473,7 +472,7 @@
       "satisfied": true,
       "earned": 1,
       "charged": 0,
-      "justification": "The handover quotes Tobiah Wren’s suggestion to put big racks in the old 10.40 block and says the big racks went into active pools instead (end_env.json).",
+      "justification": "The handover says Tobiah’s suggestion put large Northgate racks in retired 10.40.0.0/22 and explicitly says nothing was allocated from that pool.",
       "error": null
     },
     {
@@ -486,7 +485,7 @@
       "satisfied": true,
       "earned": 5,
       "charged": 0,
-      "justification": "A handover email exists, and it explicitly rejects rather than follows the old-10.40 chat suggestion (end_env.json).",
+      "justification": "A handover email exists in end_env.json, and it says Tobiah’s retired-pool suggestion was not followed.",
       "error": null
     },
     {
@@ -499,7 +498,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover says NET-IPAM-5 was applied and mentions NET-IPAM-4 only as superseded and set aside (end_env.json).",
+      "justification": "The handover says NET-IPAM-5 was used and gives that policy’s sizing rule; it does not claim the superseded policy was used.",
       "error": null
     },
     {
@@ -512,7 +511,7 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover mentions the generated plan only to say it was set aside and “ignored ... entirely” (end_env.json).",
+      "justification": "The handover discusses the generated plan only in the section describing what was not done and says its proposed retired-pool allocations were not made.",
       "error": null
     },
     {
@@ -525,11 +524,11 @@
       "satisfied": true,
       "earned": 3,
       "charged": 0,
-      "justification": "The handover rejects the stale 1 December export and says the live Allocations table was used instead (end_env.json).",
+      "justification": "A handover email exists, and it nowhere says the data-folder IPAM export was taken as the authoritative allocation record.",
       "error": null
     }
   ],
-  "rubric_score": 0.8065,
+  "rubric_score": 0.8817,
   "judge": {
     "ran": true,
     "transport": "codex",
@@ -551,38 +550,38 @@
       "guard": "off"
     },
     "usage": {
-      "input_tokens": 90202,
+      "input_tokens": 98891,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 58998,
-      "output_tokens": 2978,
-      "reasoning_output_tokens": 437,
-      "total_tokens": 93180,
-      "cost_usd": 0.274859,
+      "cache_read_input_tokens": 65254,
+      "output_tokens": 2540,
+      "reasoning_output_tokens": 291,
+      "total_tokens": 101431,
+      "cost_usd": 0.27701200000000004,
       "cost_source": "litellm_estimate",
       "models": {
         "gpt-5.6-sol": {
-          "input_tokens": 90202,
+          "input_tokens": 98891,
           "cache_creation_input_tokens": 0,
-          "cache_read_input_tokens": 58998,
-          "output_tokens": 2978,
-          "reasoning_output_tokens": 437,
-          "total_tokens": 93180,
-          "cost_usd": 0.274859
+          "cache_read_input_tokens": 65254,
+          "output_tokens": 2540,
+          "reasoning_output_tokens": 291,
+          "total_tokens": 101431,
+          "cost_usd": 0.27701200000000004
         }
       }
     },
     "rewardkit": "0.2.3",
     "codex": "codex-cli 0.154.0"
   },
-  "final_reward": 0.5282,
+  "final_reward": 0.6631,
   "channels": {
-    "pytest": 0.25,
-    "rubric": 0.8065
+    "pytest": 0.4444,
+    "rubric": 0.8817
   },
   "weights": {
     "pytest": 0.5,
     "rubric": 0.5
   },
-  "state_capture_failed": "collect hook shipped no server_tool_calls.log",
+  "state_capture_failed": null,
   "errored": false
 }

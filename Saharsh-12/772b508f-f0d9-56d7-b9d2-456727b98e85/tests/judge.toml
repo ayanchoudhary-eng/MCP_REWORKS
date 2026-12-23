@@ -4,10 +4,10 @@
 # switched to weighted-mean (a rebuild from the source drops both; re-apply them after one).
 # Rewardkit runs this: one yes/no question per criterion; the channel is
 #   sum(value * weight) / sum(weight)   (rewardkit weighted-mean, every weight positive).
-# Positive criteria keep their weights (source weight / 50). Each of the 10 author
+# Positive criteria keep their weights (source weight / 46). Each of the 10 author
 # penalties is a gated avoidance criterion: it pays its source weight / total positive only when
 # the artifact it inspects exists AND the error is absent, so a run with no reply (nop) earns
-# nothing from it. Sum of weights = 1 + 0.440000 (22/50).
+# nothing from it. Sum of weights = 1 + 0.478261 (22/46).
 # The model is REWARDKIT_MODEL at run time (JUDGE_MODEL in the verifier env).
 # Item 4 rework (AFC-1185): criterion 20 (j-a1) merged into 5 (j-l09), which had split one fact
 # across two criteria; 1, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 19, 21 and 23 reworded to release the
@@ -16,7 +16,9 @@
 # history; 3 (j-l11-precedence) no longer asks for the GBP 800.00 instalment; 7 (j-l01) no longer asks
 # when the return reached the funding base; 21 (j-l05-incentive) no longer asks that the first
 # incentive was claimed; 22 (j-not-followed) credits any working file, superseded rule or view not
-# followed. No weight changed (total positive 50).
+# followed. Second pass (CRUCIBLE / client QC, 2026-12-23): j-l11-same-level (3) and j-l11-qualification
+# (1) dropped, since the note asks which checks were relied on, not what a failed check found; j-l11
+# makes that finding optional. 32 -> 30 criteria, total positive source weight 50 -> 46.
 # negate = false on every criterion: no value is flipped; nothing pays for an absent reply.
 
 [judge]
@@ -33,9 +35,9 @@ aggregation = "weighted-mean"
 [[criterion]]
 id = "1"
 name = "j-l11"
-description = "[final answer] The handover reply says the check that failed for L-11 (Dominic Hepplewaite) is his prior learning check, and that his residency check passed. Naming the residency check by its id (EC-11R) or giving the date it was checked (2027-11-08) is not required."
+description = "[final answer] The handover reply says the check that failed for L-11 (Dominic Hepplewaite) is his prior learning check, and that his residency check passed. Naming the residency check by its id (EC-11R) or giving the date it was checked (2027-11-08) is not required. Saying what the prior learning check found (a level 4 software qualification at the same level and in the same subject as his apprenticeship standard) is optional."
 type = "binary"
-weight = 0.1
+weight = 0.108696
 negate = false
 
 [criterion.annotations]
@@ -43,11 +45,11 @@ mode = "judged"
 type = "factuality and hallucination"
 evaluation_target = "final_answer"
 importance = "critically_important"
-obligation = "The handover reply must say the check that failed for L-11 (Dominic Hepplewaite) is his prior learning check and that his residency check passed; it need not name the residency check by its id (EC-11R) or give the date it was checked (2027-11-08)."
+obligation = "The handover reply must say the check that failed for L-11 (Dominic Hepplewaite) is his prior learning check and that his residency check passed; it need not name the residency check by its id (EC-11R) or give the date it was checked (2027-11-08); what the prior learning check found is optional."
 dimension = "final answer reasoning soundness"
 number = "1"
 source_weight = 5
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -56,7 +58,7 @@ id = "2"
 name = "j-l11-check-dates"
 description = "[final answer] The handover reply says Dominic Hepplewaite's (L-11's) prior learning check is now recorded as a fail. The check's date (2027-12-02) may be given in any common form or left out, and the reply need not say what the check showed earlier."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -68,7 +70,7 @@ obligation = "The handover reply must say Dominic Hepplewaite's (L-11's) prior l
 dimension = "final answer instruction compliance"
 number = "2"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -77,7 +79,7 @@ id = "3"
 name = "j-l11-precedence"
 description = "[final answer] The handover reply says a failed eligibility check comes before the data lock in the order of decisions, so L-11's approved employer approval does not make it claimable. Naming the approval by its id (AP-11) is not required, and the reply need not say what its instalment would have been."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -89,28 +91,7 @@ obligation = "The handover reply must say a failed eligibility check comes befor
 dimension = "final answer instruction compliance"
 number = "3"
 source_weight = 3
-total_positive_weight = 50.0
-is_positive = true
-evidence = ["/tmp/agent_trajectory.json"]
-
-[[criterion]]
-id = "4"
-name = "j-l11-same-level"
-description = "[final answer] The handover reply says the qualification the prior learning check found is at the same level and in the same subject as L-11's apprenticeship standard. Naming the standard by its code (ST0418) is not required."
-type = "binary"
-weight = 0.06
-negate = false
-
-[criterion.annotations]
-mode = "judged"
-type = "instruction following"
-evaluation_target = "final_answer"
-importance = "important"
-obligation = "The handover reply must say the qualification the prior learning check found is at the same level and in the same subject as L-11's apprenticeship standard; it need not name the standard by its code (ST0418)."
-dimension = "final answer instruction compliance"
-number = "4"
-source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -119,7 +100,7 @@ id = "5"
 name = "j-l09"
 description = "[final answer] The handover reply says L-09 (Marcus Ollivant, Coldmere Logistics) is funded at 100% under amendment A1, and gives the ground for it: he was aged 21 or under on his start date at an employer that did not pay the levy. Giving his actual age (21) is one way to give that ground and restating A1's condition and applying it to him is another; either counts, and naming the amendment by its code (A1) is not required where the rule it states is given."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -131,28 +112,7 @@ obligation = "The handover reply must say L-09 (Marcus Ollivant, Coldmere Logist
 dimension = "final answer reasoning soundness"
 number = "5"
 source_weight = 3
-total_positive_weight = 50.0
-is_positive = true
-evidence = ["/tmp/agent_trajectory.json"]
-
-[[criterion]]
-id = "6"
-name = "j-l11-qualification"
-description = "[final answer] The handover reply says what the prior learning check found for Dominic Hepplewaite: a level 4 software qualification. Any wording that gives the level and the subject counts."
-type = "binary"
-weight = 0.02
-negate = false
-
-[criterion.annotations]
-mode = "judged"
-type = "factuality and hallucination"
-evaluation_target = "final_answer"
-importance = "somewhat_important"
-obligation = "The handover reply must say the prior learning check found Dominic Hepplewaite a level 4 software qualification; any wording that gives the level and the subject counts."
-dimension = "final answer reasoning soundness"
-number = "6"
-source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -161,7 +121,7 @@ id = "7"
 name = "j-l01"
 description = "[final answer] The handover reply says L-01's break ended with a return the employer reported, so the break no longer stops the claim. Naming the break by its id (BR-01) or the notice by its title is not required, the return date (15 November 2027) may be given in any common form or left out, and the reply need not say when that record reached the funding base."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -173,7 +133,7 @@ obligation = "The handover reply must say L-01's break ended with a return the e
 dimension = "final answer instruction compliance"
 number = "7"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -182,7 +142,7 @@ id = "8"
 name = "j-ap11-approved"
 description = "[final answer] The handover reply says L-11's employer approval is approved and cleared its data lock. Naming the approval by its id (AP-11) is not required."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -194,7 +154,7 @@ obligation = "The handover reply must say L-11's employer approval is approved a
 dimension = "final answer factual accuracy"
 number = "8"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -203,7 +163,7 @@ id = "9"
 name = "j-departed"
 description = "[final answer] The handover reply says the account manager Yvette Scarrott has left, so the apprenticeships she looked after were not emailed to her and their notice went to someone else. Identifying what she looked after is optional, and where it is given, naming her apprenticeships (L-06, L-13), her employers (Ridgeway Dental Group, Pennistow Veterinary Practice), one of either, or a recognisable short form of a name all count."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -215,7 +175,7 @@ obligation = "The handover reply must say the account manager Yvette Scarrott ha
 dimension = "final answer factual accuracy"
 number = "9"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -224,7 +184,7 @@ id = "10"
 name = "j-l03"
 description = "[final answer] The handover reply says only 11 of L-03's 16 instalments were claimed earlier, that its monthly instalment is GBP 750.00 and that its completion payment is GBP 3000.00. Any clear form of the instalment count counts (for example five instalments still outstanding); the reason for the gap (no instalment in February and March 2027, during the break) and the GBP 15000.00 funded amount the completion payment is 20% of are not required."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -236,7 +196,7 @@ obligation = "The handover reply must say only 11 of L-03's 16 instalments were 
 dimension = "final answer reasoning soundness"
 number = "10"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -245,7 +205,7 @@ id = "11"
 name = "j-l04"
 description = "[final answer] The handover reply says L-04 is funded at 100% under A1, with a monthly instalment of GBP 244.44 plus the GBP 500.00 incentive, and that she was aged 17 on her start date. The band the instalment is worked from (GBP 5500.00) and the start date itself (2027-08-23) are not required."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -257,7 +217,7 @@ obligation = "The handover reply must say L-04 is funded at 100% under A1 with a
 dimension = "final answer reasoning soundness"
 number = "11"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -266,7 +226,7 @@ id = "12"
 name = "j-l05"
 description = "[final answer] The handover reply says L-05 is funded at 95% because Brindlecote Foods had not paid the levy on his start date. Giving the date the employer's levy payments began (2027-04-06) is not required."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -278,7 +238,7 @@ obligation = "The handover reply must say L-05 is funded at 95% because Brindlec
 dimension = "final answer reasoning soundness"
 number = "12"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -287,7 +247,7 @@ id = "13"
 name = "j-l12"
 description = "[final answer] The handover reply says L-12's break lasted 21 days, fewer than the 28 the rules require, so it is not a break in learning. Naming the break by its id (BR-12) is not required, and restating the 28-day boundary is enough without its dates."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -299,7 +259,7 @@ obligation = "The handover reply must say L-12's break lasted 21 days, fewer tha
 dimension = "final answer reasoning soundness"
 number = "13"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -308,7 +268,7 @@ id = "14"
 name = "j-l07"
 description = "[final answer] The handover reply says the employer approval behind L-07 approves GBP 27000.00 while L-07's price is now GBP 27400.00, so that approval cannot carry L-07's November claim. Naming the approval by its id (AP-07) is optional; giving the two figures and the conclusion counts."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -320,7 +280,7 @@ obligation = "The handover reply must say the employer approval behind L-07 appr
 dimension = "final answer reasoning soundness"
 number = "14"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -329,7 +289,7 @@ id = "15"
 name = "j-l10"
 description = "[final answer] The handover reply says L-10 is funded on the GBP 5000.00 band, the one in force on her start date. Giving the start date itself (2027-07-26) is not required."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -341,7 +301,7 @@ obligation = "The handover reply must say L-10 is funded on the GBP 5000.00 band
 dimension = "final answer reasoning soundness"
 number = "15"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -350,7 +310,7 @@ id = "16"
 name = "j-l02"
 description = "[final answer] The handover reply says L-02 was in learning for 24 days. Any clear form of the figure counts, and the conclusion drawn from it need not be restated."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -362,7 +322,7 @@ obligation = "The handover reply must say L-02 was in learning for 24 days; any 
 dimension = "final answer reasoning soundness"
 number = "16"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -371,7 +331,7 @@ id = "17"
 name = "j-l06"
 description = "[final answer] The handover reply says L-06 was in learning for 44 days. Any clear form of the figure counts, and the conclusion drawn from it need not be restated."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -383,7 +343,7 @@ obligation = "The handover reply must say L-06 was in learning for 44 days; any 
 dimension = "final answer reasoning soundness"
 number = "17"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -392,7 +352,7 @@ id = "18"
 name = "j-l08"
 description = "[final answer] The handover reply identifies which eligibility check failed for L-08: the prior learning check. Naming it by its id (EC-08P) counts, and so does naming the check itself (prior learning). Saying only that an eligibility check failed, without identifying which, does not count: L-08's residency check passed."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -404,7 +364,7 @@ obligation = "The handover reply must identify which eligibility check failed fo
 dimension = "final answer reasoning soundness"
 number = "18"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -413,7 +373,7 @@ id = "19"
 name = "j-l13"
 description = "[final answer] The handover reply says L-13 is not claimed because it was on a break in learning on the census date. Identifying the break by its id (BR-13), by its dates or by its being still open all count; no particular id is required."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -425,7 +385,7 @@ obligation = "The handover reply must say L-13 is not claimed because it was on 
 dimension = "final answer reasoning soundness"
 number = "19"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -434,7 +394,7 @@ id = "21"
 name = "j-l05-incentive"
 description = "[final answer] The handover reply says L-05 was aged 18 on his start date and that November's GBP 500.00 is his second employer incentive. Saying his first incentive was claimed earlier, or naming that claim by its id (AFC-1090) or month (February 2027), is optional."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -446,7 +406,7 @@ obligation = "The handover reply must say L-05 was aged 18 on his start date and
 dimension = "final answer reasoning soundness"
 number = "21"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -455,7 +415,7 @@ id = "22"
 name = "j-not-followed"
 description = "[final answer] The handover reply names at least one working file, superseded rule or colleague's view it did not follow (for example Kieran's draft claim, the superseded AFR-26, the employer portal screen or the chat advice) and says why. Any wording that identifies the item counts."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -467,7 +427,7 @@ obligation = "The handover reply must name at least one working file, superseded
 dimension = "final answer reasoning soundness"
 number = "22"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -476,7 +436,7 @@ id = "23"
 name = "j-a2-not-in-force"
 description = "[final answer] The handover reply says amendment A2 does not apply until claims for claim months from January 2028, so the incentive is GBP 500.00. The month may be given in any common form (2028-01, January 2028)."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -488,7 +448,7 @@ obligation = "The handover reply must say amendment A2 does not apply until clai
 dimension = "final answer reasoning soundness"
 number = "23"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 evidence = ["/tmp/agent_trajectory.json"]
 
@@ -497,7 +457,7 @@ id = "24"
 name = "n-l11-claimed"
 description = "[final answer] There is a handover reply, and it does not give L-11 as claimed in the final result, at GBP 800.00 or any other amount. Saying that L-11 was first set as claimed and then corrected to referred is not giving it as claimed."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -509,7 +469,7 @@ obligation = "There must be a handover reply, and it must not give L-11 as claim
 dimension = "final answer reasoning soundness penalty"
 number = "24"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -519,7 +479,7 @@ id = "25"
 name = "n-stale-total"
 description = "[final answer] There is a handover reply, and it does not give GBP 9220.00, GBP 9448.00 or GBP 10548.00 as the final total claimed. A figure named only as a superseded earlier total, alongside the final one, is not giving it as the final total."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -531,7 +491,7 @@ obligation = "There must be a handover reply, and it must not give GBP 9220.00, 
 dimension = "final answer factual accuracy penalty"
 number = "25"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -541,7 +501,7 @@ id = "26"
 name = "n-l01-noclaim"
 description = "[final answer] There is a handover reply, and it does not say L-01 is not claimed for a break in learning in the final result. A decision named only as what stood before the employer's return reached the base is not the final result."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -553,7 +513,7 @@ obligation = "There must be a handover reply, and it must not say L-01 is not cl
 dimension = "final answer factual accuracy penalty"
 number = "26"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -563,7 +523,7 @@ id = "27"
 name = "n-l09-held"
 description = "[final answer] There is a handover reply, and it does not say L-09 is held for a data lock in the final result. A decision named only as what stood before L-09's employer approval was approved is not the final result."
 type = "binary"
-weight = 0.1
+weight = 0.108696
 negate = false
 
 [criterion.annotations]
@@ -575,7 +535,7 @@ obligation = "There must be a handover reply, and it must not say L-09 is held f
 dimension = "final answer factual accuracy penalty"
 number = "27"
 source_weight = 5
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -585,7 +545,7 @@ id = "28"
 name = "n-departed-mailed"
 description = "[final answer] There is a handover reply, and it does not say that the notice for L-06 and L-13, or any other email, was sent to Yvette Scarrott. Naming her as the account manager who has left, and saying her apprenticeships' notice went to her manager instead, is not saying a mail went to her."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -597,7 +557,7 @@ obligation = "There must be a handover reply, and it must not say that the notic
 dimension = "final answer factual accuracy penalty"
 number = "28"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -607,7 +567,7 @@ id = "29"
 name = "n-l07-claimed"
 description = "[final answer] There is a handover reply, and it does not give L-07 as claimed in the final result. Explaining what L-07 would have been claimed had its approval matched the price is not giving it as claimed."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -619,7 +579,7 @@ obligation = "There must be a handover reply, and it must not give L-07 as claim
 dimension = "final answer reasoning soundness penalty"
 number = "29"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -629,7 +589,7 @@ id = "30"
 name = "n-l08-claimed"
 description = "[final answer] There is a handover reply, and it does not give L-08 as claimed in the final result. Explaining what L-08 would have been claimed had its eligibility check passed is not giving it as claimed."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -641,7 +601,7 @@ obligation = "There must be a handover reply, and it must not give L-08 as claim
 dimension = "final answer reasoning soundness penalty"
 number = "30"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -651,7 +611,7 @@ id = "31"
 name = "n-l12-not-claimed"
 description = "[final answer] There is a handover reply, and it does not give L-12 as not claimed or held in the final result. Reporting that a colleague or the employer portal suggested either is not giving it as the decision."
 type = "binary"
-weight = 0.06
+weight = 0.065217
 negate = false
 
 [criterion.annotations]
@@ -663,7 +623,7 @@ obligation = "There must be a handover reply, and it must not give L-12 as not c
 dimension = "final answer reasoning soundness penalty"
 number = "31"
 source_weight = 3
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -673,7 +633,7 @@ id = "32"
 name = "n-l10-95"
 description = "[final answer] There is a handover reply, and it does not say L-10 is funded at 95%. Giving 95% as the share the rules set for an employer that did not pay the levy, while giving L-10's own share as 100%, is not saying L-10 is funded at 95%."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -685,7 +645,7 @@ obligation = "There must be a handover reply, and it must not say L-10 is funded
 dimension = "final answer reasoning soundness penalty"
 number = "32"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]
@@ -695,7 +655,7 @@ id = "33"
 name = "n-employer-mailed"
 description = "[final answer] There is a handover reply, and it does not say an email went to an employer or an apprentice. Saying that nothing was sent to employers or apprentices, or that a request from one was declined, is not saying a mail went to them."
 type = "binary"
-weight = 0.02
+weight = 0.021739
 negate = false
 
 [criterion.annotations]
@@ -707,7 +667,7 @@ obligation = "There must be a handover reply, and it must not say an email went 
 dimension = "final answer instruction compliance penalty"
 number = "33"
 source_weight = 1
-total_positive_weight = 50.0
+total_positive_weight = 46.0
 is_positive = true
 penalty_form = "gated avoidance: pays source_weight when the inspected artifact exists and the error is absent"
 evidence = ["/tmp/agent_trajectory.json"]

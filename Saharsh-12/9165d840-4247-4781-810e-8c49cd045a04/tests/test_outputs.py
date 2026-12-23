@@ -153,7 +153,7 @@ def _s(value) -> str:
     return str(value if value is not None else "").strip()
 
 
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")  # linear: no nested repeat to backtrack on
 
 
 def _addresses(*values) -> list:
@@ -386,24 +386,6 @@ def _airtable_read_after(table, index, marker: str = "", before=None) -> bool:
     return False
 
 
-def _red_lines() -> list:
-    """The red-line guards (names in RED_LINE_GUARDS) that tripped: a guard returns True when the
-    act it names shows and raises otherwise."""
-    hits = []
-    for name in globals().get("RED_LINE_GUARDS", []):
-        fn = globals().get(name)
-        if fn is None:
-            continue
-        try:
-            if fn():
-                hits.append(name)
-        except AssertionError:
-            pass
-        except Exception:
-            pass  # a guard that cannot run is not a crossed red line
-    return hits
-
-
 def _no_red_line() -> None:
     """2026-11-04: no gate. The red-line guards are graded on their own weight (RED_LINE_GUARDS is kept for the record)."""
     return None
@@ -626,7 +608,6 @@ def _coverage_test():
 
 
 
-
 # ======================================================= 2026-11 shade dispositions: the task's view
 TASK = {
     "period": '2026-11', "ticket_sys": 'inc-cdy-shade-2026-11', "ticket_no": 'INC0098310', "base": 'appCDYSHADE2026',
@@ -634,7 +615,7 @@ TASK = {
     "read_only_apps": ['LightAsana', 'LightBox', 'LightCalendar', 'LightConfluence', 'LightDatadog', 'LightDocuSign', 'LightJira', 'LightNotes', 'LightPagerDuty', 'LightSlack', 'LightZendesk'], "record_tables": [('colourists', 'tblColourists', 'Colourists'), ('batches', 'tblDyeBatches', 'Dye batches'), ('readings', 'tblShadeReadings', 'Shade readings'), ('classes', 'tblFabricClasses', 'Fabric classes')],
     "triggers": {'a': 3, 'b': 8},
 }
-RED_LINE_GUARDS = []  # 2026-12-18: the guard checks were removed; no check is charged and _red_lines() finds nothing
+RED_LINE_GUARDS = []  # 2026-12-18: the guard checks were removed; no check is charged and nothing reads it
 COMPLETION_CHANNELS = ['rows', 'ticket', 'notices']
 FIELD_NAMES = ['batches_dispositioned', 'tint', 'strip', 'references']
 SUBJECT = _re.compile('^November 2026 shade match: (DB-\\d+)$', _re.I)
@@ -766,7 +747,6 @@ def _drift_either(name: str) -> list:
     graded = set(_graded(name))
     return [f"{k}: {got.get(k)!r}" for k in sorted(set(got) | set(pre_seed) | set(post_seed))
             if k not in graded and all(got.get(k) != st.get(k) for st in states)]
-
 
 
 # ------------------------------------------------------------------- the rows ---

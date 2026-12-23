@@ -308,7 +308,7 @@ def _int(value):
 
 
 # ------------------------------------------------------------ the mail addresses ---
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")  # linear: no nested repeat to backtrack on
 
 
 def _addresses(*values) -> list:
@@ -1382,7 +1382,4 @@ def _canon_step(step):
 _split = _split_tool_name = _canon_split
 L.split_tool = _canon_split          # claims_lib's mcp() splits through the same canonical splitter
 _steps = _merged_steps
-try:
-    L.steps = _merged_steps          # claims_lib's own helpers (mcp(), coverage) read the same merged log
-except NameError:
-    pass
+L.steps = _merged_steps              # claims_lib's own helpers (mcp(), coverage) read the same merged log

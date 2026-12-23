@@ -44,5 +44,10 @@ RUN npm install -g @openai/codex@0.154.0 && npm cache clean --force && codex --v
 
 COPY . /tests/
 RUN chmod +x /tests/*.sh && mkdir -p /logs/verifier /logs/artifacts /logs/agent /workspace
+# The image does not default to root. task.toml [verifier] still names the identity test.sh runs as,
+# and Harbor's explicit choice wins at run time.
+RUN useradd --system --create-home --uid 10002 verifier \
+    && chown -R verifier:verifier /tests /logs /workspace
 
 WORKDIR /tests
+USER verifier

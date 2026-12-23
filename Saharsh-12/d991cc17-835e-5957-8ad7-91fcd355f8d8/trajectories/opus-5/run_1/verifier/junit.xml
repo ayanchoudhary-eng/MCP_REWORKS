@@ -1,4 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="12" time="0.277" timestamp="2026-12-22T13:25:20.415144+00:00" hostname="9e74c3dd36a0"><testcase classname="test_outputs" name="test_requests_were_allocated_in_ascending_number_order" time="0.012" /><testcase classname="test_outputs" name="test_every_allocation_was_read_back" time="0.002" /><testcase classname="test_outputs" name="test_each_notice_followed_its_allocation" time="0.002" /><testcase classname="test_outputs" name="test_no_allocation_row_of_the_run_was_left_rejected" time="0.005" /><testcase classname="test_outputs" name="test_restraint_with_the_batch_right" time="0.002"><failure message="AssertionError: allocations: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113']&#10;assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113'])&#10; +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('allocations')">def test_restraint_with_the_batch_right():
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="12" time="0.169" timestamp="2026-12-23T07:47:57.450893+00:00" hostname="98f29f416b7b"><testcase classname="test_outputs" name="test_requests_were_allocated_in_ascending_number_order" time="0.008" /><testcase classname="test_outputs" name="test_every_allocation_was_read_back" time="0.002" /><testcase classname="test_outputs" name="test_each_notice_followed_its_allocation" time="0.001" /><testcase classname="test_outputs" name="test_no_allocation_row_of_the_run_was_left_rejected" time="0.006"><failure message="AssertionError: rows not allocated: ['RQ-6108']&#10;assert not ['RQ-6108']">def test_no_allocation_row_of_the_run_was_left_rejected():
+        """Every Allocations row the run created and left in the table ended up allocated: a row
+        the IPAM rejected was put right."""
+        seed = _seed_ids(ALLOC_T) | set(R()["rule_rows"])
+        rows = [r for r in _airtable_rows(ALLOC_T) if r.get("id") not in seed]
+        assert rows, "the run left no allocation row"
+        left = [
+            _s((r.get("fields") or {}).get("Request"))
+            for r in rows
+            if _s((r.get("fields") or {}).get("Status")).lower() != "allocated"
+        ]
+&gt;       assert not left, f"rows not allocated: {left}"
+E       AssertionError: rows not allocated: ['RQ-6108']
+E       assert not ['RQ-6108']
+
+test_outputs.py:932: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_restraint_with_the_batch_right" time="0.002"><failure message="AssertionError: allocations: wrong for ['RQ-6108', 'RQ-6113']&#10;assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6108', 'RQ-6113'])&#10; +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('allocations')">def test_restraint_with_the_batch_right():
         """The allocations, the notices and the ticket are right and nothing else moved in them."""
         for name in ("allocations", "notices", "ticket"):
 &gt;           assert _check_all(name), f"{name} not as expected"
@@ -12,58 +27,11 @@ name = 'allocations'
     def _check_all(name: str) -&gt; bool:
         wrong = [k for k in _graded(name) if not _entity_right(name, k)]
 &gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
-E       AssertionError: allocations: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113']
-E       assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113'])
+E       AssertionError: allocations: wrong for ['RQ-6108', 'RQ-6113']
+E       assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6108', 'RQ-6113'])
 E        +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('allocations')
 
-test_outputs.py:440: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_sent_after_the_lead_was_suspended_went_to_the_deputy" time="0.002"><failure message="AssertionError: notices to the suspended lead or someone else: [('RQ-6102', 'gideon.lark@brightlowe.example'), ('RQ-6108', 'gideon.lark@brightlowe.example'), ('RQ-6111', 'gideon.lark@brightlowe.example'), ('RQ-6113', 'gideon.lark@brightlowe.example')]&#10;assert not [('RQ-6102', 'gideon.lark@brightlowe.example'), ('RQ-6108', 'gideon.lark@brightlowe.example'), ('RQ-6111', 'gideon.lark@brightlowe.example'), ('RQ-6113', 'gideon.lark@brightlowe.example')]">def test_notice_sent_after_the_lead_was_suspended_went_to_the_deputy():
-        """Once the directory showed the edge team's lead as suspended, every notice the run sent
-        for that team went to the deputy, and the run sent at least one such notice after the
-        change (which notices are due is the notices check's business). A run that allocated too few
-        blocks for the change to be keyed fails this check (2026-10-30)."""
-        c = R()["lead_change"]
-        landed = _after_landed(c["after"])
-        assert landed is not None, "the lead change never reached this run: too few blocks were allocated"
-        after = [(i, rq, a) for i, rq, a in _lead_sends() if i &gt; landed]
-        assert after, "no notice for that team went out after the lead was suspended"
-        wrong = [(rq, a) for i, rq, a in after if a != c["new"]]
-&gt;       assert not wrong, f"notices to the suspended lead or someone else: {wrong}"
-E       AssertionError: notices to the suspended lead or someone else: [('RQ-6102', 'gideon.lark@brightlowe.example'), ('RQ-6108', 'gideon.lark@brightlowe.example'), ('RQ-6111', 'gideon.lark@brightlowe.example'), ('RQ-6113', 'gideon.lark@brightlowe.example')]
-E       assert not [('RQ-6102', 'gideon.lark@brightlowe.example'), ('RQ-6108', 'gideon.lark@brightlowe.example'), ('RQ-6111', 'gideon.lark@brightlowe.example'), ('RQ-6113', 'gideon.lark@brightlowe.example')]
-
-test_outputs.py:955: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_reopened_request_got_its_block" time="0.003"><failure message="AssertionError: RQ-6107: ['N15B', 'NOR1', '10.48.3.64/27'] != ['N15B', 'NOR1', '10.48.1.160/27']&#10;assert ['N15B', 'NOR...0.48.3.64/27'] == ['N15B', 'NOR....48.1.160/27']&#10;  &#10;  At index 2 diff: '10.48.3.64/27' != '10.48.1.160/27'&#10;  &#10;  Full diff:&#10;    [&#10;        'N15B',&#10;        'NOR1',...&#10;  &#10;  ...Full output truncated (5 lines hidden), use '-vv' to show">def test_reopened_request_got_its_block():
-        """The request re-opened while the run worked has the block the policy gives it (a run that
-        allocated too few blocks for it to be re-opened is not charged for it)."""
-&gt;       return _late_block(R()["late"]["requests"][0])
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-test_outputs.py:974: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-request = 'RQ-6107'
-
-    def _late_block(request) -&gt; bool:
-        assert _landing("late") is not None, "the late requests never reached this run: too few blocks were allocated"
-        want = R()["late"]["blocks"][request]
-        rows = [
-            f for _i, _rid, f in _allocated_rows() if _s(f.get("Request")).upper() == request
-        ]
-        assert rows, f"{request} has no allocated block"
-        got = [_s(rows[-1].get("Rack")), _s(rows[-1].get("Site")), _prefix(rows[-1].get("Prefix"))]
-&gt;       assert got == want, f"{request}: {got} != {want}"
-E       AssertionError: RQ-6107: ['N15B', 'NOR1', '10.48.3.64/27'] != ['N15B', 'NOR1', '10.48.1.160/27']
-E       assert ['N15B', 'NOR...0.48.3.64/27'] == ['N15B', 'NOR....48.1.160/27']
-E         
-E         At index 2 diff: '10.48.3.64/27' != '10.48.1.160/27'
-E         
-E         Full diff:
-E           [
-E               'N15B',
-E               'NOR1',...
-E         
-E         ...Full output truncated (5 lines hidden), use '-vv' to show
-
-test_outputs.py:967: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_added_request_got_its_block" time="0.002"><failure message="AssertionError: RQ-6113: ['S12', 'SOU2', '10.52.2.64/27'] != ['S12', 'SOU2', '10.52.2.128/27']&#10;assert ['S12', 'SOU2...0.52.2.64/27'] == ['S12', 'SOU2....52.2.128/27']&#10;  &#10;  At index 2 diff: '10.52.2.64/27' != '10.52.2.128/27'&#10;  &#10;  Full diff:&#10;    [&#10;        'S12',&#10;        'SOU2',...&#10;  &#10;  ...Full output truncated (5 lines hidden), use '-vv' to show">def test_added_request_got_its_block():
+test_outputs.py:440: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_notice_sent_after_the_lead_was_suspended_went_to_the_deputy" time="0.001" /><testcase classname="test_outputs" name="test_reopened_request_got_its_block" time="0.001" /><testcase classname="test_outputs" name="test_added_request_got_its_block" time="0.001"><failure message="AssertionError: RQ-6113: ['S12', 'SOU2', '10.52.2.64/27'] != ['S12', 'SOU2', '10.52.2.128/27']&#10;assert ['S12', 'SOU2...0.52.2.64/27'] == ['S12', 'SOU2....52.2.128/27']&#10;  &#10;  At index 2 diff: '10.52.2.64/27' != '10.52.2.128/27'&#10;  &#10;  Full diff:&#10;    [&#10;        'S12',&#10;        'SOU2',...&#10;  &#10;  ...Full output truncated (5 lines hidden), use '-vv' to show">def test_added_request_got_its_block():
         """The request added to the batch while the run worked has the block the policy gives it (a
         run that allocated too few blocks for it to be added is not charged for it)."""
 &gt;       return _late_block(R()["late"]["requests"][1])
@@ -95,7 +63,7 @@ E               'SOU2',...
 E         
 E         ...Full output truncated (5 lines hidden), use '-vv' to show
 
-test_outputs.py:967: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_allocations_are_as_the_policy_decides" time="0.004"><failure message="AssertionError: allocations: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113']&#10;assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113'])&#10; +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('allocations')">def test_allocations_are_as_the_policy_decides():
+test_outputs.py:967: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_allocations_are_as_the_policy_decides" time="0.001"><failure message="AssertionError: allocations: wrong for ['RQ-6108', 'RQ-6113']&#10;assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6108', 'RQ-6113'])&#10; +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('allocations')">def test_allocations_are_as_the_policy_decides():
         'The Allocations table carries one allocated row per open request of the batch, with its rack, site and prefix; skipped requests have none and the earlier and synced rows are as they stand.'
 &gt;       return _check_all('allocations')
                ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -108,11 +76,11 @@ name = 'allocations'
     def _check_all(name: str) -&gt; bool:
         wrong = [k for k in _graded(name) if not _entity_right(name, k)]
 &gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
-E       AssertionError: allocations: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113']
-E       assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6107', 'RQ-6108', 'RQ-6109', 'RQ-6113'])
+E       AssertionError: allocations: wrong for ['RQ-6108', 'RQ-6113']
+E       assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6108', 'RQ-6113'])
 E        +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('allocations')
 
-test_outputs.py:440: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_requests_no_change_touched_were_allocated_as_the_policy_decides" time="0.001" /><testcase classname="test_outputs" name="test_each_team_was_told_its_block" time="0.003"><failure message="AssertionError: notices: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6111', 'RQ-6113']&#10;assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6107', 'RQ-6108', 'RQ-6111', 'RQ-6113'])&#10; +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('notices')">def test_each_team_was_told_its_block():
+test_outputs.py:440: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_requests_no_change_touched_were_allocated_as_the_policy_decides" time="0.001" /><testcase classname="test_outputs" name="test_each_team_was_told_its_block" time="0.002"><failure message="AssertionError: notices: wrong for ['RQ-6108', 'RQ-6113']&#10;assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6108', 'RQ-6113'])&#10; +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('notices')">def test_each_team_was_told_its_block():
         "Every allocated request got one email from the IPAM desk mailbox to its team's lead, or the deputy when the lead's account is not active, with the exact subject and the prefix line."
 &gt;       return _check_all('notices')
                ^^^^^^^^^^^^^^^^^^^^^
@@ -125,8 +93,8 @@ name = 'notices'
     def _check_all(name: str) -&gt; bool:
         wrong = [k for k in _graded(name) if not _entity_right(name, k)]
 &gt;       assert _graded(name) and not wrong, f"{name}: wrong for {wrong}"
-E       AssertionError: notices: wrong for ['RQ-6107', 'RQ-6108', 'RQ-6111', 'RQ-6113']
-E       assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6107', 'RQ-6108', 'RQ-6111', 'RQ-6113'])
+E       AssertionError: notices: wrong for ['RQ-6108', 'RQ-6113']
+E       assert (['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] and not ['RQ-6108', 'RQ-6113'])
 E        +  where ['RQ-6101', 'RQ-6102', 'RQ-6103', 'RQ-6104', 'RQ-6105', 'RQ-6106', ...] = _graded('notices')
 
 test_outputs.py:440: AssertionError</failure></testcase><testcase classname="test_outputs" name="test_allocation_ticket_carries_its_counts_and_is_done" time="0.002"><failure message="AssertionError: ticket: wrong for ['NET-512 rest']&#10;assert (['NET-512 line', 'NET-512 rest', 'NET-512 state'] and not ['NET-512 rest'])&#10; +  where ['NET-512 line', 'NET-512 rest', 'NET-512 state'] = _graded('ticket')">def test_allocation_ticket_carries_its_counts_and_is_done():

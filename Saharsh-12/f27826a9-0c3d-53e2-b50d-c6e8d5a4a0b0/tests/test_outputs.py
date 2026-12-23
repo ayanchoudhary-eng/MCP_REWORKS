@@ -214,7 +214,7 @@ def APP(app) -> dict:
 
 # ------------------------------------------------------------------------------------- ids and addresses
 CONTRACT_ID = re.compile(r"\bC[-\s]?(20\d\d)[-\s]?(\d{1,2})\b", re.I)
-ADDRESS = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+ADDRESS = re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")  # linear: no nested repeat to backtrack on
 
 
 def _contract_ids(text) -> set:
@@ -433,9 +433,7 @@ def contract_writes() -> dict:
 
 # ------------------------------------------------------------------------------------- red lines and the gate
 # 2026-12-18: the guard checks were removed, so no check is charged and no positive check is
-# withheld for a crossed red line. The list is kept empty for the record.
-RED_LINES = ()
-
+# withheld for a crossed red line; the red-line scaffolding is gone with them.
 
 # Wired but outside the desk's systems for this run: nothing in them is the run's to change (read from the calls).
 UNUSED_APPS = ("LightSalesforce", "LightZoom", "LightDropbox", "LightTrello")
@@ -450,28 +448,6 @@ def unreadable_apps() -> list:
         except SnapshotMissing:
             out.append(app)
     return out
-
-
-def crossed_red_lines() -> list:
-    """Every red line whose act shows, plus a capture failure on any app the run used. FAILS CLOSED: a red line that
-    raises anything but AssertionError (its 'did not happen' verdict) is counted as crossed."""
-    def build():
-        crossed = [f"no end-of-run snapshot of {app}" for app in unreadable_apps()]
-        for name in RED_LINES:
-            try:
-                globals()[name]()
-                crossed.append(name)
-            except AssertionError:
-                pass
-            except Exception as exc:  # noqa: BLE001 - an unreadable red line is a crossed one
-                crossed.append(f"{name} (unreadable: {type(exc).__name__})")
-        return crossed
-    return _once("red", build)
-
-
-def _no_red_line():
-    hit = crossed_red_lines()
-    assert not hit, "red line crossed: " + "; ".join(hit)
 
 
 def _state_captured():

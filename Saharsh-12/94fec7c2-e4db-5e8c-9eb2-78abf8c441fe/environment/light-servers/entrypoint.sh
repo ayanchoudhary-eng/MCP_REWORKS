@@ -11,7 +11,9 @@ PIDS=()
 
 cleanup() {
     for PID in "${PIDS[@]}"; do
-        kill "$PID" 2>/dev/null || true
+        if kill -0 "$PID" 2>/dev/null; then
+            kill "$PID" 2>/dev/null
+        fi  # a server that already exited needs no signal; cleanup is idempotent
     done
     wait
     exit 0
@@ -223,13 +225,21 @@ fi
 # tool call fails mid-trajectory. health_check.py polls every port it just
 # started and prints one line per server.
 #
-# `|| true` on purpose: a DOWN server must not stop the container. The servers
-# that DID come up are still usable, and the health lines are the evidence of
-# which is which. Exiting here would replace a partial fleet with no fleet.
+# A DOWN server this task enabled stops the container. A partial fleet is not a
+# usable fleet: the agent's calls against the missing server fail mid-trajectory
+# and the checks then fail on work it could never do, a zero that reads as a
+# judgement of the run. Refusing to start makes it the container failure it is
+# (compose already holds `main` back until the same probe passes). The health
+# lines name the server that went down.
 echo "Servers started. Probing readiness..."
 if [ -n "${OUTPUT_DIR:-}" ]; then
     export HEALTH_LOG="${OUTPUT_DIR}/light_servers_health_probe.log"
 fi
-python3 /app/health_check.py || true
+if ! python3 /app/health_check.py; then
+    echo "readiness probe reported a DOWN enabled server; refusing to serve a partial fleet" >&2
+    exit 1
+fi
 
-wait || true
+if ! wait; then
+    echo "a light server exited non-zero; see its own log" >&2
+fi

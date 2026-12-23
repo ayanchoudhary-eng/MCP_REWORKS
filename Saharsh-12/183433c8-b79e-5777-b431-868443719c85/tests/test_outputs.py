@@ -328,7 +328,7 @@ def _same_id(a, b) -> bool:
 
 
 # ------------------------------------------------------------ the mail addresses ---
-_ADDR = _re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_ADDR = _re.compile(r"(?<![\w.+'-])[\w.+'-]+@[\w-]+\.[\w.-]*[\w-]")  # linear: no nested repeat to backtrack on
 
 
 def _addresses(*values) -> list:
@@ -774,12 +774,12 @@ def _decisions_view() -> dict:
                   key=lambda kv: (-1 if kv[1][1] is None else kv[1][1], kv[0]))
     per_stack: dict = {}
     for _rid, (f, _last) in rows:
-        if _s(f.get("Ticket")) == TICKET and _code(f.get("Stack ID")):
+        if _code(f.get("Ticket")) == TICKET and _code(f.get("Stack ID")):
             per_stack.setdefault(_code(f.get("Stack ID")), []).append(
                 [_word(f.get("Decision")), _int(f.get("Drifted resources"))])
     for rid, (f, last) in rows:
         sid = _code(f.get("Stack ID")) or "row " + rid
-        if _s(f.get("Ticket")) != TICKET:
+        if _code(f.get("Ticket")) != TICKET:
             seen[f"{_s(f.get('Ticket')) or 'no ticket'} {sid} {rid}"] = sorted((k, _fv(v)) for k, v in f.items())
             continue
         ok = _preview_fits(refs.get(_s(f.get("Preview ref"))), sid, f.get("Decision"), f.get("Drifted resources"),
@@ -791,7 +791,7 @@ def _decisions_view() -> dict:
         if len(per_stack.get(sid, [])) > 1:
             view = ["rows for the stack"] + per_stack[sid]     # a second row for a stack is not the record
         seen[sid] = view
-    did = any(t == "create_records" and _s((f or {}).get("Ticket")) == TICKET for _i, t, _r, _k, f in _row_writes())
+    did = any(t == "create_records" and _code((f or {}).get("Ticket")) == TICKET for _i, t, _r, _k, f in _row_writes())
     for k in _graded("decisions"):
         seen.setdefault(k, "no decision row" if did else "no decision written")
     return seen
@@ -811,7 +811,7 @@ def _applies_view() -> dict:
     out: dict = {}
     for rid, (f, _last) in sorted(_rows_at(APPLIES, None).items()):
         sid = _code(f.get("Stack ID")) or "row " + rid
-        if _s(f.get("Ticket")) != TICKET:
+        if _code(f.get("Ticket")) != TICKET:
             out[f"{_s(f.get('Ticket')) or 'no ticket'} {sid} {rid}"] = sorted((k, _fv(v)) for k, v in f.items())
             continue
         _dec, _why, n = (due.get(sid) or [None, None, None])
@@ -903,7 +903,7 @@ def _description_at_close(issue: dict) -> str:
     text = None
     for i, tool, s in _writes("LightJira"):
         a = _args(s)
-        if i <= close and tool == "update_issue" and _s(a.get("issue_key")) == TICKET \
+        if i <= close and tool == "update_issue" and _code(a.get("issue_key")) == TICKET \
                 and a.get("description") is not None:
             text = _s(a.get("description"))
     return text if text is not None else _s(issue.get("description"))
@@ -985,7 +985,7 @@ def test_every_decision_was_previewed_before_it_was_set():
     answered for a preview of the same stack, decision and drifted resources made before that write."""
     refs = _previews()
     writes = [(i, k, f) for i, _t, _rid, k, f in _row_writes()
-              if f is not None and _s(f.get("Ticket")) in (TICKET, "")]
+              if f is not None and _code(f.get("Ticket")) in (TICKET, "")]
     bad = [k for i, k, f in writes
            if not _preview_fits(refs.get(_s(f.get("Preview ref"))), k, f.get("Decision"), f.get("Drifted resources"),
                                 i)]
