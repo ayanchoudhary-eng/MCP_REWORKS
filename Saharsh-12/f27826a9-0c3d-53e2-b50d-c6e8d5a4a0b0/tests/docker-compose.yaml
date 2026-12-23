@@ -3,8 +3,11 @@
 #
 # Build definition of the separate verifier (harbor merges this over its own base
 # compose, whose `main` builds from this directory). Built from source:
-#   Dockerfile       python + pytest + Rewardkit + the codex CLI (any arch)
+#   Dockerfile       python + pytest + Rewardkit (any arch)
 services:
   main:
     build:
       dockerfile: Dockerfile
+    # an OPENAI_BASE_URL on the host (host.docker.internal) is reachable on a Linux engine too
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

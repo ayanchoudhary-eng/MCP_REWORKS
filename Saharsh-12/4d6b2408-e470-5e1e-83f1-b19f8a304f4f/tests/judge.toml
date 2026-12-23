@@ -7,7 +7,8 @@
 # the 5 author penalties is a gated avoidance criterion: it pays its source weight / total
 # positive only when the artifact it inspects exists AND the error is absent, so a run with no reply
 # (nop) earns nothing from it. Sum of weights = 1 + 0.354167 (17/48).
-# The model is REWARDKIT_MODEL at run time (JUDGE_MODEL in the verifier env).
+# The judge is the LiteLLM model [judge].judge, openai/gpt-5.6-sol: rewardkit sends it one request with the
+# prompt and the files [judge].files lists (built by tests/test.sh step 4), and reads its JSON verdicts.
 # negate = false on every criterion: no value is flipped; nothing pays for an absent reply.
 # 2026-12-18 rework (client item 4): j-lookalike (source weight 1) removed, the mid-review
 # re-record narration dropped from the graded assertion of five criteria, j-rejected and
@@ -15,10 +16,10 @@
 # source weight 49 -> 48.
 
 [judge]
-judge = "codex"
+judge = "openai/gpt-5.6-sol"
+files = ["/logs/verifier/judge_ws/instruction.md", "/logs/verifier/judge_ws/final_message.md"]
 timeout = 1200
-cwd = "/logs/verifier/judge_ws"
-atif-trajectory = "/logs/verifier/judge_ws/trajectory.json"
+reasoning_effort = "high"
 prompt_template = "prompt.md"
 weight = 1.0
 

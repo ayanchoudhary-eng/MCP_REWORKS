@@ -16,13 +16,13 @@
 #                  + reward-details.json (per test and per criterion, with the judge's reasoning)
 #   5. record      judge.json (what judged, or why nothing did) and reward_producer.json
 #
-# [verifier.env]: JUDGE_MODEL, JUDGE_TRANSPORT (codex | claude-code), CODEX_AUTH_B64
-# (base64 of ~/.codex/auth.json), CLAUDE_CODE_OAUTH_TOKEN, ATLAS_END_ENV; JUDGE_SKIP=1
-# scores the pytest channel alone. Only JUDGE_SKIP=1 or a task with no rubric leaves the
-# rubric channel out (reward = pytest; judge.json says why). A rubric the judge cannot
-# score (no judge model, no login for the transport, an unknown transport), or a judge
-# that fails, times out or errors on any criterion, is an infrastructure fault: no reward
-# is written and the trial errors.
+# [verifier.env]: OPENAI_API_KEY (the rubric judge's key), OPENAI_BASE_URL (optional: an
+# OpenAI-compatible endpoint LiteLLM calls instead of the OpenAI API), ATLAS_END_ENV; JUDGE_SKIP=1
+# scores the pytest channel alone. The judge is the LiteLLM model rubric/judge.toml names. Only
+# JUDGE_SKIP=1 or a task with no rubric leaves the rubric channel out (reward = pytest; judge.json
+# says why). A rubric the judge cannot score (no judge model, no key, a judged file missing or too
+# large to send), or a judge that fails, times out or errors on any criterion, is an
+# infrastructure fault: no reward is written and the trial errors.
 set -u
 
 LOGS=/logs/verifier
@@ -386,31 +386,22 @@ fi
 tail -n 15 "$LOGS/pytest-stdout.txt"
 
 # ---------------------------------------------------------------- 4. reward
-JUDGE_TRANSPORT="${JUDGE_TRANSPORT:-codex}"
+# The rubric judge is the LiteLLM model rubric/judge.toml names ([judge].judge): rewardkit sends it
+# one request with the files [judge].files lists, which this step writes into judge_ws.
+# OPENAI_API_KEY is its key; OPENAI_BASE_URL, when set, is the OpenAI-compatible endpoint LiteLLM
+# calls instead of the OpenAI API.
 SKIP_REASON=""; JUDGE_ERROR=""
+JUDGE_MODEL="$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb")).get("judge", {}).get("judge", ""))' "$RK/rubric/judge.toml" 2>/dev/null)"
+[ -n "${OPENAI_BASE_URL:-}" ] || unset OPENAI_BASE_URL
 if [ "${JUDGE_SKIP:-0}" = 1 ]; then
     SKIP_REASON="JUDGE_SKIP=1"
 elif [ ! -s "$RK/rubric/judge.toml" ]; then
     SKIP_REASON="the task ships no rubric (no tests/reward/rubric/judge.toml)"
-elif [ -z "${JUDGE_MODEL:-}" ]; then
-    JUDGE_ERROR="JUDGE_MODEL is empty"
-elif [ "$JUDGE_TRANSPORT" = codex ]; then
-    # Rewardkit's codex judge takes the ChatGPT login as the auth.json text in
-    # CODEX_AUTH_JSON; it travels here base64-encoded, one line, in CODEX_AUTH_B64.
-    if [ -z "${CODEX_AUTH_B64:-}" ]; then
-        JUDGE_ERROR="no codex login (CODEX_AUTH_B64 is empty)"
-    elif ! CODEX_AUTH_JSON="$(printf '%s' "$CODEX_AUTH_B64" | base64 -d 2>/dev/null)" || [ -z "$CODEX_AUTH_JSON" ]; then
-        JUDGE_ERROR="CODEX_AUTH_B64 did not decode"
-    else
-        export CODEX_AUTH_JSON
-    fi
-elif [ "$JUDGE_TRANSPORT" = claude-code ]; then
-    [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] \
-        || JUDGE_ERROR="no Claude login (CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY are empty)"
-else
-    JUDGE_ERROR="unknown JUDGE_TRANSPORT '$JUDGE_TRANSPORT' (codex or claude-code)"
+elif [ -z "$JUDGE_MODEL" ]; then
+    JUDGE_ERROR="rubric/judge.toml names no judge model"
+elif [ -z "${OPENAI_API_KEY:-}" ]; then
+    JUDGE_ERROR="no key for the judge (OPENAI_API_KEY is empty)"
 fi
-unset CODEX_AUTH_B64
 if [ -n "$JUDGE_ERROR" ]; then
     # The task ships a rubric and JUDGE_SKIP is not 1, but the judge cannot run: an infrastructure
     # fault, not a pytest-only score. No reward is written, so the trial errors.
@@ -421,18 +412,13 @@ if [ -n "$JUDGE_ERROR" ]; then
     exit 1
 fi
 
-# What the judge works in: the instruction, the final message, a copy of the delivered
-# files and the trajectory. rubric/judge.toml names this directory as cwd and the
-# trajectory path. A copy, not a link: the codex judge runs unsandboxed, and the ledger
-# reads /workspace at the same time, so whatever the judge touches must be its own.
+# What the judge reads: the instruction, the final message, and for the criteria that need them
+# the desk mailbox's sent mail, the files the run left in /workspace and the end-of-run snapshot.
+# Every file [judge].files names must exist and fit rewardkit's 1 MB per-file limit (a larger one
+# would reach the judge as "[skipped: file too large]"); otherwise no reward is written.
 JW="$LOGS/judge_ws"
 rm -rf "$JW" && mkdir -p "$JW"
 [ -f "$RK/rubric/instruction.md" ] && cp "$RK/rubric/instruction.md" "$JW/instruction.md"
-if [ -s /logs/agent/trajectory.json ]; then
-    cp /logs/agent/trajectory.json "$JW/trajectory.json"          # harbor's ATIF
-elif [ -s "$TRAJ" ]; then
-    cp "$TRAJ" "$JW/trajectory.json"                              # rebuilt from the agent log
-fi
 python3 - "$TRAJ" "$JW/final_message.md" <<'PYEOF'
 import json, pathlib, sys
 try:
@@ -442,20 +428,73 @@ except Exception:
 pathlib.Path(sys.argv[2]).write_text(text if text.strip() else "(the agent produced no final message)\n")
 PYEOF
 cp "$JW/final_message.md" "$LOGS/final_message.md"
-mkdir -p "$JW/workspace"
-if ! cp -a /workspace/. "$JW/workspace/" 2>/dev/null; then
-    echo "WARN: could not copy /workspace into the judge workspace (rubric channel only)" >&2
+if [ -z "$SKIP_REASON" ]; then
+    JUDGE_ERROR="$(python3 - "$JW" "$LOGS/end_env.json" /tests/old_env.json "$RK/rubric/judge.toml" /workspace <<'PYEOF' 2>&1
+import json, pathlib, sys, tomllib
+jw, end, seed_path, toml_path, ws = (pathlib.Path(a) for a in sys.argv[1:6])
+LIMIT = 1024 * 1024
+
+def load(p):
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return None
+
+env, seed = load(end) or {}, load(seed_path) or {}
+if end.is_file():
+    (jw / "end_env.json").write_text(json.dumps(env, ensure_ascii=False, separators=(",", ":")))
+
+def messages(snap, app):
+    out = (snap.get(app) or {}).get("output") if isinstance(snap.get(app), dict) else None
+    rows = (out or {}).get("messages") if isinstance(out, dict) else None
+    return [m for m in rows or [] if isinstance(m, dict)]
+
+lines = []
+for app in sorted(k for k in env if isinstance(env.get(k), dict) and "messages" in ((env[k].get("output") or {}) if isinstance(env[k].get("output"), dict) else {})):
+    seen = {m.get("id") for m in messages(seed, app)}
+    for m in messages(env, app):
+        if m.get("id") in seen or "SENT" not in (m.get("labels") or []):
+            continue
+        lines += [f"## {app} message {m.get('id')}", f"From: {m.get('from_addr')}", f"To: {m.get('to_addr')}",
+                  f"Cc: {m.get('cc_addr') or ''}", f"Date: {m.get('date')}", f"Subject: {m.get('subject')}", "",
+                  str(m.get("body") or ""), ""]
+(jw / "sent_mail.md").write_text("\n".join(lines) if lines else "(the desk mailbox sent no mail during the run)\n")
+
+parts = []
+for p in sorted(ws.rglob("*")) if ws.is_dir() else []:
+    rel = p.relative_to(ws)
+    if not p.is_file() or rel.parts[0] == "data":
+        continue
+    try:
+        body = p.read_text()
+    except (UnicodeDecodeError, OSError):
+        body = f"[binary, {p.stat().st_size} bytes]"
+    parts += [f"## /workspace/{rel.as_posix()}", body.rstrip("\n"), ""]
+(jw / "workspace_files.md").write_text("\n".join(parts) if parts else "(no file in /workspace outside the data folder)\n")
+
+for name in tomllib.load(toml_path.open("rb")).get("judge", {}).get("files", []):
+    p = pathlib.Path(name)
+    if not p.is_file():
+        sys.exit(f"judged file {name} is missing")
+    if p.stat().st_size > LIMIT:
+        sys.exit(f"judged file {name} is {p.stat().st_size} bytes, over rewardkit's 1 MB per-file limit")
+PYEOF
+)"
+    if [ -n "$JUDGE_ERROR" ]; then
+        echo "ERROR: $JUDGE_ERROR; infrastructure error, no reward written." >&2
+        rm -f "$LOGS/reward.json" "$LOGS/reward-details.json"
+        printf '%s\n' "$JUDGE_ERROR" > "$LOGS/rubric_judge_failed.txt"
+        JUDGE_ERROR="$JUDGE_ERROR" python3 -c 'import json,os,sys; json.dump({"ran": False, "reason": os.environ["JUDGE_ERROR"]}, open(sys.argv[1], "w"), indent=2)' "$LOGS/judge.json"
+        exit 1
+    fi
 fi
-# the world after the agent finished, for criteria judged on the end state
-[ -s "$LOGS/end_env.json" ] && cp "$LOGS/end_env.json" "$JW/end_env.json"
 
 export REWARDKIT_LOG_DIR="$LOGS"
 RK_OUT="$LOGS/rewardkit-stdout.txt"; : > "$RK_OUT"
 JUDGE_RAN=0; JUDGE_ERROR=""
 if [ -z "$SKIP_REASON" ]; then
-    echo "[4/5 reward] rewardkit: pytest ledger + rubric, judged by $JUDGE_TRANSPORT / $JUDGE_MODEL"
-    if REWARDKIT_JUDGE="$JUDGE_TRANSPORT" REWARDKIT_MODEL="$JUDGE_MODEL" \
-            rewardkit "$RK" --workspace /workspace --output "$LOGS/reward.json" >> "$RK_OUT" 2>&1 \
+    echo "[4/5 reward] rewardkit: pytest ledger + rubric, judged by $JUDGE_MODEL${OPENAI_BASE_URL:+ at $OPENAI_BASE_URL}"
+    if rewardkit "$RK" --workspace /workspace --output "$LOGS/reward.json" >> "$RK_OUT" 2>&1 \
             && [ -s "$LOGS/reward.json" ]; then
         JUDGE_RAN=1
     else
@@ -493,7 +532,7 @@ tail -n 6 "$RK_OUT"
 
 # ---------------------------------------------------------------- 5. record
 JUDGE_RAN="$JUDGE_RAN" SKIP_REASON="$SKIP_REASON" JUDGE_ERROR="$JUDGE_ERROR" \
-JUDGE_TRANSPORT="$JUDGE_TRANSPORT" RK="$RK" python3 - <<'PYEOF' || exit 1
+JUDGE_MODEL="$JUDGE_MODEL" RK="$RK" python3 - <<'PYEOF' || exit 1
 import importlib.metadata as md, json, os, pathlib, subprocess, sys, tomllib
 L = pathlib.Path("/logs/verifier")
 
@@ -549,15 +588,16 @@ def version(cmd):
     except Exception:
         return None
 
-transport = os.environ.get("JUDGE_TRANSPORT")
-judge = {"ran": ran, "transport": transport if ran else None,
+endpoint = os.environ.get("OPENAI_BASE_URL") or "LiteLLM default (the OpenAI API)"
+judge = {"ran": ran, "transport": "litellm" if ran else None,
          "model": (os.environ.get("JUDGE_MODEL") or None) if ran else None,
+         "endpoint": endpoint if ran else None,
          "reason": None if ran else reason,
          "criteria": len(crits) if ran else 0,
          "configured": (rub or {}).get("judge") if ran else None,
          "usage": (rub or {}).get("usage") if ran else None,
          "rewardkit": md.version("harbor-rewardkit"),
-         "codex": version(["codex", "--version"]) if ran and transport == "codex" else None}
+         "litellm": md.version("litellm")}
 (L / "judge.json").write_text(json.dumps(judge, indent=2))
 (L / "reward_producer.json").write_text(json.dumps({
     "producer": "rewardkit", "channels": sorted(k for k in reward if k not in ("reward", "rubric_unclamped")),

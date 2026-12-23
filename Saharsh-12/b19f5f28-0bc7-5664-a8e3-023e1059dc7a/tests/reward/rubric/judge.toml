@@ -8,17 +8,18 @@
 # penalties is a gated avoidance criterion: it pays its source weight / total positive only when
 # the artifact it inspects exists AND the error is absent, so a run with no statement of position (nop) earns
 # nothing from it. Sum of weights = 1 + 0.184615.
-# The model is REWARDKIT_MODEL at run time (JUDGE_MODEL in the verifier env).
+# The judge is the LiteLLM model [judge].judge, openai/gpt-5.6-sol: rewardkit sends it one request with the
+# prompt and the files [judge].files lists (built by tests/test.sh step 4), and reads its JSON verdicts.
 # Rework 2026-12-18: the 4 negated criteria became gated avoidance criteria; criteria 5 and 6 accept the
 # reference, the sum the voucher carries into the item's offer, or a description of the amended or reissued
 # document; total positive source weight unchanged at 65.
 # negate = false on every criterion: no value is flipped; nothing pays for an absent statement.
 
 [judge]
-judge = "codex"
+judge = "openai/gpt-5.6-sol"
+files = ["/logs/verifier/judge_ws/instruction.md", "/logs/verifier/judge_ws/final_message.md"]
 timeout = 1200
-cwd = "/logs/verifier/judge_ws"
-atif-trajectory = "/logs/verifier/judge_ws/trajectory.json"
+reasoning_effort = "high"
 prompt_template = "prompt.md"
 weight = 1.0
 

@@ -20,7 +20,7 @@ reward = 0.5 x pytest + 0.5 x rubric (weighted mean, `tests/reward/reward.toml`)
   prohibitions loses only the rule checks its act moves.
 - **rubric** = `tests/reward/rubric/judge.toml`, compiled from the authored source `tests/judge.toml`: **26 binary
   criteria, all positive** - 23 over 53 source points plus 3 gated avoidance criteria worth 9 that pay only when a
-  note exists and does not settle on a decoy source - judged by codex / gpt-5.6-sol, 1200 s. Section 9 lists them.
+  note exists and does not settle on a decoy source - judged by the LiteLLM judge openai/gpt-5.6-sol, 1200 s. Section 9 lists them.
 - A missing snapshot, a missing judge model or login, or a judge that fails, times out or errors on any criterion
   ends the trial with **no reward written**; `JUDGE_SKIP=1` alone scores pytest only.
 

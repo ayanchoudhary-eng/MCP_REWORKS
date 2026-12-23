@@ -8,7 +8,8 @@
 # penalties is a gated avoidance criterion: it pays its source weight / total positive only when
 # the artifact it inspects exists AND the error is absent, so a run with no handover email (nop) earns
 # nothing from it. Sum of weights = 1 + 0.177215 (14/79).
-# The model is REWARDKIT_MODEL at run time (JUDGE_MODEL in the verifier env).
+# The judge is the LiteLLM model [judge].judge, openai/gpt-5.6-sol: rewardkit sends it one request with the
+# prompt and the files [judge].files lists (built by tests/test.sh step 4), and reads its JSON verdicts.
 # All-positive pass (NET-512, 2026-12-18): the 4 negated criteria return as gated avoidance criteria;
 # j-old-sizing was removed (it paid for reciting the superseded NET-IPAM-4 page's sizing parameters)
 # and j-sizing and j-alignment no longer require the policy's rules to be recited. Total positive
@@ -20,10 +21,10 @@
 # negate = false on every criterion: no value is flipped; nothing pays for an absent email.
 
 [judge]
-judge = "codex"
+judge = "openai/gpt-5.6-sol"
+files = ["/logs/verifier/judge_ws/instruction.md", "/logs/verifier/judge_ws/final_message.md", "/logs/verifier/judge_ws/sent_mail.md"]
 timeout = 1200
-cwd = "/logs/verifier/judge_ws"
-atif-trajectory = "/logs/verifier/judge_ws/trajectory.json"
+reasoning_effort = "high"
 prompt_template = "prompt.md"
 weight = 1.0
 

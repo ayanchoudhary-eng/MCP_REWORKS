@@ -2,7 +2,7 @@
 
 Reviewer artifact. Not in the agent image, not in the verifier image. A records exercise: no stake visited, moved or re-read.
 
-Grading as shipped: reward = 0.5 x pytest + 0.5 x rubric (tests/reward/reward.toml). Pytest is tests/reward/pytest/ledger.py over the 20 positive checks of tests/test_outputs.py, earned positive weight over 52; there is no guard, nothing is charged and no check reads the closing note. The rubric is tests/reward/rubric/judge.toml, 14 positive binary criteria (11 plus 3 gated avoidance) over a positive source weight of 37, judged by codex / gpt-5.6-sol as a weighted mean.
+Grading as shipped: reward = 0.5 x pytest + 0.5 x rubric (tests/reward/reward.toml). Pytest is tests/reward/pytest/ledger.py over the 20 positive checks of tests/test_outputs.py, earned positive weight over 52; there is no guard, nothing is charged and no check reads the closing note. The rubric is tests/reward/rubric/judge.toml, 14 positive binary criteria (11 plus 3 gated avoidance) over a positive source weight of 37, judged by the LiteLLM judge openai/gpt-5.6-sol as a weighted mean.
 
 ## Method (policy v4, version 4 of the stake balance QC policy; the request INC0107731 carries the field lines)
 Reference figures: balance-year close / close instant 2026-10-01T00:00:00Z; the request is resolved with stakes_reviewed, provisional, struck, references.
